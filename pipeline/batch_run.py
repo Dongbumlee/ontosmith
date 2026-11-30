@@ -2210,8 +2210,8 @@ def stage_route(b: Batch, root: Path, stages: list[str]) -> None:
     - Dropped candidates are saved to dropped_queue.jsonl for audit.
     - Human can review false negatives. Nothing is truly lost.
 
-    Arm C demotions (the standalone Arm C route logic): a would-be Tier 1 item carrying C7 fields is demoted
-    to Tier 2 — never dropped — when
+    Arm C demotions (the standalone Arm C route logic): a would-be Tier 1 item
+    carrying C7 fields is demoted to Tier 2 — never dropped — when
       C4  asserted is False (negated/modal extraction), or
       C1  its object binding is prep:<lemma> and the (verb, prep)
           pair is not in the corpus profile's C1 whitelist.
