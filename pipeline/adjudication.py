@@ -338,6 +338,24 @@ def _korean_predicate_polarities(stem: str, text: str) -> set[str]:
     return found
 
 
+def _korean_short_negators(tokens: list[str]) -> set[str]:
+    """Separate negating 안 from a bounded nominal location phrase.
+
+    In e.g. 공장 안 작업장에서, the following locative marks 안 as
+    'inside'. Other unresolved standalone 안/못 remain conservative
+    negation signals rather than being silently discarded.
+    """
+    found = set()
+    for i, token in enumerate(tokens):
+        if token not in {"안", "못"}:
+            continue
+        if (token == "안" and i > 0 and i + 1 < len(tokens)
+                and tokens[i + 1].endswith(("에서", "에", "으로"))):
+            continue
+        found.add(token)
+    return found
+
+
 def _korean_relation_attested(relation: str, quote: str,
                              subject: str, object_: str) -> bool:
     """Conservative scope guard, shared by keep/retype and the ship gate.
@@ -365,7 +383,7 @@ def _korean_relation_attested(relation: str, quote: str,
         inherited_subject = False
         clauses = re.split(
             r",|\s+(?:하지만|그러나|반면|그리고|대신)\s+"
-            r"|(?<=[가-힣])(?:하지만|하고|하며)\s+", sentence)
+            r"|(?<=하지만)\s+|(?<=하고)\s+|(?<=하며)\s+|(?<=않지만)\s+", sentence)
         for clause in clauses:
             has_subject = not subject or _endpoint_named(subject, clause)
             if has_subject:
@@ -390,7 +408,7 @@ def _korean_relation_attested(relation: str, quote: str,
             tokens = _relation_tokens(clause)
             if not all(t in tokens for t in content):
                 continue
-            if ({"안", "못"} & set(tokens)) != negative:
+            if _korean_short_negators(tokens) != negative:
                 continue
             if negative and relation not in norm_ws(clause):
                 continue
