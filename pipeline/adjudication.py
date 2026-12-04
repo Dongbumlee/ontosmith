@@ -300,6 +300,13 @@ def _sentence_expand(text: str, start: int, end: int) -> tuple[int, int]:
     return left, right
 
 
+def _relation_tokens(text: str) -> list[str]:
+    """Unicode alphanumeric words, retaining ASCII apostrophes
+    as in the original English token rule. Underscores remain
+    separators; this is a surface check, not morphological parsing."""
+    return re.findall(r"(?:[^\W_]|')+", norm_ws(text))
+
+
 def relation_garbled(relation: str) -> bool:
     """R4's garbled-relation test: the surface states no
     connection — a bare auxiliary/article fragment, or nothing
@@ -307,12 +314,94 @@ def relation_garbled(relation: str) -> bool:
     norm = norm_ws(relation)
     if norm in _GARBLED_RELATIONS:
         return True
-    content = [t for t in re.findall(r"[a-z0-9']+", norm)
+    content = [t for t in _relation_tokens(norm)
                if t not in _REL_STOPWORDS]
     return not content
 
 
-def relation_attested(relation: str, quote: str) -> bool:
+def _korean_predicate_polarities(stem: str, text: str) -> set[str]:
+    """Recognise the bounded 하다 forms used by the polarity guard."""
+    found = set()
+    pattern = (rf"(?<!\w)(?:(안|못)\s+)?{re.escape(stem)}"
+               r"(?:(?:한다|합니다|하지만|하고|하며)(?![가-힣])"
+               r"|하지\s+(않[가-힣]*|못[가-힣]*))")
+    for match in re.finditer(pattern, text):
+        short, long = match.groups()
+        if short and long:
+            found.add("ambiguous")
+        elif short == "못" or (long and long.startswith("못")):
+            found.add("unable")
+        elif short == "안" or long:
+            found.add("negative")
+        else:
+            found.add("positive")
+    return found
+
+
+def _korean_relation_attested(relation: str, quote: str,
+                             subject: str, object_: str) -> bool:
+    """Conservative scope guard, shared by keep/retype and the ship gate.
+
+    Match relation surfaces within one endpoint-bearing clause. Carry
+    an explicit subject across coordinated clauses within a sentence,
+    but never borrow another subject/object's affirmative predicate.
+    Recognise short 안/못 and long 하지 않-/못- for 하다 predicates;
+    reject conflicting polarity, double negation and proposition denial.
+    Other morphology and implicit discourse resolution remain unproved.
+    """
+    relation = norm_ws(relation)
+    content = [t for t in _relation_tokens(relation) if t not in _REL_STOPWORDS]
+    negative = {"안", "못"} & set(content)
+    predicate = re.search(r"([가-힣]+?)(?:한다|합니다|하지\s+(?:않|못)[가-힣]*)$",
+                          relation)
+    stem = predicate[1] if predicate else ""
+    requested = _korean_predicate_polarities(stem, relation) if stem else set()
+    if "ambiguous" in requested or len(requested) > 1:
+        return False
+    observations: set[str] = set()
+    attested = False
+    for sentence in re.split(r"[.!?;\n]+", quote):
+        sentence = norm_ws(sentence)
+        inherited_subject = False
+        clauses = re.split(
+            r",|\s+(?:하지만|그러나|반면|그리고|대신)\s+"
+            r"|(?<=[가-힣])(?:하지만|하고|하며)\s+", sentence)
+        for clause in clauses:
+            has_subject = not subject or _endpoint_named(subject, clause)
+            if has_subject:
+                inherited_subject = True
+            # A new named topic/nominative blocks inherited subject.
+            # The target object may itself take the contrast particle.
+            topics = re.findall(r"(?<!\w)([가-힣]+?)(?:은|는|이|가)(?=\s)", clause)
+            other_topic = any(t not in (subject, object_) for t in topics)
+            if other_topic and not has_subject:
+                inherited_subject = False
+            if not has_subject and not inherited_subject:
+                continue
+            if object_ and not _endpoint_named(object_, clause):
+                continue
+            # Quoted/report-level denial and unresolved double negation
+            # do not establish either polarity of the underlying fact.
+            if re.search(r"사실이\s*아니|사실이\s*아닙|거짓|사실이\s*아님"
+                         r"|(?:것|뜻|말|보도|주장)(?:은|는|이)?\s*아니", clause):
+                return False
+            if stem:
+                observations.update(_korean_predicate_polarities(stem, clause))
+            tokens = _relation_tokens(clause)
+            if not all(t in tokens for t in content):
+                continue
+            if ({"안", "못"} & set(tokens)) != negative:
+                continue
+            if negative and relation not in norm_ws(clause):
+                continue
+            attested = True
+    if requested and observations != requested:
+        return False
+    return attested
+
+
+def relation_attested(relation: str, quote: str, *,
+                      subject: str = "", object_: str = "") -> bool:
     """True when the relation's content words all appear in the
     quote — the surface the quote actually states. A declared
     slot category (a label, not a verb phrase) is attested by
@@ -320,8 +409,10 @@ def relation_attested(relation: str, quote: str) -> bool:
     here."""
     if relation_garbled(relation):
         return False
-    quote_tokens = set(re.findall(r"[a-z0-9']+", norm_ws(quote)))
-    content = [t for t in re.findall(r"[a-z0-9']+", norm_ws(relation))
+    if re.search(r"[가-힣]", relation):
+        return _korean_relation_attested(relation, quote, subject, object_)
+    quote_tokens = set(_relation_tokens(quote))
+    content = [t for t in _relation_tokens(relation)
                if t not in _REL_STOPWORDS]
     return all(t in quote_tokens for t in content)
 
@@ -357,7 +448,8 @@ def quote_failure_class(quote: str, subject: str, relation: str,
         return "subject_not_named"
     if not _endpoint_named(object_, quote):
         return "object_overreach"
-    if not doc_subject and not relation_attested(relation, quote):
+    if not doc_subject and not relation_attested(
+            relation, quote, subject=subject, object_=object_):
         return "relation_unattested"
     return None
 
@@ -536,7 +628,10 @@ def enforce_decision(raw: dict, candidate: dict, candidate_id: str,
                     excerpt, a_quote, attempt["subject"],
                     attempt["object"], doc_subject=doc_subject)
                 if span is not None:
-                    a_quote, cls = span, None
+                    a_quote = span
+                    cls = quote_failure_class(
+                        a_quote, attempt["subject"], attempt["relation"],
+                        attempt["object"], excerpt, doc_subject=doc_subject)
             if cls is None and not relation_garbled(
                     attempt["relation"]):
                 return {

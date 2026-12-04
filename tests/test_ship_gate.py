@@ -47,6 +47,75 @@ PASS = {"verdict": "pass", "failure_class": None, "reason": "ok",
 
 
 class TestAuditStoreRow(unittest.TestCase):
+    def test_korean_polarity_is_enforced_even_when_the_judge_passes(self):
+        cases = [
+            ("공급한다", "한빛제분은 밀가루를 안 공급한다.", False),
+            ("공급한다", "한빛제분은 밀가루를 공급하지 않는다.", False),
+            ("공급한다", "한빛제분은 밀가루를 공급하지 않습니다.", False),
+            ("공급한다", "한빛제분은 밀가루를 못 공급한다.", False),
+            ("공급한다", "한빛제분은 밀가루를 공급하지 못한다.", False),
+            ("공급한다", "한빛제분은 밀가루를 안전하게 공급한다.", True),
+            ("안 공급한다", "한빛제분은 밀가루를 안 공급한다.", True),
+            ("공급하지 않는다", "한빛제분은 밀가루를 공급하지 않는다.", True),
+            ("공급하지 않습니다", "한빛제분은 밀가루를 공급하지 않습니다.", True),
+            ("안 공급한다", "한빛제분은 밀가루를 공급한다.", False),
+            ("안 공급한다", "한빛제분은 밀가루를 못 공급한다.", False),
+            ("못 공급한다", "한빛제분은 밀가루를 못 공급한다.", True),
+            ("공급하지 못한다", "한빛제분은 밀가루를 공급하지 못한다.", True),
+            ("공급한다", "한빛제분이 밀가루를 “공급한다”는 보도는 사실이 아니다.", False),
+            ("공급한다", "한빛제분은 밀가루를 안 공급하지 않는다.", False),
+            ("공급한다", "한빛제분은 밀가루를 공급한다. "
+             "한빛제분은 밀가루를 공급하지 않는다.", False),
+            ("안 공급한다", "한빛제분은 밀가루를 안 공급한다. "
+             "한빛제분은 밀가루를 공급한다.", False),
+            ("공급한다", "한빛제분은 밀가루를 공급한다. 다른제분은 설탕을 안 공급한다.", True),
+            ("공급한다", "다른제분은 설탕을 안 공급한다. 한빛제분은 밀가루를 공급한다.", True),
+            ("공급한다", "한빛제분은 밀가루를 공급한다, 설탕은 안 공급한다.", True),
+            ("공급한다", "한빛제분은 밀가루를 안 공급한다. 다른제분은 밀가루를 공급한다.", False),
+            ("공급한다", "한빛제분은 밀가루를 안 공급한다. 한빛제분은 설탕을 공급한다.", False),
+            ("공급한다", "한빛제분은 밀가루를 공급한다는 뜻이 아니다.", False),
+        ]
+        for relation, quote, supported in cases:
+            with self.subTest(relation=relation, quote=quote):
+                outcome, shipped, record, _ = adj.audit_store_row(
+                    _audit_chat(lambda s, r, o: PASS),
+                    _row(subject="한빛제분", relation=relation,
+                         object="밀가루", quote=quote), quote)
+                self.assertEqual(outcome, "shipped" if supported else "excluded")
+                if supported:
+                    self.assertEqual(shipped["relation"], relation)
+                    self.assertEqual(shipped["quote"], quote)
+                else:
+                    self.assertIsNone(shipped)
+                    self.assertEqual(record["excluded_class"], "relation_unattested")
+
+    def test_contrastive_objects_are_checked_before_shipping(self):
+        quote = "한빛제분은 전분은 안 공급하지만 밀가루는 공급한다."
+        for obj, supported in (("전분", False), ("밀가루", True)):
+            with self.subTest(object=obj):
+                outcome, shipped, _, _ = adj.audit_store_row(
+                    _audit_chat(lambda s, r, o: PASS),
+                    _row(subject="한빛제분", relation="공급한다",
+                         object=obj, quote=quote), quote)
+                self.assertEqual(outcome, "shipped" if supported else "excluded")
+                self.assertEqual(shipped is not None, supported)
+
+    def test_korean_surface_check_still_governs_a_passing_judge(self):
+        for quote, expected in (
+                ("한빛제분은 밀가루를 공급한다.", "shipped"),
+                ("한빛제분은 밀가루를 공급하지 않는다.", "excluded")):
+            with self.subTest(quote=quote):
+                outcome, shipped, record, _ = adj.audit_store_row(
+                    _audit_chat(lambda s, r, o: PASS),
+                    _row(subject="한빛제분", relation="공급한다",
+                         object="밀가루", quote=quote), quote)
+                self.assertEqual(outcome, expected)
+                if expected == "excluded":
+                    self.assertIsNone(shipped)
+                    self.assertEqual(record["excluded_class"],
+                                     "relation_unattested")
+                    self.assertTrue(record["judge_pass_overridden"])
+
     def test_clean_row_ships(self):
         outcome, _row_out, record, _ = adj.audit_store_row(
             _audit_chat(lambda s, r, o: PASS), _row(), TEXT)

@@ -90,6 +90,121 @@ class TestQuoteFailureClass(unittest.TestCase):
             TEXT, doc_subject=True))
 
 
+class TestRelationSurface(unittest.TestCase):
+    def test_content_words_use_unicode_and_preserve_apostrophes(self):
+        cases = [
+            ("공급한다", "한빛제분은 밀가루를 공급한다.", True),
+            ("공급한다", "한빛제분은 밀가루를 공급하지 않는다.", False),
+            ("supplies", "Hanbit Milling supplies flour.", True),
+            ("supplies", "Hanbit Milling mills flour.", False),
+            ("supplies 공급한다", "Hanbit supplies 밀가루를 공급한다.", True),
+            ("supplies 공급한다", "Hanbit supplies 밀가루를 판매한다.", False),
+            ("B2B공급한다", "Hanbit B2B공급한다 flour.", True),
+            ("B2B공급한다", "Hanbit B2B판매한다 flour.", False),
+            ("supplier's", "Hanbit is flour's supplier's agent.", True),
+            ("suppliers'", "Hanbit is the suppliers' agent.", True),
+            ("doesn't supply", "Hanbit doesn't supply flour.", True),
+            ("doesn't supply", "Hanbit does supply flour.", False),
+            ("supplier's", "Hanbit is the suppliers agent.", False),
+            ("ISO9001 인증한다", "Hanbit ISO9001 인증한다 flour.", True),
+            ("ISO9001 인증한다", "Hanbit ISO9002 인증한다 flour.", False),
+        ]
+        for relation, quote, attested in cases:
+            with self.subTest(relation=relation, quote=quote):
+                self.assertFalse(adj.relation_garbled(relation))
+                self.assertEqual(adj.relation_attested(relation, quote),
+                                 attested)
+
+    def test_empty_and_stopword_only_relations_stay_garbled(self):
+        for relation in ("", "  ", "...", "___", "is", "is the",
+                         "are", "shall be the", "must have been a"):
+            with self.subTest(relation=relation):
+                self.assertTrue(adj.relation_garbled(relation))
+                self.assertFalse(adj.relation_attested(
+                    relation, f"Hanbit {relation} flour."))
+
+    def test_korean_quote_and_endpoints_remain_required(self):
+        quote = "한빛제분은 밀가루를 공급한다."
+        cases = [
+            (quote, "한빛제분", "밀가루", quote, None),
+            (quote, "다른제분", "밀가루", quote, "subject_not_named"),
+            (quote, "한빛제분", "설탕", quote, "object_overreach"),
+            (quote, "한빛제분", "밀가루",
+             "한빛제분은 밀가루를 판매한다.", "truncated_quote"),
+        ]
+        for evidence, subject, obj, excerpt, failure in cases:
+            with self.subTest(subject=subject, obj=obj, excerpt=excerpt):
+                self.assertEqual(adj.quote_failure_class(
+                    evidence, subject, "공급한다", obj, excerpt), failure)
+
+    def test_separate_negation_does_not_attest_a_positive_relation(self):
+        for quote in ("한빛제분은 밀가루를 안 공급한다.",
+                      "한빛제분은 밀가루를 못 공급한다."):
+            with self.subTest(quote=quote):
+                self.assertFalse(adj.relation_attested("공급한다", quote))
+
+
+class TestKoreanPolarity(unittest.TestCase):
+    def test_keep_and_quote_checks_respect_clause_polarity(self):
+        cases = [
+            ("공급한다", "한빛제분은 밀가루를 공급한다.", True),
+            ("공급한다", "한빛제분은 밀가루를 안 공급한다.", False),
+            ("공급한다", "한빛제분은 밀가루를 공급하지 않는다.", False),
+            ("공급한다", "한빛제분은 밀가루를 공급하지 않습니다.", False),
+            ("공급한다", "한빛제분은 밀가루를 못 공급한다.", False),
+            ("공급한다", "한빛제분은 밀가루를 공급하지 못한다.", False),
+            ("공급한다", "한빛제분은 밀가루를 안전하게 공급한다.", True),
+            ("안 공급한다", "한빛제분은 밀가루를 안 공급한다.", True),
+            ("공급하지 않는다", "한빛제분은 밀가루를 공급하지 않는다.", True),
+            ("공급하지 않습니다", "한빛제분은 밀가루를 공급하지 않습니다.", True),
+            ("안 공급한다", "한빛제분은 밀가루를 공급한다.", False),
+            ("안 공급한다", "한빛제분은 밀가루를 못 공급한다.", False),
+            ("못 공급한다", "한빛제분은 밀가루를 못 공급한다.", True),
+            ("공급하지 못한다", "한빛제분은 밀가루를 공급하지 못한다.", True),
+            ("공급한다", "한빛제분이 밀가루를 “공급한다”는 보도는 사실이 아니다.", False),
+            ("공급한다", "한빛제분은 밀가루를 안 공급하지 않는다.", False),
+            ("공급한다", "한빛제분은 밀가루를 공급한다. "
+             "한빛제분은 밀가루를 공급하지 않는다.", False),
+            ("안 공급한다", "한빛제분은 밀가루를 안 공급한다. "
+             "한빛제분은 밀가루를 공급한다.", False),
+            ("공급한다", "한빛제분은 밀가루를 공급한다. 다른제분은 설탕을 안 공급한다.", True),
+            ("공급한다", "다른제분은 설탕을 안 공급한다. 한빛제분은 밀가루를 공급한다.", True),
+            ("공급한다", "한빛제분은 밀가루를 공급한다, 설탕은 안 공급한다.", True),
+            ("공급한다", "한빛제분은 밀가루를 안 공급한다. 다른제분은 밀가루를 공급한다.", False),
+            ("공급한다", "한빛제분은 밀가루를 안 공급한다. 한빛제분은 설탕을 공급한다.", False),
+            ("공급한다", "한빛제분은 밀가루를 공급한다는 뜻이 아니다.", False),
+        ]
+        for relation, quote, supported in cases:
+            with self.subTest(relation=relation, quote=quote):
+                failure = adj.quote_failure_class(
+                    quote, "한빛제분", relation, "밀가루", quote)
+                self.assertEqual(failure, None if supported else "relation_unattested")
+                row = adj.enforce_decision(
+                    {"decision": "keep"},
+                    _cand(subject="한빛제분", relation=relation,
+                          object="밀가루", quote=quote), "cand-ko", quote)
+                self.assertEqual(row["decision"], "keep" if supported else "veto")
+
+    def test_contrastive_objects_keep_their_own_polarity(self):
+        quote = "한빛제분은 전분은 안 공급하지만 밀가루는 공급한다."
+        for obj, supported in (("전분", False), ("밀가루", True)):
+            with self.subTest(object=obj):
+                row = adj.enforce_decision(
+                    {"decision": "keep"},
+                    _cand(subject="한빛제분", relation="공급한다",
+                          object=obj, quote=quote), "cand-ko", quote)
+                self.assertEqual(row["decision"], "keep" if supported else "veto")
+
+    def test_veto_attempt_is_checked_again_after_quote_extension(self):
+        quote = "한빛제분은 밀가루를 안 공급한다."
+        candidate = _cand(subject="한빛제분", relation="공급한다",
+                          object="밀가루", quote="한빛제분은")
+        raw = {"decision": "veto", "retype_attempt": {
+            "subject": "한빛제분", "relation": "공급한다", "object": "밀가루"}}
+        self.assertEqual(adj.enforce_decision(
+            raw, candidate, "cand-ko", quote)["decision"], "veto")
+
+
 class TestExtendSpan(unittest.TestCase):
     def test_extends_to_attesting_sentence(self):
         span = adj.find_extending_span(
@@ -106,6 +221,17 @@ class TestExtendSpan(unittest.TestCase):
 
 
 class TestEnforceDecision(unittest.TestCase):
+    def test_korean_keep_requires_the_actual_relation_surface(self):
+        for quote, decision in (
+                ("한빛제분은 밀가루를 공급한다.", "keep"),
+                ("한빛제분은 밀가루를 공급하지 않는다.", "veto")):
+            with self.subTest(quote=quote):
+                row = adj.enforce_decision(
+                    {"decision": "keep"},
+                    _cand(subject="한빛제분", relation="공급한다",
+                          object="밀가루", quote=quote), "cand-ko", quote)
+                self.assertEqual(row["decision"], decision)
+
     def test_clean_keep(self):
         row = adj.enforce_decision(
             {"decision": "keep", "clause": None, "reason": "ok",
