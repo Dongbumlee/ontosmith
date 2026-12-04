@@ -479,6 +479,12 @@ def quote_failure_class(quote: str, subject: str, relation: str,
     if not doc_subject and not relation_attested(
             relation, quote, subject=subject, object_=object_):
         return "relation_unattested"
+    if (not doc_subject and re.search(r"[가-힣]", relation)
+            and not relation_attested(
+                relation, excerpt, subject=subject, object_=object_)):
+        # A verbatim inner quotation can still omit the surrounding
+        # proposition denial, or another same-endpoint contradiction.
+        return "relation_unattested"
     return None
 
 

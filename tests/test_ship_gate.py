@@ -113,6 +113,15 @@ class TestAuditStoreRow(unittest.TestCase):
         self.assertEqual(record["rounds"][0]["failure_class"], "truncated_quote")
         self.assertEqual(record["rounds"][1]["failure_class"], "relation_unattested")
 
+    def test_inner_quote_cannot_omit_surrounding_denial(self):
+        excerpt = '한빛제분은 밀가루를 "공급한다"는 보도는 사실이 아니다.'
+        outcome, shipped, _, _ = adj.audit_store_row(
+            _audit_chat(lambda s, r, o: PASS),
+            _row(subject="한빛제분", relation="공급한다", object="밀가루",
+                 quote='한빛제분은 밀가루를 "공급한다"'), excerpt)
+        self.assertEqual(outcome, "excluded")
+        self.assertIsNone(shipped)
+
     def test_korean_surface_check_still_governs_a_passing_judge(self):
         for quote, expected in (
                 ("한빛제분은 밀가루를 공급한다.", "shipped"),

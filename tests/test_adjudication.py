@@ -219,6 +219,17 @@ class TestKoreanPolarity(unittest.TestCase):
                 self.assertEqual(adj.enforce_decision(
                     raw, candidate, "cand-ko", excerpt)["decision"], "veto")
 
+    def test_verbatim_quote_cannot_omit_surrounding_denial_or_conflict(self):
+        for quote, excerpt in (
+                ('한빛제분은 밀가루를 "공급한다"',
+                 '한빛제분은 밀가루를 "공급한다"는 보도는 사실이 아니다.'),
+                ("한빛제분은 밀가루를 공급한다.",
+                 "한빛제분은 밀가루를 공급한다. 한빛제분은 밀가루를 안 공급한다.")):
+            with self.subTest(excerpt=excerpt):
+                self.assertEqual(adj.quote_failure_class(
+                    quote, "한빛제분", "공급한다", "밀가루", excerpt),
+                    "relation_unattested")
+
 
 class TestExtendSpan(unittest.TestCase):
     def test_extends_to_attesting_sentence(self):
