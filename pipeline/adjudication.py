@@ -462,6 +462,16 @@ def quote_failure_class(quote: str, subject: str, relation: str,
     """
     if not quote or not quote_is_verbatim(excerpt, quote):
         return "truncated_quote"
+    if re.search(r"[가-힣]", relation):
+        # A substring ending inside 공급한다는 must not hide the
+        # remainder of a denied report. Let the normal extension path
+        # recover the full sentence and recheck its polarity.
+        start, end = _span_of(excerpt, quote)
+        if ((start > 0 and excerpt[start - 1].isalnum()
+             and excerpt[start].isalnum())
+                or (end < len(excerpt) and excerpt[end - 1].isalnum()
+                    and excerpt[end].isalnum())):
+            return "truncated_quote"
     if not doc_subject and not _endpoint_named(subject, quote):
         return "subject_not_named"
     if not _endpoint_named(object_, quote):

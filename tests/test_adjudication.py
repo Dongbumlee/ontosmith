@@ -206,6 +206,19 @@ class TestKoreanPolarity(unittest.TestCase):
         self.assertEqual(adj.enforce_decision(
             raw, candidate, "cand-ko", quote)["decision"], "veto")
 
+    def test_quote_cut_inside_a_word_cannot_hide_report_denial(self):
+        excerpt = "한빛제분은 밀가루를 공급한다는 보도는 사실이 아니다."
+        quote = "한빛제분은 밀가루를 공급한다"
+        candidate = _cand(subject="한빛제분", relation="공급한다",
+                          object="밀가루", quote=quote)
+        self.assertEqual(adj.quote_failure_class(
+            quote, "한빛제분", "공급한다", "밀가루", excerpt), "truncated_quote")
+        for raw in ({"decision": "keep"}, {"decision": "veto", "retype_attempt": {
+                "subject": "한빛제분", "relation": "공급한다", "object": "밀가루"}}):
+            with self.subTest(decision=raw["decision"]):
+                self.assertEqual(adj.enforce_decision(
+                    raw, candidate, "cand-ko", excerpt)["decision"], "veto")
+
 
 class TestExtendSpan(unittest.TestCase):
     def test_extends_to_attesting_sentence(self):

@@ -102,6 +102,17 @@ class TestAuditStoreRow(unittest.TestCase):
                 self.assertEqual(outcome, "shipped" if supported else "excluded")
                 self.assertEqual(shipped is not None, supported)
 
+    def test_truncated_report_denial_cannot_ship_after_extension(self):
+        excerpt = "한빛제분은 밀가루를 공급한다는 보도는 사실이 아니다."
+        outcome, shipped, record, _ = adj.audit_store_row(
+            _audit_chat(lambda s, r, o: PASS),
+            _row(subject="한빛제분", relation="공급한다", object="밀가루",
+                 quote="한빛제분은 밀가루를 공급한다"), excerpt)
+        self.assertEqual(outcome, "excluded")
+        self.assertIsNone(shipped)
+        self.assertEqual(record["rounds"][0]["failure_class"], "truncated_quote")
+        self.assertEqual(record["rounds"][1]["failure_class"], "relation_unattested")
+
     def test_korean_surface_check_still_governs_a_passing_judge(self):
         for quote, expected in (
                 ("한빛제분은 밀가루를 공급한다.", "shipped"),
