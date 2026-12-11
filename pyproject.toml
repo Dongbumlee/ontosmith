@@ -182,3 +182,10 @@ pipeline = ["bindings-template.env", "lang_en_surface.json"]
 "share/ontosmith/packs/lang-en/profile" = [
     "packs/lang-en/profile/*.json",
 ]
+"share/ontosmith/packs/lang-ko" = [
+    "packs/lang-ko/*.json",
+    "packs/lang-ko/*.jsonl",
+]
+"share/ontosmith/packs/lang-ko/profile" = [
+    "packs/lang-ko/profile/*.json",
+]

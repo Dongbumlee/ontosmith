@@ -1,0 +1,2065 @@
+{
+  "accent_exception_pairs": [],
+  "clause_connectors": [
+    "하지만",
+    "그러나",
+    "반면",
+    "그리고",
+    "대신"
+  ],
+  "closed_expansions": [
+    {
+      "expansion": "1",
+      "source": "①"
+    },
+    {
+      "expansion": "2",
+      "source": "②"
+    },
+    {
+      "expansion": "3",
+      "source": "③"
+    },
+    {
+      "expansion": "4",
+      "source": "④"
+    },
+    {
+      "expansion": "5",
+      "source": "⑤"
+    },
+    {
+      "expansion": "6",
+      "source": "⑥"
+    },
+    {
+      "expansion": "7",
+      "source": "⑦"
+    },
+    {
+      "expansion": "8",
+      "source": "⑧"
+    },
+    {
+      "expansion": "9",
+      "source": "⑨"
+    },
+    {
+      "expansion": "10",
+      "source": "⑩"
+    },
+    {
+      "expansion": "11",
+      "source": "⑪"
+    },
+    {
+      "expansion": "12",
+      "source": "⑫"
+    },
+    {
+      "expansion": "13",
+      "source": "⑬"
+    },
+    {
+      "expansion": "14",
+      "source": "⑭"
+    },
+    {
+      "expansion": "15",
+      "source": "⑮"
+    },
+    {
+      "expansion": "16",
+      "source": "⑯"
+    },
+    {
+      "expansion": "17",
+      "source": "⑰"
+    },
+    {
+      "expansion": "18",
+      "source": "⑱"
+    },
+    {
+      "expansion": "19",
+      "source": "⑲"
+    },
+    {
+      "expansion": "20",
+      "source": "⑳"
+    },
+    {
+      "expansion": "(1)",
+      "source": "⑴"
+    },
+    {
+      "expansion": "(2)",
+      "source": "⑵"
+    },
+    {
+      "expansion": "(3)",
+      "source": "⑶"
+    },
+    {
+      "expansion": "(4)",
+      "source": "⑷"
+    },
+    {
+      "expansion": "(5)",
+      "source": "⑸"
+    },
+    {
+      "expansion": "(6)",
+      "source": "⑹"
+    },
+    {
+      "expansion": "(7)",
+      "source": "⑺"
+    },
+    {
+      "expansion": "(8)",
+      "source": "⑻"
+    },
+    {
+      "expansion": "(9)",
+      "source": "⑼"
+    },
+    {
+      "expansion": "(10)",
+      "source": "⑽"
+    },
+    {
+      "expansion": "(11)",
+      "source": "⑾"
+    },
+    {
+      "expansion": "(12)",
+      "source": "⑿"
+    },
+    {
+      "expansion": "(13)",
+      "source": "⒀"
+    },
+    {
+      "expansion": "(14)",
+      "source": "⒁"
+    },
+    {
+      "expansion": "(15)",
+      "source": "⒂"
+    },
+    {
+      "expansion": "(16)",
+      "source": "⒃"
+    },
+    {
+      "expansion": "(17)",
+      "source": "⒄"
+    },
+    {
+      "expansion": "(18)",
+      "source": "⒅"
+    },
+    {
+      "expansion": "(19)",
+      "source": "⒆"
+    },
+    {
+      "expansion": "(20)",
+      "source": "⒇"
+    },
+    {
+      "expansion": "(a)",
+      "source": "⒜"
+    },
+    {
+      "expansion": "(b)",
+      "source": "⒝"
+    },
+    {
+      "expansion": "(c)",
+      "source": "⒞"
+    },
+    {
+      "expansion": "(d)",
+      "source": "⒟"
+    },
+    {
+      "expansion": "(e)",
+      "source": "⒠"
+    },
+    {
+      "expansion": "(f)",
+      "source": "⒡"
+    },
+    {
+      "expansion": "(g)",
+      "source": "⒢"
+    },
+    {
+      "expansion": "(h)",
+      "source": "⒣"
+    },
+    {
+      "expansion": "(i)",
+      "source": "⒤"
+    },
+    {
+      "expansion": "(j)",
+      "source": "⒥"
+    },
+    {
+      "expansion": "(k)",
+      "source": "⒦"
+    },
+    {
+      "expansion": "(l)",
+      "source": "⒧"
+    },
+    {
+      "expansion": "(m)",
+      "source": "⒨"
+    },
+    {
+      "expansion": "(n)",
+      "source": "⒩"
+    },
+    {
+      "expansion": "(o)",
+      "source": "⒪"
+    },
+    {
+      "expansion": "(p)",
+      "source": "⒫"
+    },
+    {
+      "expansion": "(q)",
+      "source": "⒬"
+    },
+    {
+      "expansion": "(r)",
+      "source": "⒭"
+    },
+    {
+      "expansion": "(s)",
+      "source": "⒮"
+    },
+    {
+      "expansion": "(t)",
+      "source": "⒯"
+    },
+    {
+      "expansion": "(u)",
+      "source": "⒰"
+    },
+    {
+      "expansion": "(v)",
+      "source": "⒱"
+    },
+    {
+      "expansion": "(w)",
+      "source": "⒲"
+    },
+    {
+      "expansion": "(x)",
+      "source": "⒳"
+    },
+    {
+      "expansion": "(y)",
+      "source": "⒴"
+    },
+    {
+      "expansion": "(z)",
+      "source": "⒵"
+    },
+    {
+      "expansion": "a",
+      "source": "ⓐ"
+    },
+    {
+      "expansion": "b",
+      "source": "ⓑ"
+    },
+    {
+      "expansion": "c",
+      "source": "ⓒ"
+    },
+    {
+      "expansion": "d",
+      "source": "ⓓ"
+    },
+    {
+      "expansion": "e",
+      "source": "ⓔ"
+    },
+    {
+      "expansion": "f",
+      "source": "ⓕ"
+    },
+    {
+      "expansion": "g",
+      "source": "ⓖ"
+    },
+    {
+      "expansion": "h",
+      "source": "ⓗ"
+    },
+    {
+      "expansion": "i",
+      "source": "ⓘ"
+    },
+    {
+      "expansion": "j",
+      "source": "ⓙ"
+    },
+    {
+      "expansion": "k",
+      "source": "ⓚ"
+    },
+    {
+      "expansion": "l",
+      "source": "ⓛ"
+    },
+    {
+      "expansion": "m",
+      "source": "ⓜ"
+    },
+    {
+      "expansion": "n",
+      "source": "ⓝ"
+    },
+    {
+      "expansion": "o",
+      "source": "ⓞ"
+    },
+    {
+      "expansion": "p",
+      "source": "ⓟ"
+    },
+    {
+      "expansion": "q",
+      "source": "ⓠ"
+    },
+    {
+      "expansion": "r",
+      "source": "ⓡ"
+    },
+    {
+      "expansion": "s",
+      "source": "ⓢ"
+    },
+    {
+      "expansion": "t",
+      "source": "ⓣ"
+    },
+    {
+      "expansion": "u",
+      "source": "ⓤ"
+    },
+    {
+      "expansion": "v",
+      "source": "ⓥ"
+    },
+    {
+      "expansion": "w",
+      "source": "ⓦ"
+    },
+    {
+      "expansion": "x",
+      "source": "ⓧ"
+    },
+    {
+      "expansion": "y",
+      "source": "ⓨ"
+    },
+    {
+      "expansion": "z",
+      "source": "ⓩ"
+    },
+    {
+      "expansion": "0",
+      "source": "⓪"
+    },
+    {
+      "expansion": "(가)",
+      "source": "㈎"
+    },
+    {
+      "expansion": "(나)",
+      "source": "㈏"
+    },
+    {
+      "expansion": "(다)",
+      "source": "㈐"
+    },
+    {
+      "expansion": "(라)",
+      "source": "㈑"
+    },
+    {
+      "expansion": "(마)",
+      "source": "㈒"
+    },
+    {
+      "expansion": "(바)",
+      "source": "㈓"
+    },
+    {
+      "expansion": "(사)",
+      "source": "㈔"
+    },
+    {
+      "expansion": "(아)",
+      "source": "㈕"
+    },
+    {
+      "expansion": "(자)",
+      "source": "㈖"
+    },
+    {
+      "expansion": "(차)",
+      "source": "㈗"
+    },
+    {
+      "expansion": "(카)",
+      "source": "㈘"
+    },
+    {
+      "expansion": "(타)",
+      "source": "㈙"
+    },
+    {
+      "expansion": "(파)",
+      "source": "㈚"
+    },
+    {
+      "expansion": "(하)",
+      "source": "㈛"
+    },
+    {
+      "expansion": "(주)",
+      "source": "㈜"
+    },
+    {
+      "expansion": "(오전)",
+      "source": "㈝"
+    },
+    {
+      "expansion": "(오후)",
+      "source": "㈞"
+    },
+    {
+      "expansion": "가",
+      "source": "㉮"
+    },
+    {
+      "expansion": "나",
+      "source": "㉯"
+    },
+    {
+      "expansion": "다",
+      "source": "㉰"
+    },
+    {
+      "expansion": "라",
+      "source": "㉱"
+    },
+    {
+      "expansion": "마",
+      "source": "㉲"
+    },
+    {
+      "expansion": "바",
+      "source": "㉳"
+    },
+    {
+      "expansion": "사",
+      "source": "㉴"
+    },
+    {
+      "expansion": "아",
+      "source": "㉵"
+    },
+    {
+      "expansion": "자",
+      "source": "㉶"
+    },
+    {
+      "expansion": "차",
+      "source": "㉷"
+    },
+    {
+      "expansion": "카",
+      "source": "㉸"
+    },
+    {
+      "expansion": "타",
+      "source": "㉹"
+    },
+    {
+      "expansion": "파",
+      "source": "㉺"
+    },
+    {
+      "expansion": "하",
+      "source": "㉻"
+    },
+    {
+      "expansion": "참고",
+      "source": "㉼"
+    },
+    {
+      "expansion": "주의",
+      "source": "㉽"
+    },
+    {
+      "expansion": "우",
+      "source": "㉾"
+    },
+    {
+      "expansion": "cal",
+      "source": "㎈"
+    },
+    {
+      "expansion": "kcal",
+      "source": "㎉"
+    },
+    {
+      "expansion": "mg",
+      "source": "㎎"
+    },
+    {
+      "expansion": "kg",
+      "source": "㎏"
+    },
+    {
+      "expansion": "ml",
+      "source": "㎖"
+    },
+    {
+      "expansion": "dl",
+      "source": "㎗"
+    },
+    {
+      "expansion": "kl",
+      "source": "㎘"
+    },
+    {
+      "expansion": "fm",
+      "source": "㎙"
+    },
+    {
+      "expansion": "nm",
+      "source": "㎚"
+    },
+    {
+      "expansion": "mm",
+      "source": "㎜"
+    },
+    {
+      "expansion": "cm",
+      "source": "㎝"
+    },
+    {
+      "expansion": "km",
+      "source": "㎞"
+    },
+    {
+      "expansion": "mm2",
+      "source": "㎟"
+    },
+    {
+      "expansion": "cm2",
+      "source": "㎠"
+    },
+    {
+      "expansion": "m2",
+      "source": "㎡"
+    },
+    {
+      "expansion": "km2",
+      "source": "㎢"
+    },
+    {
+      "expansion": "mm3",
+      "source": "㎣"
+    },
+    {
+      "expansion": "cm3",
+      "source": "㎤"
+    },
+    {
+      "expansion": "m3",
+      "source": "㎥"
+    },
+    {
+      "expansion": "km3",
+      "source": "㎦"
+    },
+    {
+      "expansion": "rad",
+      "source": "㎭"
+    },
+    {
+      "expansion": "ps",
+      "source": "㎰"
+    },
+    {
+      "expansion": "ns",
+      "source": "㎱"
+    },
+    {
+      "expansion": "ms",
+      "source": "㎳"
+    },
+    {
+      "expansion": "cc",
+      "source": "㏄"
+    },
+    {
+      "expansion": "cd",
+      "source": "㏅"
+    },
+    {
+      "expansion": "ha",
+      "source": "㏊"
+    },
+    {
+      "expansion": "in",
+      "source": "㏌"
+    },
+    {
+      "expansion": "kt",
+      "source": "㏏"
+    },
+    {
+      "expansion": "lm",
+      "source": "㏐"
+    },
+    {
+      "expansion": "ln",
+      "source": "㏑"
+    },
+    {
+      "expansion": "log",
+      "source": "㏒"
+    },
+    {
+      "expansion": "lx",
+      "source": "㏓"
+    },
+    {
+      "expansion": "mb",
+      "source": "㏔"
+    },
+    {
+      "expansion": "mil",
+      "source": "㏕"
+    },
+    {
+      "expansion": "mol",
+      "source": "㏖"
+    },
+    {
+      "expansion": "sr",
+      "source": "㏛"
+    },
+    {
+      "expansion": "gal",
+      "source": "㏿"
+    }
+  ],
+  "compat_jamo_map": [
+    {
+      "choseong": "ᄀ",
+      "jongseong": "ᆨ",
+      "jungseong": null,
+      "source": "ㄱ"
+    },
+    {
+      "choseong": "ᄁ",
+      "jongseong": "ᆩ",
+      "jungseong": null,
+      "source": "ㄲ"
+    },
+    {
+      "choseong": null,
+      "jongseong": "ᆪ",
+      "jungseong": null,
+      "source": "ㄳ"
+    },
+    {
+      "choseong": "ᄂ",
+      "jongseong": "ᆫ",
+      "jungseong": null,
+      "source": "ㄴ"
+    },
+    {
+      "choseong": null,
+      "jongseong": "ᆬ",
+      "jungseong": null,
+      "source": "ㄵ"
+    },
+    {
+      "choseong": null,
+      "jongseong": "ᆭ",
+      "jungseong": null,
+      "source": "ㄶ"
+    },
+    {
+      "choseong": "ᄃ",
+      "jongseong": "ᆮ",
+      "jungseong": null,
+      "source": "ㄷ"
+    },
+    {
+      "choseong": "ᄄ",
+      "jongseong": null,
+      "jungseong": null,
+      "source": "ㄸ"
+    },
+    {
+      "choseong": "ᄅ",
+      "jongseong": "ᆯ",
+      "jungseong": null,
+      "source": "ㄹ"
+    },
+    {
+      "choseong": null,
+      "jongseong": "ᆰ",
+      "jungseong": null,
+      "source": "ㄺ"
+    },
+    {
+      "choseong": null,
+      "jongseong": "ᆱ",
+      "jungseong": null,
+      "source": "ㄻ"
+    },
+    {
+      "choseong": null,
+      "jongseong": "ᆲ",
+      "jungseong": null,
+      "source": "ㄼ"
+    },
+    {
+      "choseong": null,
+      "jongseong": "ᆳ",
+      "jungseong": null,
+      "source": "ㄽ"
+    },
+    {
+      "choseong": null,
+      "jongseong": "ᆴ",
+      "jungseong": null,
+      "source": "ㄾ"
+    },
+    {
+      "choseong": null,
+      "jongseong": "ᆵ",
+      "jungseong": null,
+      "source": "ㄿ"
+    },
+    {
+      "choseong": null,
+      "jongseong": "ᆶ",
+      "jungseong": null,
+      "source": "ㅀ"
+    },
+    {
+      "choseong": "ᄆ",
+      "jongseong": "ᆷ",
+      "jungseong": null,
+      "source": "ㅁ"
+    },
+    {
+      "choseong": "ᄇ",
+      "jongseong": "ᆸ",
+      "jungseong": null,
+      "source": "ㅂ"
+    },
+    {
+      "choseong": "ᄈ",
+      "jongseong": null,
+      "jungseong": null,
+      "source": "ㅃ"
+    },
+    {
+      "choseong": null,
+      "jongseong": "ᆹ",
+      "jungseong": null,
+      "source": "ㅄ"
+    },
+    {
+      "choseong": "ᄉ",
+      "jongseong": "ᆺ",
+      "jungseong": null,
+      "source": "ㅅ"
+    },
+    {
+      "choseong": "ᄊ",
+      "jongseong": "ᆻ",
+      "jungseong": null,
+      "source": "ㅆ"
+    },
+    {
+      "choseong": "ᄋ",
+      "jongseong": "ᆼ",
+      "jungseong": null,
+      "source": "ㅇ"
+    },
+    {
+      "choseong": "ᄌ",
+      "jongseong": "ᆽ",
+      "jungseong": null,
+      "source": "ㅈ"
+    },
+    {
+      "choseong": "ᄍ",
+      "jongseong": null,
+      "jungseong": null,
+      "source": "ㅉ"
+    },
+    {
+      "choseong": "ᄎ",
+      "jongseong": "ᆾ",
+      "jungseong": null,
+      "source": "ㅊ"
+    },
+    {
+      "choseong": "ᄏ",
+      "jongseong": "ᆿ",
+      "jungseong": null,
+      "source": "ㅋ"
+    },
+    {
+      "choseong": "ᄐ",
+      "jongseong": "ᇀ",
+      "jungseong": null,
+      "source": "ㅌ"
+    },
+    {
+      "choseong": "ᄑ",
+      "jongseong": "ᇁ",
+      "jungseong": null,
+      "source": "ㅍ"
+    },
+    {
+      "choseong": "ᄒ",
+      "jongseong": "ᇂ",
+      "jungseong": null,
+      "source": "ㅎ"
+    },
+    {
+      "choseong": null,
+      "jongseong": null,
+      "jungseong": "ᅡ",
+      "source": "ㅏ"
+    },
+    {
+      "choseong": null,
+      "jongseong": null,
+      "jungseong": "ᅢ",
+      "source": "ㅐ"
+    },
+    {
+      "choseong": null,
+      "jongseong": null,
+      "jungseong": "ᅣ",
+      "source": "ㅑ"
+    },
+    {
+      "choseong": null,
+      "jongseong": null,
+      "jungseong": "ᅤ",
+      "source": "ㅒ"
+    },
+    {
+      "choseong": null,
+      "jongseong": null,
+      "jungseong": "ᅥ",
+      "source": "ㅓ"
+    },
+    {
+      "choseong": null,
+      "jongseong": null,
+      "jungseong": "ᅦ",
+      "source": "ㅔ"
+    },
+    {
+      "choseong": null,
+      "jongseong": null,
+      "jungseong": "ᅧ",
+      "source": "ㅕ"
+    },
+    {
+      "choseong": null,
+      "jongseong": null,
+      "jungseong": "ᅨ",
+      "source": "ㅖ"
+    },
+    {
+      "choseong": null,
+      "jongseong": null,
+      "jungseong": "ᅩ",
+      "source": "ㅗ"
+    },
+    {
+      "choseong": null,
+      "jongseong": null,
+      "jungseong": "ᅪ",
+      "source": "ㅘ"
+    },
+    {
+      "choseong": null,
+      "jongseong": null,
+      "jungseong": "ᅫ",
+      "source": "ㅙ"
+    },
+    {
+      "choseong": null,
+      "jongseong": null,
+      "jungseong": "ᅬ",
+      "source": "ㅚ"
+    },
+    {
+      "choseong": null,
+      "jongseong": null,
+      "jungseong": "ᅭ",
+      "source": "ㅛ"
+    },
+    {
+      "choseong": null,
+      "jongseong": null,
+      "jungseong": "ᅮ",
+      "source": "ㅜ"
+    },
+    {
+      "choseong": null,
+      "jongseong": null,
+      "jungseong": "ᅯ",
+      "source": "ㅝ"
+    },
+    {
+      "choseong": null,
+      "jongseong": null,
+      "jungseong": "ᅰ",
+      "source": "ㅞ"
+    },
+    {
+      "choseong": null,
+      "jongseong": null,
+      "jungseong": "ᅱ",
+      "source": "ㅟ"
+    },
+    {
+      "choseong": null,
+      "jongseong": null,
+      "jungseong": "ᅲ",
+      "source": "ㅠ"
+    },
+    {
+      "choseong": null,
+      "jongseong": null,
+      "jungseong": "ᅳ",
+      "source": "ㅡ"
+    },
+    {
+      "choseong": null,
+      "jongseong": null,
+      "jungseong": "ᅴ",
+      "source": "ㅢ"
+    },
+    {
+      "choseong": null,
+      "jongseong": null,
+      "jungseong": "ᅵ",
+      "source": "ㅣ"
+    },
+    {
+      "choseong": "ᄀ",
+      "jongseong": "ᆨ",
+      "jungseong": null,
+      "source": "ﾡ"
+    },
+    {
+      "choseong": "ᄁ",
+      "jongseong": "ᆩ",
+      "jungseong": null,
+      "source": "ﾢ"
+    },
+    {
+      "choseong": null,
+      "jongseong": "ᆪ",
+      "jungseong": null,
+      "source": "ﾣ"
+    },
+    {
+      "choseong": "ᄂ",
+      "jongseong": "ᆫ",
+      "jungseong": null,
+      "source": "ﾤ"
+    },
+    {
+      "choseong": null,
+      "jongseong": "ᆬ",
+      "jungseong": null,
+      "source": "ﾥ"
+    },
+    {
+      "choseong": null,
+      "jongseong": "ᆭ",
+      "jungseong": null,
+      "source": "ﾦ"
+    },
+    {
+      "choseong": "ᄃ",
+      "jongseong": "ᆮ",
+      "jungseong": null,
+      "source": "ﾧ"
+    },
+    {
+      "choseong": "ᄄ",
+      "jongseong": null,
+      "jungseong": null,
+      "source": "ﾨ"
+    },
+    {
+      "choseong": "ᄅ",
+      "jongseong": "ᆯ",
+      "jungseong": null,
+      "source": "ﾩ"
+    },
+    {
+      "choseong": null,
+      "jongseong": "ᆰ",
+      "jungseong": null,
+      "source": "ﾪ"
+    },
+    {
+      "choseong": null,
+      "jongseong": "ᆱ",
+      "jungseong": null,
+      "source": "ﾫ"
+    },
+    {
+      "choseong": null,
+      "jongseong": "ᆲ",
+      "jungseong": null,
+      "source": "ﾬ"
+    },
+    {
+      "choseong": null,
+      "jongseong": "ᆳ",
+      "jungseong": null,
+      "source": "ﾭ"
+    },
+    {
+      "choseong": null,
+      "jongseong": "ᆴ",
+      "jungseong": null,
+      "source": "ﾮ"
+    },
+    {
+      "choseong": null,
+      "jongseong": "ᆵ",
+      "jungseong": null,
+      "source": "ﾯ"
+    },
+    {
+      "choseong": null,
+      "jongseong": "ᆶ",
+      "jungseong": null,
+      "source": "ﾰ"
+    },
+    {
+      "choseong": "ᄆ",
+      "jongseong": "ᆷ",
+      "jungseong": null,
+      "source": "ﾱ"
+    },
+    {
+      "choseong": "ᄇ",
+      "jongseong": "ᆸ",
+      "jungseong": null,
+      "source": "ﾲ"
+    },
+    {
+      "choseong": "ᄈ",
+      "jongseong": null,
+      "jungseong": null,
+      "source": "ﾳ"
+    },
+    {
+      "choseong": null,
+      "jongseong": "ᆹ",
+      "jungseong": null,
+      "source": "ﾴ"
+    },
+    {
+      "choseong": "ᄉ",
+      "jongseong": "ᆺ",
+      "jungseong": null,
+      "source": "ﾵ"
+    },
+    {
+      "choseong": "ᄊ",
+      "jongseong": "ᆻ",
+      "jungseong": null,
+      "source": "ﾶ"
+    },
+    {
+      "choseong": "ᄋ",
+      "jongseong": "ᆼ",
+      "jungseong": null,
+      "source": "ﾷ"
+    },
+    {
+      "choseong": "ᄌ",
+      "jongseong": "ᆽ",
+      "jungseong": null,
+      "source": "ﾸ"
+    },
+    {
+      "choseong": "ᄍ",
+      "jongseong": null,
+      "jungseong": null,
+      "source": "ﾹ"
+    },
+    {
+      "choseong": "ᄎ",
+      "jongseong": "ᆾ",
+      "jungseong": null,
+      "source": "ﾺ"
+    },
+    {
+      "choseong": "ᄏ",
+      "jongseong": "ᆿ",
+      "jungseong": null,
+      "source": "ﾻ"
+    },
+    {
+      "choseong": "ᄐ",
+      "jongseong": "ᇀ",
+      "jungseong": null,
+      "source": "ﾼ"
+    },
+    {
+      "choseong": "ᄑ",
+      "jongseong": "ᇁ",
+      "jungseong": null,
+      "source": "ﾽ"
+    },
+    {
+      "choseong": "ᄒ",
+      "jongseong": "ᇂ",
+      "jungseong": null,
+      "source": "ﾾ"
+    },
+    {
+      "choseong": null,
+      "jongseong": null,
+      "jungseong": "ᅡ",
+      "source": "ￂ"
+    },
+    {
+      "choseong": null,
+      "jongseong": null,
+      "jungseong": "ᅢ",
+      "source": "ￃ"
+    },
+    {
+      "choseong": null,
+      "jongseong": null,
+      "jungseong": "ᅣ",
+      "source": "ￄ"
+    },
+    {
+      "choseong": null,
+      "jongseong": null,
+      "jungseong": "ᅤ",
+      "source": "ￅ"
+    },
+    {
+      "choseong": null,
+      "jongseong": null,
+      "jungseong": "ᅥ",
+      "source": "ￆ"
+    },
+    {
+      "choseong": null,
+      "jongseong": null,
+      "jungseong": "ᅦ",
+      "source": "ￇ"
+    },
+    {
+      "choseong": null,
+      "jongseong": null,
+      "jungseong": "ᅧ",
+      "source": "ￊ"
+    },
+    {
+      "choseong": null,
+      "jongseong": null,
+      "jungseong": "ᅨ",
+      "source": "ￋ"
+    },
+    {
+      "choseong": null,
+      "jongseong": null,
+      "jungseong": "ᅩ",
+      "source": "ￌ"
+    },
+    {
+      "choseong": null,
+      "jongseong": null,
+      "jungseong": "ᅪ",
+      "source": "ￍ"
+    },
+    {
+      "choseong": null,
+      "jongseong": null,
+      "jungseong": "ᅫ",
+      "source": "ￎ"
+    },
+    {
+      "choseong": null,
+      "jongseong": null,
+      "jungseong": "ᅬ",
+      "source": "ￏ"
+    },
+    {
+      "choseong": null,
+      "jongseong": null,
+      "jungseong": "ᅭ",
+      "source": "ￒ"
+    },
+    {
+      "choseong": null,
+      "jongseong": null,
+      "jungseong": "ᅮ",
+      "source": "ￓ"
+    },
+    {
+      "choseong": null,
+      "jongseong": null,
+      "jungseong": "ᅯ",
+      "source": "ￔ"
+    },
+    {
+      "choseong": null,
+      "jongseong": null,
+      "jungseong": "ᅰ",
+      "source": "ￕ"
+    },
+    {
+      "choseong": null,
+      "jongseong": null,
+      "jungseong": "ᅱ",
+      "source": "ￖ"
+    },
+    {
+      "choseong": null,
+      "jongseong": null,
+      "jungseong": "ᅲ",
+      "source": "ￗ"
+    },
+    {
+      "choseong": null,
+      "jongseong": null,
+      "jungseong": "ᅳ",
+      "source": "ￚ"
+    },
+    {
+      "choseong": null,
+      "jongseong": null,
+      "jungseong": "ᅴ",
+      "source": "ￛ"
+    },
+    {
+      "choseong": null,
+      "jongseong": null,
+      "jungseong": "ᅵ",
+      "source": "ￜ"
+    }
+  ],
+  "denial_frames": [
+    "사실이 아니",
+    "사실이 아닙",
+    "사실이 아님",
+    "거짓",
+    "사실무근",
+    "확인되지 않",
+    {
+      "alternatives": {
+        "head": [
+          "것",
+          "뜻",
+          "말",
+          "보도",
+          "주장"
+        ],
+        "particle": [
+          "은",
+          "는",
+          "이"
+        ]
+      },
+      "template": "{head}{particle} 아니"
+    },
+    {
+      "alternatives": {
+        "head": [
+          "것",
+          "뜻",
+          "말",
+          "보도",
+          "주장"
+        ]
+      },
+      "template": "{head} 아니"
+    },
+    {
+      "form": "verb",
+      "surface": "부인"
+    },
+    {
+      "form": "verb",
+      "surface": "반박"
+    },
+    {
+      "form": "verb",
+      "surface": "정정"
+    }
+  ],
+  "denial_match_unit": "clause",
+  "detection": {
+    "hint_words": [
+      "및",
+      "등",
+      "것",
+      "그",
+      "이",
+      "저",
+      "또",
+      "더",
+      "각",
+      "본",
+      "수",
+      "때",
+      "중",
+      "내",
+      "후",
+      "전"
+    ],
+    "profiles": [
+      "다. ",
+      "한다.",
+      " 계약",
+      " 공급",
+      " 제품",
+      "으로 ",
+      " 수 ",
+      "수 있",
+      " 있다",
+      "있다.",
+      "공급자",
+      " 구매",
+      "구매자",
+      "에게 ",
+      "부터 ",
+      " 원자",
+      "원자재",
+      "된다.",
+      "사는 ",
+      "하고 ",
+      " 생산",
+      "생산 ",
+      "했다.",
+      "기에 ",
+      "에 관",
+      " 관한",
+      "관한 ",
+      " 조건",
+      "조건을",
+      "건을 ",
+      " 정한",
+      "정한다",
+      ". 공",
+      "급자는",
+      "자는 ",
+      "는 계",
+      " 기간",
+      "기간 ",
+      " 동안",
+      "동안 ",
+      "매자에",
+      "자에게",
+      "급한다",
+      ". 제",
+      "제품의",
+      "품의 ",
+      " 품질",
+      "품질 ",
+      " 기준",
+      "에 따",
+      " 절차",
+      "야 한",
+      " 한다",
+      " 납품",
+      "납품이",
+      "품이 ",
+      "료된 ",
+      "로부터",
+      "이 계",
+      "계약을",
+      "약을 ",
+      " 위반",
+      " 시정",
+      " 요구",
+      "할 수",
+      "자재 ",
+      " 유지",
+      ". 이",
+      " 대한",
+      "원의 ",
+      ". 회",
+      " 회사",
+      "회사는",
+      " 신규",
+      "신규 ",
+      "의 가",
+      " 가동",
+      " 시작",
+      "률은 ",
+      " 확정",
+      ". 신",
+      "제품은",
+      "품은 ",
+      " 분기",
+      " 해외",
+      "은 전",
+      "에서 ",
+      "이 확",
+      " 주문",
+      "되면 ",
+      " 환율",
+      " 변동",
+      " 협력",
+      "협력 ",
+      "하기 ",
+      "기 위",
+      " 위해",
+      "위해 ",
+      " 평가",
+      "을 수",
+      "는다.",
+      "장은 ",
+      "본 계",
+      "계약은",
+      "약은 ",
+      "은 공",
+      "급자와",
+      "자와 ",
+      "와 구",
+      "매자 ",
+      "자 사",
+      " 사이",
+      "사이의",
+      "이의 ",
+      "의 물",
+      " 물품",
+      "물품 ",
+      "품 공",
+      "공급에",
+      "급에 ",
+      "한 기",
+      " 기본",
+      "기본 ",
+      "본 조",
+      "을 정",
+      "계약 ",
+      "약 기",
+      "간 동",
+      "안 매",
+      " 매월",
+      "매월 ",
+      "월 정",
+      " 정해",
+      "정해진",
+      "해진 ",
+      "진 수",
+      " 수량",
+      "수량의",
+      "량의 ",
+      "의 제",
+      "제품을",
+      "품을 ",
+      "을 구",
+      "게 공",
+      "공급한",
+      "의 규",
+      " 규격",
+      "규격과",
+      "격과 ",
+      "과 품",
+      "질 기",
+      "기준은",
+      "준은 ",
+      "은 별",
+      " 별첨",
+      "별첨의",
+      "첨의 ",
+      "의 사",
+      " 사양",
+      "사양서",
+      "양서에",
+      "서에 ",
+      " 따르",
+      "따르며",
+      "르며,",
+      "며, ",
+      ", 검",
+      " 검수",
+      "검수 ",
+      "수 절",
+      "절차를",
+      "차를 ",
+      "를 거",
+      " 거쳐",
+      "거쳐야",
+      "쳐야 ",
+      ". 대",
+      " 대금",
+      "대금은",
+      "금은 ",
+      "은 납",
+      "이 완",
+      " 완료",
+      "완료된",
+      "된 달",
+      " 달의",
+      "달의 ",
+      "의 말",
+      " 말일",
+      "말일로",
+      "일로부",
+      "터 삼",
+      " 삼십",
+      "삼십 ",
+      "십 일",
+      " 일 ",
+      "일 이",
+      " 이내",
+      "이내에",
+      "내에 ",
+      "에 지",
+      " 지급",
+      "지급한",
+      ". 어",
+      " 어느",
+      "어느 ",
+      "느 일",
+      " 일방",
+      "일방이",
+      "방이 ",
+      "을 위",
+      "위반하",
+      "반하면",
+      "하면 ",
+      "면 상",
+      " 상대",
+      "상대방",
+      "대방은",
+      "방은 ",
+      "은 서",
+      " 서면",
+      "서면으",
+      "면으로",
+      "로 시",
+      "시정을",
+      "정을 ",
+      "을 요",
+      "요구할",
+      "구할 ",
+      ". 시",
+      "시정 ",
+      "정 요",
+      "요구를",
+      "구를 ",
+      "를 받",
+      " 받은",
+      "받은 ",
+      "은 날",
+      " 날로",
+      "날로부",
+      "터 십",
+      " 십사",
+      "십사 ",
+      "사 일",
+      " 일이",
+      "일이 ",
+      "이 지",
+      " 지나",
+      "지나도",
+      "나도 ",
+      "도 위",
+      "위반이",
+      "반이 ",
+      "이 해",
+      " 해소",
+      "해소되",
+      "소되지",
+      "되지 ",
+      "지 않",
+      " 않으",
+      "않으면",
+      "으면 ",
+      "면 계",
+      "을 해",
+      " 해지",
+      "해지할",
+      "지할 ",
+      "는 천",
+      " 천재",
+      "천재지",
+      "재지변",
+      "지변이",
+      "변이나",
+      "이나 ",
+      "나 원",
+      "재 수",
+      " 수급",
+      "수급 ",
+      "급 차",
+      " 차질",
+      "차질로",
+      "질로 ",
+      "로 납",
+      "이 늦",
+      " 늦어",
+      "늦어지",
+      "어지는",
+      "지는 ",
+      "는 경",
+      " 경우",
+      "경우 ",
+      "우 지",
+      " 지체",
+      "지체 ",
+      "체 없",
+      " 없이",
+      "없이 ",
+      "이 구",
+      "게 알",
+      " 알려"
+    ],
+    "scripts": [
+      {
+        "range": [
+          "AC00",
+          "D7A3"
+        ],
+        "weight": 1.0
+      },
+      {
+        "range": [
+          "1100",
+          "11FF"
+        ],
+        "weight": 1.0
+      },
+      {
+        "range": [
+          "3130",
+          "318F"
+        ],
+        "weight": 1.0
+      }
+    ]
+  },
+  "format": 1,
+  "garbled_relations": [
+    "이다",
+    "있다",
+    "하다"
+  ],
+  "lang": "ko",
+  "lookalikes": [],
+  "negators": [
+    {
+      "direction": "pre",
+      "form": "token",
+      "polarity": "negative",
+      "surface": "안"
+    },
+    {
+      "direction": "pre",
+      "form": "token",
+      "polarity": "unable",
+      "surface": "못"
+    },
+    {
+      "direction": "post",
+      "form": "frame",
+      "negators": [
+        "않",
+        "못",
+        "아니",
+        "말"
+      ],
+      "stem_binding": "relation_stem",
+      "template": "하지 {neg}"
+    },
+    {
+      "direction": "post",
+      "form": "frame",
+      "negators": [
+        "않",
+        "못",
+        "아니",
+        "말"
+      ],
+      "stem_binding": "relation_stem",
+      "template": "지 {neg}"
+    },
+    {
+      "direction": "post",
+      "form": "frame",
+      "negators": [
+        "없"
+      ],
+      "stem_binding": "relation_stem",
+      "template": "수 {neg}"
+    },
+    {
+      "direction": "post",
+      "form": "frame",
+      "negators": [
+        "않",
+        "아니"
+      ],
+      "stem_binding": "relation_stem",
+      "template": "고 있지 {neg}"
+    }
+  ],
+  "npi_surfaces": [
+    "아무도",
+    "아무것도",
+    "전혀",
+    "결코",
+    "하나도"
+  ],
+  "paired_frames": [],
+  "particles": {
+    "accusative": [
+      "을",
+      "를"
+    ],
+    "locative_suffixes": [
+      "에서",
+      "에",
+      "으로"
+    ],
+    "nominative": [
+      "이",
+      "가"
+    ],
+    "topic": [
+      "은",
+      "는"
+    ]
+  },
+  "predicate_forms": [
+    {
+      "affirmative_endings": [
+        "한다",
+        "합니다",
+        "합니까",
+        "하였다",
+        "했다",
+        "하였습니다",
+        "했습니다",
+        "했어요",
+        "해요",
+        "해",
+        "하는",
+        "한",
+        "할",
+        "함",
+        "하기",
+        "하며",
+        "하고",
+        "하면",
+        "하는데",
+        "하니",
+        "해서",
+        "하였으며",
+        "했으며",
+        "하여야",
+        "해야",
+        "하신다",
+        "하시는",
+        "하세요",
+        "하겠다",
+        "하겠습니다",
+        "하지",
+        "하지만"
+      ],
+      "negated_frame": "하지 {neg}",
+      "stem_strategy": "suffix_strip"
+    },
+    {
+      "affirmative_endings": [
+        "다",
+        "는다",
+        "었다",
+        "았다",
+        "였다",
+        "는",
+        "고",
+        "으며",
+        "지만",
+        "으면",
+        "을",
+        "은",
+        "던",
+        "기",
+        "음",
+        "습니다",
+        "었습니다",
+        "았습니다",
+        "겠다",
+        "으니",
+        "아서",
+        "어서",
+        "아야",
+        "어야",
+        "지",
+        "네",
+        "으신다",
+        "신다",
+        "세요",
+        "더라",
+        "아요",
+        "어요"
+      ],
+      "negated_frame": "지 {neg}",
+      "stem_alternations": [
+        {
+          "exceptions": [],
+          "stem_final": "ᆮ",
+          "stem_form": "ᆯ",
+          "trigger_endings": [
+            "아요",
+            "어요"
+          ],
+          "verbs": [
+            "듣",
+            "싣"
+          ]
+        },
+        {
+          "exceptions": [],
+          "stem_final": "ᅡᆺ",
+          "stem_form": "ᅡ",
+          "trigger_endings": [
+            "아요",
+            "어요"
+          ],
+          "verbs": [
+            "낫"
+          ]
+        },
+        {
+          "exceptions": [],
+          "stem_final": "ᅵᆺ",
+          "stem_form": "ᅵ",
+          "trigger_endings": [
+            "아요",
+            "어요"
+          ],
+          "verbs": [
+            "짓",
+            "잇"
+          ]
+        },
+        {
+          "exceptions": [],
+          "stem_final": "ᅮᆺ",
+          "stem_form": "ᅮ",
+          "trigger_endings": [
+            "아요",
+            "어요"
+          ],
+          "verbs": [
+            "붓"
+          ]
+        },
+        {
+          "exceptions": [],
+          "stem_final": "ᅳᆺ",
+          "stem_form": "ᅳ",
+          "trigger_endings": [
+            "아요",
+            "어요"
+          ],
+          "verbs": [
+            "긋"
+          ]
+        },
+        {
+          "ending_initial_map": {
+            "ᄋ": "ᄅ"
+          },
+          "exceptions": [],
+          "stem_final": "르",
+          "stem_form": "ᆯ",
+          "trigger_endings": [
+            "아요",
+            "어요"
+          ],
+          "verbs": [
+            "모르",
+            "빠르",
+            "다르",
+            "부르",
+            "자르",
+            "고르",
+            "마르",
+            "흐르"
+          ]
+        },
+        {
+          "exceptions": [],
+          "stem_final": "ᅡᇂ",
+          "stem_form": "ᅢ",
+          "trigger_endings": [
+            "요"
+          ],
+          "verbs": [
+            "파랗",
+            "노랗",
+            "빨갛",
+            "까맣",
+            "하얗"
+          ]
+        },
+        {
+          "exceptions": [],
+          "stem_final": "ᅥᇂ",
+          "stem_form": "ᅢ",
+          "trigger_endings": [
+            "요"
+          ],
+          "verbs": [
+            "그렇",
+            "이렇",
+            "저렇",
+            "어떻"
+          ]
+        }
+      ],
+      "stem_strategy": "stem_rewrite"
+    },
+    {
+      "affirmative_endings": [
+        "다",
+        "는다",
+        "었다",
+        "았다",
+        "였다",
+        "는",
+        "고",
+        "으며",
+        "지만",
+        "으면",
+        "을",
+        "은",
+        "던",
+        "기",
+        "음",
+        "습니다",
+        "었습니다",
+        "았습니다",
+        "겠다",
+        "으니",
+        "아서",
+        "어서",
+        "아야",
+        "어야",
+        "지",
+        "네",
+        "으신다",
+        "신다",
+        "세요",
+        "더라",
+        "아요",
+        "어요"
+      ],
+      "negated_frame": "지 {neg}",
+      "stem_alternations": [
+        {
+          "exceptions": [],
+          "stem_final": "ᆸ",
+          "stem_form": "우",
+          "trigger_endings": [
+            "아요",
+            "어요"
+          ],
+          "verbs": [
+            "돕",
+            "곱",
+            "눕",
+            "덥",
+            "춥",
+            "쉽",
+            "어렵",
+            "무겁",
+            "가볍",
+            "맵",
+            "귀엽"
+          ]
+        }
+      ],
+      "stem_strategy": "stem_rewrite",
+      "vowel_coalescence": [
+        {
+          "ending_vowel": "ᅡ",
+          "merged": "ᅪ",
+          "stem_vowel": "ᅮ"
+        },
+        {
+          "ending_vowel": "ᅥ",
+          "merged": "ᅯ",
+          "stem_vowel": "ᅮ"
+        }
+      ]
+    },
+    {
+      "affirmative": "이다",
+      "form": "copula",
+      "negative": "아니다"
+    }
+  ],
+  "protected_forms": [],
+  "quantifier_holds": [
+    "모든",
+    "모두",
+    "전부",
+    "밖에"
+  ],
+  "scoped_polarity": true,
+  "sentence_boundaries": ".!?;\n。！？",
+  "stopwords": [],
+  "subject_inheritance": true,
+  "subject_required": true,
+  "suffix_connectors": [
+    "하지만",
+    "하고",
+    "하며",
+    "않지만"
+  ],
+  "token_strategy": "unicode_word_runs",
+  "word_cut_check": true
+}
