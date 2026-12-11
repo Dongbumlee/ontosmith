@@ -21,6 +21,12 @@ sentence appears in training), so the corpus measures
 generalization, not recall. The shipped packs' own data is
 authored with their stages; this corpus pins the mechanism
 and the floors.
+
+A separate regression class below pins the script stage's
+boundary: a disjoint-script pack installed beside English
+must be invisible to Latin documents — the script stage
+excludes candidates, it does not identify a language on a
+shared script.
 """
 from __future__ import annotations
 
@@ -251,6 +257,94 @@ class TestDetectionCorpus(unittest.TestCase):
         outcome = ls.detect_language(text, [ls.ENGLISH])
         self.assertTrue(outcome.defaulted)
         self.assertEqual(outcome.lang, "en")
+
+
+class TestDetectionWithDisjointScriptPack(unittest.TestCase):
+    """English plus one disjoint-script pack — the candidate
+    world a Korean pack's installation creates. The script
+    stage may rule the Hangul candidate out for a Latin
+    document, but Latin is a shared script (the default
+    surface's own, and the script of languages with no
+    pack), so ruling out is not identifying: the Latin
+    leader must earn its assignment in the within-script
+    stage, and script share must not appear as its
+    evidence."""
+
+    EN_KO = (SURFACES[0], SURFACES[3])
+
+    def _text(self, name):
+        return dict((n, t) for n, _w, t in CASES)[name]
+
+    def test_unshipped_latin_documents_default(self):
+        # In-set siblings of the full corpus (es, de) are
+        # unshipped in this candidate world, and the
+        # out-of-set Latin documents (pt, it, fr, nl) were
+        # never shipped anywhere: all of them land on the
+        # default, none wears an English detection.
+        for name in ("es-doc", "de-doc", "pt-doc", "it-doc",
+                     "fr-doc", "nl-doc"):
+            with self.subTest(case=name):
+                outcome = ls.detect_language(
+                    self._text(name), self.EN_KO)
+                self.assertTrue(
+                    outcome.defaulted,
+                    f"{name}: expected the default, got "
+                    f"{outcome.lang} (abs "
+                    f"{outcome.absolute_evidence:.3f}, "
+                    f"margin {outcome.margin:.3f})")
+                self.assertEqual(outcome.lang, "en")
+
+    def test_latin_quotes_default(self):
+        for name in ("es-quote", "pt-quote", "de-quote",
+                     "short-es"):
+            with self.subTest(case=name):
+                outcome = ls.detect_language(
+                    self._text(name), self.EN_KO)
+                self.assertTrue(outcome.defaulted,
+                                f"{name}: expected the default")
+                self.assertEqual(outcome.lang, "en")
+
+    def test_genuine_english_detects_on_within_evidence(self):
+        for name in ("en-doc", "en-quote", "short-en"):
+            with self.subTest(case=name):
+                outcome = ls.detect_language(
+                    self._text(name), self.EN_KO)
+                self.assertFalse(outcome.defaulted,
+                                 f"{name}: defaulted")
+                self.assertEqual(outcome.lang, "en")
+                # The evidence is the within-script stage's
+                # profile evidence. The script share of any
+                # Latin document in this candidate world is
+                # 1.000; it must not be what is recorded.
+                self.assertLess(outcome.absolute_evidence, 1.0)
+                self.assertLess(outcome.margin, 1.0)
+
+    def test_disjoint_script_document_still_detects(self):
+        # The script class stays decisive where the script
+        # identifies the language: Hangul is Korean's alone
+        # in this candidate world.
+        outcome = ls.detect_language(self._text("ko-doc"),
+                                     self.EN_KO)
+        self.assertFalse(outcome.defaulted)
+        self.assertEqual(outcome.lang, "ko")
+
+    def test_the_pack_is_invisible_to_latin_documents(self):
+        # Beside the shipped English surface, installing the
+        # disjoint-script pack changes no Latin outcome —
+        # language, defaulted flag, or the evidence numbers.
+        with_pack = [ls.ENGLISH, SURFACES[3]]
+        for name in ("en-doc", "es-doc", "pt-doc", "nl-doc"):
+            with self.subTest(case=name):
+                alone = ls.detect_language(
+                    self._text(name), [ls.ENGLISH])
+                beside = ls.detect_language(
+                    self._text(name), with_pack)
+                self.assertEqual(beside.lang, alone.lang)
+                self.assertEqual(beside.defaulted,
+                                 alone.defaulted)
+                self.assertEqual(beside.absolute_evidence,
+                                 alone.absolute_evidence)
+                self.assertEqual(beside.margin, alone.margin)
 
 
 class TestSurfaceForPair(unittest.TestCase):
