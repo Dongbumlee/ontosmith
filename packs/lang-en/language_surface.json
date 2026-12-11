@@ -1,0 +1,92 @@
+{
+  "accent_exception_pairs": [],
+  "clause_connectors": [],
+  "closed_expansions": [
+    {
+      "expansion": "ff",
+      "source": "ﬀ"
+    },
+    {
+      "expansion": "fi",
+      "source": "ﬁ"
+    },
+    {
+      "expansion": "fl",
+      "source": "ﬂ"
+    },
+    {
+      "expansion": "ffi",
+      "source": "ﬃ"
+    },
+    {
+      "expansion": "ffl",
+      "source": "ﬄ"
+    }
+  ],
+  "compat_jamo_map": [],
+  "denial_frames": [],
+  "denial_match_unit": "sentence",
+  "detection": {
+    "hint_words": [],
+    "profiles": [],
+    "scripts": []
+  },
+  "format": 1,
+  "garbled_relations": [
+    "is",
+    "is the",
+    "is a",
+    "is an",
+    "are",
+    "are the",
+    "was",
+    "were",
+    "has",
+    "have",
+    "had",
+    "does",
+    "do",
+    "did"
+  ],
+  "lang": "en",
+  "lookalikes": [],
+  "negators": [],
+  "npi_surfaces": [],
+  "paired_frames": [],
+  "predicate_forms": [],
+  "protected_forms": [],
+  "quantifier_holds": [],
+  "scoped_polarity": false,
+  "sentence_boundaries": ".!?\n",
+  "stopwords": [
+    "shall",
+    "will",
+    "must",
+    "may",
+    "might",
+    "is",
+    "are",
+    "was",
+    "were",
+    "has",
+    "have",
+    "had",
+    "does",
+    "do",
+    "did",
+    "can",
+    "could",
+    "should",
+    "would",
+    "be",
+    "been",
+    "the",
+    "a",
+    "an"
+  ],
+  "subject_inheritance": false,
+  "subject_required": false,
+  "suffix_connectors": [],
+  "token_strategy": "ascii_apostrophe_runs",
+  "word_cut_check": false
+}
