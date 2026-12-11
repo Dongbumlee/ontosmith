@@ -2,28 +2,28 @@
   "artefacts": [
     {
       "kind": "language_surface",
-      "note": "The English surface artefact: garbled-relation set (14 entries) and relation stopword set (24 entries) extracted verbatim from the adjudication gate's constants, the ascii_apostrophe_runs token strategy, the .!?\\n sentence boundaries, containment mode (scoped_polarity and word_cut_check both false, the scoped inventories empty), the authored Latin ligature closed-expansion table, and an empty detection block. Consumed through pipeline.language_surface as the gate's default Surface; the package-internal copy (pipeline/lang_en_surface.json) is pinned byte-identical to this artefact.",
+      "note": "The English surface artefact: garbled-relation set (14 entries) and relation stopword set (24 entries) extracted verbatim from the adjudication gate's constants, the ascii_apostrophe_runs token strategy, the .!?\\n sentence boundaries, containment mode (scoped_polarity and word_cut_check both false, the scoped inventories empty), the authored Latin ligature closed-expansion table, and the authored detection block (Latin script ranges, the English function-word hint list, and a ranked trigram profile generated from the repository's own English documentation). Consumed through pipeline.language_surface as the gate's default Surface; the package-internal copy (pipeline/lang_en_surface.json) is pinned byte-identical to this artefact.",
       "path": "packs/lang-en/language_surface.json",
-      "sha256": "53697b7e02e7dca5b920ea577dc50590387741ce4fcb465bb2d645d70fbb4a15",
+      "sha256": "c5776878f57cf19d7380c467046e9f806d90445877868980c0a5fc15a186e270",
       "status": "in_force"
     }
   ],
   "assembled": "2026-12-11",
   "conformance_record": "conformance.json",
   "contents_index": {
-    "language_surface": "The English surface data for the deterministic attestation gate (pipeline/adjudication.py): the garbled-relation set, the relation stopword set, the ASCII token strategy, and the sentence boundaries the extend_quote remedy widens by \u2014 extracted from the gate's compiled-in constants into this pinned artefact, plus the authored Latin ligature closed-expansion table (a closed Unicode fact; no code path folded ligatures before). Consumed as the default Surface through pipeline.language_surface. The detection block is declared empty in this version: no English detection data exists in the code to extract, and detection data is authored separately from extraction.",
-    "payload": "Metadata-only: the pack's own identity (family / pack_id / pack_version). A language pack is not a domain pack \u2014 it is never resolved through the setup_config resolution and its payload is never merged into a run's config; the payload exists so the pack carries the same byte identity and provenance record as every other pack."
+    "language_surface": "The English surface data for the deterministic attestation gate (pipeline/adjudication.py): the garbled-relation set, the relation stopword set, the ASCII token strategy, and the sentence boundaries the extend_quote remedy widens by \u2014 extracted from the gate's compiled-in constants into this pinned artefact, plus the authored Latin ligature closed-expansion table (a closed Unicode fact; no code path folded ligatures before) and the authored detection block (script ranges, hint words, trigram profile). Consumed as the default Surface through pipeline.language_surface.",
+    "payload": "Metadata-only: the pack's own identity (family / pack_id / pack_version) and its language declaration. A language pack is not a domain pack \u2014 it is never resolved through the setup_config resolution and its payload is never merged into a run's config; the payload exists so the pack carries the same byte identity and provenance record as every other pack."
   },
   "display_name": "English (language pack)",
   "pack_format": 1,
   "pack_id": "lang-en",
-  "pack_version": "0.1.0",
+  "pack_version": "0.2.0",
   "payload": {
     "kind": "setup_config",
     "note": "Metadata-only payload: the pack's own identity declaration. Never merged into a run's config \u2014 language is orthogonal to the domain a run binds, and this pack's surface rides as the language_surface artefact below.",
     "path": "packs/lang-en/profile/setup_config.json",
     "profile_version": 1,
-    "sha256": "d0c9d0f2014e3dbe77b5811aa1c007175e3468a2df0656d8bb161100f68353f9"
+    "sha256": "291f167188ed251882a645e2202cdba4fffc9f9924359da3dd69bd41ce1ad702"
   },
   "profile_family": "lang-en",
   "status": "in_force"

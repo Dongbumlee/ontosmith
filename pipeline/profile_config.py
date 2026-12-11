@@ -57,9 +57,11 @@ that carries a corpus's ontology into the pipeline. Three jobs:
 """
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 from . import value_normalize
+from .language_surface import Surface, surface_from_artefact
 
 # Keys a pipeline stage actually reads. Value = the consumer, for
 # humans auditing this registry.
@@ -322,6 +324,26 @@ CONSUMED_KEYS: dict[str, str] = {
                               "-> pipeline.profile_config."
                               "canonical_key_for; absent = no "
                               "canonicalisation)",
+    # Language resolution (batch creation + ADJUDICATE /
+    # SHIP_GATE): the run's language pin and the surface
+    # artefacts it froze. Creation reads the pin (batch_cli
+    # --language overrides it), resolves the installed
+    # language packs, and freezes both keys into the batch's
+    # resolved config; the stages rebuild the run's Surfaces
+    # from the frozen artefacts (batch_run language
+    # resolution). Any profile or pack payload may declare
+    # the pin.
+    "language": "Language pin: 'auto' or a language code; "
+                "read at batch creation (batch_cli.cmd_create) "
+                "and honoured by the run's language resolution "
+                "(batch_run: ingest detection + ADJUDICATE / "
+                "SHIP_GATE surface threading)",
+    "language_surfaces": "The frozen {lang: surface artefact} "
+                         "map batch creation resolved from the "
+                         "installed language packs "
+                         "(batch_cli.cmd_create); ADJUDICATE / "
+                         "SHIP_GATE rebuild the run's Surfaces "
+                         "from it (batch_run)",
     # ROUTE (stage_route)
     "c1_whitelist": "ROUTE Arm C C1 demotions (_c1_whitelist)",
     # WRITE (stage_write)
@@ -397,6 +419,17 @@ def _is_registered(key: str) -> bool:
             or key.endswith("_note"))
 
 
+_LANGUAGE_CODE_RE = re.compile(r"[a-z]{2,3}")
+
+
+def is_language_pin(value) -> bool:
+    """A well-formed language pin: the string ``"auto"`` or a
+    language code (two or three lowercase letters)."""
+    return isinstance(value, str) and (
+        value == "auto"
+        or _LANGUAGE_CODE_RE.fullmatch(value) is not None)
+
+
 def setup_config_errors(cfg: dict, *, merged: bool = False) -> list[str]:
     """Fail-closed validation of one setup_config dict.
 
@@ -432,6 +465,22 @@ def setup_config_errors(cfg: dict, *, merged: bool = False) -> list[str]:
         if _bv is not None and not isinstance(_bv, bool):
             errors.append(f"setup_config key {_bool_key!r} must be "
                           "a boolean")
+    lang_pin = cfg.get("language")
+    if lang_pin is not None and not is_language_pin(lang_pin):
+        errors.append(
+            "setup_config key 'language' must be a string: "
+            "'auto' or a well-formed language code (two or "
+            "three lowercase letters)")
+    lang_surfaces = cfg.get("language_surfaces")
+    if lang_surfaces is not None:
+        if not isinstance(lang_surfaces, dict) or not all(
+                isinstance(k, str) and isinstance(v, dict)
+                for k, v in lang_surfaces.items()):
+            errors.append(
+                "setup_config key 'language_surfaces' must be "
+                "an object mapping language codes to surface "
+                "artefacts (it is written by batch creation, "
+                "not authored)")
     cv = cfg.get("canonical_vocabularies")
     if cv is not None:
         if not isinstance(cv, dict):
@@ -1239,6 +1288,192 @@ def pack_relation_declarations(pack_dir) -> dict | None:
                 f"{apath} hashes to sha256:{digest[:16]}…")
         return load_relation_declarations(apath)
     return None
+
+
+def pack_language_surface(pack_dir) -> Surface | None:
+    """The pack's language surface, or None.
+
+    The surface is pack DATA: a language pack ships it as a
+    ``language_surface`` artefact in its manifest,
+    sha256-pinned like every other artefact. Returns None
+    when the manifest lists no such artefact — a directory
+    whose manifest declares no language surface is not a
+    language pack, whatever its name. Fail-closed: a listed
+    artefact that is missing, pin-drifted, or fails surface
+    validation raises ValueError naming the defect.
+    """
+    import hashlib
+    import json
+
+    manifest = load_pack_manifest(pack_dir)
+    root = _pack_root(pack_dir)
+    for art in manifest.get("artefacts") or []:
+        if not isinstance(art, dict) \
+                or art.get("kind") != "language_surface":
+            continue
+        apath = root / art["path"]
+        if not apath.exists():
+            raise ValueError(
+                f"pack {manifest['pack_id']!r}: "
+                f"language_surface artefact not found: {apath}")
+        raw = apath.read_bytes()
+        digest = hashlib.sha256(raw).hexdigest()
+        if art.get("sha256") and digest != art["sha256"]:
+            raise ValueError(
+                f"pack {manifest['pack_id']!r}: "
+                f"language_surface artefact pin mismatch — "
+                f"manifest pins sha256:{art['sha256'][:16]}… "
+                f"but {apath} hashes to sha256:{digest[:16]}…")
+        data = json.loads(raw.decode("utf-8"))
+        return surface_from_artefact(
+            data, pack_id=manifest["pack_id"],
+            pack_version=manifest["pack_version"],
+            artefact_sha256=digest)
+    return None
+
+
+def _language_pack_entries(root) -> dict[str, dict]:
+    """Every installed language pack, keyed by language:
+    {lang: {pack_dir, manifest, data, sha256}}.
+
+    Discovery walks every tree packs_dir_candidates consults,
+    in precedence order. The duplicate rule is a property of
+    the installed set, enforced here: two packs for one
+    language inside one tree refuse; the same language in two
+    trees resolves silently only when the surface pins are
+    identical (the same pack seen through two layouts), and
+    refuses — naming both trees and both pack versions —
+    when they differ.
+    """
+    import hashlib
+    import json
+
+    entries: dict[str, dict] = {}
+    origin: dict[str, Path] = {}
+    for tree in packs_dir_candidates(root):
+        if not tree.is_dir():
+            continue
+        seen_in_tree: dict[str, str] = {}
+        for pack_dir in sorted(tree.iterdir()):
+            if not pack_dir.is_dir() \
+                    or not (pack_dir / "pack.json").exists():
+                continue
+            manifest = load_pack_manifest(pack_dir)
+            arts = [a for a in manifest.get("artefacts") or []
+                    if isinstance(a, dict)
+                    and a.get("kind") == "language_surface"]
+            if not arts:
+                continue
+            art = arts[0]
+            apath = _pack_root(pack_dir) / art["path"]
+            if not apath.exists():
+                raise ValueError(
+                    f"pack {manifest['pack_id']!r}: "
+                    f"language_surface artefact not found: "
+                    f"{apath}")
+            raw = apath.read_bytes()
+            digest = hashlib.sha256(raw).hexdigest()
+            if art.get("sha256") and digest != art["sha256"]:
+                raise ValueError(
+                    f"pack {manifest['pack_id']!r}: "
+                    f"language_surface artefact pin mismatch "
+                    f"— manifest pins "
+                    f"sha256:{art['sha256'][:16]}… but {apath} "
+                    f"hashes to sha256:{digest[:16]}…")
+            data = json.loads(raw.decode("utf-8"))
+            lang = data.get("lang") if isinstance(data, dict) \
+                else None
+            if not isinstance(lang, str) or not lang:
+                raise ValueError(
+                    f"pack {manifest['pack_id']!r}: "
+                    f"language_surface artefact declares no "
+                    f"language")
+            if lang in seen_in_tree:
+                raise ValueError(
+                    f"two language packs for {lang!r} in one "
+                    f"tree ({tree}): "
+                    f"{seen_in_tree[lang]!r} and "
+                    f"{manifest['pack_id']!r}; the installed "
+                    f"set must resolve each language to "
+                    f"exactly one pack per tree")
+            seen_in_tree[lang] = manifest["pack_id"]
+            if lang in entries:
+                prev = entries[lang]
+                if prev["sha256"] != digest:
+                    raise ValueError(
+                        f"language {lang!r} resolves to "
+                        f"different surfaces in two trees: "
+                        f"{prev['manifest']['pack_id']!r} "
+                        f"{prev['manifest']['pack_version']} "
+                        f"({origin[lang]}) and "
+                        f"{manifest['pack_id']!r} "
+                        f"{manifest['pack_version']} ({tree}); "
+                        f"refusing to choose between them")
+                continue
+            entries[lang] = {
+                "pack_dir": pack_dir, "manifest": manifest,
+                "data": data, "sha256": digest}
+            origin[lang] = tree
+    return entries
+
+
+def language_pack_dirs(root) -> list[Path]:
+    """The installed language packs' directories, in
+    resolution (precedence) order — the packs whose manifests
+    declare a language_surface artefact."""
+    return [e["pack_dir"]
+            for e in _language_pack_entries(root).values()]
+
+
+def language_surface_data(root) -> dict[str, dict]:
+    """The installed language packs' surface artefacts as
+    parsed data, keyed by language — the form batch creation
+    freezes into the batch's resolved config."""
+    return {lang: e["data"]
+            for lang, e in _language_pack_entries(root).items()}
+
+
+def resolved_language_surfaces(root) -> dict[str, Surface]:
+    """The run's language surfaces, resolved from the
+    installed language packs: {lang: Surface}.
+
+    Set-level enforcement lives here, where the set is
+    visible: the duplicate rule (in _language_pack_entries)
+    and the shared-script profile rule — two surfaces whose
+    declared script ranges overlap compete within one
+    script, so each must declare a non-empty detection
+    profile; a profile-less surface in a shared script would
+    be silently unscoreable at detection time.
+    """
+    entries = _language_pack_entries(root)
+    surfaces: dict[str, Surface] = {}
+    for lang, e in entries.items():
+        surfaces[lang] = surface_from_artefact(
+            e["data"], pack_id=e["manifest"]["pack_id"],
+            pack_version=e["manifest"]["pack_version"],
+            artefact_sha256=e["sha256"])
+    langs = sorted(surfaces)
+    for i, a_lang in enumerate(langs):
+        for b_lang in langs[i + 1:]:
+            a, b = surfaces[a_lang], surfaces[b_lang]
+            overlap = any(
+                int(a_lo, 16) <= int(b_hi, 16)
+                and int(b_lo, 16) <= int(a_hi, 16)
+                for a_lo, a_hi, _ in a.detection.scripts
+                for b_lo, b_hi, _ in b.detection.scripts)
+            if not overlap:
+                continue
+            for s in (a, b):
+                if not s.detection.profiles:
+                    raise ValueError(
+                        f"language pack {s.pack_id!r} "
+                        f"({s.lang}) shares a script with "
+                        f"another installed language pack but "
+                        f"declares an empty detection profile; "
+                        f"a surface competing within a shared "
+                        f"script must declare a non-empty "
+                        f"profile")
+    return surfaces
 
 
 def installed_packs_dir() -> Path:

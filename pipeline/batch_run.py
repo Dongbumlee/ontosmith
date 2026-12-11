@@ -175,10 +175,70 @@ def _load_setup_config(b: Batch, root: Path) -> dict | None:
             "with no-profile defaults under a named profile") from e
 
 
+def _language_resolution(b: Batch, root: Path):
+    """The run's language resolution: (effective pin,
+    {lang: Surface}).
+
+    Two sources, in order:
+
+    1. the batch's frozen resolved config — its
+       ``language_surfaces`` artefacts, rebuilt through the
+       surface validator. A rebuilt surface's pin comes from
+       the batch's language_provenance stamp (the parsed
+       artefacts do not carry their own bytes); a language
+       the stamp does not name is marked ``"unpinned"``;
+    2. the installed language packs, resolved at run start —
+       the path for batches created before the seam existed.
+
+    Falls back to the English surface alone when nothing
+    resolves, so a pre-seam batch on a packless tree runs
+    exactly as it did before the seam.
+    """
+    from . import language_surface as ls
+    pin = (b.language_provenance or {}).get("pin") or "auto"
+    resolved = batch_dir(root, b.batch_id) \
+        / "setup_config.resolved.json"
+    if resolved.exists():
+        try:
+            cfg = json.loads(resolved.read_text())
+        except Exception:
+            cfg = None
+        if isinstance(cfg, dict):
+            frozen = cfg.get("language_surfaces")
+            if frozen:
+                packs = (b.language_provenance or {}).get(
+                    "packs") or {}
+                surfaces = {}
+                for lang, data in frozen.items():
+                    stamp = packs.get(lang) or {}
+                    surfaces[lang] = ls.surface_from_artefact(
+                        data,
+                        pack_id=stamp.get("pack_id")
+                        or f"lang-{lang}",
+                        pack_version=stamp.get("pack_version")
+                        or "",
+                        artefact_sha256=stamp.get(
+                            "surface_sha256") or "unpinned")
+                return cfg.get("language") or pin, surfaces
+    from .profile_config import resolved_language_surfaces
+    surfaces = resolved_language_surfaces(root)
+    if not surfaces:
+        surfaces = {"en": ls.ENGLISH}
+    return pin, surfaces
+
+
 def stage_ingest(b: Batch, root: Path, doc_texts: dict[str, str],
                  stages: list[str]) -> None:
     """INGEST: texts → texts.jsonl with content-hash doc_ids. Dedupe."""
     _log(b.batch_id, f"INGEST: {len(doc_texts)} input docs")
+    from . import language_surface as ls
+    pin, lang_surfaces = _language_resolution(b, root)
+    if pin != "auto" and pin not in lang_surfaces:
+        raise ValueError(
+            f"batch language pin {pin!r} names no resolved "
+            f"language surface (resolved: "
+            f"{', '.join(sorted(lang_surfaces))}); the pack "
+            f"the pin names is not installed in this tree")
     d = batch_dir(root, b.batch_id)
     seen: dict[str, dict] = {}
     sources = []
@@ -188,9 +248,24 @@ def stage_ingest(b: Batch, root: Path, doc_texts: dict[str, str],
             if doc_id in seen:
                 continue
             seen[doc_id] = {"path": path}
+            # Language is an ingest-time fact, recorded per
+            # document with its source: the batch pin when
+            # pinned (detection is not run), the detector's
+            # assignment when it clears the floors, or the
+            # English default, named as such.
+            if pin != "auto":
+                doc_lang, lang_source = pin, "pinned"
+            else:
+                outcome = ls.detect_language(
+                    text, list(lang_surfaces.values()))
+                doc_lang = outcome.lang
+                lang_source = "defaulted" if outcome.defaulted \
+                    else "detected"
             f.write(json.dumps({
                 "doc_id": doc_id, "source_path": path,
-                "text": text, "char_count": len(text)}) + "\n")
+                "text": text, "char_count": len(text),
+                "language": doc_lang,
+                "language_source": lang_source}) + "\n")
             sources.append({"doc_id": doc_id, "source_path": path,
                             "char_count": len(text)})
     b.doc_ids = sorted(seen.keys())
@@ -1840,15 +1915,31 @@ def stage_adjudicate(b: Batch, root: Path, stages: list[str],
     candidates.jsonl itself is never mutated: Pass C's record
     stays exactly as proposed."""
     from . import adjudication as adj
+    from . import language_surface as ls
     d = batch_dir(root, b.batch_id)
     candidates = [json.loads(l) for l in open(d / "candidates.jsonl")]
     texts = {}
+    doc_langs: dict[str, str] = {}
     with open(d / "texts.jsonl") as f:
         for line in f:
             r = json.loads(line)
             texts[r["doc_id"]] = r["text"]
+            doc_langs[r["doc_id"]] = r.get("language") or "en"
+    # Language resolution loads BEFORE the adjudication call:
+    # each candidate is judged under the surface its own
+    # (relation, quote) pair selects from the run's resolved
+    # surfaces, and the decision row records the language.
+    _pin, lang_surfaces = _language_resolution(b, root)
+
+    def _surface_resolver(candidate, quote):
+        return ls.surface_for_pair(
+            quote,
+            doc_langs.get(candidate.get("doc_id")) or "en",
+            lang_surfaces)
+
     decision_rows, survivors, total_cost = adj.adjudicate_candidates(
-        adjudicate_fn, candidates, texts, model=b.config.gate_model)
+        adjudicate_fn, candidates, texts, model=b.config.gate_model,
+        surface_resolver=_surface_resolver)
     # Canonical keys (0.2.1, freeze item 3): a retype that
     # changed the object popped the key recorded at
     # CANDIDATES (it belonged to the old value); re-derive it
@@ -2364,23 +2455,33 @@ def stage_ship_gate(b: Batch, root: Path, stages: list[str],
     sampling checks; it plays no part in this gate.
     """
     from . import adjudication as adj
+    from . import language_surface as ls
     d = batch_dir(root, b.batch_id)
     routed = [json.loads(l) for l in open(d / "routed.jsonl")]
     tier1 = [j for j in routed if j.get("tier") == 1]
     texts = {}
+    doc_langs: dict[str, str] = {}
     with open(d / "texts.jsonl") as f:
         for line in f:
             r = json.loads(line)
             texts[r["doc_id"]] = r["text"]
+            doc_langs[r["doc_id"]] = r.get("language") or "en"
+    _pin, lang_surfaces = _language_resolution(b, root)
     ship_rows = []
     records = []
     counts = {"shipped": 0, "shipped_retyped": 0, "excluded": 0}
     excluded_classes: dict[str, int] = {}
     total_cost: float | None = 0.0
     for j in tier1:
+        # The audit judges each row under the surface its own
+        # pair selects, exactly as adjudication did.
+        row_surface = ls.surface_for_pair(
+            j.get("quote") or "",
+            doc_langs.get(j.get("doc_id")) or "en",
+            lang_surfaces)
         outcome, shipped_row, record, cost = adj.audit_store_row(
             audit_fn, j, texts.get(j["doc_id"]) or "",
-            model=b.config.gate_model)
+            model=b.config.gate_model, surface=row_surface)
         total_cost = adj.add_cost(total_cost, cost)
         counts[outcome] += 1
         if shipped_row is not None:

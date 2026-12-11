@@ -30,10 +30,15 @@ ROOT = Path(__file__).resolve().parent.parent
 
 # command: (flags, hidden flags, positionals) — the classified
 # surface. Update only together with a classification.
+# batch carries 17 flags: `batch create --language` (the
+# language pin) is classified A — a user-facing creation
+# parameter of the language-pack seam, classified by the
+# frozen language-pack design that assigns it to the seam's
+# wiring stage.
 EXPECTED = {
     "configure": (4, 0, 0),
     "profile": (3, 0, 1),
-    "batch": (16, 1, 6),
+    "batch": (17, 1, 6),
     "inspect": (5, 0, 1),
     "verify": (19, 8, 0),
     "ontology": (24, 1, 7),

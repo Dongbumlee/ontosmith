@@ -152,6 +152,14 @@ class Batch:
     # a key name or value. {} = not recorded (batches
     # created before binding provenance was recorded are unchanged).
     binding_provenance: dict = field(default_factory=dict)
+    # Language provenance: the language resolution stamped at
+    # creation — {"pin": the effective pin, "packs": {lang:
+    # {"pack_id", "pack_version", "surface_sha256"}}} for
+    # every language pack the creation resolved. {} = not
+    # recorded (batches created before language provenance
+    # was recorded are unchanged; their runs resolve at run
+    # start instead).
+    language_provenance: dict = field(default_factory=dict)
 
     def __post_init__(self):
         now = datetime.now(UTC).isoformat()

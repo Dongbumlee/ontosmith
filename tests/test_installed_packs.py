@@ -24,6 +24,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+from pipeline import language_surface as ls
 from pipeline import profile_config as pc
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -132,6 +133,21 @@ class TestResolveSetupConfigInstalled(InstalledLayoutCase):
         cfg = pc.resolve_setup_config(self.root, pack_dir)
         self.assertIn("role_words", cfg)
         self.assertTrue(cfg["role_words"])
+
+
+class TestLanguagePackInstalled(InstalledLayoutCase):
+    def test_language_pack_dirs_from_installed_tree(self):
+        self.assertEqual(pc.language_pack_dirs(self.root),
+                         [self.installed / "lang-en"])
+
+    def test_english_surface_resolves_installed(self):
+        # The language seam's loader against a root with no
+        # packs of its own: lang-en resolves from the
+        # installed data-files tree, through its manifest
+        # pin, to the same surface the checkout tree gives.
+        surfaces = pc.resolved_language_surfaces(self.root)
+        self.assertEqual(sorted(surfaces), ["en"])
+        self.assertEqual(surfaces["en"], ls.ENGLISH)
 
 
 class TestSourceTreePrecedence(unittest.TestCase):
