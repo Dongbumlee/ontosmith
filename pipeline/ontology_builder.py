@@ -2084,11 +2084,11 @@ def main(argv=None) -> int:
                         "draft composes fresh, even when a "
                         "published pack carries the same "
                         "--pack-id")
+    # --holes is internal: the hole report is the augmentation
+    # loop's own processing record, produced by no product surface,
+    # so the flag stays functional but off the product face.
     p.add_argument("--holes", default=None,
-                   help="hole report JSON (a list of family "
-                        "records, or an object with a "
-                        "'families' list) the revision must "
-                        "address")
+                   help=argparse.SUPPRESS)
 
     p = sub.add_parser("import", help="Import an external "
                                       "ontology as a draft "
