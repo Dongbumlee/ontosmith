@@ -11,6 +11,14 @@ output of the shown invocation, ANSI escapes stripped).
 Invoke as `ontosmith <command> ...` from an install,
 or `python -m pipeline <command> ...` from a clone.
 
+The surface has three parts. The core workflow is eight
+commands — `configure`, `profile`, `batch`, `inspect`,
+`verify`, `search`, `serve`, and `quickstart` — covering the
+path from provider bindings to a served graph. Pack
+authoring is a separate add-in surface (`ontology`,
+`identity-freeze`). `mcp` serves a built graph to AI callers
+over the Model Context Protocol.
+
 The lab's measurement commands (review, evaluate, the
 gate runners, and friends) are not part of this
 surface; they run from their module entries, e.g.
@@ -371,7 +379,6 @@ usage: ontosmith ontology draft [-h] --profile PROFILE [--brief BRIEF]
                                 [--family FAMILY] --pack-id PACK_ID
                                 [--display-name DISPLAY_NAME] --out OUT
                                 [--llm] [--model MODEL] [--from PACK]
-                                [--holes HOLES]
 
 options:
   -h, --help            show this help message and exit
@@ -396,9 +403,6 @@ options:
                         shrinks then need recorded reasons). Without --from
                         the draft composes fresh, even when a published pack
                         carries the same --pack-id
-  --holes HOLES         hole report JSON (a list of family records, or an
-                        object with a 'families' list) the revision must
-                        address
 ```
 
 #### `ontosmith ontology import`
