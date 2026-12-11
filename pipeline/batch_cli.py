@@ -168,6 +168,22 @@ def cmd_create(args) -> None:
     prov: dict | None = None
     if pack_dir is not None:
         manifest = load_pack_manifest(pack_dir)
+        # Reserved namespace: a lang-* pack is a language
+        # pack, never a domain pack — its payload declares no
+        # domain framing, so binding a batch to one would run
+        # the build under baseline framing while recording a
+        # pack binding. Refuse by name; language packs bind
+        # through the language resolution below, not --pack.
+        if manifest.get("pack_id", "").startswith("lang-") \
+                or manifest.get("profile_family", "") \
+                .startswith("lang-"):
+            print(f"pack {manifest.get('pack_id')!r} is a "
+                  f"language pack; a language pack cannot be "
+                  f"bound as a batch's domain pack (--pack). "
+                  f"Language packs apply through the batch's "
+                  f"language resolution (the --language pin "
+                  f"and ingest-time detection)", file=sys.stderr)
+            sys.exit(1)
         pack_family = manifest.get("profile_family", "")
         if profile_family and pack_family != profile_family:
             print(f"pack {manifest.get('pack_id')!r} binds family "
@@ -275,6 +291,74 @@ def cmd_create(args) -> None:
                           file=sys.stderr)
                 sys.exit(1)
 
+    # --- language resolution (fail-closed) ------------------
+    # The installed language packs resolve through the same
+    # helper the run uses; the effective pin (CLI --language
+    # over the resolved config's declared pin over "auto")
+    # is validated and frozen back into the resolved config
+    # together with the surface artefacts, and the batch
+    # record carries the pin and the packs' provenance. A
+    # pin naming a language with no installed pack refuses
+    # here, at creation — not at adjudication time.
+    from .profile_config import (
+        is_language_pin,
+        language_surface_data,
+        resolved_language_surfaces,
+    )
+    try:
+        lang_surfaces = resolved_language_surfaces(state_root())
+        lang_data = language_surface_data(state_root())
+    except ValueError as e:
+        print(f"language resolution failed: {e}",
+              file=sys.stderr)
+        sys.exit(1)
+    lang_pin = getattr(args, "language", None)
+    if lang_pin is None and profile_family:
+        # A profile may declare the pin (the family's own
+        # setup_config — the same document the framing
+        # overlay reads; on the pack path only framing keys
+        # cross into the resolution, so the declaration is
+        # read here directly).
+        from .profile_config import (
+            generated_profile_setup_config,
+        )
+        try:
+            _prof_cfg = generated_profile_setup_config(
+                state_root(), profile_family)
+        except ValueError as e:
+            print(f"setup_config validation failed: {e}",
+                  file=sys.stderr)
+            sys.exit(1)
+        if _prof_cfg is not None:
+            lang_pin = _prof_cfg.get("language")
+    if lang_pin is None and resolved_cfg is not None:
+        lang_pin = resolved_cfg.get("language")
+    if lang_pin is None:
+        lang_pin = "auto"
+    if not is_language_pin(lang_pin):
+        print(f"language pin {lang_pin!r} is not well-formed: "
+              f"'auto' or a language code (two or three "
+              f"lowercase letters)", file=sys.stderr)
+        sys.exit(1)
+    if lang_pin != "auto" and lang_pin not in lang_surfaces:
+        print(f"language pin {lang_pin!r} names no installed "
+              f"language pack (installed: "
+              f"{', '.join(sorted(lang_surfaces)) or 'none'}); "
+              f"refusing to create a batch whose pin cannot "
+              f"be honoured", file=sys.stderr)
+        sys.exit(1)
+    if resolved_cfg is not None:
+        resolved_cfg["language"] = lang_pin
+        resolved_cfg["language_surfaces"] = lang_data
+    lang_prov = {
+        "pin": lang_pin,
+        "packs": {
+            lang: {"pack_id": s.pack_id,
+                   "pack_version": s.pack_version,
+                   "surface_sha256": s.artefact_sha256}
+            for lang, s in sorted(lang_surfaces.items())},
+    }
+
     # The config's model fields resolve from the seat
     # bindings in force at create — the same resolution whose
     # provenance is stamped below — never straight from the
@@ -351,6 +435,9 @@ def cmd_create(args) -> None:
     # as such in the record.
     b.binding_provenance = _bindings.provenance()
     print(f"binding: {b.binding_provenance['name']}")
+    b.language_provenance = lang_prov
+    print(f"language: pin {lang_pin} (packs: "
+          f"{', '.join(sorted(lang_surfaces)) or 'none'})")
     sroot = state_root()
     save_batch(b, sroot)
     # stash doc paths for the run step
@@ -1070,6 +1157,12 @@ def main() -> None:
                         "+ this pack and frozen into the batch "
                         "directory (default: the pack bound to the "
                         "--profile family, if any)")
+    c.add_argument("--language", default=None,
+                   help="language pin for this batch: a language "
+                        "code (en, ko, es, de) or 'auto'; overrides "
+                        "the profile's declared pin (default: the "
+                        "resolved config's 'language' key, else "
+                        "'auto' — ingest-time detection)")
     c.set_defaults(fn=cmd_create)
 
     r = sub.add_parser("run", help="Run (or resume) a batch")

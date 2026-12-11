@@ -79,7 +79,23 @@ class TestCmdCreateProfileWiring(unittest.TestCase):
         resolved = json.loads(frozen.read_text())
         expected = resolve_setup_config(
             self.tmp, self.tmp / "packs" / "bio-medical")
-        self.assertEqual(resolved, expected)
+        # The language freeze rides in the same file: the
+        # effective pin and the resolved surface artefacts,
+        # written by creation over the resolver's output.
+        self.assertEqual(resolved["language"], "auto")
+        self.assertEqual(
+            resolved["language_surfaces"]["en"]["lang"], "en")
+        stripped = {k: v for k, v in resolved.items()
+                    if k not in ("language",
+                                 "language_surfaces")}
+        self.assertEqual(stripped, expected)
+        # …and the batch record carries the language
+        # provenance beside the pack provenance.
+        self.assertEqual(batch.language_provenance["pin"],
+                         "auto")
+        self.assertEqual(
+            batch.language_provenance["packs"]["en"]
+            ["pack_id"], "lang-en")
         # the run step executes the frozen resolved config
         from pipeline.batch_run import _load_setup_config
         self.assertEqual(_load_setup_config(batch, self.tmp),
@@ -133,7 +149,8 @@ class TestCmdCreateProfileWiring(unittest.TestCase):
                          expected["er_threshold"])
         self.assertEqual(
             {k: v for k, v in resolved.items()
-             if k != "proposer_framing"},
+             if k not in ("proposer_framing", "language",
+                          "language_surfaces")},
             {k: v for k, v in expected.items()
              if k != "proposer_framing"})
         # the effective framing is printed before any spend
@@ -147,8 +164,11 @@ class TestCmdCreateProfileWiring(unittest.TestCase):
         expected = resolve_setup_config(
             self.tmp, self.tmp / "packs" / "bio-medical")
         # no framing declared, no overlay: the frozen
-        # resolution is the pack's, byte-identical — the
+        # resolution is the pack's, byte-identical apart from
+        # the language freeze creation writes into it — the
         # measured path is untouched
+        resolved.pop("language")
+        resolved.pop("language_surfaces")
         self.assertEqual(resolved, expected)
         self.assertIn(
             "proposer_framing: Extract factual relations "

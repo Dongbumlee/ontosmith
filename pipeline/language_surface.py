@@ -26,11 +26,21 @@ This module is core's side of that seam:
 - The token strategies. A pack names a strategy; it never
   ships a pattern. Strategies are core-owned mechanism with
   their own tests: ``ascii_apostrophe_runs`` (the gate's
-  original rule) is implemented here; ``unicode_word_runs``
-  (UAX #29 word boundaries) is a registered name whose
-  implementation lands with the seam wiring; ``substring`` is
-  registered for spaceless scripts but not shippable — an
+  original rule) and ``unicode_word_runs`` (UAX #29 word
+  boundaries, implemented below against the interpreter's
+  unicodedata database) are implemented here; ``substring``
+  is registered for spaceless scripts but not shippable — an
   artefact naming it refuses the load.
+- ``comparison_norm`` — the one normalization every gate
+  comparison runs (the named six-step pipeline), plus the
+  stem strategies (``suffix_strip`` / ``stem_rewrite``) the
+  predicate-form entries consume.
+- Language detection (``detect_language``) and the per-pair
+  surface choice (``surface_for_pair``): the mechanism is
+  core's, the evidence (script ranges, hint words, trigram
+  profiles) is each surface's declared data, and the
+  acceptance floors are core constants measured against the
+  detection corpus the test suite carries.
 
 The English surface is resolved at import from the
 package-internal copy of the lang-en artefact
@@ -47,6 +57,7 @@ import re
 import string
 import unicodedata
 from dataclasses import dataclass
+from functools import lru_cache
 from importlib import resources
 
 # ------------------------------------------------------------------
@@ -207,6 +218,9 @@ def tokenize(text: str, surface: Surface) -> list[str]:
     surface's token strategy."""
     if surface.token_strategy == ASCII_APOSTROPHE_RUNS:
         return _ASCII_TOKEN_RE.findall(text)
+    if surface.token_strategy == UNICODE_WORD_RUNS:
+        return [seg for seg in _uax29_segments(text)
+                if _is_word_segment(seg)]
     raise ValueError(
         f"token strategy {surface.token_strategy!r} is "
         f"registered but not implemented in this build")
@@ -214,12 +228,16 @@ def tokenize(text: str, surface: Surface) -> list[str]:
 
 def separators(surface: Surface) -> frozenset[str]:
     """The non-token characters that are legitimate boundaries
-    under the surface's token strategy."""
+    under the surface's token strategy. Defined for the ascii
+    strategy (stage 1's unprovable computation consults it);
+    the unicode strategy's separator accounting runs on
+    segmenter output instead (``unprovable_chars``)."""
     if surface.token_strategy == ASCII_APOSTROPHE_RUNS:
         return _ASCII_SEPARATORS
     raise ValueError(
-        f"token strategy {surface.token_strategy!r} is "
-        f"registered but not implemented in this build")
+        f"separators are defined for the ascii strategy; "
+        f"strategy {surface.token_strategy!r} accounts for "
+        f"separators on segmenter output")
 
 
 def unprovable_chars(text: str, surface: Surface) -> list[str]:
@@ -229,6 +247,17 @@ def unprovable_chars(text: str, surface: Surface) -> list[str]:
     digit of a script it does not tokenise. Such content is
     never silently dropped before the attestation check; it
     makes the relation unprovable as typed."""
+    if surface.token_strategy == UNICODE_WORD_RUNS:
+        out: list[str] = []
+        for seg in _uax29_segments(text):
+            if _is_word_segment(seg):
+                continue
+            if all(ch.isspace()
+                   or unicodedata.category(ch).startswith("P")
+                   for ch in seg):
+                continue
+            out.extend(seg)
+        return out
     if surface.token_strategy != ASCII_APOSTROPHE_RUNS:
         raise ValueError(
             f"token strategy {surface.token_strategy!r} is "
@@ -241,6 +270,201 @@ def unprovable_chars(text: str, surface: Surface) -> list[str]:
     return [ch for i, ch in enumerate(text)
             if not consumed[i] and not ch.isspace()
             and ch not in seps]
+
+
+# ------------------------------------------------------------------
+# UAX #29 word segmentation (the unicode_word_runs strategy)
+# ------------------------------------------------------------------
+
+#: The Unicode version this segmentation is written against:
+#: the unicodedata database of the interpreter running the
+#: gate. Word-break classes are derived from that database at
+#: call time, so the segmenter and the recorded version can
+#: never disagree about a character's class.
+UNICODE_VERSION = unicodedata.unidata_version
+
+# Word_Break classes are derived from general categories plus
+# the standard's closed class tables below (the members the
+# categories do not determine). Two documented approximations:
+# Numeric takes every No character (the standard's set is Nd
+# plus a named few; the extra members are digit-shaped and
+# segment with digits either way), and Extended_Pictographic
+# is approximated by the symbol ranges (it feeds only WB3c,
+# and the ZWJ it keys on is stripped by comparison_norm before
+# the gate tokenises).
+_MID_LETTER = frozenset({"\u00b7", "\u0387", "\u05f3"})
+_MID_NUM = frozenset({",", ":", ";", "\ufe50", "\ufe54",
+                      "\uff0c", "\uff1a", "\uff1b"})
+_MID_NUM_LET = frozenset({".", "\ufe52", "\uff0e"})
+_MID_NUM_LET_Q = frozenset({"\u2019", "\u2018", "\uff07"})
+_EXTEND_NUM_LET = frozenset(
+    {"_", "\u203f", "\u2040", "\ufe33", "\ufe34", "\uff3f"})
+_NUMERIC_EXTRA = frozenset({"\u00bc", "\u00bd", "\u00be"})
+
+
+def _wb_class(ch: str) -> str:
+    cp = ord(ch)
+    if ch == "\r":
+        return "CR"
+    if ch == "\n":
+        return "LF"
+    if ch in ("\u000b", "\u000c", "\u0085") or unicodedata.category(ch) in (
+            "Zl", "Zp"):
+        return "Newline"
+    if ch == "\u200d":
+        return "ZWJ"
+    if ch == "\u200c":
+        return "Extend"
+    cat = unicodedata.category(ch)
+    if cat in ("Mn", "Me") or ch in ("゙", "゚"):
+        return "Extend"
+    if cat == "Mc":
+        return "Extend"
+    if cat in ("Cc", "Cf"):
+        return "Control"
+    if ch in _MID_LETTER:
+        return "MidLetter"
+    if ch in _MID_NUM:
+        return "MidNum"
+    if ch in _MID_NUM_LET:
+        return "MidNumLet"
+    if ch == "'":
+        return "Single_Quote"
+    if ch in _MID_NUM_LET_Q:
+        return "MidNumLetQ"
+    if ch in _EXTEND_NUM_LET:
+        return "ExtendNumLet"
+    if cat in ("Nd", "No") or ch in _NUMERIC_EXTRA:
+        return "Numeric"
+    if 0x30A0 <= cp <= 0x30FF or 0x31F0 <= cp <= 0x31FF \
+            or 0xFF66 <= cp <= 0xFF9D:
+        return "Katakana"
+    if ch == '"':
+        return "Double_Quote"
+    if (0x0590 <= cp <= 0x05FF or 0xFB1D <= cp <= 0xFB4F) \
+            and cat.startswith("L"):
+        return "Hebrew_Letter"
+    if 0x1F1E6 <= cp <= 0x1F1FF:
+        return "Regional_Indicator"
+    if cat == "So" and (0x1F000 <= cp <= 0x1FAFF
+                        or 0x2600 <= cp <= 0x27BF):
+        return "Extended_Pictographic"
+    if cat.startswith("L"):
+        return "ALetter"
+    return "Other"
+
+
+_WB_IGNORED = ("Extend", "Format", "ZWJ")
+_WB_LETTERS = ("ALetter", "Hebrew_Letter")
+# The rule sets written (MidLetter | MidNumLetQ) and
+# (MidNum | MidNumLetQ) in the standard use its MidNumLetQ
+# abbreviation, which covers MidNumLet and Single_Quote as
+# well — the reading under which a decimal point or comma
+# stays inside a number and an abbreviation's periods stay
+# inside the word.
+_WB_MID_FOR_LETTER = ("MidLetter", "MidNumLet", "MidNumLetQ",
+                      "Single_Quote")
+_WB_MID_FOR_NUM = ("MidNum", "MidNumLet", "MidNumLetQ",
+                   "Single_Quote")
+
+
+def _wb_break(cls: list[str], i: int) -> bool:
+    """True when a word break falls before index ``i``
+    (UAX #29 WB1–WB16, in rule order; WB3d's space runs and
+    WB7b/7c's Hebrew punctuation pairs are outside the scoped
+    subset — no shipped surface's evidence turns on them)."""
+    prev, cur = cls[i - 1], cls[i]
+    if prev == "CR" and cur == "LF":                       # WB3
+        return False
+    if prev in ("Newline", "CR", "LF") \
+            or cur in ("Newline", "CR", "LF"):             # WB3a/b
+        return True
+    if prev == "Control" or cur == "Control":              # WB3a/b
+        return True
+    if prev == "ZWJ" and cur == "Extended_Pictographic":   # WB3c
+        return False
+    if cur in _WB_IGNORED:                                 # WB4
+        return False
+    j = i - 1
+    while j >= 0 and cls[j] in _WB_IGNORED:
+        j -= 1
+    back = cls[j] if j >= 0 else None
+    # The lookahead of WB6/WB12: the first non-ignored class
+    # after the character at i (the mid character itself).
+    k = i + 1
+    while k < len(cls) and cls[k] in _WB_IGNORED:
+        k += 1
+    ahead = cls[k] if k < len(cls) else None
+
+    def before_back() -> str | None:
+        jj = j - 1
+        while jj >= 0 and cls[jj] in _WB_IGNORED:
+            jj -= 1
+        return cls[jj] if jj >= 0 else None
+
+    if back in _WB_LETTERS and cur in _WB_LETTERS:         # WB5
+        return False
+    if back in _WB_LETTERS and cur in _WB_MID_FOR_LETTER \
+            and ahead in _WB_LETTERS:                      # WB6
+        return False
+    if back in _WB_MID_FOR_LETTER and cur in _WB_LETTERS \
+            and before_back() in _WB_LETTERS:              # WB7
+        return False
+    if back == "Hebrew_Letter" and cur == "Single_Quote":  # WB7a
+        return False
+    if back == "Numeric" and cur == "Numeric":             # WB8
+        return False
+    if back in _WB_LETTERS and cur == "Numeric":           # WB9
+        return False
+    if back == "Numeric" and cur in _WB_LETTERS:           # WB10
+        return False
+    if back in _WB_MID_FOR_NUM and cur == "Numeric" \
+            and before_back() == "Numeric":                # WB11
+        return False
+    if back == "Numeric" and cur in _WB_MID_FOR_NUM \
+            and ahead == "Numeric":                        # WB12
+        return False
+    if back == "Katakana" and cur == "Katakana":           # WB13
+        return False
+    if back in ("ALetter", "Hebrew_Letter", "Numeric",
+                "Katakana", "ExtendNumLet") \
+            and cur == "ExtendNumLet":                     # WB13a
+        return False
+    if back == "ExtendNumLet" and cur in (
+            "ALetter", "Hebrew_Letter", "Numeric",
+            "Katakana"):                                   # WB13b
+        return False
+    if back == "Regional_Indicator" \
+            and cur == "Regional_Indicator":               # WB15/16
+        run = 0
+        jj = i - 1
+        while jj >= 0 and cls[jj] == "Regional_Indicator":
+            run += 1
+            jj -= 1
+        return run % 2 == 0
+    return True                                            # WB999
+
+
+def _uax29_segments(text: str) -> list[str]:
+    """The UAX #29 word segments of text (every segment,
+    tokens and separators alike)."""
+    if not text:
+        return []
+    cls = [_wb_class(ch) for ch in text]
+    bounds = [0]
+    for i in range(1, len(text)):
+        if _wb_break(cls, i):
+            bounds.append(i)
+    bounds.append(len(text))
+    return [text[bounds[k]:bounds[k + 1]]
+            for k in range(len(bounds) - 1)]
+
+
+def _is_word_segment(seg: str) -> bool:
+    """A segment is a token when it carries at least one
+    letter or number character."""
+    return any(unicodedata.category(ch)[0] in ("L", "N")
+               for ch in seg)
 
 
 # ------------------------------------------------------------------
@@ -951,6 +1175,579 @@ def surface_from_artefact(data, *, pack_id: str,
 
 
 # ------------------------------------------------------------------
+# Comparison normalization (the one pipeline every gate
+# comparison runs)
+# ------------------------------------------------------------------
+
+#: Format characters the pipeline strips, as a closed list:
+#: characters whose only effect is to make the same word
+#: compare unequal (a soft hyphen inside a word, a zero-width
+#: joiner, a byte-order mark). Closed by enumeration — a
+#: character not listed is never silently dropped.
+_INVISIBLE_STRIP = frozenset({
+    "\u00ad",   # soft hyphen
+    "\u200b",   # zero width space
+    "\u200c",   # zero width non-joiner
+    "\u200d",   # zero width joiner
+    "\u2060",   # word joiner
+    "\ufeff",   # zero width no-break space / BOM
+})
+
+#: The curly apostrophes fold to the ASCII apostrophe, so a
+#: typographic quote tokenises exactly like a typed one.
+_CURLY_APOSTROPHES = {"\u2018": "'", "\u2019": "'"}
+
+_WS_RUN = re.compile(r"\s+")
+
+
+def _jamo_compose(text: str, jamo_map: tuple[JamoForms, ...]) \
+        -> str:
+    """Apply a surface's compatibility-jamo patch: each
+    maximal run of mapped characters is rewritten to
+    conjoining jamo by syllable role, so the NFC step that
+    follows composes real syllables. Within a run, a jamo
+    takes its jongseong form when the jamo before it was a
+    medial and the jamo after it is not a medial; a medial
+    follows an initial; anything else takes the initial form.
+    A role the table leaves null passes the character through
+    unconverted — the run then stays uncomposed and the
+    comparison fails closed."""
+    if not jamo_map:
+        return text
+    by_source = {e.source: e for e in jamo_map}
+    out: list[str] = []
+    i, n = 0, len(text)
+    while i < n:
+        if text[i] not in by_source:
+            out.append(text[i])
+            i += 1
+            continue
+        j = i
+        while j < n and text[j] in by_source:
+            j += 1
+        run = text[i:j]
+        prev_medial = False
+        for k, ch in enumerate(run):
+            entry = by_source[ch]
+            nxt = by_source[run[k + 1]] if k + 1 < len(run) \
+                else None
+            next_medial = nxt is not None \
+                and nxt.jungseong is not None
+            if entry.jungseong is not None \
+                    and entry.choseong is None:
+                # A vowel letter: the medial form, wherever
+                # it lands (after an initial it composes; a
+                # stray medial stays uncomposed and the
+                # comparison fails closed).
+                out.append(entry.jungseong)
+                prev_medial = True
+            elif prev_medial and not next_medial \
+                    and entry.jongseong is not None:
+                out.append(entry.jongseong)
+                prev_medial = False
+            elif entry.choseong is not None:
+                out.append(entry.choseong)
+                prev_medial = False
+            elif entry.jongseong is not None:
+                out.append(entry.jongseong)
+                prev_medial = False
+            else:
+                out.append(ch)
+                prev_medial = False
+        i = j
+    return "".join(out)
+
+
+def comparison_norm(text: str, surface: Surface) -> str:
+    """The normalized form every gate comparison uses, as a
+    named six-step pipeline:
+
+    1. strip the closed invisible-character list;
+    2. map the curly apostrophes to the ASCII apostrophe;
+    3. fold fullwidth ASCII variants (U+FF01–U+FF5E) to ASCII
+       (the arithmetic block only — full NFKC stays refused:
+       it would rewrite quantities like ½ into 1⁄2);
+    4. apply the surface's declared closed expansions and
+       its compatibility-jamo patch (positional composition);
+    5. NFC-compose;
+    6. fold case by the named fold, ``.lower()`` — casefold
+       is deliberately not adopted (it merges Maße/Masse);
+       the ß cost of the named fold is accepted and recorded.
+
+    The whitespace-run collapse the gate has always applied
+    (proposer.norm_ws) rides along, so existing ASCII
+    behaviour is unchanged. Normalization applies to
+    comparison copies only; stored quotes and spans stay
+    verbatim."""
+    t = "".join(ch for ch in text if ch not in _INVISIBLE_STRIP)
+    t = "".join(_CURLY_APOSTROPHES.get(ch, ch) for ch in t)
+    t = "".join(
+        chr(ord(ch) - 0xFEE0) if 0xFF01 <= ord(ch) <= 0xFF5E
+        else ch for ch in t)
+    for source, expansion in surface.closed_expansions:
+        t = t.replace(source, expansion)
+    t = _jamo_compose(t, surface.compat_jamo_map)
+    t = unicodedata.normalize("NFC", t)
+    t = t.lower()
+    return _WS_RUN.sub(" ", t).strip()
+
+
+# ------------------------------------------------------------------
+# Stem strategies (core-owned; the data is the pack's)
+# ------------------------------------------------------------------
+
+
+def strip_ending(token: str, entry: PredicateForm,
+                 surface: Surface) -> str:
+    """``suffix_strip``: remove the entry's longest declared
+    ending the token carries, once. A protected form is never
+    stripped."""
+    if token in surface.protected_forms:
+        return token
+    best = ""
+    for e in entry.affirmative_endings:
+        if e and len(e) > len(best) and token.endswith(e) \
+                and len(token) > len(e):
+            best = e
+    return token[:len(token) - len(best)] if best else token
+
+
+def _coalesce(stem_j: str, ending_j: str,
+              table: tuple[VowelCoalescence, ...]) -> str | None:
+    """Vowel coalescence at a stem/ending junction, at the
+    jamo level: when the (rewritten) stem ends in a vowel
+    syllable and the ending opens with a vowel syllable, a
+    declared (stem vowel, ending vowel) -> merged triple
+    merges the two syllables — the merged syllable carries
+    the stem syllable's onset, the ending syllable's final,
+    and the merged vowel. Returns the merged jamo sequence,
+    or None when the pair is not declared (no coalescence)."""
+    if not table or not stem_j or not ending_j:
+        return None
+    # The stem's final syllable must be vowel-final: its last
+    # jamo is a medial.
+    if not (0x1160 <= ord(stem_j[-1]) <= 0x11A7):
+        return None
+    stem_vowel = stem_j[-1]
+    # The ending's first syllable: optional choseong, then
+    # its medial.
+    idx = 0
+    if 0x1100 <= ord(ending_j[0]) <= 0x115F:
+        idx = 1
+    if idx >= len(ending_j) \
+            or not (0x1160 <= ord(ending_j[idx]) <= 0x11A7):
+        return None
+    ending_vowel = ending_j[idx]
+    for c in table:
+        if c.stem_vowel == stem_vowel \
+                and c.ending_vowel == ending_vowel:
+            return stem_j[:-1] + c.merged + ending_j[idx + 1:]
+    return None
+
+
+def derive_inflected_forms(stem: str, entry: PredicateForm,
+                           surface: Surface) -> frozenset[str]:
+    """The inflected surface forms a stem entry derives, for
+    recognition by derivation (``stem_rewrite`` derives;
+    recognition never strips an inflected token back and
+    hopes). The set holds the citation stem and its plain
+    ending attachments; a ``stem_rewrite`` entry additionally
+    derives, per alternation class that claims the stem, the
+    class rewrite joined to each trigger ending — with the
+    class's ending-initial map applied and vowel coalescence
+    applied where the surface's table declares the pair.
+
+    Class membership is lexical, as declared: ``verbs`` and
+    ``exceptions`` name stem forms (the form this function
+    receives). A protected stem derives nothing but itself."""
+    forms = {stem}
+    if stem in surface.protected_forms:
+        return frozenset(forms)
+    for e in entry.affirmative_endings:
+        forms.add(stem + e)
+    if entry.stem_strategy != "stem_rewrite":
+        return frozenset(forms)
+    stem_j = unicodedata.normalize("NFD", stem)
+    for a in entry.stem_alternations:
+        if a.verbs and stem not in a.verbs:
+            continue
+        if stem in a.exceptions:
+            continue
+        if not a.stem_final \
+                or not stem_j.endswith(a.stem_final):
+            continue
+        rewritten_j = stem_j[:len(stem_j) - len(a.stem_final)] \
+            + a.stem_form
+        initial_map = dict(a.ending_initial_map)
+        for e in a.trigger_endings:
+            ending_j = unicodedata.normalize("NFD", e)
+            if initial_map and ending_j \
+                    and ending_j[0] in initial_map:
+                ending_j = initial_map[ending_j[0]] \
+                    + ending_j[1:]
+            merged = _coalesce(rewritten_j, ending_j,
+                                entry.vowel_coalescence)
+            joined = merged if merged is not None \
+                else rewritten_j + ending_j
+            forms.add(unicodedata.normalize("NFC", joined))
+    return frozenset(forms)
+
+
+def form_matches(stem: str, token: str, entry: PredicateForm,
+                 surface: Surface) -> bool:
+    """True when ``token`` is a form of ``stem`` under the
+    entry's stem strategy: the citation form itself, a
+    ``suffix_strip`` strip back to the stem, or a derived
+    ``stem_rewrite`` form. A protected token matches only as
+    itself — it is exempt from stripping and rewriting
+    alike."""
+    if token == stem:
+        return True
+    if token in surface.protected_forms:
+        return False
+    if entry.stem_strategy == "stem_rewrite":
+        return token in derive_inflected_forms(stem, entry,
+                                               surface)
+    return strip_ending(token, entry, surface) == stem
+
+
+# ------------------------------------------------------------------
+# Language detection (mechanism core's; evidence the packs')
+# ------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class DetectionOutcome:
+    """One detection's result: the language, the winner's
+    absolute evidence, its margin over the runner-up, the
+    signal volume the evidence rests on, and whether the
+    language is the English default rather than a detection
+    (the batch record's ``"defaulted"`` source)."""
+    lang: str
+    absolute_evidence: float
+    margin: float
+    volume: int
+    defaulted: bool = False
+
+
+#: Detection acceptance floors (core constants; measured
+#: against the corpus tests/test_detection.py carries —
+#: in-set documents at document and quote lengths, out-of-set
+#: Latin documents that must default, boilerplate mixes).
+#: The script stage accepts on share alone. The within-script
+#: stage accepts only when the winner clears three floors
+#: together: its absolute profile evidence, its margin over
+#: the runner-up (the floor decreasing as volume grows — a
+#: long document may win narrowly; a short quote must win
+#: clearly), and its hint-word hit rate. The third condition
+#: is the measurement's own finding: at equal volume a
+#: sibling-language document (Portuguese scored against the
+#: Spanish profile) can hold a wider margin than a genuine
+#: boilerplate-mixed document of an installed language, so
+#: no margin-only floor separates them — the winner's
+#: function-word rate is the signal that does.
+_SCRIPT_SHARE_FLOOR = 0.6
+_MIN_SCRIPT_VOLUME = 8
+_MIN_WITHIN_VOLUME = 5
+_ABS_WITHIN_FLOOR = 0.25
+_MARGIN_AT_MIN_VOLUME = 0.10
+_HINT_FLOOR = 0.15
+_DOC_PROFILE_LIMIT = 200
+
+
+def trigram_profile(text: str, limit: int = _DOC_PROFILE_LIMIT) \
+        -> list[str]:
+    """The ranked character-trigram profile of text
+    (Cavnar–Trenkle): trigrams by frequency, ties by first
+    occurrence, over the detection fold (NFC, lower, whitespace
+    runs collapsed). The same function generates a pack's
+    declared profile from its training text and a document's
+    profile at detection time, so the two are commensurable."""
+    folded = _WS_RUN.sub(
+        " ", unicodedata.normalize("NFC", text).lower()).strip()
+    counts: dict[str, int] = {}
+    order: dict[str, int] = {}
+    for i in range(len(folded) - 2):
+        g = folded[i:i + 3]
+        if g not in counts:
+            order[g] = len(order)
+        counts[g] = counts.get(g, 0) + 1
+    ranked = sorted(counts, key=lambda g: (-counts[g], order[g]))
+    return ranked[:limit]
+
+
+def _ranges_overlap(a: Surface, b: Surface) -> bool:
+    for a_lo, a_hi, _ in a.detection.scripts:
+        for b_lo, b_hi, _ in b.detection.scripts:
+            if int(a_lo, 16) <= int(b_hi, 16) \
+                    and int(b_lo, 16) <= int(a_hi, 16):
+                return True
+    return False
+
+
+def _script_scores(text: str, surfaces: list[Surface]) \
+        -> tuple[dict[str, float], int]:
+    """Per-language weighted character counts over the
+    surfaces' declared script ranges, and the signal volume
+    (characters falling in at least one declared range)."""
+    parsed = {
+        s.lang: [(int(lo, 16), int(hi, 16), w)
+                 for lo, hi, w in s.detection.scripts]
+        for s in surfaces}
+    scores = {s.lang: 0.0 for s in surfaces}
+    counted = [False] * len(text)
+    for i, ch in enumerate(text):
+        cp = ord(ch)
+        for s in surfaces:
+            for lo, hi, w in parsed[s.lang]:
+                if lo <= cp <= hi:
+                    scores[s.lang] += w
+                    counted[i] = True
+                    break
+    return scores, sum(counted)
+
+
+def _margin_floor(volume: int) -> float:
+    return _MARGIN_AT_MIN_VOLUME * (
+        _MIN_WITHIN_VOLUME / max(volume, _MIN_WITHIN_VOLUME)) ** 0.5
+
+
+def _detect_within(text: str, candidates: list[Surface]) \
+        -> DetectionOutcome:
+    """The within-script stage: profile scoring over the
+    candidates that share a script. Acceptance requires the
+    two-condition floor — absolute evidence and margin —
+    over the minimum signal volume."""
+    folded = unicodedata.normalize("NFC", text).lower()
+    tokens = [seg for seg in _uax29_segments(
+        _WS_RUN.sub(" ", folded).strip())
+        if _is_word_segment(seg)]
+    volume = len(tokens)
+    default = DetectionOutcome("en", 0.0, 0.0, volume, True)
+    if volume < _MIN_WITHIN_VOLUME:
+        return default
+    doc_profile = trigram_profile(text)
+    if not doc_profile:
+        return default
+    scored: list[tuple[int, float, str, float]] = []
+    for s in candidates:
+        if not s.detection.profiles:
+            continue
+        rank = {g: i for i, g in enumerate(s.detection.profiles)}
+        distance = sum(
+            abs(i - rank.get(g, len(s.detection.profiles)))
+            for i, g in enumerate(doc_profile))
+        match = 1.0 - distance / (
+            len(doc_profile) * len(s.detection.profiles))
+        hints = set(s.detection.hint_words)
+        hit = sum(1 for t in tokens if t in hints) / volume \
+            if hints else 0.0
+        scored.append((distance, -hit, s.lang, match))
+    if not scored:
+        return default
+    scored.sort()
+    best = scored[0]
+    # Hint-word hit rate breaks exact distance ties.
+    tied = [r for r in scored if r[0] == best[0]]
+    if len(tied) > 1:
+        tied.sort(key=lambda r: (r[1], r[2]))
+        best = tied[0]
+    absolute = best[3]
+    margin = absolute - scored[1][3] if len(scored) > 1 \
+        else absolute
+    if absolute >= _ABS_WITHIN_FLOOR \
+            and margin >= _margin_floor(volume) \
+            and -best[1] >= _HINT_FLOOR:
+        return DetectionOutcome(best[2], absolute, margin,
+                                volume, False)
+    return DetectionOutcome("en", absolute, margin, volume,
+                            True)
+
+
+def detect_language(text: str,
+                    surfaces: list[Surface]) -> DetectionOutcome:
+    """Detect a document's language against the candidate
+    surfaces. Two classes, in order:
+
+    - the script class: when exactly one candidate's script
+      ranges are disjoint from every other's and that
+      candidate takes at least the share floor of the signal
+      characters, the script decides (Hangul against a Latin
+      field is near-determined);
+    - the within-script class: Cavnar–Trenkle profile
+      scoring over the candidates sharing the leading
+      script, accepted only over the acceptance floors
+      (absolute evidence, margin, hint rate).
+
+    Below the floors the outcome is the English default,
+    flagged ``defaulted`` — never a forced assignment. A
+    language with no installed surface is never assigned."""
+    default = DetectionOutcome("en", 0.0, 0.0, 0, True)
+    if not surfaces or not text:
+        return default
+    folded = unicodedata.normalize("NFC", text)
+    scores, svol = _script_scores(folded, surfaces)
+    top = max(scores.values()) if scores else 0.0
+    if top <= 0:
+        return default
+    leaders = [s for s in surfaces if scores[s.lang] == top]
+    if len(leaders) == 1:
+        lead = leaders[0]
+        others = [s for s in surfaces if s is not lead]
+        # The script class separates scripts from each
+        # other: it has evidence only when another scripted
+        # candidate exists to be ruled out. A lone candidate's
+        # script is vacuously disjoint — a Latin document in
+        # an English-only world still has to earn its
+        # assignment in the within-script stage.
+        if any(o.detection.scripts for o in others) and all(
+                not _ranges_overlap(lead, o) for o in others):
+            share = top / svol if svol else 0.0
+            runner = max((scores[s.lang] for s in others),
+                         default=0.0)
+            if share >= _SCRIPT_SHARE_FLOOR \
+                    and svol >= _MIN_SCRIPT_VOLUME:
+                return DetectionOutcome(
+                    lead.lang, share,
+                    share - (runner / svol if svol else 0.0),
+                    svol, False)
+    candidates = [s for s in surfaces
+                  if scores[s.lang] > 0
+                  and any(_ranges_overlap(s, lead)
+                          for lead in leaders)]
+    if not candidates:
+        return default
+    return _detect_within(folded, candidates)
+
+
+@lru_cache(maxsize=8)
+def _unique_chars(surfaces: tuple[Surface, ...]) \
+        -> dict[str, frozenset[str]]:
+    """The discriminator inventory of a candidate set: for
+    each language, the characters attested for it alone —
+    present in its script ranges, its profile trigrams, or
+    its hint words, and in no other candidate's. Computed
+    from the surfaces (never declared), cached per candidate
+    set: the per-pair path consults it per candidate."""
+    char_sets: dict[str, set[str]] = {}
+    range_sets: dict[str, set[int]] = {}
+    for s in surfaces:
+        chars: set[str] = set()
+        for g in s.detection.profiles:
+            chars |= set(g)
+        for w in s.detection.hint_words:
+            chars |= set(w)
+        char_sets[s.lang] = chars
+        cps: set[int] = set()
+        for lo, hi, _ in s.detection.scripts:
+            cps |= set(range(int(lo, 16), int(hi, 16) + 1))
+        range_sets[s.lang] = cps
+    out: dict[str, frozenset[str]] = {}
+    for s in surfaces:
+        chars = set(char_sets[s.lang])
+        cps = set(range_sets[s.lang])
+        for o in surfaces:
+            if o is not s:
+                chars -= char_sets[o.lang]
+                cps -= range_sets[o.lang]
+        out[s.lang] = frozenset(chars | {chr(cp) for cp in cps})
+    return out
+
+
+def _discriminator_languages(quote: str,
+                             surfaces: list[Surface]) \
+        -> set[str]:
+    """The signal-bearing rule's evidence over one quote:
+    the languages a remaining token singles out — a token
+    that is exactly one candidate's hint word, or carries a
+    character attested for exactly one candidate (in its
+    script ranges, its profile trigrams, or its hint words;
+    the discriminator inventory is computed from the frozen
+    surfaces, never declared). Non-evidence tokens — tokens
+    with no letter, and proper-noun-shaped tokens (capitalized,
+    not quote-initial, no candidate's hint word) — are removed
+    before the scan, so a name identical across languages
+    cannot carry the decision."""
+    if len(surfaces) < 2:
+        return set()
+    hint_sets = {s.lang: set(s.detection.hint_words)
+                 for s in surfaces}
+    all_hints: set[str] = set()
+    for hs in hint_sets.values():
+        all_hints |= hs
+    unique_chars = _unique_chars(tuple(surfaces))
+    folded = unicodedata.normalize("NFC", quote)
+    found: set[str] = set()
+    first = True
+    for seg in _uax29_segments(folded):
+        if not _is_word_segment(seg):
+            continue
+        is_first = first
+        first = False
+        low = seg.lower()
+        if not is_first and seg[:1].isupper() \
+                and low not in all_hints:
+            continue
+        for lang, hs in hint_sets.items():
+            if low in hs and all(
+                    low not in hint_sets[o]
+                    for o in hint_sets if o != lang):
+                found.add(lang)
+        for ch in seg:
+            for lang, chars in unique_chars.items():
+                if ch in chars:
+                    found.add(lang)
+    return found
+
+
+def surface_for_pair(quote: str, doc_lang: str,
+                     surfaces: dict[str, Surface]) -> Surface:
+    """The surface one (relation, quote) pair is judged
+    under, chosen from the run's resolved surfaces:
+
+    1. the quote's own script, when it is dominant and
+       disjoint (the script class of detection);
+    2. the signal-bearing rule: a quote whose remaining
+       tokens single out exactly one installed language, or
+       that clears the detection floors on its own, is judged
+       under that language — an embedded foreign quotation
+       inside a document is judged by the words that carry
+       evidence, not by the document around it;
+    3. the document's recorded language;
+    4. the English default."""
+    en = surfaces.get("en", ENGLISH)
+    if not surfaces:
+        return en
+    if len(surfaces) == 1:
+        return next(iter(surfaces.values()))
+    candidates = list(surfaces.values())
+    folded = unicodedata.normalize("NFC", quote)
+    scores, svol = _script_scores(folded, candidates)
+    top = max(scores.values()) if scores else 0.0
+    if top > 0:
+        leaders = [s for s in candidates
+                   if scores[s.lang] == top]
+        if len(leaders) == 1:
+            lead = leaders[0]
+            others = [s for s in candidates if s is not lead]
+            if any(o.detection.scripts for o in others) \
+                    and all(not _ranges_overlap(lead, o)
+                            for o in others) \
+                    and svol >= _MIN_SCRIPT_VOLUME \
+                    and top / svol >= _SCRIPT_SHARE_FLOOR:
+                return lead
+    singled = _discriminator_languages(quote, candidates)
+    if len(singled) == 1:
+        return surfaces[next(iter(singled))]
+    outcome = detect_language(quote, candidates)
+    if not outcome.defaulted and outcome.lang in surfaces:
+        return surfaces[outcome.lang]
+    if doc_lang in surfaces:
+        return surfaces[doc_lang]
+    return en
+
+
+# ------------------------------------------------------------------
 # The default surface: English, from the lang-en pack's data
 # ------------------------------------------------------------------
 
@@ -962,7 +1759,7 @@ ENGLISH_RESOURCE = "lang_en_surface.json"
 #: The pack the internal copy belongs to (its manifest is the
 #: identity record; a test pins this version against it).
 ENGLISH_PACK_ID = "lang-en"
-ENGLISH_PACK_VERSION = "0.1.0"
+ENGLISH_PACK_VERSION = "0.2.0"
 
 
 def _load_english() -> Surface:

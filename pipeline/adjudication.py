@@ -44,9 +44,10 @@ import json
 import re
 
 from .language_surface import ENGLISH, Surface
+from .language_surface import comparison_norm as _comparison_norm
 from .language_surface import tokenize as _surface_tokens
 from .language_surface import unprovable_chars as _unprovable
-from .proposer import norm_ws, quote_window
+from .proposer import quote_window
 
 # The adjudication excerpt: the candidate's quote with a wide
 # window of the document around it. R2 makes the excerpt the
@@ -295,7 +296,7 @@ def relation_garbled(relation: str, *,
     strategy cannot read (unprovable, never silently
     dropped). The sets are language-pack data
     (pipeline/language_surface.py); the rule is core's."""
-    norm = norm_ws(relation)
+    norm = _comparison_norm(relation, surface)
     if norm in surface.garbled_relations:
         return True
     if _unprovable(norm, surface):
@@ -320,14 +321,21 @@ def relation_attested(relation: str, quote: str, *,
     containment surface — English — ignores them."""
     if relation_garbled(relation, surface=surface):
         return False
-    quote_tokens = set(_surface_tokens(norm_ws(quote), surface))
-    content = [t for t in _surface_tokens(norm_ws(relation), surface)
-               if t not in surface.stopwords]
+    quote_tokens = set(_surface_tokens(
+        _comparison_norm(quote, surface), surface))
+    content = [t for t in _surface_tokens(
+        _comparison_norm(relation, surface), surface)
+        if t not in surface.stopwords]
     return all(t in quote_tokens for t in content)
 
 
-def _endpoint_named(endpoint: str, quote: str) -> bool:
-    return bool(endpoint) and norm_ws(endpoint) in norm_ws(quote)
+def _endpoint_named(endpoint: str, quote: str,
+                    surface: Surface = ENGLISH) -> bool:
+    """The endpoint test compares normalized forms only:
+    the normalized endpoint as a substring of the normalized
+    quote. The stored quote itself stays verbatim."""
+    return bool(endpoint) and _comparison_norm(endpoint, surface) \
+        in _comparison_norm(quote, surface)
 
 
 def quote_failure_class(quote: str, subject: str, relation: str,
@@ -354,9 +362,10 @@ def quote_failure_class(quote: str, subject: str, relation: str,
     """
     if not quote or not quote_is_verbatim(excerpt, quote):
         return "truncated_quote"
-    if not doc_subject and not _endpoint_named(subject, quote):
+    if not doc_subject and not _endpoint_named(
+            subject, quote, surface):
         return "subject_not_named"
-    if not _endpoint_named(object_, quote):
+    if not _endpoint_named(object_, quote, surface):
         return "object_overreach"
     if not doc_subject and not relation_attested(
             relation, quote, surface=surface, subject=subject,
@@ -383,8 +392,9 @@ def find_extending_span(excerpt: str, quote: str, subject: str,
                                   boundaries)
     for _ in range(8):
         text_span = excerpt[start:end]
-        if (doc_subject or _endpoint_named(subject, text_span)) \
-                and _endpoint_named(object_, text_span):
+        if (doc_subject or _endpoint_named(
+                subject, text_span, surface)) \
+                and _endpoint_named(object_, text_span, surface):
             return text_span
         grew = False
         # Grow one sentence to the left.
@@ -405,8 +415,9 @@ def find_extending_span(excerpt: str, quote: str, subject: str,
         if not grew:
             break
     text_span = excerpt[start:end]
-    if (doc_subject or _endpoint_named(subject, text_span)) \
-            and _endpoint_named(object_, text_span):
+    if (doc_subject or _endpoint_named(subject, text_span,
+                                       surface)) \
+            and _endpoint_named(object_, text_span, surface):
         return text_span
     return None
 
@@ -706,7 +717,8 @@ def enforce_decision(raw: dict, candidate: dict, candidate_id: str,
 
 def adjudicate_candidates(chat_fn, candidates: list[dict],
                           texts: dict[str, str], model=None, *,
-                          surface: Surface = ENGLISH):
+                          surface: Surface = ENGLISH,
+                          surface_resolver=None):
     """Adjudicate every candidate, one chat call per document.
 
     Returns (decision_rows, survivors, total_cost): the full
@@ -715,7 +727,14 @@ def adjudicate_candidates(chat_fn, candidates: list[dict],
     (input order preserved), and the summed chat cost (None
     when any call was unmetered). A candidate the adjudicator
     did not decide is recorded as a veto (fail closed, named)
-    — never silently passed."""
+    — never silently passed.
+
+    ``surface_resolver`` (optional) chooses the surface per
+    candidate — called with (candidate, quote), returning a
+    Surface — for a run whose documents carry different
+    languages; each decision row then records the language it
+    was judged under as ``surface_lang``. Without a resolver
+    every candidate is judged under ``surface``."""
     by_doc: dict[str, list[tuple[int, dict]]] = {}
     for i, c in enumerate(candidates):
         by_doc.setdefault(c.get("doc_id"), []).append((i, c))
@@ -744,6 +763,10 @@ def adjudicate_candidates(chat_fn, candidates: list[dict],
         for (i, c), item in zip(rows, items, strict=True):
             cid = f"cand-{i}"
             raw = raw_by_id.get(cid)
+            cand_surface = surface
+            if surface_resolver is not None:
+                cand_surface = surface_resolver(
+                    c, c.get("quote") or "")
             if raw is None:
                 decisions[i] = _veto_record(
                     c, cid, clause=None,
@@ -758,7 +781,10 @@ def adjudicate_candidates(chat_fn, candidates: list[dict],
                     enforcement="no_decision")
             else:
                 decisions[i] = enforce_decision(
-                    raw, c, cid, item["excerpt"], surface=surface)
+                    raw, c, cid, item["excerpt"],
+                    surface=cand_surface)
+            if surface_resolver is not None:
+                decisions[i]["surface_lang"] = cand_surface.lang
     decision_rows = [decisions[i] for i in range(len(candidates))]
     survivors = []
     for i, c in enumerate(candidates):
@@ -891,6 +917,7 @@ def audit_store_row(chat_fn, row: dict, text: str,
         "relation": row.get("relation"),
         "object": row.get("object"),
         "quote": row.get("quote"),
+        "surface_lang": surface.lang,
         "rounds": [],
     }
     ok, cls, verdict, cost = _audit_once(
