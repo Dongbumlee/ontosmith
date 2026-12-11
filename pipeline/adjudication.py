@@ -42,6 +42,7 @@ from __future__ import annotations
 
 import json
 import re
+import string
 
 from .proposer import norm_ws, quote_window
 
@@ -300,12 +301,42 @@ def _sentence_expand(text: str, start: int, end: int) -> tuple[int, int]:
     return left, right
 
 
+# Characters that legitimately separate tokens in a relation
+# surface under the gate's token rule: every ASCII punctuation
+# character, plus the typographic hyphens U+2010/U+2011 (a
+# relation spelled with one is provable, not unprovable). The
+# set is closed by definition — the rule tokenises only
+# [a-z0-9'], so no other ASCII character can be a token
+# character — which is what keeps hyphen/slash/colon relations
+# provable while the unreadable-content rule below bites.
+_REL_SEPARATORS = frozenset(string.punctuation) | {"\u2010", "\u2011"}
+
+
+def _unprovable_chars(norm: str) -> list[str]:
+    """Characters of a normalized relation that the token rule
+    neither consumes into a token nor treats as a separator:
+    content the rule cannot read — a letter or digit of a
+    script it does not tokenise. Such content is never
+    silently dropped before the attestation check; it makes
+    the relation unprovable as typed."""
+    consumed = [False] * len(norm)
+    for m in re.finditer(r"[a-z0-9']+", norm):
+        for i in range(m.start(), m.end()):
+            consumed[i] = True
+    return [ch for i, ch in enumerate(norm)
+            if not consumed[i] and not ch.isspace()
+            and ch not in _REL_SEPARATORS]
+
+
 def relation_garbled(relation: str) -> bool:
     """R4's garbled-relation test: the surface states no
-    connection — a bare auxiliary/article fragment, or nothing
-    left once auxiliaries are stripped."""
+    connection — a bare auxiliary/article fragment, nothing
+    left once auxiliaries are stripped, or content the token
+    rule cannot read (unprovable, never silently dropped)."""
     norm = norm_ws(relation)
     if norm in _GARBLED_RELATIONS:
+        return True
+    if _unprovable_chars(norm):
         return True
     content = [t for t in re.findall(r"[a-z0-9']+", norm)
                if t not in _REL_STOPWORDS]
@@ -536,7 +567,17 @@ def enforce_decision(raw: dict, candidate: dict, candidate_id: str,
                     excerpt, a_quote, attempt["subject"],
                     attempt["object"], doc_subject=doc_subject)
                 if span is not None:
-                    a_quote, cls = span, None
+                    a_quote = span
+                    # The extension repairs endpoint naming
+                    # only; the extended quote must pass the
+                    # full check before the failure class is
+                    # cleared — a span that still fails (its
+                    # relation surface unattested, say) does
+                    # not convert the veto.
+                    cls = quote_failure_class(
+                        a_quote, attempt["subject"],
+                        attempt["relation"], attempt["object"],
+                        excerpt, doc_subject=doc_subject)
             if cls is None and not relation_garbled(
                     attempt["relation"]):
                 return {

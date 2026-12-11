@@ -81,6 +81,34 @@ class TestQuoteFailureClass(unittest.TestCase):
             self.assertTrue(adj.relation_garbled(rel), rel)
         self.assertFalse(adj.relation_garbled("is headquartered in"))
 
+    def test_unreadable_relation_content_is_unprovable(self):
+        # A relation mixing a tokenisable half with content the
+        # token rule cannot read (Hangul syllables) must not
+        # attest on the readable half alone: the unreadable
+        # characters are never silently dropped, they make the
+        # relation unprovable as typed. The quote states
+        # 판매한다 (sells), not 공급한다 (supplies).
+        self.assertTrue(adj.relation_garbled("supplies 공급한다"))
+        self.assertFalse(adj.relation_attested(
+            "supplies 공급한다",
+            "한빛제분 supplies 밀가루를 판매한다."))
+        self.assertEqual(
+            adj.quote_failure_class(
+                "한빛제분 supplies 밀가루를 판매한다.",
+                "한빛제분", "supplies 공급한다", "밀가루",
+                "한빛제분 supplies 밀가루를 판매한다."),
+            "relation_unattested")
+
+    def test_separator_punctuation_keeps_relation_provable(self):
+        # Hyphens, dots, colons, percents and parentheses are
+        # declared separators: an English relation carrying
+        # them is judged on its tokens, exactly as before.
+        for rel in ("co-founded", "U.S.-based", "owns 51%",
+                    "headquartered in: New York (HQ)"):
+            self.assertFalse(adj.relation_garbled(rel), rel)
+        self.assertTrue(adj.relation_attested(
+            "co-founded", "She co-founded the firm in 2019."))
+
     def test_doc_subject_waives_subject_and_relation(self):
         # Clause-slot candidate: subject is the document,
         # relation is the declared category label.
@@ -158,6 +186,49 @@ class TestEnforceDecision(unittest.TestCase):
         self.assertEqual(row["final_relation"], "is headquartered in")
         self.assertEqual(row["enforcement"],
                          "veto_converted_to_retype")
+
+    def test_veto_attempt_still_failing_after_extension_stays_veto(self):
+        # The R4 conversion repairs endpoint naming by quote
+        # extension, but the extended quote must pass the full
+        # completeness check before the failure class is
+        # cleared: an attempt whose relation the extended quote
+        # does not attest (the text says "founded", the attempt
+        # says "acquired") does not convert.
+        cand = _cand(subject="Mara Voss", relation="founded",
+                     object="Acme Corp", quote="Mara Voss founded")
+        row = adj.enforce_decision(
+            {"decision": "veto", "clause": 1,
+             "reason": "wrong verb",
+             "retype_attempt": {
+                 "subject": "Mara Voss",
+                 "relation": "acquired",
+                 "object": "Acme Corp"},
+             "retype_failure": {"clause": 1, "missing": "n/a"}},
+            cand, "cand-0", TEXT)
+        self.assertEqual(row["decision"], "veto")
+        self.assertIsNone(row["enforcement"])
+
+    def test_veto_attempt_converts_through_extension_when_complete(self):
+        # The same shape with a truthful attempt: extension
+        # names both endpoints and the extended quote attests
+        # the relation, so the veto converts and the remedy is
+        # the extension.
+        cand = _cand(subject="Mara Voss", relation="founded",
+                     object="Acme Corp", quote="Mara Voss founded")
+        row = adj.enforce_decision(
+            {"decision": "veto", "clause": 1,
+             "reason": "quote cut short",
+             "retype_attempt": {
+                 "subject": "Mara Voss",
+                 "relation": "founded",
+                 "object": "Acme Corp"},
+             "retype_failure": {"clause": 1, "missing": "n/a"}},
+            cand, "cand-0", TEXT)
+        self.assertEqual(row["decision"], "retype")
+        self.assertEqual(row["enforcement"],
+                         "veto_converted_to_retype")
+        self.assertEqual(row["r5_remedy"], "extend_quote")
+        self.assertIn("Acme Corp in 2019", row["final_quote"])
 
     def test_veto_missing_r4_fields_is_completed_and_named(self):
         row = adj.enforce_decision(
