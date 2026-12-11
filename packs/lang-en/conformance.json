@@ -1,0 +1,21 @@
+{
+  "entries": [
+    {
+      "baseline": "The compiled-in constants in pipeline/adjudication.py (the garbled set, the stopword set, the [a-z0-9']+ token rule at the attestation functions, the .!?\\n boundaries in the sentence expansion), with the full suite at 1071 passed / 1 skipped / 12 subtests.",
+      "content": "The English language pack: the attestation gate's English surface data \u2014 the garbled-relation set, the relation stopword set, the ASCII token rule, and the sentence boundaries \u2014 carried as this pack's pinned language_surface artefact and consumed by pipeline/adjudication.py through the default Surface (pipeline/language_surface.py), instead of compiled-in constants in the gate. The artefact also carries the authored Latin ligature closed-expansion table (a closed Unicode fact) and an empty detection block (no English detection data exists in the code to extract; detection data is authored separately from extraction).",
+      "date": "2026-12-11",
+      "delta": "No behavioural delta: the full suite passes at 1096 passed / 1 skipped / 32 subtests with the extraction in place (baseline 1071 / 1 / 12 plus this pack's tests), and the equivalence corpus agrees with the pre-extraction rule on every case. The delta is the artefact \u2014 the English surface now exists as versioned, pin-verified pack data the gate consumes, in the same shape later language packs ship in.",
+      "gate": "Extraction gate: suite unmodified + ASCII-equivalence agreement, both required; a single disagreement on either leg refuses the extraction.",
+      "id": "LC-1",
+      "instrument": "The extraction gate's two proofs: (1) the existing test suite passes unmodified with the constants deleted and the module consuming the default Surface; (2) an ASCII-equivalence test (tests/test_language_surface.py) reimplementing the pre-extraction rule from its constants and comparing relation_garbled / relation_attested / quote_failure_class case by case over the fixed corpus, plus the extending-span result on the fixture text.",
+      "population": "The gate's own test corpus: the existing adjudication suite's fixtures (tests/test_adjudication.py, unmodified) plus a fixed corpus of 20 ASCII relation/quote cases drawn from those fixtures and the separator/apostrophe shapes the gate's tests exercise.",
+      "status": "adopted",
+      "treatment": "lang-en 0.1.0 as shipped: language_surface artefact extracted verbatim from the gate's constants (garbled set 14 entries, stopword set 24 entries, token strategy ascii_apostrophe_runs, boundaries .!?\\n, containment mode), the ligature table authored, the package-internal fallback copy pinned byte-identical to the pack artefact.",
+      "verdict": "ADOPTED \u2014 English is the gate's default surface, carried as pack data; behaviour identical by the two proofs."
+    }
+  ],
+  "pack_id": "lang-en",
+  "pack_version": "0.1.0",
+  "record_format": 1,
+  "spec": "docs/PACK_DESIGN.md \u00a72"
+}

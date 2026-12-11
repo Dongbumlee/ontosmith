@@ -42,8 +42,10 @@ from __future__ import annotations
 
 import json
 import re
-import string
 
+from .language_surface import ENGLISH, Surface
+from .language_surface import tokenize as _surface_tokens
+from .language_surface import unprovable_chars as _unprovable
 from .proposer import norm_ws, quote_window
 
 # The adjudication excerpt: the candidate's quote with a wide
@@ -54,24 +56,6 @@ from .proposer import norm_ws, quote_window
 # around the quote (the Phase-1B compliance lesson: never veto
 # from a truncated tail alone).
 EXCERPT_HALF = 2000
-
-# Relation surfaces that state no connection (R4's garbled
-# list, from the adjudication procedure: "is the", "is a",
-# "is an", a bare "is" where the text states a fuller verb
-# phrase). A keep carrying one of these is invalid.
-_GARBLED_RELATIONS = {
-    "is", "is the", "is a", "is an", "are", "are the",
-    "was", "were", "has", "have", "had", "does", "do", "did",
-}
-
-# Tokens that carry no relational content for the attestation
-# check: auxiliaries/modals (mirroring relation_map's set) and
-# articles/prepositions that the quote may phrase differently.
-_REL_STOPWORDS = {
-    "shall", "will", "must", "may", "might", "is", "are", "was",
-    "were", "has", "have", "had", "does", "do", "did", "can",
-    "could", "should", "would", "be", "been", "the", "a", "an",
-}
 
 ADJUDICATION_INSTRUCTIONS = """\
 You are Pass D. You adjudicate extraction candidates you did NOT write.
@@ -283,77 +267,62 @@ def quote_is_verbatim(excerpt: str, quote: str) -> bool:
     return _span_of(excerpt, quote) is not None
 
 
-def _sentence_expand(text: str, start: int, end: int) -> tuple[int, int]:
+def _sentence_expand(text: str, start: int, end: int,
+                     boundaries: str) -> tuple[int, int]:
     """Expand a char span to the boundaries of the sentence(s)
     it touches: left to just after the previous sentence-ending
     punctuation, right to the next sentence-ending punctuation
-    (inclusive)."""
+    (inclusive). The boundary characters are the surface's."""
     left = start
-    while left > 0 and text[left - 1] not in ".!?\n":
+    while left > 0 and text[left - 1] not in boundaries:
         left -= 1
     while left < start and text[left] in " \t":
         left += 1
     right = end
-    while right < len(text) and text[right] not in ".!?\n":
+    while right < len(text) and text[right] not in boundaries:
         right += 1
     if right < len(text):
         right += 1
     return left, right
 
 
-# Characters that legitimately separate tokens in a relation
-# surface under the gate's token rule: every ASCII punctuation
-# character, plus the typographic hyphens U+2010/U+2011 (a
-# relation spelled with one is provable, not unprovable). The
-# set is closed by definition — the rule tokenises only
-# [a-z0-9'], so no other ASCII character can be a token
-# character — which is what keeps hyphen/slash/colon relations
-# provable while the unreadable-content rule below bites.
-_REL_SEPARATORS = frozenset(string.punctuation) | {"\u2010", "\u2011"}
-
-
-def _unprovable_chars(norm: str) -> list[str]:
-    """Characters of a normalized relation that the token rule
-    neither consumes into a token nor treats as a separator:
-    content the rule cannot read — a letter or digit of a
-    script it does not tokenise. Such content is never
-    silently dropped before the attestation check; it makes
-    the relation unprovable as typed."""
-    consumed = [False] * len(norm)
-    for m in re.finditer(r"[a-z0-9']+", norm):
-        for i in range(m.start(), m.end()):
-            consumed[i] = True
-    return [ch for i, ch in enumerate(norm)
-            if not consumed[i] and not ch.isspace()
-            and ch not in _REL_SEPARATORS]
-
-
-def relation_garbled(relation: str) -> bool:
+def relation_garbled(relation: str, *,
+                     surface: Surface = ENGLISH) -> bool:
     """R4's garbled-relation test: the surface states no
-    connection — a bare auxiliary/article fragment, nothing
-    left once auxiliaries are stripped, or content the token
-    rule cannot read (unprovable, never silently dropped)."""
+    connection — a bare auxiliary/article fragment (the
+    surface's garbled set), nothing left once the surface's
+    stopwords are stripped, or content the surface's token
+    strategy cannot read (unprovable, never silently
+    dropped). The sets are language-pack data
+    (pipeline/language_surface.py); the rule is core's."""
     norm = norm_ws(relation)
-    if norm in _GARBLED_RELATIONS:
+    if norm in surface.garbled_relations:
         return True
-    if _unprovable_chars(norm):
+    if _unprovable(norm, surface):
         return True
-    content = [t for t in re.findall(r"[a-z0-9']+", norm)
-               if t not in _REL_STOPWORDS]
+    content = [t for t in _surface_tokens(norm, surface)
+               if t not in surface.stopwords]
     return not content
 
 
-def relation_attested(relation: str, quote: str) -> bool:
+def relation_attested(relation: str, quote: str, *,
+                      surface: Surface = ENGLISH,
+                      subject: str = "", object_: str = "") -> bool:
     """True when the relation's content words all appear in the
     quote — the surface the quote actually states. A declared
     slot category (a label, not a verb phrase) is attested by
     construction and checked by the caller's method test, not
-    here."""
-    if relation_garbled(relation):
+    here.
+
+    The endpoint parameters scope the check for surfaces that
+    declare scoped polarity (the clause that names the
+    endpoints is the clause whose polarity counts); a
+    containment surface — English — ignores them."""
+    if relation_garbled(relation, surface=surface):
         return False
-    quote_tokens = set(re.findall(r"[a-z0-9']+", norm_ws(quote)))
-    content = [t for t in re.findall(r"[a-z0-9']+", norm_ws(relation))
-               if t not in _REL_STOPWORDS]
+    quote_tokens = set(_surface_tokens(norm_ws(quote), surface))
+    content = [t for t in _surface_tokens(norm_ws(relation), surface)
+               if t not in surface.stopwords]
     return all(t in quote_tokens for t in content)
 
 
@@ -363,7 +332,8 @@ def _endpoint_named(endpoint: str, quote: str) -> bool:
 
 def quote_failure_class(quote: str, subject: str, relation: str,
                         object_: str, excerpt: str,
-                        *, doc_subject: bool = False) -> str | None:
+                        *, doc_subject: bool = False,
+                        surface: Surface = ENGLISH) -> str | None:
     """The deterministic R5 audit of one (triple, quote) pair
     against its excerpt. Returns None when the quote is
     complete, else the failure class:
@@ -388,14 +358,17 @@ def quote_failure_class(quote: str, subject: str, relation: str,
         return "subject_not_named"
     if not _endpoint_named(object_, quote):
         return "object_overreach"
-    if not doc_subject and not relation_attested(relation, quote):
+    if not doc_subject and not relation_attested(
+            relation, quote, surface=surface, subject=subject,
+            object_=object_):
         return "relation_unattested"
     return None
 
 
 def find_extending_span(excerpt: str, quote: str, subject: str,
                         object_: str,
-                        *, doc_subject: bool = False) -> str | None:
+                        *, doc_subject: bool = False,
+                        surface: Surface = ENGLISH) -> str | None:
     """The extend_quote remedy, mechanically: widen the quote
     within the excerpt — sentence by sentence — until the span
     states the full claim (both endpoints named), and return
@@ -405,7 +378,9 @@ def find_extending_span(excerpt: str, quote: str, subject: str,
     span = _span_of(excerpt, quote)
     if span is None:
         return None
-    start, end = _sentence_expand(excerpt, span[0], span[1])
+    boundaries = surface.sentence_boundaries
+    start, end = _sentence_expand(excerpt, span[0], span[1],
+                                  boundaries)
     for _ in range(8):
         text_span = excerpt[start:end]
         if (doc_subject or _endpoint_named(subject, text_span)) \
@@ -415,14 +390,15 @@ def find_extending_span(excerpt: str, quote: str, subject: str,
         # Grow one sentence to the left.
         if start > 0:
             new_start, _ = _sentence_expand(
-                excerpt, max(0, start - 2), start)
+                excerpt, max(0, start - 2), start, boundaries)
             if new_start < start:
                 start = new_start
                 grew = True
         # Grow one sentence to the right.
         if end < len(excerpt):
-            _, new_end = _sentence_expand(excerpt, end,
-                                          min(len(excerpt), end + 2))
+            _, new_end = _sentence_expand(
+                excerpt, end, min(len(excerpt), end + 2),
+                boundaries)
             if new_end > end:
                 end = new_end
                 grew = True
@@ -518,7 +494,8 @@ def _veto_record(candidate: dict, candidate_id: str, *,
 
 
 def enforce_decision(raw: dict, candidate: dict, candidate_id: str,
-                     excerpt: str) -> dict:
+                     excerpt: str, *,
+                     surface: Surface = ENGLISH) -> dict:
     """Validate one raw adjudicator decision against the
     deterministic R4/R5 invariants and produce the recorded
     decision row.
@@ -561,11 +538,13 @@ def enforce_decision(raw: dict, candidate: dict, candidate_id: str,
             a_quote = candidate.get("quote") or ""
             cls = quote_failure_class(
                 a_quote, attempt["subject"], attempt["relation"],
-                attempt["object"], excerpt, doc_subject=doc_subject)
+                attempt["object"], excerpt, doc_subject=doc_subject,
+                surface=surface)
             if cls == "object_overreach" or cls == "subject_not_named":
                 span = find_extending_span(
                     excerpt, a_quote, attempt["subject"],
-                    attempt["object"], doc_subject=doc_subject)
+                    attempt["object"], doc_subject=doc_subject,
+                    surface=surface)
                 if span is not None:
                     a_quote = span
                     # The extension repairs endpoint naming
@@ -577,9 +556,10 @@ def enforce_decision(raw: dict, candidate: dict, candidate_id: str,
                     cls = quote_failure_class(
                         a_quote, attempt["subject"],
                         attempt["relation"], attempt["object"],
-                        excerpt, doc_subject=doc_subject)
+                        excerpt, doc_subject=doc_subject,
+                        surface=surface)
             if cls is None and not relation_garbled(
-                    attempt["relation"]):
+                    attempt["relation"], surface=surface):
                 return {
                     "candidate_id": candidate_id,
                     "doc_id": candidate.get("doc_id"),
@@ -649,7 +629,8 @@ def enforce_decision(raw: dict, candidate: dict, candidate_id: str,
         remedy = "none"
     enforcement = None
 
-    if decision == "keep" and relation_garbled(final_relation):
+    if decision == "keep" and relation_garbled(
+            final_relation, surface=surface):
         return _veto_record(
             candidate, candidate_id, clause=clause,
             reason=("keep with a garbled relation "
@@ -668,19 +649,20 @@ def enforce_decision(raw: dict, candidate: dict, candidate_id: str,
 
     cls = quote_failure_class(
         final_quote, final_subject, final_relation, final_object,
-        excerpt, doc_subject=doc_subject)
+        excerpt, doc_subject=doc_subject, surface=surface)
     if cls in ("subject_not_named", "object_overreach",
                "truncated_quote"):
         span = find_extending_span(
             excerpt, candidate.get("quote") or "", final_subject,
-            final_object, doc_subject=doc_subject)
+            final_object, doc_subject=doc_subject, surface=surface)
         if span is not None:
             final_quote = span
             remedy = "extend_quote"
             enforcement = "quote_extended"
             cls = quote_failure_class(
                 final_quote, final_subject, final_relation,
-                final_object, excerpt, doc_subject=doc_subject)
+                final_object, excerpt, doc_subject=doc_subject,
+                surface=surface)
     if cls is not None:
         return _veto_record(
             candidate, candidate_id, clause=clause or 1,
@@ -723,7 +705,8 @@ def enforce_decision(raw: dict, candidate: dict, candidate_id: str,
 
 
 def adjudicate_candidates(chat_fn, candidates: list[dict],
-                          texts: dict[str, str], model=None):
+                          texts: dict[str, str], model=None, *,
+                          surface: Surface = ENGLISH):
     """Adjudicate every candidate, one chat call per document.
 
     Returns (decision_rows, survivors, total_cost): the full
@@ -775,7 +758,7 @@ def adjudicate_candidates(chat_fn, candidates: list[dict],
                     enforcement="no_decision")
             else:
                 decisions[i] = enforce_decision(
-                    raw, c, cid, item["excerpt"])
+                    raw, c, cid, item["excerpt"], surface=surface)
     decision_rows = [decisions[i] for i in range(len(candidates))]
     survivors = []
     for i, c in enumerate(candidates):
@@ -833,7 +816,7 @@ def parse_audit(text: str) -> dict:
 
 
 def _audit_once(chat_fn, row: dict, excerpt: str,
-                model=None):
+                model=None, *, surface: Surface = ENGLISH):
     """One audit round over one row: deterministic R5 checks
     first (verbatim / naming / attestation — classified
     mechanically), then the independent judge audit for the
@@ -844,7 +827,7 @@ def _audit_once(chat_fn, row: dict, excerpt: str,
     cls = quote_failure_class(
         row.get("quote") or "", row.get("subject") or "",
         row.get("relation") or "", row.get("object") or "",
-        excerpt, doc_subject=doc_subject)
+        excerpt, doc_subject=doc_subject, surface=surface)
     if cls is not None:
         return False, cls, None, 0.0
     text_out, cost = chat_fn(build_audit_prompt(row, excerpt), model)
@@ -856,7 +839,8 @@ def _audit_once(chat_fn, row: dict, excerpt: str,
 
 
 def _validated_correction(verdict: dict | None, row: dict,
-                          excerpt: str) -> dict | None:
+                          excerpt: str, *,
+                          surface: Surface = ENGLISH) -> dict | None:
     """The auditor's proposed correction, validated against
     the deterministic invariants before it may be re-audited:
     a correction that is itself quote-incomplete is not a
@@ -872,7 +856,7 @@ def _validated_correction(verdict: dict | None, row: dict,
     cls = quote_failure_class(
         corr["quote"], corr["subject"], corr["relation"],
         corr["object"], excerpt,
-        doc_subject=_is_doc_subject(row))
+        doc_subject=_is_doc_subject(row), surface=surface)
     if cls is not None:
         return None
     out = dict(row)
@@ -886,7 +870,7 @@ def _validated_correction(verdict: dict | None, row: dict,
 
 
 def audit_store_row(chat_fn, row: dict, text: str,
-                    model=None):
+                    model=None, *, surface: Surface = ENGLISH):
     """The ship gate for one store-bound row: audit, one
     retype on failure, one re-audit; a second failure
     excludes.
@@ -909,7 +893,8 @@ def audit_store_row(chat_fn, row: dict, text: str,
         "quote": row.get("quote"),
         "rounds": [],
     }
-    ok, cls, verdict, cost = _audit_once(chat_fn, row, excerpt, model)
+    ok, cls, verdict, cost = _audit_once(
+        chat_fn, row, excerpt, model, surface=surface)
     total_cost: float | None = cost
     record["rounds"].append(
         {"round": 1, "result": "pass" if ok else "fail",
@@ -919,7 +904,8 @@ def audit_store_row(chat_fn, row: dict, text: str,
         return "shipped", row, record, total_cost
     # One retype: the auditor's validated correction first,
     # else deterministic quote extension.
-    repaired = _validated_correction(verdict, row, excerpt)
+    repaired = _validated_correction(verdict, row, excerpt,
+                                     surface=surface)
     remedy = "retype_to_quote" if repaired is not None else None
     if repaired is None and verdict is None:
         # The deterministic check failed the row before the
@@ -935,14 +921,15 @@ def audit_store_row(chat_fn, row: dict, text: str,
         verdict = parse_audit(text_out)
         if verdict["verdict"] == "pass":
             record["judge_pass_overridden"] = True
-        repaired = _validated_correction(verdict, row, excerpt)
+        repaired = _validated_correction(verdict, row, excerpt,
+                                         surface=surface)
         if repaired is not None:
             remedy = "retype_to_quote"
     if repaired is None:
         span = find_extending_span(
             excerpt, row.get("quote") or "", row.get("subject") or "",
             row.get("object") or "",
-            doc_subject=_is_doc_subject(row))
+            doc_subject=_is_doc_subject(row), surface=surface)
         if span is not None and span != row.get("quote"):
             repaired = dict(row)
             repaired["quote"] = span
@@ -953,7 +940,7 @@ def audit_store_row(chat_fn, row: dict, text: str,
         record["excluded_class"] = cls
         return "excluded", None, record, total_cost
     ok2, cls2, _verdict2, cost2 = _audit_once(
-        chat_fn, repaired, excerpt, model)
+        chat_fn, repaired, excerpt, model, surface=surface)
     total_cost = add_cost(total_cost, cost2)
     record["rounds"].append(
         {"round": 2, "result": "pass" if ok2 else "fail",

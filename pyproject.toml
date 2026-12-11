@@ -103,8 +103,13 @@ packages = ["pipeline", "harness", "harness.verification", "api"]
 # importlib.resources, so the door works from a wheel
 # install, not only from a source tree. docs/
 # bindings-template.env is the documented copy; a test
-# pins the two byte-identical.
-pipeline = ["bindings-template.env"]
+# pins the two byte-identical. lang_en_surface.json is
+# the same pattern for the language seam: the lang-en
+# pack's surface artefact ships inside the package as
+# the core's fallback copy (pipeline.language_surface),
+# and a test pins it byte-identical to the pack artefact
+# (packs/lang-en/language_surface.json).
+pipeline = ["bindings-template.env", "lang_en_surface.json"]
 
 [tool.setuptools.data-files]
 # The demo app: static files only, served by
@@ -170,4 +175,10 @@ pipeline = ["bindings-template.env"]
 ]
 "share/ontosmith/packs/fibo-contracts/profile" = [
     "packs/fibo-contracts/profile/*.json",
+]
+"share/ontosmith/packs/lang-en" = [
+    "packs/lang-en/*.json",
+]
+"share/ontosmith/packs/lang-en/profile" = [
+    "packs/lang-en/profile/*.json",
 ]
