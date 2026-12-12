@@ -56,19 +56,21 @@ class TestGermanPack(unittest.TestCase):
                          [])
 
     def test_pack_is_a_draft(self):
-        # Draft at 0.1.0: the pack is assembled and its data
+        # Draft at 0.2.0: the pack is assembled and its data
         # is live for resolution, but the in-force flip is
-        # the stage-6 verdict's, recorded at D-1.
+        # the stage-6 verdict's, recorded at D-1. The 0.2.0
+        # bump is the format-2 surface landing beside the
+        # format-1 surface as a second pinned artefact.
         manifest = profile_config.load_pack_manifest(PACK_DIR)
         self.assertEqual(manifest["status"], "draft")
-        self.assertEqual(manifest["pack_version"], "0.1.0")
+        self.assertEqual(manifest["pack_version"], "0.2.0")
 
     def test_payload_is_the_minimal_metadata(self):
         cfg = profile_config.pack_setup_config(PACK_DIR)
         self.assertEqual(cfg, {"family": "lang-de",
                                "language": "de",
                                "pack_id": "lang-de",
-                               "pack_version": "0.1.0",
+                               "pack_version": "0.2.0",
                                "profile_version": 1})
 
     def test_surface_resolves_through_the_pack_machinery(self):
