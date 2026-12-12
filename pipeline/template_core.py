@@ -857,7 +857,8 @@ def _compatible(a: Reading, b: Reading) -> bool:
 def _determiner_binding(surface: Format2Surface,
                         inst: Instance,
                         scope: ZoneTokens,
-                        obj_tok: TokenItem) -> str | None:
+                        obj_tok: TokenItem,
+                        boundary_id: str | None = None) -> str | None:
     """Determiner negation over the object: a negated
     determiner reading in the object's noun-phrase span binds
     the span's head — forced only when exactly one
@@ -866,6 +867,9 @@ def _determiner_binding(surface: Format2Surface,
     construction binds this candidate."""
     for c in surface.constructions:
         if c.kind != "negator" or c.construction != "determiner":
+            continue
+        if c.fires_after is not None \
+                and c.fires_after != boundary_id:
             continue
         for carrier in _carrier_tokens(c, scope):
             readings = [r for r in carrier.readings
@@ -987,11 +991,19 @@ def _polarity(surface: Format2Surface, inst: Instance,
     ATTESTED here means nothing in the segment negates or
     holds the candidate."""
     effects: list[str] = []
+    # A construction declaring fires_after fires only in
+    # the instance its boundary opens: outside that
+    # configuration it is not cited by any loop below, in
+    # any of its readings.
+    def _in_configuration(c: f2.Construction) -> bool:
+        return c.fires_after is None \
+            or c.fires_after == boundary_id
+
     # Hold-effect and interrogative-force constructions
     # first: a clause that holds does not attest, whatever
     # else fires.
     for c in surface.constructions:
-        if c.kind != "negator":
+        if c.kind != "negator" or not _in_configuration(c):
             continue
         fired = bool(_carrier_tokens(c, scope)) or \
             _jointly_realised(c, scope)[0]
@@ -1011,7 +1023,8 @@ def _polarity(surface: Format2Surface, inst: Instance,
     consumed: set[int] = set()
     for c in surface.constructions:
         if c.kind != "negator" or c.construction != "constituent" \
-                or not c.rescue_constituent:
+                or not c.rescue_constituent \
+                or not _in_configuration(c):
             continue
         rescues = [tok for tok, _z in scope
                    if tok.folded == c.rescue_constituent]
@@ -1032,14 +1045,16 @@ def _polarity(surface: Format2Surface, inst: Instance,
             if obj_tok in between:
                 return REFUSED, [*effects, f"negated:constituent:{c.id}"]
     # Determiner negation binding the candidate's object.
-    bound = _determiner_binding(surface, inst, scope, obj_tok)
+    bound = _determiner_binding(surface, inst, scope, obj_tok,
+                                boundary_id)
     if bound is not None:
         return REFUSED, [*effects, bound]
     # Determiner negation binding the candidate's subject
     # head: a clause whose subject phrase is negated does
     # not state the affirmative proposition either.
     for st in subj_tokens:
-        bound = _determiner_binding(surface, inst, scope, st)
+        bound = _determiner_binding(surface, inst, scope, st,
+                                    boundary_id)
         if bound is not None:
             return REFUSED, [*effects, bound]
     # Paired constructions over the candidate's endpoints.
@@ -1054,7 +1069,8 @@ def _polarity(surface: Format2Surface, inst: Instance,
     sentence_fired = False
     partial_carrier = False
     for c in surface.constructions:
-        if c.kind != "negator" or c.construction != "sentence":
+        if c.kind != "negator" or c.construction != "sentence" \
+                or not _in_configuration(c):
             continue
         carriers = []
         for t in _carrier_tokens(c, scope):
@@ -1081,6 +1097,7 @@ def _polarity(surface: Format2Surface, inst: Instance,
                if any(cc.kind == "negator"
                       and cc.construction == "concord-member"
                       and cc.lemma is not None
+                      and _in_configuration(cc)
                       and zid in cc.zones
                       and any(r.lemma == cc.lemma
                               and r.satisfies(
@@ -1145,6 +1162,138 @@ def _agreement_outcome(surface: Format2Surface,
             if a.compatible(s, _SUBJECT_FEATURES):
                 return "bound"
     return "incompatible"
+
+
+def _segment_own_subject(surface: Format2Surface,
+                         template: Template,
+                         segment: ZoneTokens,
+                         anchor_tok: TokenItem,
+                         candidate: Candidate) -> bool:
+    """Whether a clause segment's own pre-anchor field
+    holds a subject constituent of its own: a determiner-led
+    span not governed by an adposition, or a bare nominal
+    head not governed by an adposition, naming neither the
+    candidate's subject nor its object. A subject named in
+    an earlier segment does not carry into such a segment —
+    the segment's clause is another subject's, and an
+    inheritance that ignored it would attest one subject's
+    proposition from another subject's clause.
+
+    The field is the segment's OWN: the material standing
+    before the segment's own predicate complex. When the
+    instance anchor stands in this segment, it is the
+    segment's complex anchor and the field runs to it.
+    When the anchor stands in an earlier segment — the
+    donor path, where the judged complex is inherited —
+    the field runs to the segment's own first
+    finite-reading token, the anchor of the complex the
+    segment itself carries; and when the segment carries
+    no finite reading at all (the gapping shape), the
+    whole segment is the field. Reading the field off the
+    instance anchor alone left it empty by construction
+    on the donor path — every token of the segment
+    follows an anchor standing in an earlier segment —
+    and the guard never fired there.
+
+    A determiner-led run whose head carries no nominal
+    reading — narrowed away, or never declared — forms
+    no _np_spans span: that builder's head requirement
+    serves binding, where acting on a headless run would
+    be wrong. The field question is structural, not
+    about the head's readings: a determiner standing
+    ungoverned in the field leads a constituent whose
+    head is the run's first head candidate, read or
+    unread, and a head naming neither endpoint is
+    another subject's constituent whatever its readings.
+    A lone determiner-shaped token leads nothing."""
+    own_anchor = next(
+        (tok for tok, _z in segment if tok is anchor_tok),
+        None)
+    if own_anchor is None:
+        own_anchor = next(
+            (tok for tok, _z in segment
+             if _has_finite_reading(tok.readings)), None)
+    if own_anchor is None:
+        pre = [tok for tok, _z in segment]
+    else:
+        pre = [tok for tok, _z in segment
+               if tok.index < own_anchor.index]
+    markers = template.coordination_markers or ()
+    if pre and pre[0].folded in markers:
+        pre = pre[1:]
+    if not pre:
+        return False
+    subj_lemmas = endpoint_lemmas(
+        surface, candidate.subject, candidate.subject_lemma)
+    obj_lemmas = endpoint_lemmas(
+        surface, candidate.object_, candidate.object_lemma)
+
+    def _names(tok: TokenItem, text: str,
+               lemmas: frozenset[str]) -> bool:
+        return token_names_endpoint(surface, tok, text,
+                                    lemmas)
+
+    def _governed(pos: int) -> bool:
+        return pos > 0 and any(
+            r.category == "ADP" for r in pre[pos - 1].readings)
+
+    spans = _np_spans(pre)
+    in_span = {p for s in spans for p in s}
+    for s in spans:
+        if _governed(s[0]):
+            continue
+        head = next(
+            (pre[p] for p in reversed(s)
+             if any(r.category in _NP_HEAD
+                    for r in pre[p].readings)),
+            pre[s[-1]])
+        if not _names(head, candidate.subject, subj_lemmas) \
+                and not _names(head, candidate.object_,
+                               obj_lemmas):
+            return True
+    # Determiner-led runs _np_spans does not return (their
+    # head carries no nominal reading): the run continues
+    # over noun-phrase material to its first head
+    # candidate — a token with a nominal reading, or a
+    # token with no readings at all.
+    pos = 0
+    while pos < len(pre):
+        if pos in in_span or _governed(pos) or not any(
+                r.category == "DET" for r in pre[pos].readings):
+            pos += 1
+            continue
+        head_at = None
+        j = pos + 1
+        while j < len(pre):
+            readings = pre[j].readings
+            if any(r.category in _NP_HEAD
+                   for r in readings) or not readings:
+                head_at = j
+                break
+            if not _continues_np(readings):
+                break
+            j += 1
+        if head_at is None:
+            pos += 1
+            continue
+        in_span.update(range(pos, head_at + 1))
+        head = pre[head_at]
+        if not _names(head, candidate.subject, subj_lemmas) \
+                and not _names(head, candidate.object_,
+                               obj_lemmas):
+            return True
+        pos = head_at + 1
+    for pos, tok in enumerate(pre):
+        if pos in in_span or _governed(pos):
+            continue
+        if not any(r.category in ("NOUN", "PROPN")
+                   for r in tok.readings):
+            continue
+        if not _names(tok, candidate.subject, subj_lemmas) \
+                and not _names(tok, candidate.object_,
+                               obj_lemmas):
+            return True
+    return False
 
 
 def _judge_instance(surface: Format2Surface,
@@ -1220,6 +1369,15 @@ def _judge_instance(surface: Format2Surface,
 
     home = segment_of(obj_tok)
     effects: list[str] = []
+    if subj_tokens and not any(
+            t is h for t in subj_tokens for h, _z in home):
+        # The naming stands in an earlier segment: it
+        # carries into the home segment only when the home
+        # segment's own pre-anchor field names no subject
+        # of its own.
+        if _segment_own_subject(surface, template, home,
+                                anchor_tok, candidate):
+            return REFUSED, ["subject:other_subject"]
     if not subj_tokens:
         recovery = template.subject_recovery
         if recovery == "agreement":
@@ -1240,6 +1398,10 @@ def _judge_instance(surface: Format2Surface,
                          and names(tok, candidate.subject,
                                    subj_lemmas)]
             if inherited:
+                if _segment_own_subject(
+                        surface, template, home, anchor_tok,
+                        candidate):
+                    return REFUSED, ["subject:other_subject"]
                 effects.append("subject:inheritance")
             else:
                 return UNATTESTED, ["subject:unrecovered"]
@@ -1424,7 +1586,9 @@ def candidate_for_relation(surface: Format2Surface,
     verb, and a bare auxiliary relation by the auxiliary; a
     negated determiner in the relation text requests the
     determiner proposition, a sentence negator the
-    predicate-complex negation; a stranded particle names
+    predicate-complex negation, and a concord member the
+    same whole-proposition negation its clause-side
+    composition states; a stranded particle names
     its separable complex. A relation text carrying no
     verb reading names no proposition and is refused."""
     if " ".join(_fold(relation_text).split()) \
@@ -1453,6 +1617,26 @@ def candidate_for_relation(surface: Format2Surface,
                    and c.construction == "sentence"
                    and c.lemma is not None
                    and any(r.lemma == c.lemma
+                           for r in tok.readings)
+                   for c in surface.constructions):
+                negation = "sentence"
+    if negation is None:
+        # A concord member in the relation text requests
+        # the member-negated proposition. The member's
+        # clause-side composition negates the whole
+        # proposition — the composition _compose_requested
+        # names "sentence" — so the request is typed by
+        # that name: a member-negated clause and a
+        # negator-negated clause state the same requested
+        # proposition, and neither satisfies a determiner
+        # or constituent request.
+        for tok in tokens:
+            if any(c.kind == "negator"
+                   and c.construction == "concord-member"
+                   and c.lemma is not None
+                   and any(r.lemma == c.lemma
+                           and r.satisfies(
+                               {"Polarity": "Neg"})
                            for r in tok.readings)
                    for c in surface.constructions):
                 negation = "sentence"
@@ -1543,6 +1727,10 @@ def _firing_denials(
     forms stand as a contiguous run of direct tokens."""
     out: list[tuple[f2.Construction, int]] = []
     folded = [t.folded for _i, t in direct]
+    negator_lemmas = {
+        c.lemma for c in surface.constructions
+        if c.kind == "negator" and c.construction == "sentence"
+        and c.lemma is not None}
     for c in surface.constructions:
         if c.kind != "denial":
             continue
@@ -1556,9 +1744,24 @@ def _firing_denials(
         elif c.carriers:
             n = len(c.carriers)
             for k in range(len(direct) - n + 1):
-                if tuple(folded[k:k + n]) == c.carriers:
-                    out.append((c, direct[k][0]))
-                    break
+                if tuple(folded[k:k + n]) != c.carriers:
+                    continue
+                # A frame whose carrier run is immediately
+                # preceded by the sentence negator is itself
+                # negated: a negated doubt frame does not
+                # deny its complement (no dudo que … asserts,
+                # in the reading the pack's stage record E-5
+                # fixed). Lemma-typed denials are not
+                # governed this way: a negated denial verb
+                # still fires on its surface, and its
+                # complement holds.
+                if k > 0 and any(
+                        r.lemma in negator_lemmas
+                        and r.satisfies({"Polarity": "Neg"})
+                        for r in direct[k - 1][1].readings):
+                    continue
+                out.append((c, direct[k][0]))
+                break
     return out
 
 
