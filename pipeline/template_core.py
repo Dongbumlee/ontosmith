@@ -708,7 +708,12 @@ def _carrier_tokens(construction: f2.Construction,
 def _jointly_realised(construction: f2.Construction,
                       scope: ZoneTokens) -> tuple[bool, bool]:
     """A carrier-forms construction: (all carriers stand in
-    declared zones of the scope, some but not all do)."""
+    declared zones of the scope, some but not all do). A
+    construction with no carrier forms is never jointly
+    realised — vacuous truth would fire every lemma-typed
+    construction everywhere."""
+    if not construction.carriers:
+        return False, False
     present = []
     for form in construction.carriers:
         present.append(any(
@@ -1069,13 +1074,50 @@ def _judge_instance(surface: Format2Surface,
                           if zid in complex_zone_ids]
         scope = home
         effects.append("predicate:inheritance")
-    if not any(r.lemma == candidate.relation
-               for tok in complex_tokens for r in tok.readings):
+    occ_tok = next(
+        (tok for tok in complex_tokens
+         if any(r.lemma == candidate.relation
+                for r in tok.readings)), None)
+    if occ_tok is None:
         return UNATTESTED, [*effects, "occurrence:not_found"]
     status, pol_effects = _polarity(
         surface, inst, scope, complex_tokens, obj_tok,
         subj_tokens, anchor_tok, boundary_id)
-    return status, effects + pol_effects
+    effects = effects + pol_effects
+    # Denial (§3.4), the complement-slot site: the instance's
+    # anchor is a declared denial predicate and the
+    # candidate's occurrence is non-anchor predicate
+    # material — the infinitive complement standing in the
+    # matrix instance's own remainder, where no
+    # complementiser token opens a nested instance. The
+    # complement's proposition is denied: an attestation is
+    # refused as denied, and a refusal by negation — the
+    # complement stating the candidate's negation — does not
+    # compose through the denial into an attestation of the
+    # opposite; it holds.
+    denial = _denial_anchor(surface, anchor_tok)
+    if denial is not None and occ_tok is not anchor_tok:
+        if status == ATTESTED:
+            return REFUSED, [*effects, f"denied:{denial.id}"]
+        if status == REFUSED and any(
+                e.startswith("negated:") for e in pol_effects):
+            return REFUSED, [*effects,
+                             f"hold:denial_of_negative:"
+                             f"{denial.id}"]
+    return status, effects
+
+
+def _denial_anchor(surface: Format2Surface,
+                   anchor_tok: TokenItem) \
+        -> f2.Construction | None:
+    """The lemma-typed denial construction whose predicate
+    anchors this instance, if any: the anchor token carries
+    a reading with the construction's lemma."""
+    for c in surface.constructions:
+        if c.kind == "denial" and c.lemma is not None and any(
+                r.lemma == c.lemma for r in anchor_tok.readings):
+            return c
+    return None
 
 
 # ------------------------------------------------------------------
@@ -1092,15 +1134,86 @@ def _find_span(folded: list[str],
     return None
 
 
-def _all_blocks(items: list[Item]) -> list[NestedSpan]:
-    out: list[NestedSpan] = []
-    for item in items:
-        if isinstance(item, BlockItem):
-            out.append(item.span)
-            for inst in item.span.instances:
-                for _zid, zone_items in inst.zones:
-                    out.extend(_all_blocks(list(zone_items)))
+def _blocks_with_context(
+        items: list[Item], level_tokens: list[TokenItem],
+) -> list[tuple[NestedSpan, list[NestedSpan],
+                list[tuple[int, TokenItem]]]]:
+    """Every nested span, with the context of the level it
+    stands in: the level's own spans (in order) and the
+    level's direct tokens — its tokens not inside any of its
+    spans (boundary markers included; a marker belongs to
+    the level, not to the instance it opens). Matrix-side
+    constructions (denial, §3.4) are read off this context:
+    their carriers stand among the direct tokens, and their
+    complement slot is one of the level's spans."""
+    blocks = [it.span for it in items
+              if isinstance(it, BlockItem)]
+    interior = {t.index for b in blocks for t in b.tokens}
+    direct = [(t.index, t) for t in level_tokens
+              if t.index not in interior]
+    out: list[tuple[NestedSpan, list[NestedSpan],
+                    list[tuple[int, TokenItem]]]] = []
+    for b in blocks:
+        out.append((b, blocks, direct))
+    for b in blocks:
+        for inst in b.instances:
+            sub_items = [it for _zid, zone_items in inst.zones
+                         for it in zone_items]
+            out.extend(_blocks_with_context(
+                sub_items, list(b.tokens)))
     return out
+
+
+def _firing_denials(
+        surface: Format2Surface,
+        direct: list[tuple[int, TokenItem]],
+) -> list[tuple[f2.Construction, int]]:
+    """The denial constructions firing over one level's
+    direct tokens, as (construction, carrier index) pairs:
+    a lemma-typed denial fires on a direct token carrying
+    its lemma; a frame-typed denial fires when its carrier
+    forms stand as a contiguous run of direct tokens."""
+    out: list[tuple[f2.Construction, int]] = []
+    folded = [t.folded for _i, t in direct]
+    for c in surface.constructions:
+        if c.kind != "denial":
+            continue
+        if c.lemma is not None:
+            hit = next(
+                (i for i, t in direct
+                 if any(r.lemma == c.lemma
+                        for r in t.readings)), None)
+            if hit is not None:
+                out.append((c, hit))
+        elif c.carriers:
+            n = len(c.carriers)
+            for k in range(len(direct) - n + 1):
+                if tuple(folded[k:k + n]) == c.carriers:
+                    out.append((c, direct[k][0]))
+                    break
+    return out
+
+
+def _complement_denial(
+        surface: Format2Surface, blocks: list[NestedSpan],
+        direct: list[tuple[int, TokenItem]],
+        block: NestedSpan) -> f2.Construction | None:
+    """The denial construction whose complement slot
+    ``block`` fills, if any: the block is the first
+    complementiser span standing after the denial's carrier
+    in the same level. A denial's complement is identified
+    by the matrix construction and the slot, never by the
+    complement's own content."""
+    for c, carrier_index in sorted(
+            _firing_denials(surface, direct),
+            key=lambda pair: pair[1]):
+        complement = next(
+            (b for b in blocks
+             if b.boundary.kind == "complementiser"
+             and b.start > carrier_index), None)
+        if complement is block:
+            return c
+    return None
 
 
 def template_verdict(surface: Format2Surface,
@@ -1119,8 +1232,13 @@ def template_verdict(surface: Format2Surface,
     boundary markers in the sentence, not from the quote's
     extent. A marker whose span cannot be instantiated
     refuses (identification failure never skips an
-    exclusion). Composition: an attestation stands only when
-    no judging instance refuses."""
+    exclusion). A nested instance standing in a denial
+    construction's complement slot is denied instead: an
+    attestation is refused as denied, and a refusal by
+    negation holds — denial composed with a negated
+    complement is not an attestation of the opposite.
+    Composition: an attestation stands only when no judging
+    instance refuses."""
     quote_folded = [_fold(t)
                     for t in _sentence_tokens(surface, quote)]
     if not quote_folded:
@@ -1145,7 +1263,8 @@ def template_verdict(surface: Format2Surface,
                     surface, candidate, inst, None)
                 verdicts.append((status, template.id, effects,
                                  inst.steps))
-        for block in _all_blocks(items):
+        for block, level_blocks, direct in \
+                _blocks_with_context(items, tokens):
             if block.end < span[0] or block.start > span[1]:
                 continue
             if not block.instances:
@@ -1154,10 +1273,23 @@ def template_verdict(surface: Format2Surface,
                     [f"identification_failure:"
                      f"{block.boundary.id}"], ()))
                 continue
+            denial = _complement_denial(
+                surface, level_blocks, direct, block)
             for inst in block.instances:
                 status, effects = _judge_instance(
                     surface, candidate, inst, block.boundary.id)
-                if status == ATTESTED \
+                if denial is not None and status == ATTESTED:
+                    status = REFUSED
+                    effects = [*effects,
+                               f"denied:{denial.id}"]
+                elif denial is not None \
+                        and status == REFUSED and any(
+                            e.startswith("negated:")
+                            for e in effects):
+                    effects = [*effects,
+                               f"hold:denial_of_negative:"
+                               f"{denial.id}"]
+                elif status == ATTESTED \
                         and block.boundary.effect == "excluded":
                     status = REFUSED
                     effects = [*effects, f"environment:{block.boundary.kind}"]
