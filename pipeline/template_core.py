@@ -1,0 +1,1182 @@
+"""The format-2 template core: clause templates, zones, nesting.
+
+A clause template is declared pack data — a named zone
+structure (``pipeline/format2_surface.py``) — and this module
+is the one generic engine that consumes declarations. It
+never branches on a template's family: families group
+templates for the audit sheet, and instantiation, scope, and
+binding are stated over zones and roles alone.
+
+The instance unit is the sentence. A sentence instantiates
+as one root instance; its coordinated clauses are segments of
+that one instance, not sibling instances. A declared boundary
+marker (complementiser, quotative, report verb, conditional
+marker, adnominal ending) opens a *nested* instance inside a
+zone of its parent; scope — negation, subject naming, concord
+government — never crosses an instance boundary in either
+direction. The environment that excludes an embedded
+proposition is a property of the nested instance, declared on
+the boundary marker that opened it.
+
+Instantiation assigns a sentence's tokens to a template's
+zones left to right, per the zone sequence:
+
+- the anchor zone holds exactly one token, the anchor
+  candidate; a candidate segmentation stands only when, after
+  licensed narrowing, that token still carries a surviving
+  finite VERB/AUX reading. Finite readings on tokens in other
+  zones do not compete for the anchor. Zero surviving
+  candidates — or an anchor zone whose declared constituent
+  position the pre-anchor material does not meet — leaves the
+  clause uninstantiated, and an uninstantiated clause does
+  not attest;
+- the predicate-remainder zone, when declared, collects the
+  instance's non-finite predicate material on its side of the
+  anchor: tokens carrying a non-finite VERB/AUX reading (or a
+  PART reading) and no NOUN/PROPN reading, outside any
+  noun-phrase span — where the remainder precedes the anchor
+  (the verb-final bracket), only the run adjacent to the
+  anchor is taken, because that is where the bracket puts it;
+- every other zone takes contiguous constituents in order: a
+  noun-phrase span or a single token each, the last zone of a
+  gap taking what remains. A zone with the ``subject`` role
+  takes only a noun-phrase-shaped constituent (a determiner-
+  led span, or a token carrying a NOUN/PROPN/PRON reading) —
+  anything else leaves it empty rather than letting a
+  non-argument token pose as the subject.
+
+A noun-phrase span inside a zone starts at a token carrying a
+DET reading and continues while a crossed token keeps a
+reading that can continue it (DET/ADJ/NOUN/PROPN/NUM): a
+crossed token ends the span only when *no* surviving reading
+of it continues the span, never because one of its readings
+is verbal.
+
+The verdict vocabulary is the legacy mechanism's —
+``attested`` / ``unattested`` / ``refused`` — and a verdict
+carries its derivation: the template that judged, the effects
+that fired, and the narrowing steps that licensed them.
+Sentence segmentation uses the terminators ``.``, ``?``,
+``!`` until a pack declares its own boundary data at
+migration; segmentation is not a polarity premise.
+"""
+from __future__ import annotations
+
+import re
+import unicodedata
+from dataclasses import dataclass, replace
+
+from . import format2_surface as f2
+from . import language_surface as _ls
+from .format2_surface import Format2Surface, Template
+from .reading_model import (
+    BundleIncompatibilityConstraint,
+    Constraint,
+    NarrowingStep,
+    Reading,
+    ZoneMembershipConstraint,
+    narrow_reading_zones,
+)
+
+ATTESTED = "attested"
+UNATTESTED = "unattested"
+REFUSED = "refused"
+
+_FINITE = {"VerbForm": "Fin"}
+_NONFINITE = ({"VerbForm": "Inf"}, {"VerbForm": "Part"})
+_ANCHOR_CATEGORIES = ("VERB", "AUX")
+_NP_CONTINUATION = ("DET", "ADJ", "NOUN", "PROPN", "NUM")
+_NP_HEAD = ("NOUN", "PROPN")
+_SUBJECT_FEATURES = ("Person", "Number")
+
+_SENTENCE_SPLIT = re.compile(r"(?<=[.?!])\s+")
+
+
+def _fold(text: str) -> str:
+    return unicodedata.normalize("NFC", text).lower()
+
+
+def _sentences(text: str) -> list[str]:
+    return [part.strip() for part in _SENTENCE_SPLIT.split(text)
+            if part.strip()]
+
+
+def _sentence_tokens(surface: Format2Surface,
+                     sentence: str) -> list[str]:
+    """The token stream of one sentence: word segments, plus
+    the comma — a declared boundary signal the nested-span
+    rule reads. Other punctuation is not token material."""
+    folded = unicodedata.normalize("NFC", sentence)
+    out: list[str] = []
+    for seg in _ls._uax29_segments(folded):
+        if seg == ",":
+            out.append(seg)
+        elif _ls._is_word_segment(seg) and any(
+                ch.isalnum() for ch in seg):
+            out.append(seg)
+    return out
+
+
+# ------------------------------------------------------------------
+# Value types
+# ------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class Candidate:
+    """One candidate proposition: endpoint texts, the
+    relation's lemma, and — where the pack declares them —
+    the endpoints' lemmas. An endpoint with no lemma (given
+    or derivable from its own readings) is named by the
+    citation-form path alone."""
+
+    subject: str
+    relation: str
+    object_: str
+    subject_lemma: str | None = None
+    object_lemma: str | None = None
+
+
+@dataclass(frozen=True)
+class TemplateVerdict:
+    status: str                    # ATTESTED | UNATTESTED | REFUSED
+    template_id: str | None
+    effects: tuple[str, ...]
+    steps: tuple[NarrowingStep, ...]
+
+
+@dataclass(frozen=True)
+class TokenItem:
+    text: str
+    index: int                     # position in the sentence
+    readings: frozenset[Reading]
+
+    @property
+    def folded(self) -> str:
+        return _fold(self.text)
+
+
+@dataclass(frozen=True)
+class NestedSpan:
+    """A boundary marker's span inside a parent instance:
+    the marker, the tokens it governs, and the span's own
+    instantiations (empty when the span cannot be
+    instantiated — identification failure, which refuses)."""
+
+    boundary: f2.BoundaryDeclaration
+    marker: TokenItem
+    tokens: tuple[TokenItem, ...]
+    instances: tuple[Instance, ...]
+
+    @property
+    def start(self) -> int:
+        return self.marker.index
+
+    @property
+    def end(self) -> int:
+        return self.tokens[-1].index if self.tokens \
+            else self.marker.index
+
+
+@dataclass(frozen=True)
+class BlockItem:
+    span: NestedSpan
+
+
+Item = TokenItem | BlockItem
+
+
+@dataclass(frozen=True)
+class Instance:
+    """One instantiated clause: a template, its zones (item
+    tuples in template order — which is sentence order, as
+    the zones partition the item sequence), and the
+    narrowing steps its derivation cites."""
+
+    template: Template
+    zones: tuple[tuple[str, tuple[Item, ...]], ...]
+    steps: tuple[NarrowingStep, ...]
+
+    def zone_items(self, zone_id: str) -> tuple[Item, ...]:
+        for zid, items in self.zones:
+            if zid == zone_id:
+                return items
+        return ()
+
+    def zone_tokens(self, zone_id: str) -> tuple[TokenItem, ...]:
+        return tuple(it for it in self.zone_items(zone_id)
+                     if isinstance(it, TokenItem))
+
+    def tokens(self) -> tuple[TokenItem, ...]:
+        """Every token item of the instance, in order. Nested
+        spans' tokens are not the parent's tokens: they stand
+        in the parent only as blocks."""
+        return tuple(it for _zid, items in self.zones
+                     for it in items
+                     if isinstance(it, TokenItem))
+
+    def blocks(self) -> tuple[NestedSpan, ...]:
+        return tuple(it.span for _zid, items in self.zones
+                     for it in items
+                     if isinstance(it, BlockItem))
+
+
+# ------------------------------------------------------------------
+# Endpoint naming — the single rule
+# ------------------------------------------------------------------
+
+
+def endpoint_lemmas(surface: Format2Surface, text: str,
+                    lemma: str | None) -> frozenset[str]:
+    """The endpoint token's declared lemma set: the given
+    lemma, or the nominal lemmas of the endpoint text's own
+    readings. Empty when the endpoint has no lemma path — a
+    proper noun, or a stem the pack does not declare."""
+    if lemma is not None:
+        return frozenset({lemma})
+    return frozenset(
+        r.lemma for r in f2.readings_for_token(surface, text)
+        if r.category in _NP_HEAD)
+
+
+def _declared_affixes(surface: Format2Surface) -> frozenset[str]:
+    """The pack's declared affix/particle forms: its
+    affix-chain slot members. The citation-form path's
+    remainder must be one of these — the remainder is data,
+    or the token does not name."""
+    return frozenset(
+        member.form
+        for chain in surface.affix_chains
+        for slot in chain.slots
+        for member in slot.members if member.form)
+
+
+def token_names_endpoint(surface: Format2Surface,
+                         token: TokenItem,
+                         endpoint_text: str,
+                         lemmas: frozenset[str]) -> bool:
+    """The one naming rule. A token names an endpoint token
+    when either path fires:
+
+    1. lemma path — one of the token's surviving readings
+       has a lemma in the endpoint's lemma set;
+    2. citation-form path — the endpoint has no lemma path,
+       and the token's folded form equals the endpoint's
+       folded citation form, or begins with it and the
+       remainder is a declared affix/particle form of the
+       pack.
+
+    Substring containment names nothing: a token that merely
+    contains the endpoint string does not name it."""
+    if lemmas:
+        return any(r.lemma in lemmas for r in token.readings)
+    citation = _fold(endpoint_text)
+    if not citation:
+        return False
+    folded = token.folded
+    if folded == citation:
+        return True
+    if folded.startswith(citation):
+        remainder = folded[len(citation):]
+        return remainder in _declared_affixes(surface)
+    return False
+
+
+# ------------------------------------------------------------------
+# Instantiation
+# ------------------------------------------------------------------
+
+
+def _has_finite_reading(readings: frozenset[Reading]) -> bool:
+    return any(r.category in _ANCHOR_CATEGORIES
+               and r.satisfies(_FINITE) for r in readings)
+
+
+def _is_predicate_material(readings: frozenset[Reading]) -> bool:
+    """Non-finite predicate material for the remainder zone:
+    a non-finite VERB/AUX reading, or a PART reading — and no
+    nominal reading. A token that can be a noun is argument
+    material, however verbal its other readings are."""
+    if any(r.category in _NP_HEAD for r in readings):
+        return False
+    return any(
+        (r.category in _ANCHOR_CATEGORIES
+         and any(r.satisfies(f) for f in _NONFINITE))
+        or r.category == "PART"
+        for r in readings)
+
+
+def _continues_np(readings: frozenset[Reading]) -> bool:
+    return any(r.category in _NP_CONTINUATION for r in readings)
+
+
+def _np_spans(tokens: list[TokenItem]) -> list[list[int]]:
+    """Noun-phrase spans over a token sequence: a span starts
+    at a token carrying a DET reading and continues while a
+    crossed token keeps a reading that can continue it.
+    Positions are indices into ``tokens``."""
+    spans: list[list[int]] = []
+    i = 0
+    while i < len(tokens):
+        if any(r.category == "DET" for r in tokens[i].readings):
+            j = i + 1
+            while j < len(tokens) and _continues_np(
+                    tokens[j].readings):
+                j += 1
+            spans.append(list(range(i, j)))
+            i = j
+        else:
+            i += 1
+    return spans
+
+
+def _take_constituent(items: list[Item],
+                      np_shaped_only: bool) \
+        -> tuple[tuple[Item, ...], list[Item]]:
+    """One constituent off the front of ``items``: a nested
+    block, a noun-phrase span, or a single token. Under
+    ``np_shaped_only`` (a subject-role zone) a constituent
+    that is not noun-phrase-shaped — no DET-led span, no
+    NOUN/PROPN/PRON token — is not taken at all."""
+    if not items:
+        return (), items
+    first = items[0]
+    if isinstance(first, BlockItem):
+        return (first,), items[1:]
+    tokens = [it for it in items if isinstance(it, TokenItem)]
+    if tokens and tokens[0] is first:
+        spans = _np_spans(tokens)
+        if spans and spans[0][0] == 0:
+            span = spans[0]
+            taken = tuple(items[:len(span)])
+            return taken, items[len(span):]
+    if np_shaped_only and not any(
+            r.category in _NP_CONTINUATION[:1] + _NP_HEAD
+            or r.category == "PRON"
+            for r in first.readings):
+        return (), items
+    return (first,), items[1:]
+
+
+def _distribute(zones: tuple[f2.TemplateZone, ...],
+                items: list[Item],
+                spans: dict[str, tuple[Item, ...]]) -> bool:
+    """Fill ``zones`` from ``items`` in order: each zone but
+    the last non-extraposed one takes one constituent (a
+    subject-role zone only a noun-phrase-shaped one); the
+    last non-extraposed zone takes what remains — a field
+    runs to its bracket. Trailing nested blocks are reserved
+    for extraposed zones (extraposed material is clausal).
+    Zones may end empty; items left over with no zone to
+    take them fail the assignment."""
+    extraposed = [z for z in zones if z.role == "extraposed"]
+    rest = list(items)
+    tail: list[Item] = []
+    if extraposed:
+        while rest and isinstance(rest[-1], BlockItem):
+            tail.insert(0, rest.pop())
+    takers = [z for z in zones if z.role != "extraposed"]
+    remaining = rest
+    for k, zone in enumerate(takers):
+        if k == len(takers) - 1:
+            spans[zone.id] = tuple(remaining)
+            remaining = []
+        else:
+            taken, remaining = _take_constituent(
+                remaining, zone.role == "subject")
+            spans[zone.id] = taken
+    for k, zone in enumerate(extraposed):
+        if k == len(extraposed) - 1:
+            spans[zone.id] = tuple(tail)
+            tail = []
+        else:
+            taken, tail = _take_constituent(tail, False)
+            spans[zone.id] = taken
+    return not remaining and not tail
+
+
+def _assign_zones(template: Template, items: list[Item],
+                  anchor_at: int) \
+        -> dict[str, tuple[Item, ...]] | None:
+    """The zone assignment of one anchor candidate, or None
+    when the item sequence does not fit the template around
+    that anchor."""
+    zones = template.zones
+    za = next(i for i, z in enumerate(zones)
+              if z.role == "predicate-anchor")
+    anchor_zone = zones[za]
+    pre_zones = zones[:za]
+    post_zones = zones[za + 1:]
+    pre_items = items[:anchor_at]
+    post_items = items[anchor_at + 1:]
+    spans: dict[str, tuple[Item, ...]] = {
+        anchor_zone.id: (items[anchor_at],)}
+    if pre_zones:
+        if not _fill_side(pre_zones, pre_items, spans,
+                          template, before=True):
+            return None
+    elif pre_items:
+        return None
+    if post_zones:
+        if not _fill_side(post_zones, post_items, spans,
+                          template, before=False):
+            return None
+    elif post_items:
+        return None
+    return spans
+
+
+def _fill_side(zones: tuple[f2.TemplateZone, ...],
+               items: list[Item],
+               spans: dict[str, tuple[Item, ...]],
+               template: Template, *, before: bool) -> bool:
+    """Fill the zones on one side of the anchor. The
+    remainder zone, when it stands on this side, first takes
+    its predicate material; the remaining zones then
+    distribute what is left in order."""
+    remainder = next(
+        (z for z in zones if z.role == "predicate-remainder"),
+        None)
+    rest = list(items)
+    if remainder is not None:
+        others = tuple(z for z in zones if z is not remainder)
+        if before:
+            # The verb-final bracket: the material is the run
+            # adjacent to the anchor — the tail of this side.
+            run: list[Item] = []
+            while rest and isinstance(rest[-1], TokenItem) \
+                    and _is_predicate_material(
+                        rest[-1].readings):
+                run.insert(0, rest.pop())
+            spans[remainder.id] = tuple(run)
+            if others:
+                return _distribute(others, rest, spans)
+            return not rest
+        # After the anchor: the predicate material is every
+        # predicate-side token of the side outside a
+        # noun-phrase span; the side's other zones then
+        # distribute what is left in order.
+        tokens = [it for it in rest
+                  if isinstance(it, TokenItem)]
+        protected: set[int] = set()
+        for span in _np_spans(tokens):
+            protected.update(tokens[p].index for p in span)
+        material = tuple(
+            it for it in rest
+            if isinstance(it, TokenItem)
+            and _is_predicate_material(it.readings)
+            and it.index not in protected)
+        spans[remainder.id] = material
+        middle = [it for it in rest if it not in material]
+        if others:
+            return _distribute(others, middle, spans)
+        return not middle
+    return _distribute(zones, rest, spans)
+
+
+def _constituent_count(items: list[Item]) -> int:
+    count = 0
+    remaining = list(items)
+    while remaining:
+        _taken, remaining = _take_constituent(remaining, False)
+        count += 1
+    return count
+
+
+def _expand_constraints(
+        constraints: tuple[Constraint, ...],
+        spans: dict[str, tuple[Item, ...]],
+        np_keys: dict[str, str]) -> tuple[Constraint, ...]:
+    """Map the surface's declared constraints onto this
+    instance's zones. A constraint naming the zone ``np``
+    applies inside each noun-phrase span of the instance
+    (one copy per span); a constraint naming a clause zone
+    applies to that zone. A constraint whose zone this
+    template does not have does not fire here."""
+    def keys_for(name: str) -> list[str]:
+        if name == "np":
+            return list(np_keys.values())
+        if name in spans:
+            return [name]
+        return []
+
+    out: list[Constraint] = []
+    for c in constraints:
+        if isinstance(c, BundleIncompatibilityConstraint):
+            for zk in keys_for(c.zone):
+                for mk in keys_for(c.mate_zone):
+                    if c.zone == "np" and c.mate_zone == "np" \
+                            and zk != mk:
+                        continue
+                    out.append(replace(c, zone=zk,
+                                       mate_zone=mk))
+        elif isinstance(c, ZoneMembershipConstraint):
+            for zk in keys_for(c.zone):
+                out.append(replace(c, zone=zk))
+    return tuple(out)
+
+
+def _narrow_instance(
+        surface: Format2Surface, template: Template,
+        spans: dict[str, tuple[Item, ...]]) \
+        -> tuple[dict[str, tuple[Item, ...]],
+                 tuple[NarrowingStep, ...]]:
+    """Apply the surface's licensed narrowing to one
+    instance's zones: the closure runs once over the clause
+    zones and every noun-phrase span together; a token
+    standing in both a clause zone and a noun-phrase span
+    keeps the intersection of its narrowed sets (narrowing
+    only removes, so the intersection is the union of the
+    licensed removals)."""
+    zone_sets: dict[str, list[frozenset[Reading]]] = {}
+    np_keys: dict[str, str] = {}
+    for zid, items in spans.items():
+        tokens = [it for it in items
+                  if isinstance(it, TokenItem)]
+        zone_sets[zid] = [it.readings for it in tokens]
+        for n, span in enumerate(_np_spans(tokens)):
+            key = f"np:{zid}:{n}"
+            np_keys[f"{zid}:{n}"] = key
+            zone_sets[key] = [tokens[p].readings for p in span]
+    if not surface.constraints:
+        return spans, ()
+    result = narrow_reading_zones(
+        zone_sets,
+        _expand_constraints(surface.constraints, spans,
+                            np_keys))
+    final: dict[int, frozenset[Reading]] = {}
+    for zid, items in spans.items():
+        tokens = [it for it in items
+                  if isinstance(it, TokenItem)]
+        for pos, it in enumerate(tokens):
+            final[it.index] = result.zones[zid][pos]
+    for label, key in np_keys.items():
+        zid, n = label.rsplit(":", 1)
+        tokens = [it for it in spans[zid]
+                  if isinstance(it, TokenItem)]
+        span = _np_spans(tokens)[int(n)]
+        for pos_in_span, p in enumerate(span):
+            it = tokens[p]
+            final[it.index] = final[it.index] \
+                & result.zones[key][pos_in_span]
+    narrowed = {
+        zid: tuple(
+            TokenItem(it.text, it.index, final[it.index])
+            if isinstance(it, TokenItem) else it
+            for it in items)
+        for zid, items in spans.items()}
+    return narrowed, result.steps
+
+
+def _boundary_at(surface: Format2Surface,
+                 token: TokenItem) -> f2.BoundaryDeclaration | None:
+    for decl in surface.boundary_declarations:
+        if decl.match == "token" and token.folded == decl.surface:
+            return decl
+        if decl.match == "suffix" \
+                and token.folded.endswith(decl.surface):
+            return decl
+    return None
+
+
+def _carve(surface: Format2Surface,
+           tokens: list[TokenItem]) -> list[Item]:
+    """Replace boundary-marker spans with blocks: a marker
+    opens a nested span running to the next comma, the next
+    marker, or the end of the token list. The marker itself
+    belongs to neither instance — it is the boundary signal.
+    Nested spans are instantiated recursively."""
+    items: list[Item] = []
+    i = 0
+    while i < len(tokens):
+        decl = _boundary_at(surface, tokens[i])
+        if decl is None:
+            items.append(tokens[i])
+            i += 1
+            continue
+        j = i + 1
+        span_tokens: list[TokenItem] = []
+        while j < len(tokens):
+            if tokens[j].text == ",":
+                break
+            if _boundary_at(surface, tokens[j]) is not None:
+                break
+            span_tokens.append(tokens[j])
+            j += 1
+        items.append(BlockItem(NestedSpan(
+            boundary=decl, marker=tokens[i],
+            tokens=tuple(span_tokens),
+            instances=_build_instances(surface, span_tokens))))
+        i = j
+    return items
+
+
+def _instantiate(surface: Format2Surface, template: Template,
+                 items: list[Item]) -> list[Instance]:
+    anchor_zone = template.anchor_zone()
+    out: list[Instance] = []
+    for at, item in enumerate(items):
+        if not isinstance(item, TokenItem):
+            continue
+        if not _has_finite_reading(item.readings):
+            continue
+        spans = _assign_zones(template, items, at)
+        if spans is None:
+            continue
+        if anchor_zone.position is not None and \
+                _constituent_count(items[:at]) \
+                != anchor_zone.position - 1:
+            continue
+        narrowed, steps = _narrow_instance(
+            surface, template, spans)
+        survivors = [it for it in
+                     narrowed[anchor_zone.id]
+                     if isinstance(it, TokenItem)
+                     and _has_finite_reading(it.readings)]
+        if len(survivors) != 1 \
+                or survivors[0].index != item.index:
+            continue
+        out.append(Instance(
+            template=template,
+            zones=tuple((z.id, narrowed[z.id])
+                        for z in template.zones),
+            steps=steps))
+    return out
+
+
+def _build_instances(surface: Format2Surface,
+                     tokens: list[TokenItem]) -> tuple[Instance, ...]:
+    items = _carve(surface, tokens)
+    out: list[Instance] = []
+    for template in surface.templates:
+        out.extend(_instantiate(surface, template, items))
+    return tuple(out)
+
+
+def instantiate_sentence(surface: Format2Surface,
+                         sentence: str) -> tuple[Instance, ...]:
+    """Every valid instantiation of one sentence under the
+    surface's templates (root instances; nested spans ride in
+    their blocks). An empty tuple means the sentence is
+    uninstantiated — it does not attest."""
+    tokens = [TokenItem(text, i,
+                        f2.readings_for_token(surface, text))
+              for i, text in enumerate(
+                  _sentence_tokens(surface, sentence))]
+    return _build_instances(surface, tokens)
+
+
+# ------------------------------------------------------------------
+# The verdict over one instance
+# ------------------------------------------------------------------
+
+ZoneTokens = list[tuple[TokenItem, str]]
+
+
+def _segments(template: Template,
+              toks: ZoneTokens) -> list[ZoneTokens]:
+    """The instance's clause segments, split at the
+    template's declared coordination markers (a marker opens
+    its segment). No coordination declaration — one segment,
+    the whole instance. Segments are the unit predicate
+    inheritance and construction scope read over."""
+    markers = template.coordination_markers
+    if markers is None:
+        return [toks]
+    segments: list[ZoneTokens] = [[]]
+    for pair in toks:
+        if pair[0].folded in markers and segments[-1]:
+            segments.append([pair])
+        else:
+            segments[-1].append(pair)
+    return [s for s in segments if s]
+
+
+def _carrier_tokens(construction: f2.Construction,
+                    scope: ZoneTokens) -> list[TokenItem]:
+    """The tokens of ``scope`` carrying a lemma-typed
+    construction: a surviving reading with the construction's
+    lemma, standing in one of its declared zones."""
+    if construction.lemma is None:
+        return []
+    return [tok for tok, zid in scope
+            if zid in construction.zones
+            and any(r.lemma == construction.lemma
+                    for r in tok.readings)]
+
+
+def _jointly_realised(construction: f2.Construction,
+                      scope: ZoneTokens) -> tuple[bool, bool]:
+    """A carrier-forms construction: (all carriers stand in
+    declared zones of the scope, some but not all do)."""
+    present = []
+    for form in construction.carriers:
+        present.append(any(
+            tok.folded == form and zid in construction.zones
+            for tok, zid in scope))
+    return all(present), any(present) and not all(present)
+
+
+def _compatible(a: Reading, b: Reading) -> bool:
+    names = tuple(sorted(
+        {n for n, _v in a.features} | {n for n, _v in b.features}))
+    return a.compatible(b, names)
+
+
+def _determiner_binding(surface: Format2Surface,
+                        inst: Instance,
+                        scope: ZoneTokens,
+                        obj_tok: TokenItem) -> str | None:
+    """Determiner negation over the object: a negated
+    determiner reading in the object's noun-phrase span binds
+    the span's head — forced only when exactly one
+    bundle-compatible head candidate survives in the span.
+    Returns an effect string, or None when no determiner
+    construction binds this candidate."""
+    for c in surface.constructions:
+        if c.kind != "negator" or c.construction != "determiner":
+            continue
+        for carrier in _carrier_tokens(c, scope):
+            readings = [r for r in carrier.readings
+                        if r.category == "DET"
+                        and r.lemma == c.lemma
+                        and r.satisfies({"Polarity": "Neg"})]
+            if not readings:
+                continue
+            zone_id = next(zid for tok, zid in scope
+                           if tok is carrier)
+            zone_tokens = list(inst.zone_tokens(zone_id))
+            span = next(
+                (s for s in _np_spans(zone_tokens)
+                 if zone_tokens[s[0]] is carrier
+                 or carrier in [zone_tokens[p] for p in s]),
+                None)
+            if span is None:
+                continue
+            members = [zone_tokens[p] for p in span]
+            if obj_tok not in members:
+                continue
+            heads = [t for t in members if t is not carrier
+                     and any(r.category in _NP_HEAD
+                             and any(_compatible(r, cr)
+                                     for cr in readings)
+                             for r in t.readings)]
+            if len(heads) == 1 and heads[0] is obj_tok:
+                return f"negated:determiner:{c.lemma}"
+            if len(heads) > 1 and obj_tok in heads:
+                return "hold:head_selection"
+    return None
+
+
+def _paired_effect(surface: Format2Surface,
+                   scope: ZoneTokens,
+                   endpoints: list[TokenItem]) -> str | None:
+    """A paired construction negates two spans: between its
+    carriers, and after the close carrier. A lone carrier is
+    a possible negation, not a fact: it negates its span only
+    when the member reading is forced (every surviving
+    reading of the token is the carrier reading); a competing
+    reading surviving over a candidate in the span holds the
+    clause."""
+    for c in surface.constructions:
+        if c.kind != "paired" or len(c.carriers) != 2:
+            continue
+        open_form, close_form = c.carriers
+
+        def carriers(form: str,
+                     zones: tuple[str, ...] = c.scope_zones
+                     ) -> list[TokenItem]:
+            return [tok for tok, zid in scope
+                    if tok.folded == form
+                    and zid in zones
+                    and any(r.category == "CCONJ"
+                            for r in tok.readings)]
+
+        def forced(tok: TokenItem) -> bool:
+            return bool(tok.readings) and all(
+                r.category == "CCONJ" for r in tok.readings)
+
+        opens, closes = carriers(open_form), carriers(close_form)
+        scope_tokens = [tok for tok, _zid in scope]
+        if opens and closes:
+            o, cl = opens[0], closes[0]
+            between = [t for t in scope_tokens
+                       if o.index < t.index < cl.index]
+            after = [t for t in scope_tokens
+                     if t.index > cl.index]
+            if any(t in between or t in after
+                   for t in endpoints):
+                return f"negated:paired:{c.id}"
+        elif opens or closes:
+            lone = (opens or closes)[0]
+            after = [t for t in scope_tokens
+                     if t.index > lone.index]
+            if any(t in after for t in endpoints):
+                if forced(lone):
+                    return f"negated:paired:{c.id}"
+                return f"hold:lone_member:{c.id}"
+    return None
+
+
+def _polarity(surface: Format2Surface, inst: Instance,
+              scope: ZoneTokens,
+              complex_tokens: list[TokenItem],
+              obj_tok: TokenItem,
+              subj_tokens: list[TokenItem],
+              anchor_tok: TokenItem,
+              boundary_id: str | None) -> tuple[str, list[str]]:
+    """The predicate complex's polarity for an affirmative
+    candidate, judged over one segment: constructions fire by
+    their declared type, zones, and configuration — never by
+    a token's linear position. Returns (status, effects);
+    ATTESTED here means nothing in the segment negates or
+    holds the candidate."""
+    effects: list[str] = []
+    # Hold-effect and interrogative-force constructions
+    # first: a clause that holds does not attest, whatever
+    # else fires.
+    for c in surface.constructions:
+        if c.kind != "negator":
+            continue
+        fired = bool(_carrier_tokens(c, scope)) or \
+            _jointly_realised(c, scope)[0]
+        if not fired:
+            continue
+        if c.hold_effect and (c.fires_after is None
+                              or c.fires_after == boundary_id):
+            return REFUSED, [*effects, f"hold:{c.id}"]
+        if c.force == "interrogative":
+            return UNATTESTED, [*effects, f"environment:interrogative:{c.id}"]
+    # Constituent negation with a declared rescue: the rescue
+    # standing in the segment re-scopes the carrier to the
+    # constituent between carrier and rescue; the predicate
+    # complex is untouched, and the consumed carrier is
+    # unavailable to a sentence construction of the same
+    # lemma.
+    consumed: set[int] = set()
+    for c in surface.constructions:
+        if c.kind != "negator" or c.construction != "constituent" \
+                or not c.rescue_constituent:
+            continue
+        rescues = [tok for tok, _z in scope
+                   if tok.folded == c.rescue_constituent]
+        if not rescues:
+            continue
+        rescue = rescues[0]
+        for carrier in _carrier_tokens(c, scope):
+            consumed.add(carrier.index)
+            between = [tok for tok, _z in scope
+                       if carrier.index < tok.index
+                       < rescue.index]
+            if obj_tok in between:
+                return REFUSED, [*effects, f"negated:constituent:{c.id}"]
+    # Determiner negation binding the candidate's object.
+    bound = _determiner_binding(surface, inst, scope, obj_tok)
+    if bound is not None:
+        return REFUSED, [*effects, bound]
+    # Paired constructions over the candidate's endpoints.
+    paired = _paired_effect(
+        surface, scope, [*subj_tokens, obj_tok])
+    if paired is not None:
+        return REFUSED, [*effects, paired]
+    # Sentence constructions and the concord collapse,
+    # evaluated together over the segment: the collapse rule
+    # decides how members and a governing negator compose
+    # into the complex's one polarity.
+    sentence_fired = False
+    partial_carrier = False
+    for c in surface.constructions:
+        if c.kind != "negator" or c.construction != "sentence":
+            continue
+        carriers = [t for t in _carrier_tokens(c, scope)
+                    if t.index not in consumed]
+        if carriers:
+            sentence_fired = True
+            effects.append(f"negated:sentence:{c.id}")
+        elif c.carriers:
+            full, partial = _jointly_realised(c, scope)
+            if full:
+                sentence_fired = True
+                effects.append(f"negated:sentence:{c.id}")
+            elif partial:
+                partial_carrier = True
+    members = [tok for tok, zid in scope
+               if any(cc.kind == "negator"
+                      and cc.construction == "concord-member"
+                      and cc.lemma is not None
+                      and zid in cc.zones
+                      and any(r.lemma == cc.lemma
+                              and r.satisfies(
+                                  {"Polarity": "Neg"})
+                              for r in tok.readings)
+                      for cc in surface.constructions)]
+    hold: str | None = None
+    member_negates = False
+    if members:
+        rule = surface.concord
+        if rule == "none" or rule == "doubling":
+            member_negates = True
+        elif rule == "non-strict":
+            preverbal = any(t.index < anchor_tok.index
+                            for t in members)
+            if preverbal or sentence_fired:
+                member_negates = True
+            else:
+                hold = "hold:concord_ungoverned"
+        elif rule == "strict":
+            if sentence_fired:
+                member_negates = True
+            else:
+                hold = "hold:concord_strict"
+    if partial_carrier and not sentence_fired:
+        hold = hold or "hold:partial_carrier"
+    if sentence_fired or member_negates:
+        return REFUSED, [*effects, "negated:predicate_complex"]
+    if hold is not None:
+        return REFUSED, [*effects, hold]
+    # Negation carried by the predicate complex's own
+    # readings (affixal negation, a negative auxiliary in the
+    # anchor zone): an affirmative candidate requires the
+    # complex's surviving readings to exclude Polarity=Neg;
+    # a surviving negative reading leaves the polarity
+    # undetermined, and the clause holds.
+    if any(r.satisfies({"Polarity": "Neg"})
+           for tok in complex_tokens for r in tok.readings):
+        return REFUSED, [*effects, "hold:polarity_neg_reading"]
+    return ATTESTED, effects
+
+
+def _agreement_outcome(surface: Format2Surface,
+                       candidate: Candidate,
+                       anchor_tok: TokenItem) -> str:
+    """Agreement recovery for an unnamed subject:
+    "bound" when some surviving anchor reading is
+    bundle-compatible with some reading of the candidate's
+    subject over Person/Number; "incompatible" when readings
+    exist on both sides and no pair is compatible — the
+    candidate cannot be the dropped subject, and the clause
+    holds; "unrecovered" when either side has nothing to
+    check."""
+    subject_readings = f2.readings_for_token(
+        surface, candidate.subject)
+    anchor_readings = [r for r in anchor_tok.readings
+                       if r.category in _ANCHOR_CATEGORIES]
+    if not subject_readings or not anchor_readings:
+        return "unrecovered"
+    for a in anchor_readings:
+        for s in subject_readings:
+            if a.compatible(s, _SUBJECT_FEATURES):
+                return "bound"
+    return "incompatible"
+
+
+def _judge_instance(surface: Format2Surface,
+                    candidate: Candidate, inst: Instance,
+                    boundary_id: str | None) \
+        -> tuple[str, list[str]]:
+    """Judge one candidate inside one instance. Returns
+    (status, effects). Naming does not cross the instance
+    boundary: the subject and object must be named by this
+    instance's own tokens."""
+    template = inst.template
+    toks: ZoneTokens = sorted(
+        ((tok, zid) for zid, items in inst.zones
+         for tok in items if isinstance(tok, TokenItem)),
+        key=lambda p: p[0].index)
+    anchor_zone_id = template.anchor_zone().id
+    anchor_tok = next(tok for tok, zid in toks
+                      if zid == anchor_zone_id)
+    remainder = template.remainder_zone()
+    complex_zone_ids = {anchor_zone_id} | (
+        {remainder.id} if remainder is not None else set())
+    subj_lemmas = endpoint_lemmas(
+        surface, candidate.subject, candidate.subject_lemma)
+    obj_lemmas = endpoint_lemmas(
+        surface, candidate.object_, candidate.object_lemma)
+
+    def names(tok: TokenItem, text: str,
+              lemmas: frozenset[str]) -> bool:
+        return token_names_endpoint(surface, tok, text, lemmas)
+
+    subj_tokens = [tok for tok, zid in toks
+                   if zid in template.subject_zone
+                   and names(tok, candidate.subject,
+                             subj_lemmas)]
+    obj_tokens = [tok for tok, _z in toks
+                  if names(tok, candidate.object_, obj_lemmas)]
+    if not obj_tokens:
+        return UNATTESTED, ["object:not_named"]
+    obj_tok = obj_tokens[0]
+    segments = _segments(template, toks)
+
+    def segment_of(tok: TokenItem) -> ZoneTokens:
+        for seg in segments:
+            if any(t is tok for t, _z in seg):
+                return seg
+        return toks  # pragma: no cover - tok is in toks
+
+    home = segment_of(obj_tok)
+    effects: list[str] = []
+    if not subj_tokens:
+        recovery = template.subject_recovery
+        if recovery == "agreement":
+            outcome = _agreement_outcome(
+                surface, candidate, anchor_tok)
+            if outcome == "bound":
+                effects.append("subject:agreement")
+            elif outcome == "incompatible":
+                return REFUSED, ["subject:agreement_"
+                                  "incompatible"]
+            else:
+                return UNATTESTED, ["subject:unrecovered"]
+        elif recovery == "inheritance":
+            home_at = segments.index(home)
+            inherited = [tok for seg in segments[:home_at]
+                         for tok, zid in seg
+                         if zid in template.subject_zone
+                         and names(tok, candidate.subject,
+                                   subj_lemmas)]
+            if inherited:
+                effects.append("subject:inheritance")
+            else:
+                return UNATTESTED, ["subject:unrecovered"]
+        else:
+            # Discourse-recoverable, or no recovery declared:
+            # a subject this instance cannot name is a
+            # subject it cannot attest.
+            return UNATTESTED, ["subject:not_named"]
+    # The predicate complex: the home segment's own anchor,
+    # or — under a declared coordination rule — the nearest
+    # preceding segment's, re-zoned: polarity and binding are
+    # evaluated in the inheriting segment, so a negator
+    # binding in the donor segment does not leak into the
+    # inherited occurrence.
+    if any(tok is anchor_tok for tok, _z in home):
+        complex_tokens = [tok for tok, zid in home
+                          if zid in complex_zone_ids]
+        scope = home
+    else:
+        if template.coordination_markers is None:
+            return UNATTESTED, ["occurrence:no_anchor"]
+        home_at = segments.index(home)
+        donor = next(
+            (seg for seg in reversed(segments[:home_at])
+             if any(tok is anchor_tok for tok, _z in seg)),
+            None)
+        if donor is None:
+            return UNATTESTED, ["occurrence:no_donor"]
+        complex_tokens = [tok for tok, zid in donor
+                          if zid in complex_zone_ids]
+        scope = home
+        effects.append("predicate:inheritance")
+    if not any(r.lemma == candidate.relation
+               for tok in complex_tokens for r in tok.readings):
+        return UNATTESTED, [*effects, "occurrence:not_found"]
+    status, pol_effects = _polarity(
+        surface, inst, scope, complex_tokens, obj_tok,
+        subj_tokens, anchor_tok, boundary_id)
+    return status, effects + pol_effects
+
+
+# ------------------------------------------------------------------
+# The verdict: a quote judged in its containing instance
+# ------------------------------------------------------------------
+
+
+def _find_span(folded: list[str],
+               quote_folded: list[str]) -> tuple[int, int] | None:
+    n = len(quote_folded)
+    for i in range(len(folded) - n + 1):
+        if folded[i:i + n] == quote_folded:
+            return i, i + n - 1
+    return None
+
+
+def _all_blocks(items: list[Item]) -> list[NestedSpan]:
+    out: list[NestedSpan] = []
+    for item in items:
+        if isinstance(item, BlockItem):
+            out.append(item.span)
+            for inst in item.span.instances:
+                for _zid, zone_items in inst.zones:
+                    out.extend(_all_blocks(list(zone_items)))
+    return out
+
+
+def template_verdict(surface: Format2Surface,
+                     candidate: Candidate, quote: str,
+                     excerpt: str) -> TemplateVerdict:
+    """Judge ``candidate`` for ``quote`` inside ``excerpt``.
+
+    The re-check unit is the instance containing the quote:
+    every instance whose span the quote touches — root
+    instances, and nested instances at any depth — judges the
+    candidate on its own tokens, and a nested instance whose
+    boundary environment excludes its propositions refuses a
+    candidate it would otherwise attest. Whether the
+    proposer included the frame in the quote no longer
+    matters: the frame's instance is identified from the
+    boundary markers in the sentence, not from the quote's
+    extent. A marker whose span cannot be instantiated
+    refuses (identification failure never skips an
+    exclusion). Composition: an attestation stands only when
+    no judging instance refuses."""
+    quote_folded = [_fold(t)
+                    for t in _sentence_tokens(surface, quote)]
+    if not quote_folded:
+        return TemplateVerdict(UNATTESTED, None,
+                               ("quote:empty",), ())
+    for sentence in _sentences(excerpt):
+        tokens = [TokenItem(text, i,
+                            f2.readings_for_token(surface, text))
+                  for i, text in enumerate(
+                      _sentence_tokens(surface, sentence))]
+        span = _find_span([t.folded for t in tokens],
+                          quote_folded)
+        if span is None:
+            continue
+        items = _carve(surface, tokens)
+        verdicts: list[tuple[str, str | None, list[str],
+                             tuple[NarrowingStep, ...]]] = []
+        for template in surface.templates:
+            for inst in _instantiate(surface, template,
+                                     items):
+                status, effects = _judge_instance(
+                    surface, candidate, inst, None)
+                verdicts.append((status, template.id, effects,
+                                 inst.steps))
+        for block in _all_blocks(items):
+            if block.end < span[0] or block.start > span[1]:
+                continue
+            if not block.instances:
+                verdicts.append((
+                    REFUSED, None,
+                    [f"identification_failure:"
+                     f"{block.boundary.id}"], ()))
+                continue
+            for inst in block.instances:
+                status, effects = _judge_instance(
+                    surface, candidate, inst, block.boundary.id)
+                if status == ATTESTED \
+                        and block.boundary.effect == "excluded":
+                    status = REFUSED
+                    effects = [*effects, f"environment:{block.boundary.kind}"]
+                verdicts.append((status, inst.template.id,
+                                 effects, inst.steps))
+        for status, tid, effects, steps in verdicts:
+            if status == ATTESTED and not any(
+                    v[0] == REFUSED for v in verdicts):
+                return TemplateVerdict(
+                    ATTESTED, tid, tuple(effects), steps)
+        for status, tid, effects, steps in verdicts:
+            if status == REFUSED:
+                return TemplateVerdict(
+                    REFUSED, tid, tuple(effects), steps)
+        if verdicts:
+            status, tid, effects, steps = verdicts[0]
+            return TemplateVerdict(
+                status, tid, tuple(effects), steps)
+        return TemplateVerdict(UNATTESTED, None,
+                               ("no_instance",), ())
+    return TemplateVerdict(UNATTESTED, None,
+                           ("quote:not_in_excerpt",), ())
