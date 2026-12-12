@@ -12,11 +12,14 @@ as one root instance; its coordinated clauses are segments of
 that one instance, not sibling instances. A declared boundary
 marker (complementiser, quotative, report verb, conditional
 marker, adnominal ending) opens a *nested* instance inside a
-zone of its parent; scope — negation, subject naming, concord
-government — never crosses an instance boundary in either
-direction. The environment that excludes an embedded
-proposition is a property of the nested instance, declared on
-the boundary marker that opened it.
+zone of its parent. What may cross an instance boundary is
+fixed by the kind of the boundary that opened the instance:
+scope — negation, subject inheritance and recovery, concord
+government — crosses no boundary of any kind, and naming
+crosses only as the adnominal kind's saturation declares;
+an undeclared crossing is a defect. The environment that
+excludes an embedded proposition is a property of the nested
+instance, declared on the boundary marker that opened it.
 
 Instantiation assigns a sentence's tokens to a template's
 zones left to right, per the zone sequence:
@@ -848,10 +851,11 @@ def _carve(surface: Format2Surface,
     never discarded because a sibling construction did
     not absorb it.
 
-    A conditional marker is the exception the amendment-1
-    ruling declares: a conditional asserts neither the
-    antecedent nor the consequent, wherever in the sentence
-    it stands, so its instance spans the whole level — the
+    A conditional marker follows the semantics its kind
+    declares (the amendment-1 ruling): a conditional
+    asserts neither the antecedent nor the consequent,
+    wherever in the sentence it stands, so its instance
+    spans the whole level — the
     span is every token of the level but the marker, and
     the level's items are that one block. The span's own
     level is the whole level carved as usual: the items
@@ -1539,16 +1543,17 @@ def _judge_instance(surface: Format2Surface,
                     bound_head: TokenItem | None = None) \
         -> tuple[str, list[str]]:
     """Judge one candidate inside one instance. Returns
-    (status, effects). Naming does not cross the instance
-    boundary: the subject and object must be named by this
-    instance's own tokens — with one declared exception:
-    an adnominal span's head, the token the span modifies
-    in its parent level, binds the argument role the span
-    leaves open (the relativised gap). ``bound_head`` is
-    that token when this instance is an adnominal span's;
-    it fills the subject role when the instance names no
-    subject of its own, else the object role when it
-    names no object."""
+    (status, effects). The subject and object are named
+    by this instance's own tokens. An adnominal instance
+    is unsaturated by construction — it leaves one
+    argument role open — and the head the boundary's
+    direction names in the parent level saturates that
+    role: that saturation is the adnominal kind's own
+    semantics, the one naming a boundary kind declares.
+    ``bound_head`` is that head token when this instance
+    is an adnominal span's; it fills the subject role
+    when the instance names no subject of its own, else
+    the object role when it names no object."""
     template = inst.template
     toks: ZoneTokens = sorted(
         ((tok, zid) for zid, items in inst.zones
