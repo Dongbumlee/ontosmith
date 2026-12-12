@@ -337,14 +337,81 @@ class TestScopedMechanism(unittest.TestCase):
         self.assertFalse(adj.relation_attested(
             "liefert", quote, surface=self.de,
             subject="Südmühlen", object_="Mehl"))
-        # But the faithful negated candidate is refused
-        # too: the negated-relation shape does not compose
-        # with the verb-final occurrence, so this shape
-        # distinguishes nothing — the corpus records it as
-        # residue (de-subordinate_negated_faithful_residue).
-        self.assertFalse(adj.relation_attested(
+        # The faithful negated candidate attests: the
+        # negated-relation shape composes with the
+        # verb-final occurrence — its winner span is read
+        # by extent, not by token order, so the negator
+        # token standing after the stem token in the
+        # relation's own spelling is the occurrence's
+        # negator, not extra content.
+        self.assertTrue(adj.relation_attested(
             "liefert nicht", quote, surface=self.de,
             subject="Südmühlen", object_="Mehl"))
+
+    def test_mittelfeld_negator_negates_the_clause(self):
+        # A Mittelfeld negator after the finite verb forms
+        # no adjacent occurrence either; the widening reads
+        # it on the clause's predicate, so the plain
+        # candidate is refused and the faithful negated
+        # candidate attests.
+        quote = "Südmühlen liefert niemals Mehl."
+        self.assertFalse(adj.relation_attested(
+            "liefert", quote, surface=self.de,
+            subject="Südmühlen", object_="Mehl"))
+        self.assertTrue(adj.relation_attested(
+            "liefert niemals", quote, surface=self.de,
+            subject="Südmühlen", object_="Mehl"))
+
+    def test_determiner_in_relation_composes(self):
+        # A candidate whose relation carries the negating
+        # determiner requests the determiner's proposition:
+        # the clause that negates its object attests it,
+        # and the clause that leaves the object affirmative
+        # refuses it — the plain candidate reads the same
+        # pair from the other side.
+        negated = "Südmühlen liefert kein Mehl."
+        plain = "Südmühlen liefert Mehl."
+        self.assertTrue(adj.relation_attested(
+            "liefert kein", negated, surface=self.de,
+            subject="Südmühlen", object_="Mehl"))
+        self.assertFalse(adj.relation_attested(
+            "liefert kein", plain, surface=self.de,
+            subject="Südmühlen", object_="Mehl"))
+        self.assertFalse(adj.relation_attested(
+            "liefert", negated, surface=self.de,
+            subject="Südmühlen", object_="Mehl"))
+        self.assertTrue(adj.relation_attested(
+            "liefert", plain, surface=self.de,
+            subject="Südmühlen", object_="Mehl"))
+
+    def test_determiner_scan_stops_at_its_head_noun(self):
+        # The dative phrase scopes its own head: keinem
+        # Händler negates the recipient, and the object
+        # that follows the closed phrase is not the
+        # determiner's to bind — the plain candidate
+        # attests.
+        self.assertTrue(adj.relation_attested(
+            "liefert",
+            "Südmühlen liefert keinem Händler Mehl.",
+            surface=self.de, subject="Südmühlen",
+            object_="Mehl"))
+        # Inside the headed phrase a modifier may
+        # intervene: the scan crosses the adjective and
+        # binds the object it heads.
+        self.assertFalse(adj.relation_attested(
+            "liefert",
+            "Südmühlen liefert kein frisches Mehl.",
+            surface=self.de, subject="Südmühlen",
+            object_="Mehl"))
+        # The head's own PP material still belongs to the
+        # phrase: a subject named inside it is the negated
+        # argument.
+        self.assertFalse(adj.relation_attested(
+            "liefert",
+            "Keine Tochtergesellschaft von Südmühlen "
+            "liefert Mehl.",
+            surface=self.de, subject="Südmühlen",
+            object_="Mehl"))
 
     def test_paired_frame_vetoes_both_disjuncts(self):
         quote = "Südmühlen liefert weder Mehl noch Stärke."
@@ -366,24 +433,19 @@ class TestScopedMechanism(unittest.TestCase):
             surface=self.de, subject="Südmühlen",
             object_="Mehl"))
 
-    def test_clause_final_nicht_forms_no_occurrence(self):
-        # The parked stage-5A item, judged against the
-        # corpus shapes: main-clause Satznegation places
-        # nicht after the definite object, where the
-        # adjacency binding forms no occurrence, so the
-        # negated clause attests the plain relation today.
-        # The corpus carries the faithful expectation and
-        # records the disagreement as residue (D-1); the
-        # mechanism question goes to the stage gate (D-4).
-        self.assertTrue(adj.relation_attested(
+    def test_clause_final_nicht_negates_the_clause(self):
+        # Main-clause Satznegation places nicht after the
+        # definite object. §1.3 states no adjacency
+        # requirement and names clause-final nicht the
+        # sentence-negation signature: the negator forms
+        # no adjacent occurrence, so it contributes its
+        # polarity to the clause's predicate occurrence —
+        # the plain candidate is refused and the negated
+        # candidate attests, the pair distinguished.
+        self.assertFalse(adj.relation_attested(
             "liefert", "Südmühlen liefert das Mehl nicht.",
             surface=self.de, subject="Südmühlen",
             object_="Mehl"))
-        # The negated candidate attests as well, by the
-        # containment route, so in this shape the gate
-        # cannot distinguish the pair at all — the
-        # false-positive side is the seed case
-        # de-neg_nicht_false_positive.
         self.assertTrue(adj.relation_attested(
             "liefert nicht",
             "Südmühlen liefert das Mehl nicht.",

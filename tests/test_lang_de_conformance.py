@@ -21,16 +21,14 @@ never as one pass number:
 - polarity outcome — the verdict the real gate path
   (quote_failure_class plus the extend_quote remedy, in the
   adjudication enforcement's own order) returns, against
-  the expectation. Agreement is 86 of 101; the fifteen
-  disagreements are the residue recorded at D-1, each with
-  its cause named on the case — the determiner-in-relation
-  gap, the clause-final/Mittelfeld negator boundary, the
-  determiner scan's scope overreach, phantom stem forms,
-  the lone-close frame reading, and the verb-form reach
-  classes stage 6 enumerates. The full-corpus test asserts
-  the mismatch set is exactly the recorded residue, in
-  both directions, so the record and the behaviour cannot
-  drift apart silently.
+  the expectation. Agreement is 95 of 101; the six
+  disagreements are the residue recorded at D-6, each with
+  its cause named — phantom stem forms and the constituent
+  scan, the lone-close frame reading of bare noch, and
+  verb-form reach, the classes stage 6 enumerates. The
+  full-corpus test asserts the mismatch set is exactly the
+  recorded residue, in both directions, so the record and
+  the behaviour cannot drift apart silently.
 """
 import json
 import unittest
@@ -72,35 +70,18 @@ SEED_IDS = {
     "de-umlaut_token",
 }
 
-# The recorded residue (conformance record D-1): the cases
+# The recorded residue (conformance record D-6): the cases
 # whose gate verdict disagrees with the expectation, each
-# with its cause named on the case. Asserted exactly, in
-# both directions.
+# with its cause named. Asserted exactly, in both
+# directions.
 RESIDUE_IDS = {
-    # The determiner-in-relation gap: a relation spelled
-    # with the determiner inside it gets no requested
-    # polarity, and the clause-side negated endpoint then
-    # refuses the faithful candidate.
-    "de-neg_kein_faithful", "de-objects_faithful_negative",
-    "de-companies_faithful_negative",
-    # The clause-final / Mittelfeld negator boundary: the
-    # negator stands after the definite object or before
-    # the object phrase, where the adjacency binding forms
-    # no occurrence.
-    "de-neg_nicht_false_positive",
-    "de-neg_niemals_false_positive", "de-nicht_mehr_residue",
-    "de-noch_nicht_residue",
-    "de-subordinate_negated_faithful_residue",
-    # The determiner scan binds the first form token after
-    # the determiner, across the noun it actually scopes.
-    "de-keinem_dative_residue",
     # Phantom stem forms and the constituent scan: the
     # subject token enumerates as a verb form; the endpoint
     # constituent scan does not consult the lookalike
     # cancellation set.
     "de-companies_positive", "de-nicht_nur_trap",
-    # The lone-close frame reading: bare noch (still) is
-    # read as a split weder…noch close.
+    # The lone-close frame reading of bare noch: bare noch
+    # (still) is read as a split weder…noch close.
     "de-noch_still_residue",
     # Verb-form reach: ablaut preterites and ge- participles
     # are not forms of the finite stem (the stage-6

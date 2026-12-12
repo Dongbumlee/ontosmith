@@ -837,16 +837,71 @@ def _frame_occurrences(tokens: list[str], surface: Surface,
     return out
 
 
+def _constituent_consumed(tokens: list[str],
+                          surface: Surface, idx: int) -> bool:
+    """Whether the plain negator at ``idx`` is consumed by
+    the constituent reading: a declared lookalike entry
+    names it as a single-token negator (the constituent
+    shape _endpoint_effects scopes to its constituent) and
+    the entry's rescue stands later in the sentence. A
+    negator so consumed negates its constituent, not the
+    clause's predicate, so it forms no widened occurrence
+    either."""
+    plain = {n.surface for n in surface.negators
+             if n.form == "token" and n.surface
+             and not n.concord_group}
+    if tokens[idx] not in plain:
+        return False
+    for entry in surface.lookalikes:
+        neg_seq = tuple(entry.negator.split())
+        if entry.reading == "hold" or len(neg_seq) != 1 \
+                or neg_seq[0] != tokens[idx]:
+            continue
+        res_seq = tuple(entry.rescue.split())
+        if res_seq and _rescue_after(
+                tokens, surface, res_seq, idx) is not None:
+            return True
+    return False
+
+
 def _token_negator_occurrences(tokens: list[str],
                                surface: Surface,
-                               stems: frozenset | None = None) \
+                               stems: frozenset | None = None,
+                               ranges: tuple = (),
+                               subj_n: str = "") \
         -> list[_Occurrence]:
     """Standalone token negators attached to a predicate
-    token: the negator counts where it stands immediately
-    before a token that is a form of the stem. The declared
-    noun rescue applies first — a negator token followed by
-    a token ending in a declared locative suffix is the
-    noun the particle data names, not a negator (§2.2)."""
+    token. Adjacency — the negator immediately before a
+    token that is a form of the stem — is the canonical
+    attachment, but it is a special case, not the rule:
+    §1.3 states no adjacency requirement, and clause-final
+    *nicht* is its sentence-negation signature. A declared
+    token negator that forms no adjacent occurrence, and
+    is not cancelled, licensed, or consumed by a
+    determiner, paired-frame, frame, or constituent
+    reading, therefore contributes its polarity to the
+    predicate occurrences of its own clause, standing
+    before the clause's finite verb or after it (the
+    design's preverbal / postverbal position classes).
+    Two boundaries keep the contribution the clause's
+    own: a negator whose neighbour is a recognized form
+    of another stem is that predicate's negator, bound,
+    never loose; and the contribution does not cross the
+    candidate's subject — the subject opens its clause's
+    argument structure, so a negator on the far side of
+    the subject's tokens belongs to another clause's
+    predicate. The callers' cancelled and licensed
+    filters apply unchanged: a widened occurrence keeps
+    the negator's index as its start, exactly as an
+    adjacent one does. The declared noun rescue applies
+    first — a negator token followed by a token ending
+    in a declared locative suffix is the noun the
+    particle data names, not a negator (§2.2).
+
+    ``ranges`` are the sentence's clause ranges (step 1):
+    a negator widens only onto stem tokens inside its own
+    range. Without them the whole token list is one
+    clause (the relation's own analysis, §1.3 step 6)."""
     out: list[_Occurrence] = []
     by_surface = {n.surface: n for n in surface.negators
                   if n.form == "token" and n.surface}
@@ -854,18 +909,58 @@ def _token_negator_occurrences(tokens: list[str],
         return out
     locative = surface.particles.locative_suffixes \
         if surface.particles else ()
+    bounds = ranges or ((0, len(tokens)),)
+    loose: list[tuple[int, object]] = []
     for i, tok in enumerate(tokens):
         neg = by_surface.get(tok)
-        if neg is None or i + 1 >= len(tokens):
+        if neg is None:
             continue
-        if locative and any(tokens[i + 1].endswith(s)
-                            for s in locative):
+        if locative and i + 1 < len(tokens) and any(
+                tokens[i + 1].endswith(s) for s in locative):
             continue
-        for stem, eidx in _stem_pairs_for(
-                tokens[i + 1], surface, stems):
-            out.append(_Occurrence(
-                stem, eidx, neg.polarity or "negative",
-                i + 1, i, i + 1, "token"))
+        formed = False
+        if i + 1 < len(tokens):
+            for stem, eidx in _stem_pairs_for(
+                    tokens[i + 1], surface, stems):
+                out.append(_Occurrence(
+                    stem, eidx, neg.polarity or "negative",
+                    i + 1, i, i + 1, "token"))
+                formed = True
+        if not formed and i + 1 < len(tokens) \
+                and _stem_pairs_for(tokens[i + 1], surface,
+                                    None):
+            # The neighbour is a recognized form of some
+            # other stem: the negator is that predicate's,
+            # bound — it is not loose, and contributes
+            # nothing here.
+            formed = True
+        if not formed:
+            loose.append((i, neg))
+    for i, neg in loose:
+        if _constituent_consumed(tokens, surface, i):
+            continue
+        lo, hi = next(
+            (r for r in bounds if r[0] <= i < r[1]),
+            (0, len(tokens)))
+        for j in range(lo, hi):
+            if j == i:
+                continue
+            if subj_n and any(
+                    _token_names(tokens[k], subj_n, surface)
+                    for k in range(min(i, j) + 1,
+                                   max(i, j))):
+                # The subject's own tokens stand between
+                # the negator and this stem token: the
+                # subject opens its clause's argument
+                # structure, and a negator on the far side
+                # of it belongs to another clause's
+                # predicate, not to this one.
+                continue
+            for stem, eidx in _stem_pairs_for(
+                    tokens[j], surface, stems):
+                out.append(_Occurrence(
+                    stem, eidx, neg.polarity or "negative",
+                    j, i, j, "token"))
     return out
 
 
@@ -905,7 +1000,9 @@ def _copula_occurrences(tokens: list[str], surface: Surface) \
 def _occurrences(tokens: list[str], surface: Surface,
                  stems: frozenset,
                  cancelled: frozenset = frozenset(),
-                 licensed: frozenset = frozenset()) \
+                 licensed: frozenset = frozenset(),
+                 ranges: tuple = (),
+                 subj_n: str = "") \
         -> list[_Occurrence]:
     """The relation's predicate realizations over a token
     list, for the relation's own (stem, entry) pairs: frame
@@ -926,7 +1023,7 @@ def _occurrences(tokens: list[str], surface: Surface,
     rank = {"form": 0, "token": 1, "frame": 2}
     for occ in _frame_occurrences(tokens, surface, stems) \
             + [o for o in _token_negator_occurrences(
-                tokens, surface, stems)
+                tokens, surface, stems, ranges, subj_n)
                if o.start not in cancelled
                and o.start not in licensed]:
         key = (occ.stem, occ.entry, occ.stem_idx)
@@ -948,7 +1045,9 @@ def _occurrences(tokens: list[str], surface: Surface,
 
 def _any_occurrences(tokens: list[str], surface: Surface,
                      cancelled: frozenset = frozenset(),
-                     licensed: frozenset = frozenset()) \
+                     licensed: frozenset = frozenset(),
+                     ranges: tuple = (),
+                     subj_n: str = "") \
         -> list[_Occurrence]:
     """Every verbal predicate realization over a token list,
     stems enumerated from the tokens themselves. This is
@@ -963,7 +1062,7 @@ def _any_occurrences(tokens: list[str], surface: Surface,
     rank = {"form": 0, "token": 1, "frame": 2}
     for occ in _frame_occurrences(tokens, surface) \
             + [o for o in _token_negator_occurrences(
-                tokens, surface)
+                tokens, surface, None, ranges, subj_n)
                if o.start not in cancelled
                and o.start not in licensed]:
         key = (occ.stem, occ.entry, occ.stem_idx)
@@ -990,6 +1089,9 @@ class _Shape(NamedTuple):
     noun: str                  # copula: the nominal stem
     polarity: str | None       # requested; None for "bare"
     extra: tuple               # content tokens outside the span
+    obj_neg: bool = False      # the relation carries its own
+                               # determiner, negating the object
+                               # argument it requests
 
 
 def _relation_shape(relation: str, surface: Surface) -> _Shape:
@@ -1023,12 +1125,34 @@ def _relation_shape(relation: str, surface: Surface) -> _Shape:
                  if o.start == winner.start and o.end == winner.end]
         polarities = {o.polarity for o in group}
         if len(polarities) == 1:
+            # The realization's span, read in either
+            # direction: a postverbal negator's occurrence
+            # runs from its stem token to the negator, a
+            # preverbal one's from the negator to the stem.
+            lo = min(winner.start, winner.end)
+            hi = max(winner.start, winner.end)
+            # Determiner composition: step 6 computes the
+            # requested polarity "by the same operations",
+            # and determiner binding is one of step 5's —
+            # a paradigm form standing after the predicate
+            # realization is the relation's own determiner,
+            # negating the object argument the candidate
+            # requests. It is consumed by the shape, not
+            # left as a content token a clause must contain.
+            paradigms: set[str] = set()
+            for n in surface.negators:
+                if n.form == "determiner" \
+                        and not n.concord_group:
+                    paradigms |= set(n.paradigm)
+            det = {i for i, t in content
+                   if i > hi and t in paradigms}
             extra = tuple(t for i, t in content
-                          if not winner.start <= i <= winner.end)
+                          if not lo <= i <= hi
+                          and i not in det)
             return _Shape(
                 "verbal",
                 frozenset((o.stem, o.entry) for o in group),
-                "", winner.polarity, extra)
+                "", winner.polarity, extra, bool(det))
     return _Shape("bare", frozenset(), "", None,
                   tuple(t for _, t in content))
 
@@ -1505,6 +1629,72 @@ def _concord_reading(tokens: list[str],
     return None, True, frozenset()
 
 
+def _paradigm_profile(forms: tuple) \
+        -> tuple[str, frozenset, frozenset]:
+    """A determiner paradigm's agreement profile, read
+    off its declared forms: their shared stem (the
+    longest common prefix), the endings the forms carry
+    over it, and the weak endings — the endings of the
+    forms on the paradigm's extension chain, where each
+    form's ending extends the previous form's (kein /
+    keine / keinen: ∅, e, en). The profile is the
+    tendency the determiner scan's crossing rule reads:
+    agreement inside the headed phrase weakens along the
+    chain — a modifier carries a strong ending (a
+    paradigm ending outside the chain) when the
+    determiner is the bare form, and a weak ending (a
+    chain ending) when the determiner carries one."""
+    stem = forms[0]
+    for f in forms[1:]:
+        k = 0
+        while k < min(len(stem), len(f)) \
+                and stem[k] == f[k]:
+            k += 1
+        stem = stem[:k]
+    endings = frozenset(f[len(stem):] for f in forms)
+    weak: set[str] = set()
+    prev: str | None = None
+    for f in forms:
+        e = f[len(stem):]
+        if prev is not None and not (
+                e.startswith(prev) and len(e) > len(prev)):
+            break
+        if e:
+            weak.add(e)
+        prev = e
+    return stem, endings, frozenset(weak)
+
+
+def _modifier_reading(token: str, det_ending: str,
+                      endings: frozenset,
+                      weak: frozenset) -> bool:
+    """Whether a content token crossed by the determiner
+    scan reads as a modifier inside the headed phrase
+    rather than as its head noun, by the paradigm's
+    agreement profile: the token carries one of the
+    paradigm's endings, and the ending agrees with the
+    determiner's own — a strong ending when the
+    determiner is the bare form, a weak ending when the
+    determiner carries an ending. A token carrying no
+    paradigm ending, or the wrong class of ending, is
+    the head noun. The tendency's collisions (a weak
+    noun in -en after an inflected determiner) read as
+    modifiers and over-refuse; a modifier is never
+    misread as a head, so the error direction is
+    refusal, never attestation."""
+    carried = None
+    for e in endings:
+        if e and len(token) > len(e) \
+                and token.endswith(e):
+            if carried is None or len(e) > len(carried):
+                carried = e
+    if carried is None:
+        return False
+    if det_ending:
+        return carried in weak
+    return carried not in weak
+
+
 def _endpoint_effects(tokens: list[str],
                       rng: tuple[int, int],
                       any_occs: list[_Occurrence],
@@ -1516,22 +1706,26 @@ def _endpoint_effects(tokens: list[str],
     endpoint rather than the predicate:
 
     - determiner-paradigm binding: a paradigm form heads
-      a noun phrase; the phrase is read from the token
-      after the determiner to the first endpoint it
-      names, the first verb-form token, or the range's
-      end. An endpoint named there is negated. A phrase
-      naming neither, standing before the clause's first
-      verb form, stands for the subject argument itself
-      (the pronominal case — Keiner liefert Mehl — and
+      a noun phrase, and the scan is bounded by the
+      phrase it heads. A modifier may intervene between
+      the determiner and the head noun (kein frisches
+      Mehl) — a crossed token reads as a modifier by the
+      paradigm's agreement profile (_modifier_reading).
+      The first crossed token that is not a modifier is
+      the head noun; the phrase closes there, and only
+      the head's own PP material (a stopword's complement)
+      still belongs to it — an endpoint named inside the
+      phrase is negated, and an endpoint opening the
+      next argument is not the determiner's to bind
+      (keinem Händler Mehl: the dative phrase scopes
+      Händler, not Mehl). A phrase naming neither
+      endpoint, standing before the clause's first verb
+      form, stands for the subject argument itself (the
+      pronominal case — Keiner liefert Mehl — and
       common-noun subject phrases alike); after the verb
       it negates some other argument and does not touch
       this candidate. Concord-grouped determiner entries
-      are the concord rule's, not this one's. The scan
-      crosses a coordination inside the clause, so a
-      determiner can bind a coordinated sibling named
-      later in its clause; the failure direction is
-      refusal of the sibling's positive candidate, never
-      attestation of a negated argument.
+      are the concord rule's, not this one's.
     - paired frames: a negating pair negates each
       conjunct it coordinates — the span after its open
       to its close, and the span after its close; an
@@ -1552,23 +1746,51 @@ def _endpoint_effects(tokens: list[str],
                       if rng[0] <= o.stem_idx < rng[1]}
     first_verb = min(verb_positions) if verb_positions \
         else rng[1]
-    paradigms: set[str] = set()
+    paradigms: dict[str, tuple[str, frozenset, frozenset]] \
+        = {}
     for n in surface.negators:
         if n.form == "determiner" and not n.concord_group:
-            paradigms |= set(n.paradigm)
+            profile = _paradigm_profile(n.paradigm)
+            for form in n.paradigm:
+                paradigms[form] = profile
     for i in range(rng[0], rng[1]):
-        if tokens[i] not in paradigms:
+        det = paradigms.get(tokens[i])
+        if det is None:
             continue
+        stem, endings, weak = det
+        det_ending = tokens[i][len(stem):]
         bound = None
+        head_seen = False
+        pp_open = False
         for j in range(i + 1, rng[1]):
             if j in verb_positions:
                 break
-            if _token_names(tokens[j], obj_n, surface):
+            tok = tokens[j]
+            if tok in surface.stopwords:
+                if head_seen:
+                    pp_open = True
+                continue
+            if head_seen and not pp_open:
+                # The phrase closed at its head noun; this
+                # token opens the next argument, and is not
+                # the determiner's to bind even when it
+                # names an endpoint.
+                break
+            if _token_names(tok, obj_n, surface):
                 bound = "object"
                 break
-            if _token_names(tokens[j], subj_n, surface):
+            if _token_names(tok, subj_n, surface):
                 bound = "subject"
                 break
+            if head_seen:
+                # The PP complement's head names neither
+                # endpoint: the determiner's phrase ends
+                # with it.
+                break
+            if _modifier_reading(tok, det_ending, endings,
+                                 weak):
+                continue
+            head_seen = True
         if bound == "object":
             obj_neg = True
         elif bound == "subject":
@@ -1722,7 +1944,8 @@ def _clause_verdict(shape: _Shape, tokens: list[str],
                     obj_n: str,
                     excluded: frozenset = frozenset(),
                     cancelled: frozenset = frozenset(),
-                    held: frozenset = frozenset()) \
+                    held: frozenset = frozenset(),
+                    ranges: tuple = ()) \
         -> tuple[bool, bool]:
     """Steps 4, 5 and 7 for one kept clause: returns
     (attests, refuses). ``occs`` are the relation's own
@@ -1827,7 +2050,8 @@ def _clause_verdict(shape: _Shape, tokens: list[str],
                    for o in d_obs):
                 refuses = True
             if any(o.polarity == shape.polarity
-                   for o in d_obs) and not d_obj_neg:
+                   for o in d_obs) \
+                    and d_obj_neg == shape.obj_neg:
                 attests = True
             if d_subj_neg and shape.polarity == "positive":
                 refuses = True
@@ -1835,7 +2059,20 @@ def _clause_verdict(shape: _Shape, tokens: list[str],
     obj_neg, subj_neg = _endpoint_effects(
         tokens, rng, any_occs, rel_positions, surface,
         subj_n, obj_n)
-    if obj_neg and obs:
+    if shape.obj_neg:
+        # The relation carries its own determiner: the
+        # negated object is the proposition the candidate
+        # requests. A clause that negates the object
+        # attests it (the predicate polarity compared
+        # above already matched); a clause that leaves
+        # the object affirmative states the plainer
+        # proposition the candidate's determiner denies,
+        # so it refuses the candidate.
+        if not obj_neg:
+            if attests and not refuses:
+                refuses = True
+            attests = False
+    elif obj_neg and obs:
         # A negated object argument is not the candidate's
         # object: a positive observation does not attest
         # it, and an already-negative observation now
@@ -1845,7 +2082,7 @@ def _clause_verdict(shape: _Shape, tokens: list[str],
         if attests and not refuses:
             refuses = True
         attests = False
-    if donors_applied and obj_neg:
+    if donors_applied and obj_neg and not shape.obj_neg:
         # An endpoint negated in the inheriting clause
         # itself is not this candidate's argument either.
         attests = False
@@ -1872,13 +2109,28 @@ def _clause_verdict(shape: _Shape, tokens: list[str],
     neg_occs = _frame_occurrences(tokens, surface,
                                   shape.stems)
     neg_occs += [x for x in _token_negator_occurrences(
-        tokens, surface, shape.stems)
+        tokens, surface, shape.stems, ranges, subj_n)
         if x.start not in cancelled
         and tokens[x.start] not in member_surfaces]
+    # The count is over independent realizations. A
+    # widened token occurrence — one whose negator stands
+    # away from the stem token — contributes its polarity
+    # TO the predicate occurrence it lands on; where that
+    # stem token already carries a bound realization (a
+    # frame, or an adjacent token negator), the widened
+    # occurrence is the same realization, not a second
+    # one, exactly as the occurrence ranking elsewhere
+    # keeps one realization per stem token.
+    bound_stems = {o.stem_idx for o in neg_occs
+                   if o.kind == "frame"
+                   or abs(o.stem_idx - o.start) == 1}
     neg_spans = {(o.start, o.end) for o in neg_occs
                  if rng[0] <= o.stem_idx < rng[1]
                  and o.stem_idx not in excluded
-                 and o.start not in concord_excluded}
+                 and o.start not in concord_excluded
+                 and (o.kind == "frame"
+                      or abs(o.stem_idx - o.start) == 1
+                      or o.stem_idx not in bound_stems)}
     if len(neg_spans) >= 2:
         refuses = True
     return attests, refuses
@@ -1950,10 +2202,12 @@ def _scoped_verdict(subject: str, relation: str, object_: str,
                     tokens[rng[0]:rng[1]], surface,
                     member_surfaces)}
         occs = _occurrences(tokens, surface, shape.stems,
-                            cancelled, frozenset(licensed))
+                            cancelled, frozenset(licensed),
+                            tuple(ranges), subj_n)
         any_occs = _any_occurrences(tokens, surface,
                                     cancelled,
-                                    frozenset(licensed))
+                                    frozenset(licensed),
+                                    tuple(ranges), subj_n)
         cop_occs = _copula_occurrences(tokens, surface)
         # Clause keeping (step 3), per the declared subject
         # profile, in one pass that also settles each
@@ -2022,7 +2276,7 @@ def _scoped_verdict(subject: str, relation: str, object_: str,
             attests, refuses = _clause_verdict(
                 shape, tokens, rng, occs, any_occs, cop_occs,
                 donors, surface, subj_n, obj_n, excluded,
-                cancelled, held)
+                cancelled, held, tuple(ranges))
             attested = attested or attests
             refused = refused or refuses
     if refused:

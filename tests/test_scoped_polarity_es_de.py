@@ -264,9 +264,21 @@ class TestConstituentNegation(unittest.TestCase):
         de = _de()
         self.assertFalse(_attested(
             de, "liefert", text, "Acme", "Mehl"))
+        # The declared reading consumes the negator: it
+        # contributes nothing to the predicate, so the
+        # negated candidate does not attest either.
+        self.assertFalse(_attested(
+            de, "nicht liefert", text, "Acme", "Mehl"))
+        # Undeclared, the negator forms no adjacent
+        # occurrence on the verb (it stands before the
+        # noun), so the widening reads it on the clause's
+        # predicate: the plain candidate is refused and
+        # the negated candidate attests.
         plain = _de(lookalikes=())
-        self.assertTrue(_attested(
+        self.assertFalse(_attested(
             plain, "liefert", text, "Acme", "Mehl"))
+        self.assertTrue(_attested(
+            plain, "nicht liefert", text, "Acme", "Mehl"))
 
     def test_rescue_side_predicate_is_untouched(self):
         text = ("Acme liefert nicht Mehl, "
