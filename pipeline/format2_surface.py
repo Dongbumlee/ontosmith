@@ -12,8 +12,13 @@ a format-2 surface declares the data the reading model
   deterministically at load into the same reading sets;
 - narrowing constraints, instances of the reading model's two
   admitted shapes and no other;
-- construction and boundary declarations (typed data; the
-  template core that consumes them is a later stage);
+- construction and boundary declarations (typed data,
+  consumed by the template core,
+  ``pipeline/template_core.py``);
+- clause templates: declared zone structures — families,
+  zones with roles, subject zones and recovery modes,
+  coordination markers — that the template core instantiates
+  generically, plus the pack's concord collapse rule;
 - quote pairs as declared pack data; and
 - the ``routing`` declaration: whether a capitalized,
   non-quote-initial token counts as discriminator evidence for
@@ -118,9 +123,63 @@ class Construction:
     scope: str | None = None
     rescue_constituent: str | None = None
     hold_effect: bool | None = None
-    carriers: tuple[str, ...] = ()   # paired entries
+    carriers: tuple[str, ...] = ()   # paired entries; also a
+    # negator entry realised by carrier forms jointly
     scope_zones: tuple[str, ...] = ()
     lone_member: str | None = None
+    lemma: str | None = None       # negator entries: the
+    # carrier readings' lemma (the link from the declaration
+    # to the tokens that carry it)
+    force: str | None = None       # negator entries:
+    # "declarative" | "interrogative" — the construction's
+    # force is declared, never inferred
+    fires_after: str | None = None  # negator entries: the id
+    # of the boundary declaration whose instance is this
+    # construction's declared configuration
+
+
+@dataclass(frozen=True)
+class TemplateZone:
+    id: str
+    role: str
+    position: int | None = None
+
+
+@dataclass(frozen=True)
+class Template:
+    """One declared clause template: a named zone structure.
+    The family groups templates for the audit sheet; the
+    template core reads templates one by one and never
+    branches on the family. Exactly one zone carries the
+    ``predicate-anchor`` role; a ``predicate-remainder`` zone,
+    when declared, collects the instance's non-finite
+    predicate material on its side of the anchor."""
+
+    id: str
+    family: str
+    zones: tuple[TemplateZone, ...]
+    subject_zone: tuple[str, ...]
+    subject_recovery: str | None = None
+    coordination_markers: tuple[str, ...] | None = None
+
+    def zone(self, zone_id: str) -> TemplateZone | None:
+        for z in self.zones:
+            if z.id == zone_id:
+                return z
+        return None
+
+    def anchor_zone(self) -> TemplateZone:
+        for z in self.zones:
+            if z.role == "predicate-anchor":
+                return z
+        raise ValueError("template has no predicate-anchor "
+                         "zone")  # the validator refuses it
+
+    def remainder_zone(self) -> TemplateZone | None:
+        for z in self.zones:
+            if z.role == "predicate-remainder":
+                return z
+        return None
 
 
 @dataclass(frozen=True)
@@ -149,6 +208,8 @@ class Format2Surface:
     constructions: tuple[Construction, ...]
     boundary_declarations: tuple[BoundaryDeclaration, ...]
     readings_by_form: Mapping[str, frozenset[Reading]]
+    templates: tuple[Template, ...] = ()
+    concord: str = "none"
 
 
 def readings_for_token(surface: Format2Surface,
@@ -169,7 +230,7 @@ _ARTEFACT_FIELDS = {
     "format", "lang", "token_strategy", "feature_vocabulary",
     "paradigms", "affix_chains", "constraints", "routing",
     "detection", "quote_pairs", "constructions",
-    "boundary_declarations",
+    "boundary_declarations", "templates", "concord",
 }
 
 _REQUIRED_FIELDS = {
@@ -181,6 +242,16 @@ _ROUTING_VALUES = ("evidence", "excluded")
 _CONSTRUCTION_TYPES = (
     "sentence", "constituent", "determiner", "affixal",
     "concord-member")
+_CONSTRUCTION_SCOPES = ("predicate_complex", "constituent",
+                        "head")
+_CONSTRUCTION_FORCES = ("declarative", "interrogative")
+_ZONE_ROLES = (
+    "predicate-anchor", "predicate-remainder",
+    "negator-carrier", "subject", "any-constituent",
+    "arguments-and-scope", "extraposed")
+_SUBJECT_RECOVERIES = ("agreement", "inheritance",
+                       "discourse")
+_CONCORD_RULES = ("none", "strict", "non-strict", "doubling")
 _BOUNDARY_KINDS = (
     "conditional", "modal", "report", "interrogative",
     "complementiser", "quotative", "adnominal")
@@ -551,7 +622,8 @@ def _validate_constructions(value, defects: list[str]) -> None:
             if not _ls._check_keys(
                     e, {"kind", "id", "construction", "zones",
                         "scope", "rescue_constituent",
-                        "hold_effect"},
+                        "hold_effect", "lemma", "carriers",
+                        "force", "fires_after"},
                     {"kind", "id", "construction", "zones",
                      "scope"}, f, defects):
                 continue
@@ -568,7 +640,46 @@ def _validate_constructions(value, defects: list[str]) -> None:
                 defects.append(
                     f"{f}.zones must be a non-empty list of "
                     f"zone names")
-            _name(e["scope"], f"{f}.scope", defects)
+            if e["scope"] not in _CONSTRUCTION_SCOPES:
+                defects.append(
+                    f"{f}.scope {e['scope']!r} is not a scope "
+                    f"the template core consumes "
+                    f"{list(_CONSTRUCTION_SCOPES)} — scope is "
+                    f"stated over zones in the core's own "
+                    f"vocabulary, not in prose the mechanism "
+                    f"cannot read")
+            # The declaration must name its carrier: the
+            # lemma of the readings that carry it, or the
+            # carrier forms that jointly realise it. A
+            # construction no token can carry is inert data.
+            if "lemma" not in e and "carriers" not in e:
+                defects.append(
+                    f"{f} names no carrier: a negator "
+                    f"construction declares 'lemma' (the "
+                    f"carrier readings' lemma) or 'carriers' "
+                    f"(the forms that jointly realise it)")
+            if "lemma" in e:
+                _name(e["lemma"], f"{f}.lemma", defects)
+            if "carriers" in e:
+                carriers = e["carriers"]
+                if not isinstance(carriers, list) \
+                        or not carriers:
+                    defects.append(
+                        f"{f}.carriers must be a non-empty "
+                        f"list of carrier forms")
+                else:
+                    for c in carriers:
+                        _folded_form(c, f"{f}.carriers",
+                                     defects)
+            if "force" in e and e["force"] \
+                    not in _CONSTRUCTION_FORCES:
+                defects.append(
+                    f"{f}.force {e['force']!r} is not a "
+                    f"construction force "
+                    f"{list(_CONSTRUCTION_FORCES)}")
+            if "fires_after" in e:
+                _name(e["fires_after"], f"{f}.fires_after",
+                      defects)
             if "rescue_constituent" in e:
                 _folded_form(e["rescue_constituent"],
                              f"{f}.rescue_constituent", defects)
@@ -642,6 +753,120 @@ def _validate_boundaries(value, defects: list[str]) -> None:
                 f"excludes its proposition from attestation")
 
 
+def _validate_templates(value, defects: list[str]) -> None:
+    entries = _ls._obj_list(value, "templates", defects)
+    if entries is None:
+        return
+    seen_ids: set[str] = set()
+    for i, e in enumerate(entries):
+        f = f"templates[{i}]"
+        if not _ls._check_keys(
+                e, {"id", "family", "zones", "subject_zone",
+                    "subject_recovery", "coordination"},
+                {"id", "family", "zones", "subject_zone"},
+                f, defects):
+            continue
+        tid = _name(e["id"], f"{f}.id", defects)
+        if tid is not None:
+            if tid in seen_ids:
+                defects.append(
+                    f"{f}.id {tid!r} is declared twice")
+            seen_ids.add(tid)
+        _name(e["family"], f"{f}.family", defects)
+        zones = _ls._obj_list(e["zones"], f"{f}.zones",
+                              defects)
+        if zones is None:
+            continue
+        if not zones:
+            defects.append(f"{f}.zones must be non-empty")
+            continue
+        zone_ids: list[str] = []
+        anchors = 0
+        remainders = 0
+        for j, z in enumerate(zones):
+            zf = f"{f}.zones[{j}]"
+            if not _ls._check_keys(z, {"id", "role",
+                                       "position"},
+                                   {"id", "role"}, zf,
+                                   defects):
+                continue
+            zid = _name(z["id"], f"{zf}.id", defects)
+            if zid is not None:
+                if zid in zone_ids:
+                    defects.append(
+                        f"{zf}.id {zid!r} is declared twice "
+                        f"in this template")
+                zone_ids.append(zid)
+            if z["role"] not in _ZONE_ROLES:
+                defects.append(
+                    f"{zf}.role {z['role']!r} is not a zone "
+                    f"role the template core consumes "
+                    f"{list(_ZONE_ROLES)}")
+            if z["role"] == "predicate-anchor":
+                anchors += 1
+            if z["role"] == "predicate-remainder":
+                remainders += 1
+            if "position" in z:
+                if z["role"] != "predicate-anchor":
+                    defects.append(
+                        f"{zf}.position is declared on a "
+                        f"zone that is not the predicate "
+                        f"anchor; position is the anchor "
+                        f"zone's constituent position")
+                elif not isinstance(z["position"], int) \
+                        or isinstance(z["position"], bool) \
+                        or z["position"] < 1:
+                    defects.append(
+                        f"{zf}.position must be a positive "
+                        f"integer (the anchor's constituent "
+                        f"position, 1-based)")
+        if anchors != 1:
+            defects.append(
+                f"{f} declares {anchors} predicate-anchor "
+                f"zones; a template has exactly one")
+        if remainders > 1:
+            defects.append(
+                f"{f} declares {remainders} "
+                f"predicate-remainder zones; a template has "
+                f"at most one")
+        subject_zone = e["subject_zone"]
+        if not isinstance(subject_zone, list) or not all(
+                isinstance(z, str) and z for z in subject_zone):
+            defects.append(
+                f"{f}.subject_zone must be a list of zone "
+                f"names")
+        else:
+            for zid in subject_zone:
+                if zid not in zone_ids:
+                    defects.append(
+                        f"{f}.subject_zone names {zid!r}, "
+                        f"which is not a zone of this "
+                        f"template")
+        if "subject_recovery" in e and e["subject_recovery"] \
+                not in _SUBJECT_RECOVERIES:
+            defects.append(
+                f"{f}.subject_recovery "
+                f"{e['subject_recovery']!r} is not a "
+                f"recovery mode {list(_SUBJECT_RECOVERIES)}")
+        if "coordination" in e:
+            coord = e["coordination"]
+            cf = f"{f}.coordination"
+            if not isinstance(coord, dict) or not _ls._check_keys(
+                    coord, {"markers"}, {"markers"}, cf,
+                    defects):
+                continue
+            markers = coord["markers"]
+            if not isinstance(markers, list) or not all(
+                    isinstance(m, str) and m for m in markers):
+                defects.append(
+                    f"{cf}.markers must be a list of "
+                    f"coordination marker forms (empty = "
+                    f"asyndetic coordination)")
+            else:
+                for m in markers:
+                    _folded_form(m, f"{cf}.markers", defects)
+
+
 def validate_format2_surface(data) -> list[str]:
     """Structural validation of one format-2 surface artefact
     (the parsed JSON). Returns the defect list (empty = valid).
@@ -697,6 +922,25 @@ def validate_format2_surface(data) -> list[str]:
     if "boundary_declarations" in data:
         _validate_boundaries(data["boundary_declarations"],
                              defects)
+    if "templates" in data:
+        _validate_templates(data["templates"], defects)
+    if "concord" in data and data["concord"] not in _CONCORD_RULES:
+        defects.append(
+            f"concord {data['concord']!r} is not a collapse "
+            f"rule {list(_CONCORD_RULES)}")
+    # A construction's declared configuration names the
+    # boundary declaration that opens its instance; the id
+    # must resolve.
+    boundary_ids = {
+        e.get("id") for e in data.get("boundary_declarations")
+        or [] if isinstance(e, dict)}
+    for i, e in enumerate(data.get("constructions") or []):
+        if isinstance(e, dict) and "fires_after" in e \
+                and e["fires_after"] not in boundary_ids:
+            defects.append(
+                f"constructions[{i}].fires_after "
+                f"{e['fires_after']!r} names no declared "
+                f"boundary declaration")
     return defects
 
 
@@ -836,7 +1080,10 @@ def format2_surface_from_artefact(
                 hold_effect=e.get("hold_effect"),
                 carriers=tuple(e.get("carriers") or ()),
                 scope_zones=tuple(e.get("scope_zones") or ()),
-                lone_member=e.get("lone_member"))
+                lone_member=e.get("lone_member"),
+                lemma=e.get("lemma"),
+                force=e.get("force"),
+                fires_after=e.get("fires_after"))
             for e in data.get("constructions") or ()),
         boundary_declarations=tuple(
             BoundaryDeclaration(
@@ -844,7 +1091,22 @@ def format2_surface_from_artefact(
                 surface=e["surface"], match=e["match"],
                 effect=e["effect"])
             for e in data.get("boundary_declarations") or ()),
-        readings_by_form=_reading_index(paradigms, chains))
+        readings_by_form=_reading_index(paradigms, chains),
+        templates=tuple(
+            Template(
+                id=e["id"], family=e["family"],
+                zones=tuple(
+                    TemplateZone(
+                        id=z["id"], role=z["role"],
+                        position=z.get("position"))
+                    for z in e["zones"]),
+                subject_zone=tuple(e["subject_zone"]),
+                subject_recovery=e.get("subject_recovery"),
+                coordination_markers=(
+                    tuple(e["coordination"]["markers"])
+                    if "coordination" in e else None))
+            for e in data.get("templates") or ()),
+        concord=data.get("concord", "none"))
 
 
 # ------------------------------------------------------------------
