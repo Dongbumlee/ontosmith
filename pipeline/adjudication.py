@@ -1221,6 +1221,40 @@ def _bound_to_other(tokens: list[str],
     return False
 
 
+def _donor_names_other_object(tokens: list[str],
+                              rng: tuple[int, int],
+                              surface: Surface, subj_n: str,
+                              obj_n: str) -> bool:
+    """Whether a donor clause names an object of its own:
+    a content token in the clause naming neither
+    endpoint — not a stopword, not a declared negator
+    form, and not a form of any stem (predicate material,
+    not an argument). The reading is the content-token
+    reading _names_different_subject uses for the subject
+    position, applied to the clause as a whole: the
+    donor's object may stand before its predicate
+    (verb-final order) or after it. It settles what a
+    widened plain negator in the donor negates for step
+    4's per-object polarity: the proposition the donor
+    states, whose object is the donor's own."""
+    negator_forms: set[str] = set()
+    for n in surface.negators:
+        if n.surface:
+            negator_forms.add(n.surface)
+        negator_forms |= set(n.paradigm)
+    for i in range(rng[0], rng[1]):
+        tok = tokens[i]
+        if tok in surface.stopwords or tok in negator_forms:
+            continue
+        if _token_names(tok, subj_n, surface) \
+                or _token_names(tok, obj_n, surface):
+            continue
+        if _stem_pairs_for(tok, surface, None):
+            continue
+        return True
+    return False
+
+
 def _marker_matches(token: str, marker) -> bool:
     """One declared embedding marker against one token:
     token mode matches the whole token; suffix mode matches
@@ -2025,6 +2059,31 @@ def _clause_verdict(shape: _Shape, tokens: list[str],
             if not donor_occs:
                 continue
             donors_applied = True
+            if obj_n and _donor_names_other_object(
+                    tokens, donor, surface, subj_n, obj_n):
+                # Per-object polarity (step 4): a widened
+                # plain negator in the donor clause negates
+                # the donor's own named object, not the
+                # inherited candidate's — read for this
+                # candidate, the donor's stem token falls
+                # back to its affirmative form, the fallback
+                # _occurrences applies when a negator forms
+                # no occurrence for a reading. A bound
+                # realization (a frame, or a token negator
+                # standing immediately before its stem) is
+                # the predicate's own negation and transfers
+                # unchanged, as the determiner route's
+                # accounting in _endpoint_effects already
+                # scopes its negation to the endpoint it
+                # binds.
+                donor_occs = [
+                    _Occurrence(o.stem, o.entry, "positive",
+                                o.stem_idx, o.stem_idx,
+                                o.stem_idx, "form")
+                    if o.kind == "token"
+                    and o.start != o.stem_idx - 1
+                    else o
+                    for o in donor_occs]
             d_polarity, d_unresolved, _ = _concord_reading(
                 tokens, donor, donor_occs, surface)
             d_obs = list(donor_occs)

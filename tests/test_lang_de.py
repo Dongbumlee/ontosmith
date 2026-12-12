@@ -452,6 +452,60 @@ class TestScopedMechanism(unittest.TestCase):
             surface=self.de, subject="Südmühlen",
             object_="Mehl"))
 
+    def test_widened_donor_negator_scopes_to_the_donors_object(self):
+        # Step 4 computes the inherited predicate's
+        # polarity per object: the clause-final negator in
+        # the donor clause negates the donor's own named
+        # object, so the elliptical clause affirming the
+        # other object under the inherited predicate
+        # attests — while the donor's own object stays
+        # refused, read in the donor clause itself.
+        quote = "Südmühlen liefert das Mehl nicht, aber Stärke."
+        self.assertTrue(adj.relation_attested(
+            "liefert", quote, surface=self.de,
+            subject="Südmühlen", object_="Stärke"))
+        self.assertFalse(adj.relation_attested(
+            "liefert", quote, surface=self.de,
+            subject="Südmühlen", object_="Mehl"))
+
+    def test_mittelfeld_donor_negator_scopes_the_same_way(self):
+        # A loose Mittelfeld negator in the donor is the
+        # same widened realization standing beside the
+        # verb, not a bound one: scoped to the donor's
+        # object, it leaves the inheriting candidate
+        # attested and its own object refused.
+        quote = "Südmühlen liefert niemals Mehl, aber Stärke."
+        self.assertTrue(adj.relation_attested(
+            "liefert", quote, surface=self.de,
+            subject="Südmühlen", object_="Stärke"))
+        self.assertFalse(adj.relation_attested(
+            "liefert", quote, surface=self.de,
+            subject="Südmühlen", object_="Mehl"))
+
+    def test_determiner_donor_negation_stays_per_object(self):
+        # The determiner route's accounting, unchanged:
+        # keine binds the object it heads, the sibling
+        # object inherits the affirmative predicate.
+        quote = "Südmühlen liefert keine Stärke, aber Mehl."
+        self.assertTrue(adj.relation_attested(
+            "liefert", quote, surface=self.de,
+            subject="Südmühlen", object_="Mehl"))
+        self.assertFalse(adj.relation_attested(
+            "liefert", quote, surface=self.de,
+            subject="Südmühlen", object_="Stärke"))
+
+    def test_widened_donor_negator_on_the_candidates_object_refuses(self):
+        # Where the donor names the candidate's own
+        # object, its widened negator negates this
+        # candidate's proposition: nothing is scoped away,
+        # and the elliptical clause repeating the object
+        # does not attest it.
+        quote = ("Südmühlen liefert die Stärke nicht, "
+                 "aber Stärke in Säcken.")
+        self.assertFalse(adj.relation_attested(
+            "liefert", quote, surface=self.de,
+            subject="Südmühlen", object_="Stärke"))
+
 
 class TestInventoryAudit(unittest.TestCase):
     """The MACSS completeness audit (conformance record

@@ -21,8 +21,8 @@ the governed-postverbal concord test (identical verdicts
 whether the member is grouped or declared plain — the
 governing negator carries the verdict either way), the
 rescue-side and verb-adjacency constituent tests, the
-ordinary-negation non-regression test, and the pro-drop
-keep test.
+ordinary-negation non-regression test, the pro-drop
+keep test, and the adjacent-donor test.
 """
 from __future__ import annotations
 
@@ -440,6 +440,27 @@ class TestDifferentSubject(unittest.TestCase):
         self.assertTrue(_attested(
             inheriting, "suministra", self._TEXT,
             "Acme", "cemento"))
+
+
+class TestDonorBoundNegator(unittest.TestCase):
+    """Step 4's donor leg: a bound realization in the
+    donor — a token negator standing immediately before
+    its stem — is the predicate's own negation and
+    transfers to the inheriting candidate unchanged; the
+    per-object scoping of a widened donor negator does
+    not reach it."""
+
+    def test_adjacent_donor_negator_refuses_the_inheriting_candidate(self):
+        de = _de()
+        self.assertFalse(_attested(
+            de, "liefert",
+            "acme nicht liefert mehl, aber stärke",
+            "acme", "stärke"))
+        # The affirmative donor donates: the refusal
+        # above is the negator's, not the donor path's.
+        self.assertTrue(_attested(
+            de, "liefert", "acme liefert mehl, aber stärke",
+            "acme", "stärke"))
 
 
 if __name__ == "__main__":
