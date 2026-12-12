@@ -1,11 +1,28 @@
 """Stage 5, part A: the §1.3 step-5 operations and the
 second schema amendment's two fields, exercised on fixture
 surfaces (Spanish-shaped and German-shaped declarations,
-not shipped packs). Every test discriminates on the
-declaration alone: the same text and candidate flip when
-the one declaration the operation reads is removed or
-cleared — the mechanism is core machinery over declared
-data, and an undeclared surface behaves exactly as before.
+not shipped packs).
+
+Most tests here discriminate on the declaration alone:
+the same text and candidate flip when the one declaration
+the operation reads is removed or cleared — the mechanism
+is core machinery over declared data, and an undeclared
+surface behaves exactly as before. The discriminating
+tests are the orphan and separated-preverbal concord
+tests, the licensing test, all three lookalike tests, the
+nicht/sondern constituent test, the determiner tests, the
+paired-frame test, both interrogative tests, and the
+different-subject pair. (The sibling-clause determiner
+test discriminates on one leg and pins the clause scoping
+on the other.)
+
+The rest pin behaviour rather than flip on a declaration:
+the governed-postverbal concord test (identical verdicts
+whether the member is grouped or declared plain — the
+governing negator carries the verdict either way), the
+rescue-side and verb-adjacency constituent tests, the
+ordinary-negation non-regression test, and the pro-drop
+keep test.
 """
 from __future__ import annotations
 
