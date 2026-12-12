@@ -40,6 +40,7 @@ the gate is deterministic about the invariant.
 """
 from __future__ import annotations
 
+import bisect
 import itertools
 import json
 import re
@@ -525,9 +526,11 @@ def find_extending_span(excerpt: str, quote: str, subject: str,
 # marker taints its whole sentence (the first amendment's
 # scope ruling — a conditional asserts neither antecedent
 # nor consequent categorically); a modal surface excludes
-# its clause; a quoted span in a sentence carrying a
-# declared report surface is a report complement, whose
-# occurrences do not count; and a span between a declared
+# its clause; a report complement — the quoted span of a
+# sentence carrying a declared report surface, or the
+# complement clause a report predicate introduces,
+# quote-delimited or not — does not count as evidence,
+# its occurrences excluded; and a span between a declared
 # inverted punctuation pair (the second amendment's
 # interrogative pairs) is excluded the same way. Step 3's
 # keeping also reads the pro-drop profile's different-
@@ -609,6 +612,44 @@ def _denial_patterns(surface: Surface) -> tuple[list[str], list[str]]:
                     text = text.replace("{" + name + "}", value, 1)
                 patterns.append(text)
     return patterns, verbs
+
+
+def _denial_frame_fires(tokens: list[str],
+                        patterns: list[str],
+                        surface: Surface) -> bool:
+    """Whether any declared denial frame fires over one
+    token list — a sentence, or a kept clause at clause
+    unit (§1.3 step 2). A frame whose head is governed by
+    a plain negator standing outside the frame does not
+    fire: *no dudo que p* asserts, because the negator
+    negates the frame's own head — the frame counterpart
+    of step 2's guard keeping a negated report verb from
+    firing as a denial. A frame that itself begins with
+    the negator (*no creo que*) is untouched: its match
+    starts at the negator, and the token before the match
+    is not the frame's governor. The plain negators are
+    the declared token negators outside any concord
+    group — a concord member before a frame head is the
+    group's own syntax, not a governor."""
+    if not patterns or not tokens:
+        return False
+    plain = {n.surface for n in surface.negators
+             if n.form == "token" and n.surface
+             and not n.concord_group}
+    text = " ".join(tokens)
+    starts: list[int] = []
+    pos = 0
+    for tok in tokens:
+        starts.append(pos)
+        pos += len(tok) + 1
+    for pattern in patterns:
+        at = text.find(pattern)
+        while at >= 0:
+            head = bisect.bisect_right(starts, at) - 1
+            if head == 0 or tokens[head - 1] not in plain:
+                return True
+            at = text.find(pattern, at + 1)
+    return False
 
 
 def _sentences(text: str, surface: Surface) -> list[str]:
@@ -1116,18 +1157,37 @@ def _indices_in_spans(sentence: str, tokens: list[str],
 
 def _report_excluded_tokens(sentence: str,
                             tokens: list[str],
+                            ranges: list[tuple[int, int]],
                             surface: Surface) -> frozenset:
     """The token indices of one sentence that stand inside
-    a report complement (§1.3 step 3): the quoted span of a
-    sentence that also carries a declared report surface
-    outside the span. The proposition inside the quotation
-    is the report's content, attributed to its source, not
-    asserted by the author; the same proposition asserted
-    outside the span remains attestable from there. With no
-    declared report surface in the sentence, a quotation
+    a report complement (§1.3 step 3). The proposition
+    inside the complement is the report's content,
+    attributed to its source, not asserted by the author;
+    the same proposition asserted outside the complement
+    remains attestable from there. Two shapes:
+
+    - the quoted span of a sentence that also carries a
+      declared report surface outside the span — the
+      complement delimited by quotation marks;
+    - the complement clause a declared report predicate
+      introduces, quote-delimited or not: a report surface
+      standing as its own token opens a complement that
+      runs from the following token to the end of the
+      stretch it opens. Following clause ranges join the
+      stretch while no free connector token intervenes —
+      a clause after a connector is a coordinated matrix
+      clause, not part of the complement, so the exclusion
+      stays scoped to the predicate's own complement.
+
+    A report surface carried inside a larger token (the
+    quotative shapes, whose complements arrive quoted or
+    wearing quotative morphology the form machinery
+    already refuses) opens no clause complement here. With
+    no declared report surface in the sentence, a quotation
     stands as direct evidence and nothing is excluded."""
     if not surface.report_verbs or not tokens:
         return frozenset()
+    excluded: set[int] = set()
     norm = _comparison_norm(sentence, surface)
     spans: list[tuple[int, int]] = []
     i = 0
@@ -1141,17 +1201,36 @@ def _report_excluded_tokens(sentence: str,
             break
         spans.append((i, j + 1))
         i = j + 1
-    if not spans:
-        return frozenset()
-    quoted = _indices_in_spans(sentence, tokens, surface,
-                                spans)
-    if not quoted:
-        return frozenset()
-    if any(idx not in quoted
-           and any(rv in tok for rv in surface.report_verbs)
-           for idx, tok in enumerate(tokens)):
-        return frozenset(quoted)
-    return frozenset()
+    if spans:
+        quoted = _indices_in_spans(sentence, tokens, surface,
+                                    spans)
+        if quoted and any(
+                idx not in quoted
+                and any(rv in tok for rv in surface.report_verbs)
+                for idx, tok in enumerate(tokens)):
+            excluded |= quoted
+    report_tokens = set(surface.report_verbs)
+    for idx, tok in enumerate(tokens):
+        if tok not in report_tokens:
+            continue
+        start = idx + 1
+        home = next((k for k, rng in enumerate(ranges)
+                     if rng[0] <= start < rng[1]), None)
+        if home is None:
+            continue
+        end = ranges[home][1]
+        for nxt in range(home + 1, len(ranges)):
+            if ranges[nxt][0] > end:
+                # Tokens standing between the two ranges are
+                # the free connectors step 1 set aside: a
+                # coordinated clause follows, and the
+                # complement stretch ends before it. An empty
+                # gap is a comma or suffix boundary inside
+                # the subordinate stretch, which continues.
+                break
+            end = ranges[nxt][1]
+        excluded.update(range(start, end))
+    return frozenset(excluded)
 
 
 def _interrogative_excluded_tokens(sentence: str,
@@ -1837,7 +1916,7 @@ def _scoped_verdict(subject: str, relation: str, object_: str,
         # are excluded below; occurrences inside one are
         # filtered in _clause_verdict.
         excluded = _report_excluded_tokens(
-            sentence, tokens, surface) | \
+            sentence, tokens, ranges, surface) | \
             _interrogative_excluded_tokens(sentence, tokens,
                                            surface)
         # Step 5's lookalike outcomes for this sentence:
@@ -1856,7 +1935,8 @@ def _scoped_verdict(subject: str, relation: str, object_: str,
                 and _named_in(obj_n, tokens, surface):
             refused = True
         if surface.denial_match_unit == "sentence" \
-                and any(p in sentence_text for p in patterns):
+                and _denial_frame_fires(tokens, patterns,
+                                        surface):
             refused = True
         # Step 5's licensed members, clause-scoped: a
         # member inside a licenser frame of its own clause
@@ -1878,7 +1958,15 @@ def _scoped_verdict(subject: str, relation: str, object_: str,
         # Clause keeping (step 3), per the declared subject
         # profile, in one pass that also settles each
         # clause's inheritance state for step 4's donors.
-        infos: list[tuple[tuple[int, int], bool]] = []
+        # Each clause records two verdicts: kept (it names
+        # the object and passes the subject profile — the
+        # attesting clauses) and donor-eligible (step 4's
+        # pool: a coordinated sibling that is not step-3-
+        # excluded and satisfies the subject condition —
+        # object naming is not among the donor's conditions
+        # in the design's text, whose own example donates
+        # from the clause naming the *other* object).
+        infos: list[tuple[tuple[int, int], bool, bool]] = []
         inherited = False
         for rng in ranges:
             clause_tokens = tokens[rng[0]:rng[1]]
@@ -1893,7 +1981,7 @@ def _scoped_verdict(subject: str, relation: str, object_: str,
                     _marker_matches(tok, m)
                     for tok in clause_tokens
                     for m in surface.modal_surfaces):
-                infos.append((rng, False))
+                infos.append((rng, False, False))
                 continue
             names_object = _named_in(obj_n, clause_tokens,
                                      surface) if scoped else True
@@ -1916,17 +2004,19 @@ def _scoped_verdict(subject: str, relation: str, object_: str,
                 subject_ok = False
             else:
                 subject_ok = True
-            infos.append((rng, names_object and subject_ok))
-        donors = [rng for rng, kept in infos if kept]
-        for rng, kept in infos:
+            infos.append((rng, names_object and subject_ok,
+                          subject_ok))
+        donors = [rng for rng, kept, donor_ok in infos
+                  if donor_ok]
+        for rng, kept, _donor_ok in infos:
             if not kept:
                 continue
             clause_tokens = tokens[rng[0]:rng[1]]
             # Step 2 at clause unit runs inside clause
             # keeping, after the subject/object filters.
-            if surface.denial_match_unit == "clause" and any(
-                    p in " ".join(clause_tokens)
-                    for p in patterns):
+            if surface.denial_match_unit == "clause" \
+                    and _denial_frame_fires(
+                        clause_tokens, patterns, surface):
                 refused = True
                 continue
             attests, refuses = _clause_verdict(
