@@ -1,0 +1,870 @@
+{
+  "accent_exception_pairs": [
+    [
+      "wurde",
+      "würde"
+    ],
+    [
+      "konnte",
+      "könnte"
+    ],
+    [
+      "zahlen",
+      "zählen"
+    ],
+    [
+      "schon",
+      "schön"
+    ],
+    [
+      "schwul",
+      "schwül"
+    ]
+  ],
+  "clause_connectors": [
+    "aber",
+    "sondern",
+    "und",
+    "oder",
+    "während",
+    "obwohl",
+    "weil",
+    "denn"
+  ],
+  "closed_expansions": [
+    {
+      "expansion": "ff",
+      "source": "ﬀ"
+    },
+    {
+      "expansion": "fi",
+      "source": "ﬁ"
+    },
+    {
+      "expansion": "fl",
+      "source": "ﬂ"
+    },
+    {
+      "expansion": "ffi",
+      "source": "ﬃ"
+    },
+    {
+      "expansion": "ffl",
+      "source": "ﬄ"
+    }
+  ],
+  "compat_jamo_map": [],
+  "conditional_markers": [
+    {
+      "match": "token",
+      "surface": "wenn"
+    },
+    {
+      "match": "token",
+      "surface": "falls"
+    },
+    {
+      "match": "token",
+      "surface": "sofern"
+    }
+  ],
+  "denial_frames": [
+    "es ist nicht wahr dass",
+    "es ist falsch dass",
+    "es stimmt nicht dass",
+    "es ist nicht so dass",
+    "es ist nicht der fall dass",
+    "es trifft nicht zu dass",
+    "es ist unwahr dass",
+    "es ist eine lüge dass",
+    {
+      "form": "verb",
+      "surface": "bestreitet"
+    },
+    {
+      "form": "verb",
+      "surface": "bestreiten"
+    },
+    {
+      "form": "verb",
+      "surface": "bestritt"
+    },
+    {
+      "form": "verb",
+      "surface": "bestritten"
+    },
+    {
+      "form": "verb",
+      "surface": "leugnet"
+    },
+    {
+      "form": "verb",
+      "surface": "leugnen"
+    },
+    {
+      "form": "verb",
+      "surface": "leugnete"
+    },
+    {
+      "form": "verb",
+      "surface": "leugneten"
+    },
+    {
+      "form": "verb",
+      "surface": "verneint"
+    },
+    {
+      "form": "verb",
+      "surface": "verneinen"
+    },
+    {
+      "form": "verb",
+      "surface": "verneinte"
+    }
+  ],
+  "denial_match_unit": "sentence",
+  "detection": {
+    "hint_words": [
+      "der",
+      "die",
+      "das",
+      "den",
+      "dem",
+      "des",
+      "ein",
+      "eine",
+      "einen",
+      "einem",
+      "einer",
+      "und",
+      "ist",
+      "sind",
+      "war",
+      "waren",
+      "wird",
+      "werden",
+      "hat",
+      "haben",
+      "nicht",
+      "kein",
+      "keine",
+      "mit",
+      "von",
+      "zu",
+      "im",
+      "am",
+      "vom",
+      "zum",
+      "zur",
+      "für",
+      "auf",
+      "an",
+      "in",
+      "bei",
+      "nach",
+      "aus",
+      "als",
+      "auch",
+      "es",
+      "sie",
+      "er",
+      "wir",
+      "man",
+      "sich",
+      "durch",
+      "über",
+      "wenn",
+      "dass",
+      "oder",
+      "aber",
+      "sondern",
+      "noch",
+      "schon",
+      "sehr",
+      "mehr",
+      "nur",
+      "wie"
+    ],
+    "profiles": [
+      "en ",
+      "er ",
+      " de",
+      "ich",
+      "ein",
+      "sch",
+      " un",
+      "nd ",
+      "ch ",
+      "ie ",
+      "und",
+      "der",
+      " er",
+      "die",
+      " di",
+      "te ",
+      " ge",
+      "cht",
+      "den",
+      "che",
+      "n, ",
+      "gen",
+      "ine",
+      " au",
+      " ei",
+      "in ",
+      " zu",
+      "es ",
+      " da",
+      " si",
+      ", d",
+      "en,",
+      "ten",
+      "n d",
+      "nde",
+      " se",
+      " sc",
+      " be",
+      "ter",
+      "hen",
+      "lic",
+      "n s",
+      "e s",
+      "sei",
+      " wa",
+      "em ",
+      "e, ",
+      "r s",
+      "sic",
+      "it ",
+      "end",
+      "ver",
+      " in",
+      " vo",
+      " ve",
+      "ach",
+      "ung",
+      "ste",
+      " ih",
+      "zu ",
+      "auf",
+      "tte",
+      "war",
+      "eit",
+      "ber",
+      "nen",
+      "e e",
+      "ne ",
+      "t, ",
+      " we",
+      " ha",
+      "r d",
+      "ht ",
+      "ers",
+      "nge",
+      "ren",
+      "e d",
+      " mi",
+      " an",
+      "as ",
+      "n a",
+      " ni",
+      "mit",
+      " st",
+      "and",
+      "ige",
+      " al",
+      " wi",
+      "sen",
+      "ges",
+      "n. ",
+      "her",
+      "ng ",
+      "r, ",
+      "ar ",
+      " so",
+      "n w",
+      "sse",
+      "lte",
+      "nic",
+      "ben",
+      "lei",
+      "hte",
+      "dem",
+      "lle",
+      " ab",
+      "das",
+      "sie",
+      "on ",
+      "mme",
+      "n g",
+      "en.",
+      "n u",
+      ", w",
+      " gr",
+      "r e",
+      "nte",
+      "n e",
+      "r a",
+      ", s",
+      "aus",
+      "des",
+      "ere",
+      "abe",
+      ", u",
+      "e a",
+      "t d",
+      "rte",
+      "hre",
+      "uch",
+      "ner",
+      "st ",
+      "lie",
+      "rei",
+      "ern",
+      "te,",
+      ", a",
+      "nn ",
+      "r g",
+      " es",
+      "de ",
+      "att",
+      "ene",
+      "an ",
+      "uf ",
+      "e g",
+      "um ",
+      "wei",
+      "mer",
+      "n z",
+      " ma",
+      "als",
+      "ent",
+      "n h",
+      "wie",
+      "hat",
+      "est",
+      "vor",
+      "men",
+      "ang",
+      "len",
+      "ls ",
+      " hi",
+      "och",
+      "er,",
+      "übe",
+      "chw",
+      "chl",
+      " he",
+      ", e",
+      "n i",
+      "von",
+      " na",
+      "he ",
+      "ede",
+      "isc",
+      "n m",
+      "ig ",
+      "all",
+      " wo",
+      "reg",
+      "or ",
+      "n b",
+      "imm",
+      "aß ",
+      " sa",
+      "r w",
+      "gre",
+      "d d",
+      "e u",
+      "ger",
+      "ens",
+      "ese",
+      "fen",
+      "eic",
+      "ück",
+      "n k",
+      " la",
+      "e i",
+      "ege",
+      "tig",
+      " im",
+      "sta",
+      "r v",
+      "ge ",
+      "ist",
+      "ing",
+      "r n",
+      "ert",
+      "d s",
+      "ete",
+      " üb",
+      "enn",
+      "h d",
+      "e m",
+      " le",
+      " me",
+      "n v",
+      "hei",
+      "rde",
+      "r h",
+      "s s",
+      ". e",
+      "ihn",
+      "daß",
+      "e z",
+      "ken",
+      "r i",
+      "s g",
+      "ur ",
+      "ebe",
+      " fr",
+      "ego",
+      "im ",
+      "e. ",
+      "ann",
+      "e b",
+      "gor",
+      "eis",
+      ". d",
+      "e w",
+      "t s",
+      "e h",
+      "hie",
+      "bei",
+      "ehe",
+      "rau",
+      "nst",
+      "ihr",
+      "so ",
+      "t u",
+      " en",
+      "r m",
+      "ehr",
+      "gte",
+      " nu",
+      "iel",
+      "t e",
+      "el ",
+      "s d",
+      "hin",
+      "alt",
+      "rst",
+      " um",
+      "ies",
+      "e f",
+      "ier",
+      "hr ",
+      "gew",
+      "s, ",
+      "man",
+      " du",
+      "r z",
+      " li",
+      "f d",
+      "r b",
+      " ga",
+      "m s",
+      "nun",
+      "e v",
+      "rüc",
+      "auc",
+      "esc",
+      "err",
+      "ien",
+      "nac",
+      "t w",
+      "elt",
+      "oll",
+      "h, ",
+      "n n",
+      "sti",
+      "erl",
+      "tet",
+      "s w",
+      " fa",
+      "ied",
+      "re ",
+      " tr",
+      ", i"
+    ],
+    "scripts": [
+      {
+        "range": [
+          "0041",
+          "005A"
+        ],
+        "weight": 1.0
+      },
+      {
+        "range": [
+          "0061",
+          "007A"
+        ],
+        "weight": 1.0
+      },
+      {
+        "range": [
+          "00C0",
+          "00FF"
+        ],
+        "weight": 1.0
+      },
+      {
+        "range": [
+          "0100",
+          "017F"
+        ],
+        "weight": 1.0
+      }
+    ]
+  },
+  "format": 1,
+  "garbled_relations": [
+    "ist",
+    "ist der",
+    "ist die",
+    "ist das",
+    "ist ein",
+    "ist eine",
+    "sind",
+    "war",
+    "waren",
+    "hat",
+    "haben"
+  ],
+  "interrogative_pairs": [],
+  "lang": "de",
+  "licenser_frames": [],
+  "lookalikes": [
+    {
+      "negator": "nicht nur",
+      "reading": "affirmative",
+      "rescue": "sondern auch"
+    },
+    {
+      "negator": "nicht",
+      "reading": "affirmative",
+      "rescue": "sondern"
+    },
+    {
+      "negator": "nicht selten",
+      "reading": "affirmative",
+      "rescue": "selten"
+    },
+    {
+      "negator": "nicht unwesentlich",
+      "reading": "affirmative",
+      "rescue": "unwesentlich"
+    },
+    {
+      "negator": "nicht zuletzt",
+      "reading": "affirmative",
+      "rescue": "zuletzt"
+    }
+  ],
+  "modal_surfaces": [
+    {
+      "match": "token",
+      "surface": "kann"
+    },
+    {
+      "match": "token",
+      "surface": "können"
+    },
+    {
+      "match": "token",
+      "surface": "konnte"
+    },
+    {
+      "match": "token",
+      "surface": "konnten"
+    },
+    {
+      "match": "token",
+      "surface": "könnte"
+    },
+    {
+      "match": "token",
+      "surface": "könnten"
+    },
+    {
+      "match": "token",
+      "surface": "muss"
+    },
+    {
+      "match": "token",
+      "surface": "müssen"
+    },
+    {
+      "match": "token",
+      "surface": "musste"
+    },
+    {
+      "match": "token",
+      "surface": "mussten"
+    },
+    {
+      "match": "token",
+      "surface": "müsste"
+    },
+    {
+      "match": "token",
+      "surface": "müssten"
+    },
+    {
+      "match": "token",
+      "surface": "soll"
+    },
+    {
+      "match": "token",
+      "surface": "sollen"
+    },
+    {
+      "match": "token",
+      "surface": "sollte"
+    },
+    {
+      "match": "token",
+      "surface": "sollten"
+    },
+    {
+      "match": "token",
+      "surface": "darf"
+    },
+    {
+      "match": "token",
+      "surface": "dürfen"
+    },
+    {
+      "match": "token",
+      "surface": "durfte"
+    },
+    {
+      "match": "token",
+      "surface": "dürfte"
+    },
+    {
+      "match": "token",
+      "surface": "will"
+    },
+    {
+      "match": "token",
+      "surface": "wollen"
+    },
+    {
+      "match": "token",
+      "surface": "wollte"
+    },
+    {
+      "match": "token",
+      "surface": "mag"
+    },
+    {
+      "match": "token",
+      "surface": "möchte"
+    },
+    {
+      "match": "token",
+      "surface": "möchten"
+    }
+  ],
+  "negators": [
+    {
+      "direction": "pre",
+      "form": "token",
+      "polarity": "negative",
+      "surface": "nicht"
+    },
+    {
+      "direction": "pre",
+      "form": "token",
+      "polarity": "negative",
+      "surface": "nie"
+    },
+    {
+      "direction": "pre",
+      "form": "token",
+      "polarity": "negative",
+      "surface": "niemals"
+    },
+    {
+      "direction": "pre",
+      "form": "token",
+      "polarity": "negative",
+      "surface": "nichts"
+    },
+    {
+      "direction": "pre",
+      "form": "token",
+      "polarity": "negative",
+      "surface": "niemand"
+    },
+    {
+      "direction": "pre",
+      "form": "token",
+      "polarity": "negative",
+      "surface": "nirgends"
+    },
+    {
+      "direction": "pre",
+      "form": "token",
+      "polarity": "negative",
+      "surface": "keineswegs"
+    },
+    {
+      "direction": "pre",
+      "form": "token",
+      "polarity": "negative",
+      "surface": "keinesfalls"
+    },
+    {
+      "direction": "pre",
+      "form": "determiner",
+      "paradigm": [
+        "kein",
+        "keine",
+        "keinen",
+        "keinem",
+        "keiner",
+        "keines"
+      ]
+    },
+    {
+      "direction": "pre",
+      "form": "determiner",
+      "paradigm": [
+        "keinerlei"
+      ]
+    }
+  ],
+  "npi_surfaces": [],
+  "only_particles": [],
+  "paired_frames": [
+    {
+      "close": "noch",
+      "open": "weder",
+      "polarity": "negative"
+    }
+  ],
+  "predicate_forms": [
+    {
+      "affirmative_endings": [
+        "test",
+        "tet",
+        "ten",
+        "te",
+        "st",
+        "et",
+        "en",
+        "end",
+        "est",
+        "n",
+        "t"
+      ],
+      "stem_strategy": "suffix_strip"
+    }
+  ],
+  "protected_forms": [
+    "kein",
+    "keine",
+    "keinen",
+    "keinem",
+    "keiner",
+    "keines",
+    "keinerlei",
+    "nicht"
+  ],
+  "quantifier_holds": [],
+  "report_verbs": [
+    "sagte",
+    "sagen",
+    "sagt",
+    "berichtete",
+    "berichten",
+    "berichtet",
+    "erklärte",
+    "erklären",
+    "erklärt",
+    "behauptete",
+    "behaupten",
+    "behauptet",
+    "meldete",
+    "melden",
+    "meldet",
+    "betonte",
+    "betonen",
+    "betont",
+    "ergänzte",
+    "ergänzen",
+    "ergänzt"
+  ],
+  "scoped_polarity": true,
+  "sentence_boundaries": ".!?\n",
+  "stopwords": [
+    "der",
+    "die",
+    "das",
+    "den",
+    "dem",
+    "des",
+    "ein",
+    "eine",
+    "einen",
+    "einem",
+    "einer",
+    "eines",
+    "ist",
+    "sind",
+    "war",
+    "waren",
+    "wird",
+    "werden",
+    "wurde",
+    "wurden",
+    "hat",
+    "haben",
+    "hatte",
+    "hatten",
+    "er",
+    "sie",
+    "es",
+    "wir",
+    "ihr",
+    "man",
+    "sich",
+    "an",
+    "in",
+    "von",
+    "zu",
+    "mit",
+    "für",
+    "auf",
+    "bei",
+    "nach",
+    "über",
+    "unter",
+    "durch",
+    "um",
+    "gegen",
+    "ohne",
+    "als",
+    "wie",
+    "auch",
+    "so",
+    "da",
+    "dass",
+    "im",
+    "am",
+    "vom",
+    "zum",
+    "zur",
+    "ins",
+    "ans",
+    "beim"
+  ],
+  "subject_inheritance": false,
+  "subject_required": false,
+  "suffix_connectors": [],
+  "token_strategy": "unicode_word_runs",
+  "word_cut_check": true
+}
