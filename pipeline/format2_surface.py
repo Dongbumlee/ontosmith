@@ -1214,9 +1214,14 @@ def format2_surface_from_artefact(
                     if "coordination" in e else None))
             for e in data.get("templates") or ()),
         concord=data.get("concord", "none"),
-        closed_expansions=tuple(
-            (e["source"], e["expansion"])
-            for e in data.get("closed_expansions") or ()),
+        # Closed expansions apply in canonical order —
+        # longest source first, ties broken by codepoint
+        # order — so the declared order of the pairs in
+        # the artefact carries no semantics.
+        closed_expansions=tuple(sorted(
+            ((e["source"], e["expansion"])
+             for e in data.get("closed_expansions") or ()),
+            key=lambda pair: (-len(pair[0]), pair[0]))),
         garbled_relations=tuple(
             data.get("garbled_relations") or ()))
 

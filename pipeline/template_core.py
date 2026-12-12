@@ -179,12 +179,18 @@ class NestedSpan:
     """A boundary marker's span inside a parent instance:
     the marker, the tokens it governs, and the span's own
     instantiations (empty when the span cannot be
-    instantiated — identification failure, which refuses)."""
+    instantiated — identification failure, which refuses).
+    ``items`` is the span's own level: the items carved
+    from its tokens, retained beside the instances built
+    from them — a block carved in the span that no instance
+    absorbed still stands in this level, so the verdict can
+    enumerate it with the level's context."""
 
     boundary: f2.BoundaryDeclaration
     marker: TokenItem
     tokens: tuple[TokenItem, ...]
     instances: tuple[Instance, ...]
+    items: tuple[Item, ...] = ()
 
     @property
     def start(self) -> int:
@@ -618,20 +624,63 @@ def _boundary_at(surface: Format2Surface,
     return None
 
 
+def _conditional_instances(
+        surface: Format2Surface,
+        span_items: list[Item]) -> tuple[Instance, ...]:
+    """A conditional span's instances, built per
+    comma-separated run of the span's items — the comma
+    being the tokeniser's one boundary signal: the
+    antecedent instantiates as the subordinate clause it
+    is, the consequent as a main clause, and the boundary's
+    environment covers both. The runs are item runs, not
+    token runs: a block carved inside a run stands in the
+    run as the block it is, and whether or not a run
+    instantiates, the block itself survives in the span's
+    items for the verdict to enumerate."""
+    instances: list[Instance] = []
+    run: list[Item] = []
+
+    def flush() -> None:
+        for template in surface.templates:
+            instances.extend(
+                _instantiate(surface, template, run))
+
+    for it in span_items:
+        if isinstance(it, TokenItem) and it.text == ",":
+            if run:
+                flush()
+            run = []
+        else:
+            run.append(it)
+    if run:
+        flush()
+    return tuple(instances)
+
+
 def _carve(surface: Format2Surface,
            tokens: list[TokenItem]) -> list[Item]:
     """Replace boundary-marker spans with blocks: a marker
     opens a nested span running to the next comma, the next
     marker, or the end of the token list. The marker itself
     belongs to neither instance — it is the boundary signal.
-    Nested spans are instantiated recursively.
+    Nested spans are instantiated recursively, and each
+    span retains the items carved from its own tokens as
+    its level: a block carved anywhere in a level stands in
+    that level's items, never discarded because a sibling
+    construction did not absorb it.
 
     A conditional marker is the exception the amendment-1
     ruling declares: a conditional asserts neither the
     antecedent nor the consequent, wherever in the sentence
     it stands, so its instance spans the whole level — the
     span is every token of the level but the marker, and
-    the level's items are that one block."""
+    the level's items are that one block. The span's own
+    level is the whole level carved as usual: the items
+    this level carved before the marker, joined with the
+    items carved from the tokens after it — a governed
+    complement standing anywhere in the level keeps the
+    level context (its governor among the direct tokens)
+    that its conversion is read from."""
     items: list[Item] = []
     i = 0
     while i < len(tokens):
@@ -643,29 +692,14 @@ def _carve(surface: Format2Surface,
         if decl.kind == "conditional":
             span_tokens = [t for k, t in enumerate(tokens)
                            if k != i]
-            # The span is the whole level, but its clauses
-            # are still clauses: instances are built per
-            # comma-separated run of the span, the comma
-            # being the tokeniser's one boundary signal —
-            # the antecedent instantiates as the subordinate
-            # clause it is, the consequent as a main clause,
-            # and the boundary's environment covers both.
-            instances: list[Instance] = []
-            run: list[TokenItem] = []
-            for t in span_tokens:
-                if t.text == ",":
-                    if run:
-                        instances.extend(
-                            _build_instances(surface, run))
-                    run = []
-                else:
-                    run.append(t)
-            if run:
-                instances.extend(_build_instances(surface, run))
+            span_items = items + _carve(surface,
+                                         tokens[i + 1:])
             return [BlockItem(NestedSpan(
                 boundary=decl, marker=tokens[i],
                 tokens=tuple(span_tokens),
-                instances=tuple(instances)))]
+                instances=_conditional_instances(
+                    surface, span_items),
+                items=tuple(span_items)))]
         j = i + 1
         span_tokens: list[TokenItem] = []
         while j < len(tokens):
@@ -675,10 +709,13 @@ def _carve(surface: Format2Surface,
                 break
             span_tokens.append(tokens[j])
             j += 1
+        span_items, span_instances = _carve_and_build(
+            surface, span_tokens)
         items.append(BlockItem(NestedSpan(
             boundary=decl, marker=tokens[i],
             tokens=tuple(span_tokens),
-            instances=_build_instances(surface, span_tokens))))
+            instances=span_instances,
+            items=tuple(span_items))))
         i = j
     return items
 
@@ -716,13 +753,25 @@ def _instantiate(surface: Format2Surface, template: Template,
     return out
 
 
-def _build_instances(surface: Format2Surface,
-                     tokens: list[TokenItem]) -> tuple[Instance, ...]:
+def _carve_and_build(
+        surface: Format2Surface,
+        tokens: list[TokenItem]) \
+        -> tuple[list[Item], tuple[Instance, ...]]:
+    """Carve a token list and instantiate the carved items
+    under every template: the items and the instances built
+    from them, side by side — a span keeps both, because a
+    carved block no instance absorbed still has to be
+    enumerable as a block."""
     items = _carve(surface, tokens)
     out: list[Instance] = []
     for template in surface.templates:
         out.extend(_instantiate(surface, template, items))
-    return tuple(out)
+    return items, tuple(out)
+
+
+def _build_instances(surface: Format2Surface,
+                     tokens: list[TokenItem]) -> tuple[Instance, ...]:
+    return _carve_and_build(surface, tokens)[1]
 
 
 def instantiate_sentence(surface: Format2Surface,
@@ -1451,7 +1500,13 @@ def _blocks_with_context(
     the level, not to the instance it opens). Matrix-side
     constructions (denial, §3.4) are read off this context:
     their carriers stand among the direct tokens, and their
-    complement slot is one of the level's spans."""
+    complement slot is one of the level's spans. A span's
+    blocks are enumerated from two levels: the span's own
+    carved items — where a block stands whether or not an
+    instance absorbed it, with the span's whole level as
+    its context — and the zones of the span's instances,
+    where a block absorbed into an instantiated clause
+    stands with that clause's items as its context."""
     blocks = [it.span for it in items
               if isinstance(it, BlockItem)]
     interior = {t.index for b in blocks for t in b.tokens}
@@ -1462,6 +1517,8 @@ def _blocks_with_context(
     for b in blocks:
         out.append((b, blocks, direct))
     for b in blocks:
+        out.extend(_blocks_with_context(
+            list(b.items), list(b.tokens)))
         for inst in b.instances:
             sub_items = [it for _zid, zone_items in inst.zones
                          for it in zone_items]

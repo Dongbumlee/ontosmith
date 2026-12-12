@@ -25,7 +25,12 @@ artefact beside the format-1 surface. These tests pin:
   constituent negation without a rescue for the negated
   constituent, and the crossed separable complex;
 - the noun-phrase agreement minimal pair the pack's
-  constraint record names.
+  constraint record names;
+- governed complements beside conditionals: a report or
+  denial conversion over a *dass* complement is not
+  downgraded by a conditional standing in the same
+  sentence, and a complement inside a conditional
+  antecedent is refused by its governor's conversion.
 """
 import json
 import unittest
@@ -42,7 +47,7 @@ CASES_PATH = PACK_DIR / "conformance_cases.jsonl"
 # The one corpus case whose expectation the redesign
 # supersedes: the stage-5 record tolerated substring
 # endpoint naming inside compounds; the redesign's naming
-# rule (design §2.6, decided with the 0.2.3 freeze) is
+# rule (design §1.6, decided with the 0.2.3 freeze) is
 # token-boundary — a compound-internal partial match is
 # not attestation, so the case's object is not named and
 # the case vetoes. The expectation correction belongs to
@@ -213,6 +218,75 @@ class TestProbeFamilies(_DeSurface):
         v = self.verdict("Firma", "lagert ein", "Stärke",
                          crossed)
         self.assertEqual(v.status, tc.UNATTESTED)
+
+
+class TestGovernedComplementsBesideConditionals(_DeSurface):
+    """A governed complement's conversion is read from the
+    level it stands in; a conditional standing in the same
+    sentence — whose span is the whole level — must not
+    discard the complement's block or downgrade its
+    refusal to a hold. The candidate is Firma/liefern/
+    Schrauben throughout, judged on the *dass* clause."""
+
+    QUOTE = "dass die Firma Schrauben liefert"
+
+    def judge(self, text):
+        cand = tc.candidate_for_relation(
+            self.surface, "Firma", "liefert", "Schrauben")
+        return tc.template_verdict(
+            self.surface, cand, self.QUOTE, text)
+
+    def test_report_governor_conversion(self):
+        # The report governor, not the complementiser,
+        # excludes its complement: *erklärt, dass …* is
+        # refused as reported.
+        v = self.judge(
+            "Die Firma erklärt, dass die Firma Schrauben "
+            "liefert.")
+        self.assertEqual(v.status, tc.REFUSED)
+        self.assertIn("environment:report:report-erklären",
+                      v.effects)
+
+    def test_denial_complement_refused(self):
+        v = self.judge(
+            "Die Firma leugnet, dass die Firma Schrauben "
+            "liefert.")
+        self.assertEqual(v.status, tc.REFUSED)
+        self.assertIn("denied:leugnen-denial", v.effects)
+
+    def test_report_refusal_survives_a_trailing_conditional(
+            self):
+        v = self.judge(
+            "Die Firma erklärt, dass die Firma Schrauben "
+            "liefert, wenn der Preis stimmt.")
+        self.assertEqual(v.status, tc.REFUSED)
+        self.assertIn("environment:report:report-erklären",
+                      v.effects)
+
+    def test_denial_refusal_survives_a_trailing_conditional(
+            self):
+        v = self.judge(
+            "Die Firma leugnet, dass die Firma Schrauben "
+            "liefert, wenn der Preis stimmt.")
+        self.assertEqual(v.status, tc.REFUSED)
+        self.assertIn("denied:leugnen-denial", v.effects)
+
+    def test_complement_inside_a_conditional_antecedent(
+            self):
+        # The proposition is unasserted twice over — it is
+        # reported content, and it stands inside a
+        # conditional antecedent. The verdict the rules
+        # dictate is REFUSED, not a hold: the report
+        # governor's conversion is identified at the
+        # complement's own level and applies, exactly as
+        # in the unconditioned shape, and the conditional's
+        # exclusion independently covers the antecedent.
+        v = self.judge(
+            "Wenn die Firma erklärt, dass die Firma "
+            "Schrauben liefert, steigt der Preis.")
+        self.assertEqual(v.status, tc.REFUSED)
+        self.assertIn("environment:report:report-erklären",
+                      v.effects)
 
 
 class TestAgreementMinimalPair(_DeSurface):
