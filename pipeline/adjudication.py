@@ -40,11 +40,14 @@ the gate is deterministic about the invariant.
 """
 from __future__ import annotations
 
+import itertools
 import json
 import re
+from typing import NamedTuple
 
 from .language_surface import ENGLISH, Surface
 from .language_surface import comparison_norm as _comparison_norm
+from .language_surface import form_matches as _form_matches
 from .language_surface import tokenize as _surface_tokens
 from .language_surface import unprovable_chars as _unprovable
 from .proposer import quote_window
@@ -318,9 +321,19 @@ def relation_attested(relation: str, quote: str, *,
     The endpoint parameters scope the check for surfaces that
     declare scoped polarity (the clause that names the
     endpoints is the clause whose polarity counts); a
-    containment surface — English — ignores them."""
+    containment surface — English — ignores them. A scoped
+    surface runs the §1.3 mechanism instead of containment:
+    attestation is a kept clause stating the relation's
+    predicate with the requested polarity (see
+    _scoped_verdict). Called without endpoints, the scoped
+    mechanism has nothing to scope by and judges polarity
+    over the quote as a whole."""
     if relation_garbled(relation, surface=surface):
         return False
+    if surface.scoped_polarity:
+        return _scoped_verdict(
+            subject, relation, object_, quote,
+            surface) == _ATTESTED
     quote_tokens = set(_surface_tokens(
         _comparison_norm(quote, surface), surface))
     content = [t for t in _surface_tokens(
@@ -359,9 +372,23 @@ def quote_failure_class(quote: str, subject: str, relation: str,
       or its content words are absent from the quote (waived
       for clause-slot candidates, whose relation is a declared
       category label, not a stated verb phrase).
+
+    Two further checks ride on declared surface data. A
+    surface declaring the word-cut check (mechanism 7) reads
+    a verbatim quote whose span boundary falls inside a word
+    as truncated — the characters match, the word does not.
+    And for a scoped-polarity surface, the excerpt-level
+    re-check (§1.3 step 8) runs the mechanism over the
+    quote's containing sentence: a denial or polarity failure
+    there is relation_unattested even when the quote alone
+    attests.
     """
     if not quote or not quote_is_verbatim(excerpt, quote):
         return "truncated_quote"
+    if surface.word_cut_check:
+        span = _span_of(excerpt, quote)
+        if span is not None and _word_cut(excerpt, span):
+            return "truncated_quote"
     if not doc_subject and not _endpoint_named(
             subject, quote, surface):
         return "subject_not_named"
@@ -371,7 +398,56 @@ def quote_failure_class(quote: str, subject: str, relation: str,
             relation, quote, surface=surface, subject=subject,
             object_=object_):
         return "relation_unattested"
+    if not doc_subject and surface.scoped_polarity:
+        span = _span_of(excerpt, quote)
+        if span is not None:
+            sentence = _containing_sentence(
+                excerpt, span, surface.sentence_boundaries)
+            if _scoped_verdict(
+                    subject, relation, object_, sentence,
+                    surface) == _REFUSED:
+                return "relation_unattested"
     return None
+
+
+def _containing_sentence(excerpt: str, span: tuple[int, int],
+                         boundaries: str) -> str:
+    """The sentence containing a span (§1.3 step 8's unit):
+    left to just after the previous boundary, right to the
+    next boundary — except that a span already closing on a
+    boundary character ends its sentence there. The
+    narrowing is the design's: the re-check reaches the
+    containing sentence only, never a sibling sentence,
+    however the quote is punctuated."""
+    start, end = span
+    left = start
+    while left > 0 and excerpt[left - 1] not in boundaries:
+        left -= 1
+    while left < start and excerpt[left] in " \t":
+        left += 1
+    right = end
+    if not (end > start and excerpt[end - 1] in boundaries):
+        while right < len(excerpt) \
+                and excerpt[right] not in boundaries:
+            right += 1
+        if right < len(excerpt):
+            right += 1
+    return excerpt[left:right]
+
+
+def _word_cut(excerpt: str, span: tuple[int, int]) -> bool:
+    """Mechanism 7's truncated-quote test: a span boundary
+    with a word character on both sides falls inside a word.
+    Word characters are read with str.isalnum — letters and
+    digits of any script the surface tokenises."""
+    start, end = span
+    left = 0 < start < len(excerpt) \
+        and excerpt[start - 1].isalnum() \
+        and excerpt[start].isalnum()
+    right = 0 < end < len(excerpt) \
+        and excerpt[end - 1].isalnum() \
+        and excerpt[end].isalnum()
+    return bool(left or right)
 
 
 def find_extending_span(excerpt: str, quote: str, subject: str,
@@ -420,6 +496,721 @@ def find_extending_span(excerpt: str, quote: str, subject: str,
             and _endpoint_named(object_, text_span, surface):
         return text_span
     return None
+
+
+# ------------------------------------------------------------------
+# The scoped-polarity mechanism (design §1.3)
+# ------------------------------------------------------------------
+#
+# Surfaces that declare scoped polarity judge attestation by
+# the eight operations of the design's §1.3, in order: split;
+# denial at the declared unit; clause keeping per the
+# declared subject profile; predicate inheritance; observed
+# polarity from the declared inventories; requested polarity
+# computed by the same operations; the attest rule; and — in
+# quote_failure_class — the excerpt-level re-check over the
+# containing sentence. Every operation is core machinery over
+# declared data; a surface that declares none of it (English)
+# never enters this path.
+#
+# The verdict is three-valued: "attested"; "unattested" (no
+# kept clause attests — the ordinary failure); and "refused"
+# (a denial, a hold, or a polarity failure positively bars
+# the candidate). The distinction matters only to step 8: an
+# excerpt-level refusal vetoes a quote that attests alone,
+# while mere non-attestation at excerpt level does not.
+#
+# Two §1.3 operations have no declared data to read in any
+# current surface and are therefore not implemented: the
+# interrogative-span exclusion (the schema declares no
+# inverted-punctuation-pair field) and the embedding
+# exclusion's conditional / modal / report classes (§1.3
+# names them as declared classes beside §2.2's inventories,
+# but the artefact schema carries no field for them and the
+# validator refuses undeclared fields). Corpus cases that
+# turn on those classes are recorded as known holds in the
+# affected pack's conformance record, per the design's §6
+# rule that an inexpressible case is reported, never coded
+# around.
+
+_ATTESTED = "attested"
+_UNATTESTED = "unattested"
+_REFUSED = "refused"
+
+
+class _Occurrence(NamedTuple):
+    """One predicate realization in a token list."""
+    stem: str
+    entry: int        # index into surface.predicate_forms
+    polarity: str     # "positive" | "negative" | "unable"
+    stem_idx: int     # token index of the stem-bearing token
+    start: int        # first token index of the realization
+    end: int          # last token index of the realization
+    kind: str         # "form" | "token" | "frame" | "copula"
+
+
+def _denial_patterns(surface: Surface) -> tuple[list[str], list[str]]:
+    """The denial check's two pattern sets (§1.3 step 2): the
+    text patterns — surface frames plus template frames
+    expanded over their declared alternation lists, the
+    expansion core performs — and the verb-frame surfaces,
+    which match on their own surface only, at sentence unit,
+    when the proposition stands in their complement."""
+    patterns: list[str] = []
+    verbs: list[str] = []
+    for frame in surface.denial_frames:
+        if frame.kind == "surface":
+            if frame.surface:
+                patterns.append(frame.surface)
+        elif frame.kind == "verb":
+            if frame.surface:
+                verbs.append(frame.surface)
+        elif frame.kind == "template" and frame.template:
+            alts = dict(frame.alternatives)
+            order = re.findall(r"\{(\w+)\}", frame.template)
+            for combo in itertools.product(
+                    *(alts[name] for name in order)):
+                text = frame.template
+                for name, value in zip(order, combo, strict=True):
+                    text = text.replace("{" + name + "}", value, 1)
+                patterns.append(text)
+    return patterns, verbs
+
+
+def _sentences(text: str, surface: Surface) -> list[str]:
+    """Split raw text into sentences on the surface's boundary
+    characters (§1.3 step 1, first half). The split runs on
+    the raw text, before normalisation, so boundary
+    characters the comparison pipeline would fold (newlines)
+    still split."""
+    if not text:
+        return []
+    boundary = re.compile(
+        "[" + re.escape(surface.sentence_boundaries) + "]")
+    return [part for part in
+            (p.strip() for p in boundary.split(text)) if part]
+
+
+def _sentence_tokens(sentence: str, surface: Surface) \
+        -> tuple[list[str], list[tuple[int, int]]]:
+    """One sentence's tokens and its clause ranges (§1.3
+    step 1, second half): split on commas, on free clause
+    connectors (the connector token belongs to no clause),
+    and after any token ending in a declared suffix
+    connector. Token indices are sentence-wide, so
+    occurrences computed over the token list attribute to
+    clauses by index; ranges are (start, end), end
+    exclusive."""
+    norm = _comparison_norm(sentence, surface)
+    tokens: list[str] = []
+    comma_breaks: set[int] = set()
+    for fragment in norm.split(","):
+        tokens.extend(_surface_tokens(fragment, surface))
+        if tokens:
+            comma_breaks.add(len(tokens) - 1)
+    ranges: list[tuple[int, int]] = []
+    free = set(surface.clause_connectors)
+    start = 0
+    i = 0
+    while i < len(tokens):
+        if tokens[i] in free:
+            if start < i:
+                ranges.append((start, i))
+            i += 1
+            start = i
+            continue
+        boundary = i in comma_breaks or any(
+            tokens[i].endswith(sc)
+            for sc in surface.suffix_connectors)
+        i += 1
+        if boundary and i < len(tokens):
+            ranges.append((start, i))
+            start = i
+    if start < len(tokens):
+        ranges.append((start, len(tokens)))
+    return tokens, ranges
+
+
+def _stem_candidates(token: str, surface: Surface) \
+        -> set[tuple[str, int]]:
+    """The (stem, entry index) pairs under which ``token``
+    is a form of the stem: strip each declared ending the
+    token carries and keep the stem when the core stem
+    machinery recognises the token as that stem's form
+    (derivation for stem_rewrite entries, strip-back for
+    suffix_strip). This is the §1.2 recognition the gate
+    consumes for the first time."""
+    out: set[tuple[str, int]] = set()
+    for idx, entry in enumerate(surface.predicate_forms):
+        if entry.form == "copula":
+            continue
+        for ending in entry.affirmative_endings:
+            if ending and len(token) > len(ending) \
+                    and token.endswith(ending):
+                stem = token[:len(token) - len(ending)]
+                if _form_matches(stem, token, entry, surface):
+                    out.add((stem, idx))
+    return out
+
+
+def _frame_polarity(negator: str, surface: Surface) -> str:
+    """The polarity kind a frame negator carries: the kind
+    declared for a token negator of the same surface when
+    one is declared (the inability negator carries its kind
+    in both shapes); every other frame negator is the
+    frame's plain negative. The schema types token negators
+    only, so this is as far as the declared data
+    discriminates — the gate consumes the value by equality
+    (requested against observed, both computed here), never
+    as an absolute."""
+    for neg in surface.negators:
+        if neg.form == "token" and neg.surface == negator:
+            return neg.polarity or "negative"
+    return "negative"
+
+
+def _is_suffix_head(head: str, surface: Surface) -> bool:
+    """Whether a frame template's head part is a bound ending
+    (it rides inside the stem's eojeol) rather than a
+    standalone token (the stem stands in the preceding
+    token). Read off the declared data: a head that appears
+    among the entries' affirmative endings, or as an
+    entry's own negated-frame head, is bound; a head that
+    appears nowhere in the paradigm data (the bound noun of
+    the inability frame) stands alone."""
+    for entry in surface.predicate_forms:
+        if head in entry.affirmative_endings:
+            return True
+        if entry.negated_frame:
+            frame_head = entry.negated_frame.split("{neg}")[0]
+            if frame_head.strip() == head:
+                return True
+    return False
+
+
+def _stem_pairs_for(token: str, surface: Surface,
+                    stems: frozenset | None) \
+        -> set[tuple[str, int]]:
+    """The (stem, entry index) pairs ``token`` is a form of.
+    With ``stems`` given (the relation's pairs), recognition
+    runs forward from those stems through the stem
+    machinery — the only direction that reaches forms whose
+    stem an alternation class rewrote (도와요 is a form of
+    돕, and no stripping of 도와요 recovers 돕). Without
+    them, the pairs are enumerated by stripping the token
+    (the relation's own citation form strips cleanly, which
+    is where enumeration is used)."""
+    if stems is None:
+        return _stem_candidates(token, surface)
+    return {(s, e) for (s, e) in stems
+            if token != s and _form_matches(
+                s, token, surface.predicate_forms[e], surface)}
+
+
+def _frame_occurrences(tokens: list[str], surface: Surface,
+                       stems: frozenset | None = None) \
+        -> list[_Occurrence]:
+    """Frame-negator realizations over a token list: the
+    stem-bearing token carries the frame's head (or, for a
+    standalone head, stands immediately before it), the
+    declared head parts follow in order, and a token opening
+    with one of the frame's declared negators closes the
+    realization. The occurrence belongs to the stems the
+    stem-bearing token is a form of — frame binding (§1.3
+    step 5): a frame negator counts only where the stem is
+    attested in that frame."""
+    out: list[_Occurrence] = []
+    for neg in surface.negators:
+        if neg.form != "frame" or not neg.template:
+            continue
+        head_parts = neg.template.split("{neg}")[0].strip().split()
+        if not head_parts:
+            continue
+        suffix_head = _is_suffix_head(head_parts[0], surface)
+        for i, tok in enumerate(tokens):
+            if len(head_parts) > 1:
+                if not tok.endswith(head_parts[0]):
+                    continue
+                if tokens[i + 1:i + len(head_parts)] \
+                        != head_parts[1:]:
+                    continue
+                stem_idx = i
+                neg_idx = i + len(head_parts)
+            elif suffix_head:
+                if len(tok) <= len(head_parts[0]) \
+                        or not tok.endswith(head_parts[0]):
+                    continue
+                stem_idx = i
+                neg_idx = i + 1
+            else:
+                if tok != head_parts[0] or i == 0:
+                    continue
+                stem_idx = i - 1
+                neg_idx = i + 1
+            if neg_idx >= len(tokens):
+                continue
+            matched = next(
+                (n for n in neg.negators
+                 if tokens[neg_idx].startswith(n)), None)
+            if matched is None:
+                continue
+            for stem, eidx in _stem_pairs_for(
+                    tokens[stem_idx], surface, stems):
+                out.append(_Occurrence(
+                    stem, eidx, _frame_polarity(matched, surface),
+                    stem_idx, min(i, stem_idx), neg_idx, "frame"))
+    return out
+
+
+def _token_negator_occurrences(tokens: list[str],
+                               surface: Surface,
+                               stems: frozenset | None = None) \
+        -> list[_Occurrence]:
+    """Standalone token negators attached to a predicate
+    token: the negator counts where it stands immediately
+    before a token that is a form of the stem. The declared
+    noun rescue applies first — a negator token followed by
+    a token ending in a declared locative suffix is the
+    noun the particle data names, not a negator (§2.2)."""
+    out: list[_Occurrence] = []
+    by_surface = {n.surface: n for n in surface.negators
+                  if n.form == "token" and n.surface}
+    if not by_surface:
+        return out
+    locative = surface.particles.locative_suffixes \
+        if surface.particles else ()
+    for i, tok in enumerate(tokens):
+        neg = by_surface.get(tok)
+        if neg is None or i + 1 >= len(tokens):
+            continue
+        if locative and any(tokens[i + 1].endswith(s)
+                            for s in locative):
+            continue
+        for stem, eidx in _stem_pairs_for(
+                tokens[i + 1], surface, stems):
+            out.append(_Occurrence(
+                stem, eidx, neg.polarity or "negative",
+                i + 1, i, i + 1, "token"))
+    return out
+
+
+def _copula_occurrences(tokens: list[str], surface: Surface) \
+        -> list[_Occurrence]:
+    """The declared copula frame's realizations (§1.3
+    step 6): a token carrying the affirmative (noun +
+    affirmative), or the negative standing after its noun
+    (the noun carrying a declared nominative particle, then
+    the negative). The occurrence's stem is the noun."""
+    out: list[_Occurrence] = []
+    nominative = surface.particles.nominative \
+        if surface.particles else ()
+    for eidx, entry in enumerate(surface.predicate_forms):
+        if entry.form != "copula" or not entry.affirmative \
+                or not entry.negative:
+            continue
+        for i, tok in enumerate(tokens):
+            if tok == entry.negative and i > 0:
+                noun = tokens[i - 1]
+                for particle in nominative:
+                    if len(noun) > len(particle) \
+                            and noun.endswith(particle):
+                        noun = noun[:len(noun) - len(particle)]
+                        break
+                out.append(_Occurrence(
+                    noun, eidx, "negative", i - 1, i - 1, i,
+                    "copula"))
+            elif len(tok) > len(entry.affirmative) \
+                    and tok.endswith(entry.affirmative):
+                out.append(_Occurrence(
+                    tok[:len(tok) - len(entry.affirmative)],
+                    eidx, "positive", i, i, i, "copula"))
+    return out
+
+
+def _occurrences(tokens: list[str], surface: Surface,
+                 stems: frozenset) -> list[_Occurrence]:
+    """The relation's predicate realizations over a token
+    list, for the relation's own (stem, entry) pairs: frame
+    realizations, attached token negators, and affirmative
+    forms, recognised forward from the relation's stems.
+    One occurrence is kept per (stem, stem token): a frame
+    realization outranks a token negator on the same stem
+    token, which outranks the bare affirmative form — the
+    negated form of a stem is not also its affirmative form.
+    A bare stem token (the stem itself, carrying no ending)
+    is a noun use, not a predicate realization, and yields
+    no occurrence."""
+    best: dict[tuple[str, int], _Occurrence] = {}
+    rank = {"form": 0, "token": 1, "frame": 2}
+    for occ in _frame_occurrences(tokens, surface, stems) \
+            + _token_negator_occurrences(tokens, surface, stems):
+        key = (occ.stem, occ.entry, occ.stem_idx)
+        if key not in best or rank[occ.kind] > rank[best[key].kind]:
+            best[key] = occ
+    for j, tok in enumerate(tokens):
+        for stem, eidx in stems:
+            if tok == stem:
+                continue
+            if _form_matches(stem, tok,
+                             surface.predicate_forms[eidx],
+                             surface):
+                key = (stem, eidx, j)
+                if key not in best:
+                    best[key] = _Occurrence(
+                        stem, eidx, "positive", j, j, j, "form")
+    return list(best.values())
+
+
+def _any_occurrences(tokens: list[str], surface: Surface) \
+        -> list[_Occurrence]:
+    """Every verbal predicate realization over a token list,
+    stems enumerated from the tokens themselves. This is
+    the clause-level scan the hold triggers and the bare
+    shape read (a recognised negator anywhere in the
+    clause), and the relation's own analysis, whose
+    citation form strips cleanly; attestation itself is
+    judged with _occurrences, forward from the relation's
+    stems."""
+    best: dict[tuple[str, int], _Occurrence] = {}
+    rank = {"form": 0, "token": 1, "frame": 2}
+    for occ in _frame_occurrences(tokens, surface) \
+            + _token_negator_occurrences(tokens, surface):
+        key = (occ.stem, occ.entry, occ.stem_idx)
+        if key not in best or rank[occ.kind] > rank[best[key].kind]:
+            best[key] = occ
+    for j, tok in enumerate(tokens):
+        for stem, eidx in _stem_candidates(tok, surface):
+            if tok == stem:
+                continue
+            key = (stem, eidx, j)
+            if key not in best:
+                best[key] = _Occurrence(
+                    stem, eidx, "positive", j, j, j, "form")
+    return list(best.values())
+
+
+class _Shape(NamedTuple):
+    """A relation's predicate shape (§1.3 step 6): the
+    stems its predicate token is a form of, the polarity it
+    requests, and the content tokens outside the predicate
+    realization that a clause must also contain."""
+    kind: str                  # "verbal" | "copula" | "bare"
+    stems: frozenset           # verbal: {(stem, entry index)}
+    noun: str                  # copula: the nominal stem
+    polarity: str | None       # requested; None for "bare"
+    extra: tuple               # content tokens outside the span
+
+
+def _relation_shape(relation: str, surface: Surface) -> _Shape:
+    """Requested polarity and predicate identity, computed
+    from the relation surface by the same operations that
+    read quotes: the relation is its own smallest clause.
+    The copula frame, where the surface declares one,
+    governs a relation whose final content token is a
+    copula realization. A relation with no readable
+    predicate realization is "bare": containment over its
+    content tokens, with no polarity to compare."""
+    tokens = _surface_tokens(
+        _comparison_norm(relation, surface), surface)
+    content = [(i, t) for i, t in enumerate(tokens)
+               if t not in surface.stopwords]
+    if not content:
+        return _Shape("bare", frozenset(), "", None, ())
+    last = content[-1][0]
+    for occ in _copula_occurrences(tokens, surface):
+        if occ.start <= last <= occ.end:
+            extra = tuple(t for i, t in content
+                          if not occ.start <= i <= occ.end)
+            return _Shape("copula", frozenset(), occ.stem,
+                          occ.polarity, extra)
+    occs = _any_occurrences(tokens, surface)
+    scoped = [o for o in occs if o.kind != "form"] or occs
+    if scoped:
+        winner = max(scoped,
+                     key=lambda o: (o.end, o.end - o.start))
+        group = [o for o in scoped
+                 if o.start == winner.start and o.end == winner.end]
+        polarities = {o.polarity for o in group}
+        if len(polarities) == 1:
+            extra = tuple(t for i, t in content
+                          if not winner.start <= i <= winner.end)
+            return _Shape(
+                "verbal",
+                frozenset((o.stem, o.entry) for o in group),
+                "", winner.polarity, extra)
+    return _Shape("bare", frozenset(), "", None,
+                  tuple(t for _, t in content))
+
+
+def _named_in(endpoint_norm: str, clause_tokens: list[str],
+              surface: Surface) -> bool:
+    """Endpoint naming inside a clause, read off its tokens:
+    every token of the normalized endpoint is covered by a
+    clause token — equal to it, or carrying it under an
+    attached particle (the agglutinative naming the clause
+    actually performs)."""
+    etoks = _surface_tokens(endpoint_norm, surface)
+    if not etoks:
+        return False
+    return all(any(ct == et or ct.startswith(et)
+                   for ct in clause_tokens)
+               for et in etoks)
+
+
+def _topic_break(clause_tokens: list[str], subj_n: str,
+                 obj_n: str, surface: Surface) -> bool:
+    """A clause naming a different topic breaks subject
+    inheritance (§1.3 step 3, ko profile): a token carrying
+    a declared topic or nominative particle whose stem is
+    neither endpoint. The rule reads clause tokens and the
+    declared particles — not a topic regex over raw text,
+    the shape whose spurious rate on adnominal-dense text
+    the stage-4 measurement recorded."""
+    if not surface.particles:
+        return False
+    marks = set(surface.particles.topic) \
+        | set(surface.particles.nominative)
+    for tok in clause_tokens:
+        if len(tok) >= 2 and tok[-1] in marks:
+            stem = tok[:-1]
+            if stem != subj_n and stem != obj_n:
+                return True
+    return False
+
+
+def _bound_to_other(tokens: list[str],
+                    rng: tuple[int, int], occ: _Occurrence,
+                    subj_n: str, obj_n: str,
+                    surface: Surface) -> bool:
+    """Local-argument binding: an occurrence counts for the
+    candidate unless the nearest argument-marked token
+    before it in its clause (topic, nominative, or
+    accusative particle, per the declared particle sets)
+    names an argument that is neither endpoint — that
+    negation scopes to the other argument's predicate, not
+    to this candidate's (the per-object polarity §1.3
+    step 4 requires of inherited predicates, applied to
+    every kept clause at step 7). An occurrence with no
+    marked argument before it, or one bound to an endpoint,
+    counts."""
+    if not surface.particles or not (subj_n or obj_n):
+        return False
+    marks = set(surface.particles.topic) \
+        | set(surface.particles.nominative) \
+        | set(surface.particles.accusative)
+    for j in range(occ.stem_idx - 1, rng[0] - 1, -1):
+        tok = tokens[j]
+        if len(tok) >= 2 and tok[-1] in marks:
+            stem = tok[:-1]
+            return stem != subj_n and stem != obj_n
+    return False
+
+
+def _hold_fires(clause_tokens: list[str],
+                clause_occs: list[_Occurrence],
+                surface: Surface, obj_n: str) -> bool:
+    """§1.3 step 5's hold triggers on one kept clause. A
+    hold is unresolved polarity: it refuses, it never
+    attests."""
+    any_negator = any(o.polarity != "positive"
+                      for o in clause_occs)
+    # A declared quantifier surface combined with a negator
+    # in the clause: genuinely ambiguous between partial
+    # and total readings. 밖에 is not read here — it holds
+    # by its own rule below, per the design's pin.
+    quantifiers = [q for q in surface.quantifier_holds
+                   if q != "밖에"]
+    if any_negator and any(
+            tok == q or tok.startswith(q)
+            for tok in clause_tokens for q in quantifiers):
+        return True
+    # 밖에 attached to the candidate's object noun phrase
+    # with a negator present: the "only" reading, a polarity
+    # inverter on that endpoint — never plain negation of
+    # the object.
+    if obj_n and "밖에" in surface.quantifier_holds \
+            and any_negator:
+        if any(tok.startswith(obj_n) and "밖에" in tok
+               for tok in clause_tokens):
+            return True
+    # An NPI surface with no recognised negator: the clause
+    # is negative in some form the pack does not recognise,
+    # which is unresolved polarity, not a pass.
+    if not any_negator and any(
+            tok == n or tok.startswith(n)
+            for tok in clause_tokens
+            for n in surface.npi_surfaces):
+        return True
+    return False
+
+
+def _clause_verdict(shape: _Shape, tokens: list[str],
+                    rng: tuple[int, int],
+                    occs: list[_Occurrence],
+                    any_occs: list[_Occurrence],
+                    cop_occs: list[_Occurrence],
+                    donors: list[tuple[int, int]],
+                    surface: Surface, subj_n: str,
+                    obj_n: str) -> tuple[bool, bool]:
+    """Steps 4, 5 and 7 for one kept clause: returns
+    (attests, refuses). ``occs`` are the relation's own
+    realizations; ``any_occs`` are the clause-level scan the
+    hold triggers read."""
+    clause_tokens = tokens[rng[0]:rng[1]]
+    clause_occs = [o for o in any_occs
+                   if rng[0] <= o.stem_idx < rng[1]]
+    if shape.kind == "copula":
+        counting = [
+            o for o in cop_occs
+            if rng[0] <= o.stem_idx < rng[1]
+            and o.stem == shape.noun
+            and not _bound_to_other(tokens, rng, o,
+                                    subj_n, obj_n, surface)]
+        refuses = any(o.polarity != shape.polarity
+                      for o in counting)
+        attests = any(o.polarity == shape.polarity
+                      for o in counting) and all(
+            t in clause_tokens for t in shape.extra)
+        return attests, refuses
+    if shape.kind == "bare":
+        attests = all(t in clause_tokens for t in shape.extra)
+        refuses = attests and any(
+            o.polarity != "positive" for o in clause_occs)
+        return attests, refuses
+    mine = [o for o in occs
+            if rng[0] <= o.stem_idx < rng[1]]
+    counting = [o for o in mine
+                if not _bound_to_other(tokens, rng, o,
+                                       subj_n, obj_n, surface)]
+    refuses = any(o.polarity != shape.polarity
+                  for o in counting)
+    attests = any(o.polarity == shape.polarity
+                  for o in counting)
+    if not mine:
+        # Step 4: predicate inheritance. A kept clause that
+        # names the object but carries no predicate token
+        # inherits the predicate of a coordinated sibling
+        # clause in the same sentence that stands under the
+        # same subject (named or inherited) — polarity
+        # computed per object, as for the clause's own
+        # occurrences.
+        for donor in donors:
+            if donor == rng:
+                continue
+            donor_occs = [
+                o for o in occs
+                if donor[0] <= o.stem_idx < donor[1]
+                and (o.stem, o.entry) in shape.stems
+                and not _bound_to_other(tokens, donor, o,
+                                        subj_n, obj_n, surface)]
+            if any(o.polarity != shape.polarity
+                   for o in donor_occs):
+                refuses = True
+            if any(o.polarity == shape.polarity
+                   for o in donor_occs):
+                attests = True
+    if attests:
+        attests = all(t in clause_tokens for t in shape.extra)
+    if _hold_fires(clause_tokens, clause_occs, surface, obj_n):
+        refuses = True
+    # Unrelated double negation is a hold: two independent
+    # negator realizations of the candidate's predicate in
+    # one clause are never logically resolved. (A concord
+    # group's members share one realization's span by
+    # construction of the count: distinct spans are what
+    # makes two negations independent here.)
+    neg_spans = {(o.start, o.end) for o in
+                 _frame_occurrences(tokens, surface, shape.stems)
+                 + _token_negator_occurrences(
+                     tokens, surface, shape.stems)
+                 if rng[0] <= o.stem_idx < rng[1]}
+    if len(neg_spans) >= 2:
+        refuses = True
+    return attests, refuses
+
+
+def _scoped_verdict(subject: str, relation: str, object_: str,
+                    text: str, surface: Surface) -> str:
+    """Steps 2–7 of §1.3 over one text — a quote, or (for
+    step 8) an excerpt's containing sentence. Returns
+    _ATTESTED, _UNATTESTED, or _REFUSED.
+
+    With no endpoints to scope by (object_ empty), clause
+    keeping is vacuous: every clause is kept, and the
+    mechanism judges polarity over the text as a whole."""
+    shape = _relation_shape(relation, surface)
+    subj_n = _comparison_norm(subject, surface)
+    obj_n = _comparison_norm(object_, surface)
+    scoped = bool(object_)
+    patterns, verbs = _denial_patterns(surface)
+    refused = False
+    attested = False
+    for sentence in _sentences(text, surface):
+        tokens, ranges = _sentence_tokens(sentence, surface)
+        if not tokens:
+            continue
+        sentence_text = " ".join(tokens)
+        # Step 2 at sentence unit, before clause scoping:
+        # verb-headed denials fire on their own surface when
+        # the proposition (both endpoints named) stands in
+        # the sentence; a surface whose declared unit is the
+        # sentence refuses on any denial pattern in it.
+        if scoped and verbs \
+                and any(v in sentence_text for v in verbs) \
+                and _named_in(subj_n, tokens, surface) \
+                and _named_in(obj_n, tokens, surface):
+            refused = True
+        if surface.denial_match_unit == "sentence" \
+                and any(p in sentence_text for p in patterns):
+            refused = True
+        occs = _occurrences(tokens, surface, shape.stems)
+        any_occs = _any_occurrences(tokens, surface)
+        cop_occs = _copula_occurrences(tokens, surface)
+        # Clause keeping (step 3), per the declared subject
+        # profile, in one pass that also settles each
+        # clause's inheritance state for step 4's donors.
+        infos: list[tuple[tuple[int, int], bool]] = []
+        inherited = False
+        for rng in ranges:
+            clause_tokens = tokens[rng[0]:rng[1]]
+            names_object = _named_in(obj_n, clause_tokens,
+                                     surface) if scoped else True
+            names_subject = bool(subj_n) and _named_in(
+                subj_n, clause_tokens, surface)
+            if names_subject:
+                inherited = True
+            elif _topic_break(clause_tokens, subj_n, obj_n,
+                              surface):
+                inherited = False
+            if not scoped or names_subject:
+                subject_ok = True
+            elif surface.subject_inheritance:
+                subject_ok = inherited
+            elif surface.subject_required:
+                subject_ok = False
+            else:
+                subject_ok = True
+            infos.append((rng, names_object and subject_ok))
+        donors = [rng for rng, kept in infos if kept]
+        for rng, kept in infos:
+            if not kept:
+                continue
+            clause_tokens = tokens[rng[0]:rng[1]]
+            # Step 2 at clause unit runs inside clause
+            # keeping, after the subject/object filters.
+            if surface.denial_match_unit == "clause" and any(
+                    p in " ".join(clause_tokens)
+                    for p in patterns):
+                refused = True
+                continue
+            attests, refuses = _clause_verdict(
+                shape, tokens, rng, occs, any_occs, cop_occs,
+                donors, surface, subj_n, obj_n)
+            attested = attested or attests
+            refused = refused or refuses
+    if refused:
+        return _REFUSED
+    return _ATTESTED if attested else _UNATTESTED
 
 
 # ------------------------------------------------------------------
