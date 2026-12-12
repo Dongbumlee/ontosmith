@@ -21,15 +21,14 @@ never as one pass number:
 - polarity outcome — the verdict the real gate path
   (quote_failure_class plus the extend_quote remedy, in the
   adjudication enforcement's own order) returns, against
-  the expectation. Agreement is 102 of 111; the nine
-  disagreements are the residue recorded at E-2, each with
+  the expectation. Agreement is 105 of 111; the six
+  disagreements are the residue recorded at E-1, each with
   its cause named on the case — four undeclared
-  stem-alternation classes, two stemming collisions, the
-  no dudo que frame trap, the unquoted report complement,
-  and the step-4 donor gap. The full-corpus test asserts
-  the mismatch set is exactly the recorded residue, in
-  both directions, so the record and the behaviour cannot
-  drift apart silently.
+  stem-alternation classes and two stemming collisions,
+  all of them the stage-6 measurement's enumeration. The
+  full-corpus test asserts the mismatch set is exactly
+  the recorded residue, in both directions, so the record
+  and the behaviour cannot drift apart silently.
 """
 import json
 import unittest
@@ -73,7 +72,7 @@ SEED_IDS = {
     "es-extension_positive", "es-denial_truncated_quote",
 }
 
-# The recorded residue (conformance record E-2): the cases
+# The recorded residue (conformance record E-1): the cases
 # whose gate verdict disagrees with the expectation, each
 # with its cause named on the case. Asserted exactly, in
 # both directions.
@@ -87,16 +86,6 @@ RESIDUE_IDS = {
     # different-subject reading.
     "es-companies_faithful_negative",
     "es2-prodrop_other_subject_collision",
-    # A sentence-unit denial frame cannot scope a negator
-    # preceding its head; no anti-frame mechanism exists.
-    "es2-denial_no_dudo_trap",
-    # The report exclusion reads quoted spans only; the
-    # design's step 3 speaks of report complements.
-    "es2-embedding_report_unquoted",
-    # Step 4's donor pool must name the candidate's object;
-    # the design donates from any coordinated sibling under
-    # the same subject.
-    "es-no_solo_trap_object2",
 }
 
 
@@ -308,8 +297,8 @@ class TestPolarityOutcome(_Corpus):
                                  "keep", case["id"])
 
     def test_full_corpus_agreement_modulo_the_record(self):
-        # 102 of 111 agree; the mismatch set is exactly the
-        # residue recorded at E-2 — a regression, a closed
+        # 105 of 111 agree; the mismatch set is exactly the
+        # residue recorded at E-1 — a regression, a closed
         # residue, or an expectation edited without the
         # behaviour all fail this assertion, so the record
         # and the behaviour cannot drift apart silently.

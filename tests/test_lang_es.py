@@ -297,7 +297,7 @@ class TestScopedMechanism(unittest.TestCase):
 
 class TestInventoryAudit(unittest.TestCase):
     """The NUBes completeness audit (conformance record
-    E-3): the published frame's classes checked against the
+    E-2): the published frame's classes checked against the
     declared inventories. The frame fixture is the
     double-annotated sample of 96 clinical documents from
     Vicomtech's NUBes corpus: NegSynMarker 613 tokens / 7
@@ -366,7 +366,7 @@ class TestInventoryAudit(unittest.TestCase):
     def test_exception_prepositions_are_not_cues(self):
         # excepto / salvo scope a noun phrase, not a
         # proposition's polarity: the pack takes no cue
-        # from them (record E-3).
+        # from them (record E-2).
         cues = self._cue_union()
         self.assertNotIn("excepto", cues)
         self.assertNotIn("salvo", cues)
