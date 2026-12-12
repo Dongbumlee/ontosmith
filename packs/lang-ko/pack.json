@@ -8,6 +8,12 @@
       "status": "in_force"
     },
     {
+      "kind": "language_surface_format2",
+      "path": "packs/lang-ko/language_surface_format2.json",
+      "sha256": "b2cf5047aaa72f0be8b285eb13d1c8e8f5abcee0cb7e4a538927842256f58cff",
+      "status": "in_force"
+    },
+    {
       "kind": "conformance_cases",
       "note": "The pack's conformance corpus: the PR #114 acceptance matrix (49 cases) expanded with the ending/register, formal-frame, native-verb, copula, split-하다, scope, spacing, denial, embedded-clause, encoding, mixture, 안-probe, topic-break, and conflict families (124 cases total), each case carrying cue, scope, and polarity component labels alongside the keep/veto expectation.",
       "path": "packs/lang-ko/conformance_cases.jsonl",
@@ -20,18 +26,19 @@
   "contents_index": {
     "conformance_cases": "The pack's conformance corpus (conformance_cases.jsonl): keep/veto expectations with cue, scope, and polarity component labels, scored component-wise against the pack data and the gate path.",
     "language_surface": "The Korean surface data for the deterministic attestation gate (pipeline/adjudication.py): token strategy, typed negator and denial inventories, particle sets, predicate-form paradigms, the compatibility-jamo composition table, the closed-expansion table, and the detection block. Consumed as a per-candidate Surface through pipeline.language_surface.",
-    "payload": "Metadata-only: the pack's own identity (family / pack_id / pack_version) and its language declaration. A language pack is not a domain pack — it is never resolved through the setup_config resolution and its payload is never merged into a run's config; the payload exists so the pack carries the same byte identity and provenance record as every other pack."
+    "payload": "Metadata-only: the pack's own identity (family / pack_id / pack_version) and its language declaration. A language pack is not a domain pack — it is never resolved through the setup_config resolution and its payload is never merged into a run's config; the payload exists so the pack carries the same byte identity and provenance record as every other pack.",
+    "language_surface_format2": "language_surface_format2.json — the format-2 reading-model surface"
   },
   "display_name": "Korean (language pack)",
   "pack_format": 1,
   "pack_id": "lang-ko",
-  "pack_version": "0.3.0",
+  "pack_version": "0.4.0",
   "payload": {
     "kind": "setup_config",
     "note": "Metadata-only payload: the pack's own identity declaration. Never merged into a run's config — language is orthogonal to the domain a run binds, and this pack's surface rides as the language_surface artefact below.",
     "path": "packs/lang-ko/profile/setup_config.json",
     "profile_version": 1,
-    "sha256": "15125729c7f55751c55f03fbf574519a61af1a31c53ce8848657038d812f63b2"
+    "sha256": "f93136eb93e920c570af882ade2ebe415818884c457912a700c85d62c48a0577"
   },
   "profile_family": "lang-ko",
   "status": "in_force"

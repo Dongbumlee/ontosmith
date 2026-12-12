@@ -120,9 +120,15 @@ def _sentence_tokens(surface: Format2Surface,
                 ch.isalnum() for ch in seg):
             # The token stream is a comparison copy: the
             # pack's declared closed expansions apply here,
-            # as they do in the reading lookup.
+            # as they do in the reading lookup, and so does
+            # its compatibility-jamo patch — the composed
+            # syllable is the token the readings name.
             for source, expansion in surface.closed_expansions:
                 seg = seg.replace(source, expansion)
+            if surface.compat_jamo_map:
+                seg = unicodedata.normalize(
+                    "NFC", _ls._jamo_compose(
+                        seg, surface.compat_jamo_map))
             out.append(seg)
     return out
 
@@ -144,7 +150,12 @@ class Candidate:
     ``relation_negation`` names the negation the relation
     text requests ("determiner" — the negated-determiner
     proposition; "sentence" — the predicate-complex
-    negation), and ``relation_particle`` names a separable
+    negation), ``relation_negator`` names the lemma of the
+    negator the relation text carries, when it carries one
+    (two negators of one kind are different propositions —
+    a plain negation and an inability negation — and a
+    clause stating the one does not state the other), and
+    ``relation_particle`` names a separable
     predicate complex by the lemma its stranded particle
     carries, the stem standing in ``relation``. A candidate
     is attested only by a clause stating the proposition
@@ -158,6 +169,7 @@ class Candidate:
     object_lemma: str | None = None
     relation_negation: str | None = None
     relation_particle: str | None = None
+    relation_negator: str | None = None
 
 
 @dataclass(frozen=True)
@@ -199,6 +211,13 @@ class NestedSpan:
 
     @property
     def start(self) -> int:
+        # A span whose material precedes its marker (an
+        # adnominal ending's clause) starts at its first
+        # token, not at the marker; a span that follows its
+        # marker starts at the marker, as it always has.
+        if self.tokens and self.tokens[0].index \
+                < self.marker.index:
+            return self.tokens[0].index
         return self.marker.index
 
     @property
@@ -335,6 +354,37 @@ def _is_predicate_material(readings: frozenset[Reading]) -> bool:
         for r in readings)
 
 
+def _is_bound_nominal(surface: Format2Surface,
+                      readings: frozenset[Reading]) -> bool:
+    """A bound nominal: every reading of the token is
+    nominal, and the surface declares no featured form —
+    no case or role form — for any of its lemmas: a noun
+    that can never head an argument and stands only
+    inside a predicate complex (the formal noun of a
+    periphrastic predicate). Inside the anchor's bracket
+    such a token is complex material, not an argument. A
+    noun that merely stands bare in this sentence, while
+    the surface gives it case forms, is an argument."""
+    if not readings:
+        return False
+    lemmas = set()
+    for r in readings:
+        if r.category not in _NP_HEAD:
+            return False
+        lemmas.add(r.lemma)
+    for lemma in lemmas:
+        for p in surface.paradigms:
+            if p.lemma == lemma and any(
+                    f.features for f in p.forms):
+                return False
+        for ch in surface.affix_chains:
+            if ch.lemma == lemma and any(
+                    m.features for s in ch.slots
+                    for m in s.members):
+                return False
+    return True
+
+
 def _continues_np(readings: frozenset[Reading]) -> bool:
     return any(r.category in _NP_CONTINUATION for r in readings)
 
@@ -445,7 +495,8 @@ def _distribute(zones: tuple[f2.TemplateZone, ...],
     return not remaining and not tail
 
 
-def _assign_zones(template: Template, items: list[Item],
+def _assign_zones(surface: Format2Surface,
+                  template: Template, items: list[Item],
                   anchor_at: int) \
         -> dict[str, tuple[Item, ...]] | None:
     """The zone assignment of one anchor candidate, or None
@@ -462,21 +513,22 @@ def _assign_zones(template: Template, items: list[Item],
     spans: dict[str, tuple[Item, ...]] = {
         anchor_zone.id: (items[anchor_at],)}
     if pre_zones:
-        if not _fill_side(pre_zones, pre_items, spans,
-                          template, before=True):
+        if not _fill_side(surface, pre_zones, pre_items,
+                          spans, template, before=True):
             return None
     elif pre_items:
         return None
     if post_zones:
-        if not _fill_side(post_zones, post_items, spans,
-                          template, before=False):
+        if not _fill_side(surface, post_zones, post_items,
+                          spans, template, before=False):
             return None
     elif post_items:
         return None
     return spans
 
 
-def _fill_side(zones: tuple[f2.TemplateZone, ...],
+def _fill_side(surface: Format2Surface,
+               zones: tuple[f2.TemplateZone, ...],
                items: list[Item],
                spans: dict[str, tuple[Item, ...]],
                template: Template, *, before: bool) -> bool:
@@ -493,10 +545,15 @@ def _fill_side(zones: tuple[f2.TemplateZone, ...],
         if before:
             # The verb-final bracket: the material is the run
             # adjacent to the anchor — the tail of this side.
+            # A bound nominal inside the run (the formal
+            # noun of a periphrastic complex) is material of
+            # the complex, not an argument that breaks it.
             run: list[Item] = []
             while rest and isinstance(rest[-1], TokenItem) \
-                    and _is_predicate_material(
-                        rest[-1].readings):
+                    and (_is_predicate_material(
+                        rest[-1].readings)
+                    or _is_bound_nominal(
+                        surface, rest[-1].readings)):
                 run.insert(0, rest.pop())
             spans[remainder.id] = tuple(run)
             if others:
@@ -621,11 +678,20 @@ def _narrow_instance(
 def _boundary_at(surface: Format2Surface,
                  token: TokenItem) -> f2.BoundaryDeclaration | None:
     for decl in surface.boundary_declarations:
-        if decl.match == "token" and token.folded == decl.surface:
-            return decl
-        if decl.match == "suffix" \
-                and token.folded.endswith(decl.surface):
-            return decl
+        if not ((decl.match == "token"
+                 and token.folded == decl.surface)
+                or (decl.match == "suffix"
+                    and token.folded.endswith(decl.surface))):
+            continue
+        if decl.requires and not any(
+                r.satisfies(dict(decl.requires))
+                for r in token.readings):
+            # The declaration's reading gate: the ending's
+            # syllables on a token that carries no reading
+            # the gate names (a topic-marked noun ending in
+            # the adnominal syllable) do not open a span.
+            continue
+        return decl
     return None
 
 
@@ -662,17 +728,125 @@ def _conditional_instances(
     return tuple(instances)
 
 
+def _build_span(surface: Format2Surface,
+                decl: f2.BoundaryDeclaration,
+                marker: TokenItem,
+                interior: list[TokenItem]) -> NestedSpan:
+    """Build one boundary marker's span from its interior
+    tokens (the span's material, marker excluded): the
+    interior carved and instantiated, with the marker
+    placed by the declaration's membership — outside, the
+    standing rule (the marker belongs to neither instance;
+    it is the boundary signal), or inside as the span's own
+    first (span follows) or last (span precedes) item, where
+    it stands as a plain token of the span's level: an
+    adnominal ending IS its clause's predicate, and the
+    instance it anchors is built over it like any token.
+    The span's instances are the union over the interior's
+    itemisations, so a contested edge inside the span is
+    judged in both attachments, exactly as at the root."""
+    variants = _itemisations(surface, interior)
+    full_variants: list[list[Item]] = []
+    for variant in variants:
+        if decl.marker_membership == "inside" \
+                and decl.span == "precedes":
+            full_variants.append([*variant, marker])
+        elif decl.marker_membership == "inside":
+            full_variants.append([marker, *variant])
+        else:
+            full_variants.append(variant)
+    instances: list[Instance] = []
+    for full in full_variants:
+        for template in surface.templates:
+            instances.extend(
+                _instantiate(surface, template, full))
+    if decl.marker_membership == "inside" \
+            and decl.span == "precedes":
+        span_tokens = (*interior, marker)
+    elif decl.marker_membership == "inside":
+        span_tokens = (marker, *interior)
+    else:
+        span_tokens = tuple(interior)
+    return NestedSpan(
+        boundary=decl, marker=marker, tokens=span_tokens,
+        instances=tuple(instances),
+        items=tuple(full_variants[0]))
+
+
+def _subject_shaped(token: TokenItem) -> bool:
+    """A token that can stand as a clause's subject
+    constituent: a nominal reading whose bundle marks it
+    with the subject's own role data — nominative case or
+    the topic role, the features §2.4's chain data assigns
+    to subject particles."""
+    return any(
+        r.category in _NP_HEAD
+        and (r.satisfies({"Case": "Nom"})
+             or r.satisfies({"Role": "Topic"}))
+        for r in token.readings)
+
+
+def _itemisations(surface: Format2Surface,
+                  tokens: list[TokenItem]) -> list[list[Item]]:
+    """The itemisations of one token list: the carved items,
+    plus — for each span a precedes boundary opened whose
+    first item is a single subject-shaped token — the
+    variant in which that token stands in this level
+    instead of inside the span. A verb-final language's
+    embedded clause and its matrix clause contest one
+    subject position at the left edge: the maximal span
+    reads the token as the embedded clause's subject, the
+    variant as the matrix clause's, and the string alone
+    does not decide between them — so both are judged, and
+    the verdicts compose by the standing rule (an
+    attestation stands only when no judging instance
+    refuses). A follows boundary produces no variant: its
+    span begins after its marker, where no subject
+    constituent stands contested. One variant per contested
+    span, each derived from the base itemisation — the
+    cross-product of two contested spans in one level is
+    not generated."""
+    base = _carve(surface, tokens)
+    out = [base]
+    for k, item in enumerate(base):
+        if not isinstance(item, BlockItem):
+            continue
+        span = item.span
+        if span.boundary.span != "precedes" or not span.items:
+            continue
+        first = span.items[0]
+        if not isinstance(first, TokenItem) \
+                or not _subject_shaped(first):
+            continue
+        if not span.tokens or span.tokens[0] is not first:
+            continue
+        interior = [t for t in span.tokens
+                    if t is not first
+                    and t is not span.marker]
+        variant_span = _build_span(
+            surface, span.boundary, span.marker, interior)
+        out.append([*base[:k], first,
+                    BlockItem(variant_span), *base[k + 1:]])
+    return out
+
+
 def _carve(surface: Format2Surface,
            tokens: list[TokenItem]) -> list[Item]:
-    """Replace boundary-marker spans with blocks: a marker
-    opens a nested span running to the next comma, the next
-    marker, or the end of the token list. The marker itself
-    belongs to neither instance — it is the boundary signal.
-    Nested spans are instantiated recursively, and each
-    span retains the items carved from its own tokens as
-    its level: a block carved anywhere in a level stands in
-    that level's items, never discarded because a sibling
-    construction did not absorb it.
+    """Replace boundary-marker spans with blocks. A marker
+    whose span follows it opens a nested span running to
+    the next comma, the next marker, or the end of the
+    token list; a marker whose span precedes it closes a
+    span over the run of plain tokens carved immediately
+    before it, back to the last block or comma — the
+    embedded clause the ending terminates. The marker's
+    membership is the declaration's: outside, it belongs
+    to neither instance; inside, it is the span's own
+    first or last token. Nested spans are instantiated
+    recursively, and each span retains the items carved
+    from its own tokens as its level: a block carved
+    anywhere in a level stands in that level's items,
+    never discarded because a sibling construction did
+    not absorb it.
 
     A conditional marker is the exception the amendment-1
     ruling declares: a conditional asserts neither the
@@ -705,6 +879,20 @@ def _carve(surface: Format2Surface,
                 instances=_conditional_instances(
                     surface, span_items),
                 items=tuple(span_items)))]
+        if decl.span == "precedes":
+            tail: list[TokenItem] = []
+            while items and isinstance(items[-1], TokenItem) \
+                    and items[-1].text != ",":
+                tail.insert(0, items.pop())
+            items.append(BlockItem(_build_span(
+                surface, decl, tokens[i], tail)))
+            if decl.marker_membership == "outside":
+                # The marker is no part of the span it
+                # closes: it stands in the level as its own
+                # token, after the block it terminates.
+                items.append(tokens[i])
+            i += 1
+            continue
         j = i + 1
         span_tokens: list[TokenItem] = []
         while j < len(tokens):
@@ -714,13 +902,8 @@ def _carve(surface: Format2Surface,
                 break
             span_tokens.append(tokens[j])
             j += 1
-        span_items, span_instances = _carve_and_build(
-            surface, span_tokens)
-        items.append(BlockItem(NestedSpan(
-            boundary=decl, marker=tokens[i],
-            tokens=tuple(span_tokens),
-            instances=span_instances,
-            items=tuple(span_items))))
+        items.append(BlockItem(_build_span(
+            surface, decl, tokens[i], span_tokens)))
         i = j
     return items
 
@@ -734,7 +917,7 @@ def _instantiate(surface: Format2Surface, template: Template,
             continue
         if not _has_finite_reading(item.readings):
             continue
-        spans = _assign_zones(template, items, at)
+        spans = _assign_zones(surface, template, items, at)
         if spans is None:
             continue
         if anchor_zone.position is not None and \
@@ -766,12 +949,16 @@ def _carve_and_build(
     under every template: the items and the instances built
     from them, side by side — a span keeps both, because a
     carved block no instance absorbed still has to be
-    enumerable as a block."""
-    items = _carve(surface, tokens)
+    enumerable as a block. The instances are the union over
+    the token list's itemisations; the items returned are
+    the base itemisation."""
+    variants = _itemisations(surface, tokens)
     out: list[Instance] = []
-    for template in surface.templates:
-        out.extend(_instantiate(surface, template, items))
-    return items, tuple(out)
+    for variant in variants:
+        for template in surface.templates:
+            out.extend(_instantiate(surface, template,
+                                    variant))
+    return variants[0], tuple(out)
 
 
 def _build_instances(surface: Format2Surface,
@@ -799,22 +986,45 @@ def instantiate_sentence(surface: Format2Surface,
 ZoneTokens = list[tuple[TokenItem, str]]
 
 
+def _coordination_hit(
+        markers: tuple[f2.CoordinationMarker, ...] | None,
+        token: TokenItem) -> f2.CoordinationMarker | None:
+    """The coordination marker a token carries, if any: a
+    token-matched marker is the token; a suffix-matched
+    marker is an ending the token ends in."""
+    for m in markers or ():
+        if m.match == "suffix":
+            if token.folded.endswith(m.form):
+                return m
+        elif token.folded == m.form:
+            return m
+    return None
+
+
 def _segments(template: Template,
               toks: ZoneTokens) -> list[ZoneTokens]:
     """The instance's clause segments, split at the
-    template's declared coordination markers (a marker opens
-    its segment). No coordination declaration — one segment,
-    the whole instance. Segments are the unit predicate
+    template's declared coordination markers: an opening
+    marker begins the segment it introduces; a closing
+    marker ends the segment it terminates — a connective
+    ending stands on its own clause's predicate, so the
+    segment it closes is the material before and including
+    it. No coordination declaration — one segment, the
+    whole instance. Segments are the unit predicate
     inheritance and construction scope read over."""
     markers = template.coordination_markers
     if markers is None:
         return [toks]
     segments: list[ZoneTokens] = [[]]
     for pair in toks:
-        if pair[0].folded in markers and segments[-1]:
+        hit = _coordination_hit(markers, pair[0])
+        if hit is not None and hit.position == "opens" \
+                and segments[-1]:
             segments.append([pair])
-        else:
-            segments[-1].append(pair)
+            continue
+        segments[-1].append(pair)
+        if hit is not None and hit.position == "closes":
+            segments.append([])
     return [s for s in segments if s]
 
 
@@ -822,13 +1032,39 @@ def _carrier_tokens(construction: f2.Construction,
                     scope: ZoneTokens) -> list[TokenItem]:
     """The tokens of ``scope`` carrying a lemma-typed
     construction: a surviving reading with the construction's
-    lemma, standing in one of its declared zones."""
+    lemma, standing in one of its declared zones. Two
+    reading-level conditions keep a homograph from carrying
+    a construction it does not state: the token must carry
+    a negative-polarity reading somewhere in its set — a
+    negator's carrier is a negative form, and a token all
+    of whose readings are non-negative (a locative-marked
+    noun sharing the negator's lemma) does not carry the
+    negation; and the declared noun rescue — a carrier
+    that also carries a nominal reading of the lemma,
+    standing immediately before a locative-marked token,
+    is the noun the particle data names, not the negator
+    (§2.2)."""
     if construction.lemma is None:
         return []
-    return [tok for tok, zid in scope
-            if zid in construction.zones
-            and any(r.lemma == construction.lemma
-                    for r in tok.readings)]
+    out: list[TokenItem] = []
+    for pos, (tok, zid) in enumerate(scope):
+        if zid not in construction.zones:
+            continue
+        if not any(r.lemma == construction.lemma
+                   for r in tok.readings):
+            continue
+        if not any(r.satisfies({"Polarity": "Neg"})
+                   for r in tok.readings):
+            continue
+        if any(r.lemma == construction.lemma
+               and r.category in _NP_HEAD
+               for r in tok.readings) \
+                and pos + 1 < len(scope) \
+                and any(r.satisfies({"Case": "Loc"})
+                        for r in scope[pos + 1][0].readings):
+            continue
+        out.append(tok)
+    return out
 
 
 def _jointly_realised(construction: f2.Construction,
@@ -1218,8 +1454,9 @@ def _segment_own_subject(surface: Format2Surface,
     else:
         pre = [tok for tok, _z in segment
                if tok.index < own_anchor.index]
-    markers = template.coordination_markers or ()
-    if pre and pre[0].folded in markers:
+    lead = _coordination_hit(
+        template.coordination_markers, pre[0]) if pre else None
+    if lead is not None and lead.position == "opens":
         pre = pre[1:]
     if not pre:
         return False
@@ -1298,12 +1535,20 @@ def _segment_own_subject(surface: Format2Surface,
 
 def _judge_instance(surface: Format2Surface,
                     candidate: Candidate, inst: Instance,
-                    boundary_id: str | None) \
+                    boundary_id: str | None,
+                    bound_head: TokenItem | None = None) \
         -> tuple[str, list[str]]:
     """Judge one candidate inside one instance. Returns
     (status, effects). Naming does not cross the instance
     boundary: the subject and object must be named by this
-    instance's own tokens."""
+    instance's own tokens — with one declared exception:
+    an adnominal span's head, the token the span modifies
+    in its parent level, binds the argument role the span
+    leaves open (the relativised gap). ``bound_head`` is
+    that token when this instance is an adnominal span's;
+    it fills the subject role when the instance names no
+    subject of its own, else the object role when it
+    names no object."""
     template = inst.template
     toks: ZoneTokens = sorted(
         ((tok, zid) for zid, items in inst.zones
@@ -1356,9 +1601,15 @@ def _judge_instance(surface: Format2Surface,
                 subj_tokens.append(tok)
     obj_tokens = [tok for tok, _z in toks
                   if names(tok, candidate.object_, obj_lemmas)]
+    if not obj_tokens and bound_head is not None \
+            and names(bound_head, candidate.object_,
+                      obj_lemmas):
+        # The adnominal head fills the object gap: the
+        # span's clause leaves its object open and the
+        # head noun is that object.
+        obj_tokens = [bound_head]
     if not obj_tokens:
         return UNATTESTED, ["object:not_named"]
-    obj_tok = obj_tokens[0]
     segments = _segments(template, toks)
 
     def segment_of(tok: TokenItem) -> ZoneTokens:
@@ -1367,6 +1618,24 @@ def _judge_instance(surface: Format2Surface,
                 return seg
         return toks  # pragma: no cover - tok is in toks
 
+    # The home segment: a clause segment states its
+    # proposition with its own subject and object together,
+    # so the candidate's occurrence is the object token
+    # standing in a segment with a token naming the
+    # candidate's subject, when the subject is named at all
+    # and some object token so stands. An object token in
+    # another subject's segment is that segment's object.
+    # When no segment joins the two endpoints — the subject
+    # recovered across segments, or unnamed — the first
+    # object token's segment stands, as it always has.
+    obj_tok = obj_tokens[0]
+    if subj_tokens:
+        for tok in obj_tokens:
+            seg = segment_of(tok)
+            if any(t is s for s in subj_tokens
+                   for t, _z in seg):
+                obj_tok = tok
+                break
     home = segment_of(obj_tok)
     effects: list[str] = []
     if subj_tokens and not any(
@@ -1380,7 +1649,14 @@ def _judge_instance(surface: Format2Surface,
             return REFUSED, ["subject:other_subject"]
     if not subj_tokens:
         recovery = template.subject_recovery
-        if recovery == "agreement":
+        if bound_head is not None and names(
+                bound_head, candidate.subject, subj_lemmas):
+            # The adnominal head fills the subject gap:
+            # the span's clause leaves its subject open
+            # and the head noun is that subject.
+            subj_tokens = [bound_head]
+            effects.append("subject:head_bound")
+        elif recovery == "agreement":
             outcome = _agreement_outcome(
                 surface, candidate, anchor_tok)
             if outcome == "bound":
@@ -1410,15 +1686,36 @@ def _judge_instance(surface: Format2Surface,
             # a subject this instance cannot name is a
             # subject it cannot attest.
             return UNATTESTED, ["subject:not_named"]
-    # The predicate complex: the home segment's own anchor,
-    # or — under a declared coordination rule — the nearest
-    # preceding segment's, re-zoned: polarity and binding are
-    # evaluated in the inheriting segment, so a negator
-    # binding in the donor segment does not leak into the
-    # inherited occurrence.
-    if any(tok is anchor_tok for tok, _z in home):
-        complex_tokens = [tok for tok, zid in home
-                          if zid in complex_zone_ids]
+    # The predicate complex: the home segment's own anchor
+    # — the instance's anchor when it stands in this
+    # segment, else the segment's own finite predicate (the
+    # anchor a closing coordination ending carries: a
+    # verb-final segment is a clause of its own, not a
+    # fragment awaiting the sentence's anchor) — or, when
+    # the home segment has no finite predicate of its own,
+    # under a declared coordination rule the nearest
+    # preceding segment's anchor, re-zoned: polarity and
+    # binding are evaluated in the inheriting segment, so a
+    # negator binding in the donor segment does not leak
+    # into the inherited occurrence.
+    own_anchor = next(
+        (tok for tok, _z in home if tok is anchor_tok), None)
+    if own_anchor is None:
+        own_anchor = next(
+            (tok for tok, _z in home
+             if _has_finite_reading(tok.readings)), None)
+    effective_anchor = anchor_tok
+    if own_anchor is not None:
+        if own_anchor is anchor_tok:
+            complex_tokens = [tok for tok, zid in home
+                              if zid in complex_zone_ids]
+        else:
+            complex_tokens = [
+                tok for tok, zid in home
+                if tok is own_anchor
+                or zid in complex_zone_ids
+                or _is_predicate_material(tok.readings)]
+            effective_anchor = own_anchor
         scope = home
     else:
         if template.coordination_markers is None:
@@ -1452,7 +1749,7 @@ def _judge_instance(surface: Format2Surface,
                             "occurrence:particle_not_found"]
     status, pol_effects = _polarity(
         surface, inst, scope, complex_tokens, obj_tok,
-        subj_tokens, anchor_tok, boundary_id)
+        subj_tokens, effective_anchor, boundary_id)
     effects = effects + pol_effects
     status, effects = _compose_requested(
         surface, candidate, status, effects, toks)
@@ -1520,10 +1817,14 @@ def _compose_requested(surface: Format2Surface,
     candidate whose relation text is itself negated is
     attested only by a clause stating that same negation,
     refused by a clause that holds, refused as invented by
-    a clause stating the affirmative, and unattested by a
-    clause stating a negation of another declared kind —
-    the request side is judged by the same machinery as
-    the text side (§1.5). The invented refusal is a claim
+    a clause stating the affirmative, refused by a clause
+    stating the same kind of negation by another negator
+    (a plain negation and an inability negation are
+    different propositions, and the clause that states
+    the one refuses the pair that requests the other),
+    and unattested by a clause stating a negation of
+    another declared kind — the request side is judged
+    by the same machinery as the text side (§1.5). The invented refusal is a claim
     about the clause: it fires only when no carrier of the
     requested negation stands in the instance at all; a
     carrier standing where this instance's zones do not
@@ -1542,18 +1843,56 @@ def _compose_requested(surface: Format2Surface,
     negated = [e for e in effects if e.startswith("negated:")]
     if not negated:
         return status, effects  # a hold refuses every request
-    head = negated[0]
-    if head.startswith("negated:determiner:"):
-        clause_kind = "determiner"
-    elif head.startswith("negated:constituent:"):
-        clause_kind = "constituent"
-    else:
-        # negated:predicate_complex (with its sentence
-        # construction) and negated:paired:* both negate
-        # the whole proposition.
-        clause_kind = "sentence"
-    if clause_kind == candidate.relation_negation:
-        return ATTESTED, effects
+    # The clause's fired negations, as (kind, negator)
+    # pairs — every one of them, not only the first: a
+    # clause can carry more than one negator (a frame
+    # auxiliary beside a short form), and the request is
+    # satisfied by the clause stating that negation,
+    # whichever of its carriers states it. A bare
+    # predicate_complex effect (the concord and affixal
+    # collapse) and a paired effect name no single
+    # negator: they match any request of their kind.
+    fired: list[tuple[str, str | None]] = []
+    for e in negated:
+        if e.startswith("negated:determiner:"):
+            fired.append(("determiner",
+                          e[len("negated:determiner:"):]))
+        elif e.startswith("negated:constituent:"):
+            fired.append(("constituent", None))
+        elif e.startswith("negated:sentence:"):
+            fired_id = e[len("negated:sentence:"):]
+            fired.append(("sentence", next(
+                (c.lemma for c in surface.constructions
+                 if c.id == fired_id), None)))
+    if not any(kind == "sentence" and negator is not None
+               for kind, negator in fired):
+        # The bare collapse effect (negated:
+        # predicate_complex) and a paired effect name no
+        # negator of their own: they carry the sentence
+        # negation only when no named sentence negator
+        # fired beside them — beside one, the collapse is
+        # that negator's summary, not a second, anonymous
+        # negation that would match any request.
+        if any(e == "negated:predicate_complex"
+               or e.startswith("negated:paired:")
+               for e in negated):
+            fired.append(("sentence", None))
+    for kind, negator in fired:
+        if kind != candidate.relation_negation:
+            continue
+        if negator is None \
+                or candidate.relation_negator is None \
+                or negator == candidate.relation_negator:
+            return ATTESTED, effects
+    if any(kind == candidate.relation_negation
+           for kind, _n in fired):
+        # The clause negates with another negator of the
+        # requested kind: it states a different negated
+        # proposition (a plain negation is not an
+        # inability), and the requested pair is refused —
+        # the composition the corpora record for a
+        # negator mismatch inside one kind.
+        return REFUSED, [*effects, "negation:other_negator"]
     return UNATTESTED, effects
 
 
@@ -1602,6 +1941,7 @@ def candidate_for_relation(surface: Format2Surface,
               for i, text in enumerate(
                   _sentence_tokens(surface, relation_text))]
     negation: str | None = None
+    negator: str | None = None
     for tok in tokens:
         for c in surface.constructions:
             if c.kind == "negator" \
@@ -1611,15 +1951,20 @@ def candidate_for_relation(surface: Format2Surface,
                         and r.satisfies({"Polarity": "Neg"})
                         for r in tok.readings):
                 negation = "determiner"
+                negator = c.lemma
     if negation is None:
         for tok in tokens:
-            if any(c.kind == "negator"
-                   and c.construction == "sentence"
-                   and c.lemma is not None
-                   and any(r.lemma == c.lemma
-                           for r in tok.readings)
-                   for c in surface.constructions):
-                negation = "sentence"
+            for c in surface.constructions:
+                if c.kind == "negator" \
+                        and c.construction == "sentence" \
+                        and c.lemma is not None and any(
+                            r.lemma == c.lemma
+                            for r in tok.readings):
+                    negation = "sentence"
+                    negator = c.lemma
+                    break
+            if negation is not None:
+                break
     if negation is None:
         # A concord member in the relation text requests
         # the member-negated proposition. The member's
@@ -1666,7 +2011,8 @@ def candidate_for_relation(surface: Format2Surface,
             f"proposition")
     return Candidate(subject, lemma, object_,
                      relation_negation=negation,
-                     relation_particle=particle)
+                     relation_particle=particle,
+                     relation_negator=negator)
 
 
 def _find_span(folded: list[str],
@@ -1674,6 +2020,19 @@ def _find_span(folded: list[str],
     n = len(quote_folded)
     for i in range(len(folded) - n + 1):
         if folded[i:i + n] == quote_folded:
+            return i, i + n - 1
+    # A quote whose last token is word-cut against the
+    # excerpt — the excerpt's token continues past the
+    # quote's end (an ending fused onto the quoted form in
+    # the sentence that contains it) — still narrows to
+    # its containing sentence: the span is the quote's
+    # tokens, with the final excerpt token carrying the
+    # quote's final token as a proper prefix.
+    for i in range(len(folded) - n + 1):
+        if folded[i:i + n - 1] == quote_folded[:-1] \
+                and folded[i + n - 1] != quote_folded[-1] \
+                and folded[i + n - 1].startswith(
+                    quote_folded[-1]):
             return i, i + n - 1
     return None
 
@@ -1772,9 +2131,15 @@ def _complement_denial(
     """The denial construction whose complement slot
     ``block`` fills, if any: the block is the first
     complementiser span standing after the denial's carrier
-    in the same level. A denial's complement is identified
-    by the matrix construction and the slot, never by the
-    complement's own content."""
+    in the same level — or, when no complementiser span
+    follows the carrier and the carrier is the level's last
+    direct token, the last argument-shaped span (adnominal
+    or quotative) standing before it: a verb-final denial
+    predicate closes its level, and the proposition it
+    denies is the nominalised clause standing as its
+    subject, which precedes it. A denial's complement is
+    identified by the matrix construction and the slot,
+    never by the complement's own content."""
     for c, carrier_index in sorted(
             _firing_denials(surface, direct),
             key=lambda pair: pair[1]):
@@ -1782,6 +2147,13 @@ def _complement_denial(
             (b for b in blocks
              if b.boundary.kind == "complementiser"
              and b.start > carrier_index), None)
+        if complement is None and direct \
+                and carrier_index == direct[-1][0]:
+            complement = next(
+                (b for b in reversed(blocks)
+                 if b.boundary.kind in ("adnominal",
+                                        "quotative")
+                 and b.end < carrier_index), None)
         if complement is block:
             return c
     return None
@@ -1891,60 +2263,90 @@ def template_verdict(surface: Format2Surface,
                           quote_folded)
         if span is None:
             continue
-        items = _carve(surface, tokens)
         verdicts: list[tuple[str, str | None, list[str],
                              tuple[NarrowingStep, ...]]] = []
-        for template in surface.templates:
-            for inst in _instantiate(surface, template,
-                                     items):
-                status, effects = _judge_instance(
-                    surface, candidate, inst, None)
-                verdicts.append((status, template.id, effects,
-                                 inst.steps))
-        for block, level_blocks, direct in \
-                _blocks_with_context(items, tokens):
-            extent = [block.start, block.end] + [
-                t.index for t in block.tokens]
-            if max(extent) < span[0] or min(extent) > span[1]:
-                continue
-            if not block.instances:
-                if _candidate_material(
-                        surface, candidate, block):
-                    verdicts.append((
-                        REFUSED, None,
-                        [f"identification_failure:"
-                         f"{block.boundary.id}"], ()))
-                continue
-            denial = _complement_denial(
-                surface, level_blocks, direct, block)
-            report = _complement_report(
-                surface, level_blocks, direct, block) \
-                if denial is None else None
-            for inst in block.instances:
-                status, effects = _judge_instance(
-                    surface, candidate, inst, block.boundary.id)
-                if denial is not None and status == ATTESTED:
-                    status = REFUSED
-                    effects = [*effects,
-                               f"denied:{denial.id}"]
-                elif denial is not None \
-                        and status == REFUSED and any(
-                            e.startswith("negated:")
-                            for e in effects):
-                    effects = [*effects,
-                               f"hold:denial_of_negative:"
-                               f"{denial.id}"]
-                elif report is not None \
-                        and status == ATTESTED:
-                    status = REFUSED
-                    effects = [*effects,
-                               f"environment:report:{report.id}"]
-                elif status == ATTESTED \
-                        and block.boundary.effect == "excluded":
-                    status = REFUSED
-                    effects = [*effects, f"environment:{block.boundary.kind}"]
-                verdicts.append((status, inst.template.id,
-                                 effects, inst.steps))
+        for items in _itemisations(surface, tokens):
+            for template in surface.templates:
+                for inst in _instantiate(surface, template,
+                                         items):
+                    status, effects = _judge_instance(
+                        surface, candidate, inst, None)
+                    verdicts.append((status, template.id,
+                                     effects, inst.steps))
+            for block, level_blocks, direct in \
+                    _blocks_with_context(items, tokens):
+                extent = [block.start, block.end] + [
+                    t.index for t in block.tokens]
+                if max(extent) < span[0] \
+                        or min(extent) > span[1]:
+                    continue
+                if not block.instances:
+                    if _candidate_material(
+                            surface, candidate, block):
+                        verdicts.append((
+                            REFUSED, None,
+                            [f"identification_failure:"
+                             f"{block.boundary.id}"], ()))
+                    continue
+                denial = _complement_denial(
+                    surface, level_blocks, direct, block)
+                report = _complement_report(
+                    surface, level_blocks, direct, block) \
+                    if denial is None else None
+                bound_head: TokenItem | None = None
+                if block.boundary.kind == "adnominal":
+                    # The head the span modifies: the
+                    # nearest direct token on the side the
+                    # span's direction names — after the
+                    # span when the span precedes its
+                    # marker, before it when it follows —
+                    # skipping the level's own boundary
+                    # markers, which are not heads.
+                    markers = {b.marker.index
+                               for b in level_blocks}
+                    if block.boundary.span == "follows":
+                        before = [t for i, t in direct
+                                  if i < block.start
+                                  and i not in markers]
+                        bound_head = before[-1] if before \
+                            else None
+                    else:
+                        after = [t for i, t in direct
+                                 if i > block.end
+                                 and i not in markers]
+                        bound_head = after[0] if after \
+                            else None
+                for inst in block.instances:
+                    status, effects = _judge_instance(
+                        surface, candidate, inst,
+                        block.boundary.id, bound_head)
+                    if denial is not None \
+                            and status == ATTESTED:
+                        status = REFUSED
+                        effects = [*effects,
+                                   f"denied:{denial.id}"]
+                    elif denial is not None \
+                            and status == REFUSED and any(
+                                e.startswith("negated:")
+                                for e in effects):
+                        effects = [*effects,
+                                   f"hold:denial_of_negative:"
+                                   f"{denial.id}"]
+                    elif report is not None \
+                            and status == ATTESTED:
+                        status = REFUSED
+                        effects = [*effects,
+                                   f"environment:report:"
+                                   f"{report.id}"]
+                    elif status == ATTESTED \
+                            and block.boundary.effect \
+                            == "excluded":
+                        status = REFUSED
+                        effects = [*effects,
+                                   f"environment:"
+                                   f"{block.boundary.kind}"]
+                    verdicts.append((status, inst.template.id,
+                                     effects, inst.steps))
         for status, tid, effects, steps in verdicts:
             if status == ATTESTED and not any(
                     v[0] == REFUSED for v in verdicts):
