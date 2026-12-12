@@ -520,18 +520,28 @@ def find_extending_span(excerpt: str, quote: str, subject: str,
 # excerpt-level refusal vetoes a quote that attests alone,
 # while mere non-attestation at excerpt level does not.
 #
-# Two §1.3 operations have no declared data to read in any
-# current surface and are therefore not implemented: the
-# interrogative-span exclusion (the schema declares no
-# inverted-punctuation-pair field) and the embedding
-# exclusion's conditional / modal / report classes (§1.3
-# names them as declared classes beside §2.2's inventories,
-# but the artefact schema carries no field for them and the
-# validator refuses undeclared fields). Corpus cases that
-# turn on those classes are recorded as known holds in the
-# affected pack's conformance record, per the design's §6
-# rule that an inexpressible case is reported, never coded
-# around.
+# The embedding exclusion of step 3 is implemented over
+# the schema amendment's declared classes: a conditional
+# marker taints its whole sentence (the amendment's scope
+# ruling — a conditional asserts neither antecedent nor
+# consequent categorically); a modal surface excludes its
+# clause; and a quoted span in a sentence carrying a
+# declared report surface is a report complement, whose
+# occurrences do not count. What remains unimplemented is
+# named here in full, as stage-5 work — no current surface
+# declares data any of it would consume, and stage 5
+# implements each item before the es/de data that first
+# exercises it lands: the interrogative-span exclusion
+# (the schema declares no inverted-punctuation-pair
+# field); the es clause-keeping profile's different-
+# subject exclusion; and step 5's concord collapse,
+# determiner-paradigm binding, paired frames, constituent
+# negation, expletive-negator lookalikes, n-word
+# licensing, and lookalike cancellation. Corpus cases
+# that turn on an inexpressible shape are recorded as
+# known holds in the affected pack's conformance record,
+# per the design's §6 rule that an inexpressible case is
+# reported, never coded around.
 
 _ATTESTED = "attested"
 _UNATTESTED = "unattested"
@@ -1006,6 +1016,92 @@ def _bound_to_other(tokens: list[str],
     return False
 
 
+def _marker_matches(token: str, marker) -> bool:
+    """One declared embedding marker against one token:
+    token mode matches the whole token; suffix mode matches
+    a longer token ending in the marker (the marker rides
+    inside the token — a predicate eojeol, for the suffix
+    languages)."""
+    if marker.match == "token":
+        return token == marker.surface
+    return len(token) > len(marker.surface) \
+        and token.endswith(marker.surface)
+
+
+def _conditional_taints(tokens: list[str],
+                        surface: Surface) -> bool:
+    """Step 3's conditional exclusion, at the unit the
+    schema amendment's scope ruling declares: a conditional
+    marker anywhere in the sentence puts the whole sentence
+    — antecedent and consequent alike — inside the
+    conditional environment. A conditional asserts neither
+    part categorically, so the sentence is evidence for no
+    step, the denial check included."""
+    return any(_marker_matches(tok, m)
+               for tok in tokens
+               for m in surface.conditional_markers)
+
+
+#: Quotation mark pairs the report-complement rule reads.
+#: Core-owned punctuation, like the sentence boundaries'
+#: handling: a quoted span is a textual fact, not a
+#: language fact — what makes a span a report complement
+#: is the declared report surface beside it.
+_QUOTE_PAIRS = {'"': '"', "'": "'", "“": "”",
+                "\u2018": "\u2019", "「": "」"}
+
+
+def _report_excluded_tokens(sentence: str,
+                            tokens: list[str],
+                            surface: Surface) -> frozenset:
+    """The token indices of one sentence that stand inside
+    a report complement (§1.3 step 3): the quoted span of a
+    sentence that also carries a declared report surface
+    outside the span. The proposition inside the quotation
+    is the report's content, attributed to its source, not
+    asserted by the author; the same proposition asserted
+    outside the span remains attestable from there. With no
+    declared report surface in the sentence, a quotation
+    stands as direct evidence and nothing is excluded."""
+    if not surface.report_verbs or not tokens:
+        return frozenset()
+    norm = _comparison_norm(sentence, surface)
+    spans: list[tuple[int, int]] = []
+    i = 0
+    while i < len(norm):
+        closer = _QUOTE_PAIRS.get(norm[i])
+        if closer is None:
+            i += 1
+            continue
+        j = norm.find(closer, i + 1)
+        if j < 0:
+            break
+        spans.append((i, j + 1))
+        i = j + 1
+    if not spans:
+        return frozenset()
+    quoted: set[int] = set()
+    cursor = 0
+    for idx, tok in enumerate(tokens):
+        pos = norm.find(tok, cursor)
+        if pos < 0:
+            # The tokens are segments of this same normalized
+            # text by construction; if one cannot be placed,
+            # no exclusion is located and none is applied.
+            return frozenset()
+        end = pos + len(tok)
+        cursor = end
+        if any(pos < b and a < end for a, b in spans):
+            quoted.add(idx)
+    if not quoted:
+        return frozenset()
+    if any(idx not in quoted
+           and any(rv in tok for rv in surface.report_verbs)
+           for idx, tok in enumerate(tokens)):
+        return frozenset(quoted)
+    return frozenset()
+
+
 def _hold_fires(clause_tokens: list[str],
                 clause_occs: list[_Occurrence],
                 surface: Surface, obj_n: str) -> bool:
@@ -1016,23 +1112,23 @@ def _hold_fires(clause_tokens: list[str],
                       for o in clause_occs)
     # A declared quantifier surface combined with a negator
     # in the clause: genuinely ambiguous between partial
-    # and total readings. 밖에 is not read here — it holds
-    # by its own rule below, per the design's pin.
-    quantifiers = [q for q in surface.quantifier_holds
-                   if q != "밖에"]
+    # and total readings.
     if any_negator and any(
             tok == q or tok.startswith(q)
-            for tok in clause_tokens for q in quantifiers):
+            for tok in clause_tokens
+            for q in surface.quantifier_holds):
         return True
-    # 밖에 attached to the candidate's object noun phrase
-    # with a negator present: the "only" reading, a polarity
-    # inverter on that endpoint — never plain negation of
-    # the object.
-    if obj_n and "밖에" in surface.quantifier_holds \
-            and any_negator:
-        if any(tok.startswith(obj_n) and "밖에" in tok
-               for tok in clause_tokens):
-            return True
+    # A declared only-particle attached to the candidate's
+    # object noun phrase with a negator present: the "only"
+    # reading, a polarity inverter on that endpoint — never
+    # plain negation of the object. The particle is declared
+    # data (only_particles), so any language's only-particle
+    # reuses the rule.
+    if obj_n and any_negator and any(
+            tok.startswith(obj_n)
+            and any(p in tok for p in surface.only_particles)
+            for tok in clause_tokens):
+        return True
     # An NPI surface with no recognised negator: the clause
     # is negative in some form the pack does not recognise,
     # which is unresolved polarity, not a pass.
@@ -1051,18 +1147,26 @@ def _clause_verdict(shape: _Shape, tokens: list[str],
                     cop_occs: list[_Occurrence],
                     donors: list[tuple[int, int]],
                     surface: Surface, subj_n: str,
-                    obj_n: str) -> tuple[bool, bool]:
+                    obj_n: str,
+                    quoted: frozenset = frozenset()) \
+        -> tuple[bool, bool]:
     """Steps 4, 5 and 7 for one kept clause: returns
     (attests, refuses). ``occs`` are the relation's own
     realizations; ``any_occs`` are the clause-level scan the
-    hold triggers read."""
+    hold triggers read. ``quoted`` carries the sentence's
+    report-complement token indices (step 3): an occurrence
+    whose stem token stands inside the complement does not
+    count, for attestation, refusal, or the hold triggers
+    alike."""
     clause_tokens = tokens[rng[0]:rng[1]]
     clause_occs = [o for o in any_occs
-                   if rng[0] <= o.stem_idx < rng[1]]
+                   if rng[0] <= o.stem_idx < rng[1]
+                   and o.stem_idx not in quoted]
     if shape.kind == "copula":
         counting = [
             o for o in cop_occs
             if rng[0] <= o.stem_idx < rng[1]
+            and o.stem_idx not in quoted
             and o.stem == shape.noun
             and not _bound_to_other(tokens, rng, o,
                                     subj_n, obj_n, surface)]
@@ -1078,7 +1182,8 @@ def _clause_verdict(shape: _Shape, tokens: list[str],
             o.polarity != "positive" for o in clause_occs)
         return attests, refuses
     mine = [o for o in occs
-            if rng[0] <= o.stem_idx < rng[1]]
+            if rng[0] <= o.stem_idx < rng[1]
+            and o.stem_idx not in quoted]
     counting = [o for o in mine
                 if not _bound_to_other(tokens, rng, o,
                                        subj_n, obj_n, surface)]
@@ -1100,6 +1205,7 @@ def _clause_verdict(shape: _Shape, tokens: list[str],
             donor_occs = [
                 o for o in occs
                 if donor[0] <= o.stem_idx < donor[1]
+                and o.stem_idx not in quoted
                 and (o.stem, o.entry) in shape.stems
                 and not _bound_to_other(tokens, donor, o,
                                         subj_n, obj_n, surface)]
@@ -1123,7 +1229,8 @@ def _clause_verdict(shape: _Shape, tokens: list[str],
                  _frame_occurrences(tokens, surface, shape.stems)
                  + _token_negator_occurrences(
                      tokens, surface, shape.stems)
-                 if rng[0] <= o.stem_idx < rng[1]}
+                 if rng[0] <= o.stem_idx < rng[1]
+                 and o.stem_idx not in quoted}
     if len(neg_spans) >= 2:
         refuses = True
     return attests, refuses
@@ -1149,6 +1256,18 @@ def _scoped_verdict(subject: str, relation: str, object_: str,
         tokens, ranges = _sentence_tokens(sentence, surface)
         if not tokens:
             continue
+        # Step 3's conditional exclusion: a sentence inside
+        # a conditional environment is not evidence, for any
+        # step — it is skipped whole.
+        if _conditional_taints(tokens, surface):
+            continue
+        # Step 3's report exclusion: the token indices
+        # standing inside a report complement in this
+        # sentence. Clauses opening inside the complement
+        # are excluded below; occurrences inside it are
+        # filtered in _clause_verdict.
+        quoted = _report_excluded_tokens(sentence, tokens,
+                                         surface)
         sentence_text = " ".join(tokens)
         # Step 2 at sentence unit, before clause scoping:
         # verb-headed denials fire on their own surface when
@@ -1173,6 +1292,19 @@ def _scoped_verdict(subject: str, relation: str, object_: str,
         inherited = False
         for rng in ranges:
             clause_tokens = tokens[rng[0]:rng[1]]
+            # Step 3's remaining exclusions: a clause that
+            # opens inside a report complement, or carries
+            # a declared modal surface, is not an attesting
+            # clause. An excluded clause can neither donate
+            # nor receive an inherited subject or predicate,
+            # so it leaves the inheritance bookkeeping below
+            # untouched as well.
+            if rng[0] in quoted or any(
+                    _marker_matches(tok, m)
+                    for tok in clause_tokens
+                    for m in surface.modal_surfaces):
+                infos.append((rng, False))
+                continue
             names_object = _named_in(obj_n, clause_tokens,
                                      surface) if scoped else True
             names_subject = bool(subj_n) and _named_in(
@@ -1205,7 +1337,7 @@ def _scoped_verdict(subject: str, relation: str, object_: str,
                 continue
             attests, refuses = _clause_verdict(
                 shape, tokens, rng, occs, any_occs, cop_occs,
-                donors, surface, subj_n, obj_n)
+                donors, surface, subj_n, obj_n, quoted)
             attested = attested or attests
             refused = refused or refuses
     if refused:

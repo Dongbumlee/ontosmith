@@ -261,6 +261,55 @@ class TestValidation(unittest.TestCase):
             "concord_group": "es-nwords"}]
         self._refused(data)
 
+    def test_amendment_fields_may_be_absent(self):
+        # The shipped English artefact predates the schema
+        # amendment and declares none of its four fields:
+        # absent resolves to empty, the pre-amendment
+        # behaviour exactly (test_shipped_artefact_is_valid
+        # pins the validation side).
+        surf = ls.surface_from_artefact(
+            self._data(), pack_id="lang-en",
+            pack_version="0.2.0", artefact_sha256="0" * 64)
+        self.assertEqual(surf.conditional_markers, ())
+        self.assertEqual(surf.modal_surfaces, ())
+        self.assertEqual(surf.report_verbs, ())
+        self.assertEqual(surf.only_particles, ())
+
+    def test_amendment_fields_validate_and_resolve(self):
+        data = self._data()
+        data["conditional_markers"] = [
+            {"surface": "si", "match": "token"}]
+        data["modal_surfaces"] = [
+            {"surface": "puede", "match": "token"}]
+        data["report_verbs"] = ["dice"]
+        data["only_particles"] = ["solo"]
+        self.assertEqual(ls.validate_surface(data), [])
+        surf = ls.surface_from_artefact(
+            data, pack_id="lang-en", pack_version="0.2.0",
+            artefact_sha256="0" * 64)
+        self.assertEqual(
+            [(m.surface, m.match)
+             for m in surf.conditional_markers],
+            [("si", "token")])
+        self.assertEqual(surf.report_verbs, ("dice",))
+        self.assertEqual(surf.only_particles, ("solo",))
+
+    def test_unknown_match_mode_refused(self):
+        data = self._data()
+        data["conditional_markers"] = [
+            {"surface": "si", "match": "substring"}]
+        self._refused(data)
+
+    def test_marker_without_match_refused(self):
+        data = self._data()
+        data["modal_surfaces"] = [{"surface": "puede"}]
+        self._refused(data)
+
+    def test_unfolded_report_verb_refused(self):
+        data = self._data()
+        data["report_verbs"] = ["Dice"]
+        self._refused(data)
+
 
 # ------------------------------------------------------------------
 # ASCII equivalence: the pre-extraction rule, pinned.
