@@ -32,7 +32,11 @@ artefact beside the format-1 surface. These tests pin:
   and its emphatic twin, the n't contraction as two
   readings on one token, the modal split (will/shall
   attest as auxiliaries; the modal stems hold as boundary
-  declarations; their n't forms refuse as contractions),
+  declarations; every contracted negation in the inventory
+  refuses as a contraction — the modal stems' n't forms
+  included: mayn't, mightn't and shan't carry the same two
+  readings as can't, on paradigms that carry only the
+  contracted forms, as do oughtn't, needn't and daren't),
   relative clauses through the adnominal kind (who/which
   saturate from their head; that-relatives hold beside
   the complementiser, the es que separation), and the
@@ -436,6 +440,108 @@ class TestNamedShapes(_EnSurface):
             "The company", "supplies", "screws",
             "The company shouldn't supply screws.")
         self.assertTrue(_is_veto(v))
+        # The stems with no paradigm of their own hold the
+        # same way (may is also census modal_hold-1), and
+        # their n't forms refuse on paradigms that carry
+        # only the contracted forms — the can precedent.
+        # A contracted form with no readings anywhere
+        # would be invisible material in the clause, and
+        # the negated clause would attest its affirmative.
+        for text in ("The company may supply screws.",
+                     "The company might supply screws."):
+            with self.subTest(text=text):
+                v = self.verdict("The company", "supplies",
+                                 "screws", text)
+                self.assertNotEqual(v.status, tc.ATTESTED)
+        for text in ("The company mayn't supply screws.",
+                     "The company mightn't supply screws."):
+            with self.subTest(text=text):
+                v = self.verdict("The company", "supplies",
+                                 "screws", text)
+                self.assertTrue(_is_veto(v))
+
+    def test_will_shall_contrast(self):
+        # The attesting auxiliaries' contractions refuse:
+        # the uncontracted stem attests, the contracted
+        # form carries the negator reading and refuses.
+        v = self.verdict("The company", "supplies", "screws",
+                         "The company shall supply the "
+                         "screws.")
+        self.assertEqual(v.status, tc.ATTESTED)
+        v = self.verdict("The company", "supplies", "screws",
+                         "The company shan't supply screws.")
+        self.assertTrue(_is_veto(v))
+        v = self.verdict("The company", "supplies", "screws",
+                         "The company will supply the "
+                         "screws.")
+        self.assertEqual(v.status, tc.ATTESTED)
+        v = self.verdict("The company", "supplies", "screws",
+                         "The company won't supply screws.")
+        self.assertTrue(_is_veto(v))
+
+    def test_contraction_inventory_refuses(self):
+        # Every contracted negation the pack declares
+        # refuses its clause: the auxiliary's finite
+        # reading and the negator's adverb reading stand
+        # on the one token, whichever auxiliary carries
+        # it — do, be, have, will, shall, can and the
+        # modal stems alike.
+        frames = [
+            ("The company", "supplies", "screws",
+             "The company doesn't supply screws."),
+            ("The companies", "supply", "screws",
+             "The companies don't supply screws."),
+            ("The company", "supplies", "screws",
+             "The company didn't supply screws."),
+            ("The company", "supplies", "screws",
+             "The company isn't supplying screws."),
+            ("The companies", "supply", "screws",
+             "The companies aren't supplying screws."),
+            ("The company", "supplies", "screws",
+             "The company wasn't supplying screws."),
+            ("The companies", "supply", "screws",
+             "The companies weren't supplying screws."),
+            ("The company", "supplies", "screws",
+             "The company hasn't supplied screws."),
+            ("The companies", "supply", "screws",
+             "The companies haven't supplied screws."),
+            ("The company", "supplies", "screws",
+             "The company hadn't supplied screws."),
+            ("The company", "supplies", "screws",
+             "The company won't supply screws."),
+            ("The company", "supplies", "screws",
+             "The company can't supply screws."),
+            ("The company", "supplies", "screws",
+             "The company cannot supply screws."),
+            ("The company", "supplies", "screws",
+             "The company wouldn't supply screws."),
+            ("The company", "supplies", "screws",
+             "The company shouldn't supply screws."),
+            ("The company", "supplies", "screws",
+             "The company couldn't supply screws."),
+            ("The company", "supplies", "screws",
+             "The company mustn't supply screws."),
+            ("The company", "supplies", "screws",
+             "The company mayn't supply screws."),
+            ("The company", "supplies", "screws",
+             "The company mightn't supply screws."),
+            ("The company", "supplies", "screws",
+             "The company shan't supply screws."),
+            ("The company", "supplies", "screws",
+             "The company oughtn't to supply screws."),
+            ("The company", "supplies", "screws",
+             "The company needn't supply screws."),
+            ("The company", "supplies", "screws",
+             "The company daren't supply screws."),
+        ]
+        for subject, relation, object_, text in frames:
+            with self.subTest(text=text):
+                v = self.verdict(subject, relation, object_,
+                                 text)
+                self.assertTrue(
+                    _is_veto(v),
+                    f"{text}: expected a contradiction "
+                    f"verdict, got {v.status} {v.effects}")
 
     def test_denial_inventory(self):
         for text in (

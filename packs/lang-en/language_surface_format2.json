@@ -4968,6 +4968,24 @@
       "Person": "3",
       "Number": "Pl"
      }
+    },
+    {
+     "form": "shan't",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "shan't",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
     }
    ]
   },
@@ -5004,6 +5022,54 @@
     },
     {
      "form": "can't",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "may",
+   "category": "AUX",
+   "forms": [
+    {
+     "form": "mayn't",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "mayn't",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "might",
+   "category": "AUX",
+   "forms": [
+    {
+     "form": "mightn't",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "mightn't",
      "features": {
       "VerbForm": "Fin",
       "Tense": "Pres",
@@ -5110,6 +5176,78 @@
    ]
   },
   {
+   "lemma": "ought",
+   "category": "AUX",
+   "forms": [
+    {
+     "form": "oughtn't",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "oughtn't",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "need",
+   "category": "AUX",
+   "forms": [
+    {
+     "form": "needn't",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "needn't",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "dare",
+   "category": "AUX",
+   "forms": [
+    {
+     "form": "daren't",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "daren't",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    }
+   ]
+  },
+  {
    "lemma": "not",
    "category": "ADV",
    "forms": [
@@ -5192,6 +5330,12 @@
      }
     },
     {
+     "form": "shan't",
+     "features": {
+      "Polarity": "Neg"
+     }
+    },
+    {
      "form": "cannot",
      "features": {
       "Polarity": "Neg"
@@ -5223,6 +5367,36 @@
     },
     {
      "form": "mustn't",
+     "features": {
+      "Polarity": "Neg"
+     }
+    },
+    {
+     "form": "mayn't",
+     "features": {
+      "Polarity": "Neg"
+     }
+    },
+    {
+     "form": "mightn't",
+     "features": {
+      "Polarity": "Neg"
+     }
+    },
+    {
+     "form": "oughtn't",
+     "features": {
+      "Polarity": "Neg"
+     }
+    },
+    {
+     "form": "needn't",
+     "features": {
+      "Polarity": "Neg"
+     }
+    },
+    {
+     "form": "daren't",
      "features": {
       "Polarity": "Neg"
      }
