@@ -1915,7 +1915,7 @@ ENGLISH_RESOURCE = "lang_en_surface.json"
 #: The pack the internal copy belongs to (its manifest is the
 #: identity record; a test pins this version against it).
 ENGLISH_PACK_ID = "lang-en"
-ENGLISH_PACK_VERSION = "0.2.0"
+ENGLISH_PACK_VERSION = "0.3.0"
 
 
 def _load_english() -> Surface:

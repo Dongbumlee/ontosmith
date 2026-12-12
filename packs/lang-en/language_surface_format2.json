@@ -1,0 +1,6930 @@
+{
+ "format": 2,
+ "lang": "en",
+ "detection": {
+  "hint_words": [
+   "the",
+   "of",
+   "and",
+   "a",
+   "an",
+   "in",
+   "to",
+   "is",
+   "are",
+   "was",
+   "were",
+   "be",
+   "been",
+   "by",
+   "for",
+   "with",
+   "as",
+   "at",
+   "on",
+   "from",
+   "or",
+   "that",
+   "this",
+   "it",
+   "its",
+   "shall",
+   "will",
+   "may",
+   "must",
+   "not",
+   "no",
+   "any",
+   "all",
+   "each",
+   "other",
+   "than",
+   "then",
+   "under",
+   "over",
+   "between",
+   "within",
+   "without",
+   "upon",
+   "about",
+   "into",
+   "through",
+   "during",
+   "before",
+   "after",
+   "against",
+   "per",
+   "via",
+   "such",
+   "which",
+   "when",
+   "where",
+   "there",
+   "here",
+   "these",
+   "those",
+   "they",
+   "them",
+   "their",
+   "our",
+   "your",
+   "his",
+   "her",
+   "we",
+   "you",
+   "he",
+   "she",
+   "has",
+   "have",
+   "had",
+   "do",
+   "does",
+   "did",
+   "can",
+   "could",
+   "would",
+   "should",
+   "if",
+   "but",
+   "so",
+   "as"
+  ],
+  "profiles": [
+   " th",
+   "the",
+   "he ",
+   "ed ",
+   " an",
+   " re",
+   "ion",
+   "and",
+   " a ",
+   "nd ",
+   "es ",
+   " co",
+   "ing",
+   "is ",
+   "er ",
+   "ent",
+   "tio",
+   "on ",
+   " — ",
+   " is",
+   "e s",
+   "s t",
+   "ver",
+   " in",
+   " pr",
+   "ng ",
+   "s a",
+   " it",
+   "re ",
+   " se",
+   "ts ",
+   " no",
+   " on",
+   " pa",
+   " st",
+   "cor",
+   "pro",
+   "ate",
+   "con",
+   " de",
+   "rec",
+   "at ",
+   "ati",
+   ", a",
+   "e p",
+   "ted",
+   "e c",
+   "'s ",
+   "e r",
+   "d t",
+   "ont",
+   "e t",
+   "e a",
+   "in ",
+   "ect",
+   "s, ",
+   "for",
+   "le ",
+   "ack",
+   "men",
+   "nt ",
+   "eco",
+   " ca",
+   "not",
+   "nce",
+   " fi",
+   "tra",
+   "ord",
+   "it ",
+   " wh",
+   "act",
+   "ce ",
+   "ith",
+   "th ",
+   "or ",
+   "hat",
+   "t a",
+   "te ",
+   " do",
+   "one",
+   " bu",
+   "eve",
+   "e f",
+   "ore",
+   ". t",
+   "e i",
+   " wi",
+   "are",
+   "n t",
+   " to",
+   "red",
+   "ide",
+   "ere",
+   "ame",
+   " ar",
+   " fo",
+   "der",
+   "ne ",
+   "res",
+   "sta",
+   " of",
+   "d a",
+   "s i",
+   "ot ",
+   "an ",
+   "bui",
+   "uil",
+   "wit",
+   "ck ",
+   "as ",
+   "t i",
+   "rat",
+   " ru",
+   "rac",
+   "ove",
+   "tri",
+   "of ",
+   "ter",
+   " ex",
+   "e b",
+   "its",
+   " fr",
+   "ry ",
+   "pac",
+   "ind",
+   " ne",
+   "ure",
+   "to ",
+   " ev",
+   "ct ",
+   "ple",
+   "ly ",
+   "al ",
+   "jud",
+   "t t",
+   " as",
+   " en",
+   " me",
+   "ild",
+   "tes",
+   " be",
+   " tr",
+   "ch ",
+   "enc",
+   "nde",
+   "ld ",
+   "ume",
+   "ndi",
+   "und",
+   "st ",
+   "e d",
+   " un",
+   "ns ",
+   "che",
+   "fro",
+   "r t",
+   "d i",
+   "run",
+   "thi",
+   "e o",
+   "lin",
+   "tha",
+   "ile",
+   "sio",
+   "ons",
+   "all",
+   "s s",
+   "s o",
+   " sh",
+   "en ",
+   "tor",
+   "nto",
+   "cal",
+   "sur",
+   "d p",
+   "s n",
+   "dec",
+   "dge",
+   " sa",
+   "n a",
+   "ers",
+   "d s",
+   "udg",
+   "e, ",
+   "fil",
+   "rom",
+   "her",
+   "me ",
+   " ve",
+   "dat",
+   " sc",
+   "ser",
+   "sea",
+   "rea",
+   "doc",
+   "om ",
+   "e e",
+   "cti",
+   "ins",
+   "set",
+   "oun",
+   "ntr",
+   " ma",
+   "ds ",
+   "nte",
+   "str",
+   "ain",
+   "ine",
+   "s c",
+   " , ",
+   " ch",
+   "ste",
+   "no ",
+   "se ",
+   "com",
+   "d, ",
+   "din",
+   "cla",
+   "eat",
+   "ite",
+   " by",
+   " ju",
+   "nti",
+   "s. ",
+   " ba",
+   "ten",
+   "sam",
+   "end",
+   "shi",
+   "mea",
+   "nts",
+   "— t",
+   "les",
+   "hip",
+   "eas",
+   "t, ",
+   " na",
+   "s r",
+   "gra",
+   "s w",
+   "you",
+   "cum",
+   "ge ",
+   " yo",
+   "ose",
+   "int",
+   "ped",
+   "nam",
+   " su",
+   ", t",
+   "ll ",
+   "tch",
+   "est",
+   "lat",
+   "ist",
+   " li",
+   " gr",
+   " mo",
+   "sto",
+   "ocu",
+   "s f",
+   "pen",
+   "e m",
+   "ica",
+   "val",
+   "ort",
+   "r a",
+   "can",
+   "by ",
+   "ode",
+   "d r",
+   ", n",
+   "den",
+   "our",
+   "e. ",
+   "mpl",
+   "ery",
+   " fa",
+   "t s",
+   " di",
+   "rap",
+   "out",
+   "asu",
+   "). ",
+   "aph",
+   "pre",
+   "ded",
+   "e g",
+   "ppe",
+   "s p",
+   "por",
+   " - ",
+   "nne",
+   "hem",
+   "man",
+   "d o",
+   "ive",
+   " ap",
+   "s e",
+   "his"
+  ],
+  "scripts": [
+   {
+    "range": [
+     "0041",
+     "005A"
+    ],
+    "weight": 1.0
+   },
+   {
+    "range": [
+     "0061",
+     "007A"
+    ],
+    "weight": 1.0
+   },
+   {
+    "range": [
+     "00C0",
+     "00FF"
+    ],
+    "weight": 1.0
+   },
+   {
+    "range": [
+     "0100",
+     "017F"
+    ],
+    "weight": 1.0
+   }
+  ]
+ },
+ "routing": {
+  "capitalized_tokens": "excluded"
+ },
+ "closed_expansions": [
+  {
+   "expansion": "ff",
+   "source": "ﬀ"
+  },
+  {
+   "expansion": "fi",
+   "source": "ﬁ"
+  },
+  {
+   "expansion": "fl",
+   "source": "ﬂ"
+  },
+  {
+   "expansion": "ffi",
+   "source": "ﬃ"
+  },
+  {
+   "expansion": "ffl",
+   "source": "ﬄ"
+  }
+ ],
+ "garbled_relations": [
+  "is",
+  "is the",
+  "is a",
+  "is an",
+  "are",
+  "are the",
+  "was",
+  "were",
+  "has",
+  "have",
+  "had",
+  "does",
+  "do",
+  "did"
+ ],
+ "token_strategy": "ascii_apostrophe_runs",
+ "token_material": [
+  "?"
+ ],
+ "paradigms": [
+  {
+   "lemma": "supply",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "supply",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "supply",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "supplies",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "supplied",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "supplied",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "supplied",
+     "features": {
+      "VerbForm": "Part"
+     }
+    },
+    {
+     "form": "supplying",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "assemble",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "assemble",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "assemble",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "assembles",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "assembled",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "assembled",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "assembled",
+     "features": {
+      "VerbForm": "Part"
+     }
+    },
+    {
+     "form": "assembling",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "operate",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "operate",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "operate",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "operates",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "operated",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "operated",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "operated",
+     "features": {
+      "VerbForm": "Part"
+     }
+    },
+    {
+     "form": "operating",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "continue",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "continue",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "continue",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "continues",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "continued",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "continued",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "continued",
+     "features": {
+      "VerbForm": "Part"
+     }
+    },
+    {
+     "form": "continuing",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "stop",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "stop",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "stop",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "stops",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "stopped",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "stopped",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "stopped",
+     "features": {
+      "VerbForm": "Part"
+     }
+    },
+    {
+     "form": "stopping",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "state",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "state",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "state",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "states",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "stated",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "stated",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "stated",
+     "features": {
+      "VerbForm": "Part"
+     }
+    },
+    {
+     "form": "stating",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "announce",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "announce",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "announce",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "announces",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "announced",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "announced",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "announced",
+     "features": {
+      "VerbForm": "Part"
+     }
+    },
+    {
+     "form": "announcing",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "claim",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "claim",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "claim",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "claims",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "claimed",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "claimed",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "claimed",
+     "features": {
+      "VerbForm": "Part"
+     }
+    },
+    {
+     "form": "claiming",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "report",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "report",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "report",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "reports",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "reported",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "reported",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "reported",
+     "features": {
+      "VerbForm": "Part"
+     }
+    },
+    {
+     "form": "reporting",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "declare",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "declare",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "declare",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "declares",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "declared",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "declared",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "declared",
+     "features": {
+      "VerbForm": "Part"
+     }
+    },
+    {
+     "form": "declaring",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "explain",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "explain",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "explain",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "explains",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "explained",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "explained",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "explained",
+     "features": {
+      "VerbForm": "Part"
+     }
+    },
+    {
+     "form": "explaining",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "note",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "note",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "note",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "notes",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "noted",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "noted",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "noted",
+     "features": {
+      "VerbForm": "Part"
+     }
+    },
+    {
+     "form": "noting",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "argue",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "argue",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "argue",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "argues",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "argued",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "argued",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "argued",
+     "features": {
+      "VerbForm": "Part"
+     }
+    },
+    {
+     "form": "arguing",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "deny",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "deny",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "deny",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "denies",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "denied",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "denied",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "denied",
+     "features": {
+      "VerbForm": "Part"
+     }
+    },
+    {
+     "form": "denying",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "refuse",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "refuse",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "refuse",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "refuses",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "refused",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "refused",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "refused",
+     "features": {
+      "VerbForm": "Part"
+     }
+    },
+    {
+     "form": "refusing",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "refute",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "refute",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "refute",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "refutes",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "refuted",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "refuted",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "refuted",
+     "features": {
+      "VerbForm": "Part"
+     }
+    },
+    {
+     "form": "refuting",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "reject",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "reject",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "reject",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "rejects",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "rejected",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "rejected",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "rejected",
+     "features": {
+      "VerbForm": "Part"
+     }
+    },
+    {
+     "form": "rejecting",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "want",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "want",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "want",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "wants",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "wanted",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "wanted",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "wanted",
+     "features": {
+      "VerbForm": "Part"
+     }
+    },
+    {
+     "form": "wanting",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "seem",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "seem",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "seem",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "seems",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "seemed",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "seemed",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "seemed",
+     "features": {
+      "VerbForm": "Part"
+     }
+    },
+    {
+     "form": "seeming",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "require",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "require",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "require",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "requires",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "required",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "required",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "required",
+     "features": {
+      "VerbForm": "Part"
+     }
+    },
+    {
+     "form": "requiring",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "deliver",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "deliver",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "deliver",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "delivers",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "delivered",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "delivered",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "delivered",
+     "features": {
+      "VerbForm": "Part"
+     }
+    },
+    {
+     "form": "delivering",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "provide",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "provide",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "provide",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "provides",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "provided",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "provided",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "provided",
+     "features": {
+      "VerbForm": "Part"
+     }
+    },
+    {
+     "form": "providing",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "produce",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "produce",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "produce",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "produces",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "produced",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "produced",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "produced",
+     "features": {
+      "VerbForm": "Part"
+     }
+    },
+    {
+     "form": "producing",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "take",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "take",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "take",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "takes",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "took",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "took",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "taken",
+     "features": {
+      "VerbForm": "Part"
+     }
+    },
+    {
+     "form": "taking",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "go",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "go",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "go",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "goes",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "went",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "went",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "gone",
+     "features": {
+      "VerbForm": "Part"
+     }
+    },
+    {
+     "form": "going",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "make",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "make",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "make",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "makes",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "made",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "made",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "made",
+     "features": {
+      "VerbForm": "Part"
+     }
+    },
+    {
+     "form": "making",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "give",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "give",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "give",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "gives",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "gave",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "gave",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "given",
+     "features": {
+      "VerbForm": "Part"
+     }
+    },
+    {
+     "form": "giving",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "say",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "say",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "say",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "says",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "said",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "said",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "said",
+     "features": {
+      "VerbForm": "Part"
+     }
+    },
+    {
+     "form": "saying",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "come",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "come",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "come",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "comes",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "came",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "came",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "come",
+     "features": {
+      "VerbForm": "Part"
+     }
+    },
+    {
+     "form": "coming",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "see",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "see",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "see",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "sees",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "saw",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "saw",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "seen",
+     "features": {
+      "VerbForm": "Part"
+     }
+    },
+    {
+     "form": "seeing",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "get",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "get",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "get",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "gets",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "got",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "got",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "got",
+     "features": {
+      "VerbForm": "Part"
+     }
+    },
+    {
+     "form": "getting",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "find",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "find",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "find",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "finds",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "found",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "found",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "found",
+     "features": {
+      "VerbForm": "Part"
+     }
+    },
+    {
+     "form": "finding",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "think",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "think",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "think",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "thinks",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "thought",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "thought",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "thought",
+     "features": {
+      "VerbForm": "Part"
+     }
+    },
+    {
+     "form": "thinking",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "tell",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "tell",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "tell",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "tells",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "told",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "told",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "told",
+     "features": {
+      "VerbForm": "Part"
+     }
+    },
+    {
+     "form": "telling",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "become",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "become",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "become",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "becomes",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "became",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "became",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "become",
+     "features": {
+      "VerbForm": "Part"
+     }
+    },
+    {
+     "form": "becoming",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "leave",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "leave",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "leave",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "leaves",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "left",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "left",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "left",
+     "features": {
+      "VerbForm": "Part"
+     }
+    },
+    {
+     "form": "leaving",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "feel",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "feel",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "feel",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "feels",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "felt",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "felt",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "felt",
+     "features": {
+      "VerbForm": "Part"
+     }
+    },
+    {
+     "form": "feeling",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "bring",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "bring",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "bring",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "brings",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "brought",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "brought",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "brought",
+     "features": {
+      "VerbForm": "Part"
+     }
+    },
+    {
+     "form": "bringing",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "begin",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "begin",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "begin",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "begins",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "began",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "began",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "begun",
+     "features": {
+      "VerbForm": "Part"
+     }
+    },
+    {
+     "form": "beginning",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "keep",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "keep",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "keep",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "keeps",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "kept",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "kept",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "kept",
+     "features": {
+      "VerbForm": "Part"
+     }
+    },
+    {
+     "form": "keeping",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "hold",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "hold",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "hold",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "holds",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "held",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "held",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "held",
+     "features": {
+      "VerbForm": "Part"
+     }
+    },
+    {
+     "form": "holding",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "write",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "write",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "write",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "writes",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "wrote",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "wrote",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "written",
+     "features": {
+      "VerbForm": "Part"
+     }
+    },
+    {
+     "form": "writing",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "stand",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "stand",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "stand",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "stands",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "stood",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "stood",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "stood",
+     "features": {
+      "VerbForm": "Part"
+     }
+    },
+    {
+     "form": "standing",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "hear",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "hear",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "hear",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "hears",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "heard",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "heard",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "heard",
+     "features": {
+      "VerbForm": "Part"
+     }
+    },
+    {
+     "form": "hearing",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "let",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "let",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "let",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "lets",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "let",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "let",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "let",
+     "features": {
+      "VerbForm": "Part"
+     }
+    },
+    {
+     "form": "letting",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "mean",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "mean",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "mean",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "means",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "meant",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "meant",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "meant",
+     "features": {
+      "VerbForm": "Part"
+     }
+    },
+    {
+     "form": "meaning",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "set",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "set",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "set",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "sets",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "set",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "set",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "set",
+     "features": {
+      "VerbForm": "Part"
+     }
+    },
+    {
+     "form": "setting",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "meet",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "meet",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "meet",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "meets",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "met",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "met",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "met",
+     "features": {
+      "VerbForm": "Part"
+     }
+    },
+    {
+     "form": "meeting",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "run",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "run",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "run",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "runs",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "ran",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "ran",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "run",
+     "features": {
+      "VerbForm": "Part"
+     }
+    },
+    {
+     "form": "running",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "pay",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "pay",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "pay",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "pays",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "paid",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "paid",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "paid",
+     "features": {
+      "VerbForm": "Part"
+     }
+    },
+    {
+     "form": "paying",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "sit",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "sit",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "sit",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "sits",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "sat",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "sat",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "sat",
+     "features": {
+      "VerbForm": "Part"
+     }
+    },
+    {
+     "form": "sitting",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "speak",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "speak",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "speak",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "speaks",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "spoke",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "spoke",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "spoken",
+     "features": {
+      "VerbForm": "Part"
+     }
+    },
+    {
+     "form": "speaking",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "lie",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "lie",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "lie",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "lies",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "lay",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "lay",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "lain",
+     "features": {
+      "VerbForm": "Part"
+     }
+    },
+    {
+     "form": "lying",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "lead",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "lead",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "lead",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "leads",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "led",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "led",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "led",
+     "features": {
+      "VerbForm": "Part"
+     }
+    },
+    {
+     "form": "leading",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "read",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "read",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "read",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "reads",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "read",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "read",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "read",
+     "features": {
+      "VerbForm": "Part"
+     }
+    },
+    {
+     "form": "reading",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "grow",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "grow",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "grow",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "grows",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "grew",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "grew",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "grown",
+     "features": {
+      "VerbForm": "Part"
+     }
+    },
+    {
+     "form": "growing",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "lose",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "lose",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "lose",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "loses",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "lost",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "lost",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "lost",
+     "features": {
+      "VerbForm": "Part"
+     }
+    },
+    {
+     "form": "losing",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "fall",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "fall",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "fall",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "falls",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "fell",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "fell",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "fallen",
+     "features": {
+      "VerbForm": "Part"
+     }
+    },
+    {
+     "form": "falling",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "send",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "send",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "send",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "sends",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "sent",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "sent",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "sent",
+     "features": {
+      "VerbForm": "Part"
+     }
+    },
+    {
+     "form": "sending",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "build",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "build",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "build",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "builds",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "built",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "built",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "built",
+     "features": {
+      "VerbForm": "Part"
+     }
+    },
+    {
+     "form": "building",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "understand",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "understand",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "understand",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "understands",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "understood",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "understood",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "understood",
+     "features": {
+      "VerbForm": "Part"
+     }
+    },
+    {
+     "form": "understanding",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "draw",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "draw",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "draw",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "draws",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "drew",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "drew",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "drawn",
+     "features": {
+      "VerbForm": "Part"
+     }
+    },
+    {
+     "form": "drawing",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "break",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "break",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "break",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "breaks",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "broke",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "broke",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "broken",
+     "features": {
+      "VerbForm": "Part"
+     }
+    },
+    {
+     "form": "breaking",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "spend",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "spend",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "spend",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "spends",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "spent",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "spent",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "spent",
+     "features": {
+      "VerbForm": "Part"
+     }
+    },
+    {
+     "form": "spending",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "cut",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "cut",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "cut",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "cuts",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "cut",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "cut",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "cut",
+     "features": {
+      "VerbForm": "Part"
+     }
+    },
+    {
+     "form": "cutting",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "rise",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "rise",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "rise",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "rises",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "rose",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "rose",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "risen",
+     "features": {
+      "VerbForm": "Part"
+     }
+    },
+    {
+     "form": "rising",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "drive",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "drive",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "drive",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "drives",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "drove",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "drove",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "driven",
+     "features": {
+      "VerbForm": "Part"
+     }
+    },
+    {
+     "form": "driving",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "buy",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "buy",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "buy",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "buys",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "bought",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "bought",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "bought",
+     "features": {
+      "VerbForm": "Part"
+     }
+    },
+    {
+     "form": "buying",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "sell",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "sell",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "sell",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "sells",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "sold",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "sold",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "sold",
+     "features": {
+      "VerbForm": "Part"
+     }
+    },
+    {
+     "form": "selling",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "be",
+   "category": "AUX",
+   "forms": [
+    {
+     "form": "am",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "1",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "is",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "are",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "was",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "were",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "be",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "been",
+     "features": {
+      "VerbForm": "Part"
+     }
+    },
+    {
+     "form": "being",
+     "features": {
+      "VerbForm": "Part"
+     }
+    },
+    {
+     "form": "isn't",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "aren't",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "wasn't",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "weren't",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "have",
+   "category": "AUX",
+   "forms": [
+    {
+     "form": "has",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "have",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "have",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "had",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "had",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "had",
+     "features": {
+      "VerbForm": "Part"
+     }
+    },
+    {
+     "form": "having",
+     "features": {
+      "VerbForm": "Part"
+     }
+    },
+    {
+     "form": "hasn't",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "haven't",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "hadn't",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "hadn't",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "do",
+   "category": "AUX",
+   "forms": [
+    {
+     "form": "does",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "do",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "do",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "did",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "did",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "done",
+     "features": {
+      "VerbForm": "Part"
+     }
+    },
+    {
+     "form": "doing",
+     "features": {
+      "VerbForm": "Part"
+     }
+    },
+    {
+     "form": "doesn't",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "don't",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "didn't",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "didn't",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "will",
+   "category": "AUX",
+   "forms": [
+    {
+     "form": "will",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "will",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "won't",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "won't",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "shall",
+   "category": "AUX",
+   "forms": [
+    {
+     "form": "shall",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "shall",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "shan't",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "shan't",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "can",
+   "category": "AUX",
+   "forms": [
+    {
+     "form": "cannot",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "cannot",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "can't",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "can't",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "may",
+   "category": "AUX",
+   "forms": [
+    {
+     "form": "mayn't",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "mayn't",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "might",
+   "category": "AUX",
+   "forms": [
+    {
+     "form": "mightn't",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "mightn't",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "would",
+   "category": "AUX",
+   "forms": [
+    {
+     "form": "wouldn't",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "wouldn't",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "should",
+   "category": "AUX",
+   "forms": [
+    {
+     "form": "shouldn't",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "shouldn't",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "could",
+   "category": "AUX",
+   "forms": [
+    {
+     "form": "couldn't",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "couldn't",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "must",
+   "category": "AUX",
+   "forms": [
+    {
+     "form": "mustn't",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "mustn't",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "ought",
+   "category": "AUX",
+   "forms": [
+    {
+     "form": "oughtn't",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "oughtn't",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "need",
+   "category": "AUX",
+   "forms": [
+    {
+     "form": "needn't",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "needn't",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "dare",
+   "category": "AUX",
+   "forms": [
+    {
+     "form": "daren't",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "daren't",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "not",
+   "category": "ADV",
+   "forms": [
+    {
+     "form": "not",
+     "features": {
+      "Polarity": "Neg"
+     }
+    },
+    {
+     "form": "n't",
+     "features": {
+      "Polarity": "Neg"
+     }
+    },
+    {
+     "form": "doesn't",
+     "features": {
+      "Polarity": "Neg"
+     }
+    },
+    {
+     "form": "don't",
+     "features": {
+      "Polarity": "Neg"
+     }
+    },
+    {
+     "form": "didn't",
+     "features": {
+      "Polarity": "Neg"
+     }
+    },
+    {
+     "form": "isn't",
+     "features": {
+      "Polarity": "Neg"
+     }
+    },
+    {
+     "form": "aren't",
+     "features": {
+      "Polarity": "Neg"
+     }
+    },
+    {
+     "form": "wasn't",
+     "features": {
+      "Polarity": "Neg"
+     }
+    },
+    {
+     "form": "weren't",
+     "features": {
+      "Polarity": "Neg"
+     }
+    },
+    {
+     "form": "hasn't",
+     "features": {
+      "Polarity": "Neg"
+     }
+    },
+    {
+     "form": "haven't",
+     "features": {
+      "Polarity": "Neg"
+     }
+    },
+    {
+     "form": "hadn't",
+     "features": {
+      "Polarity": "Neg"
+     }
+    },
+    {
+     "form": "won't",
+     "features": {
+      "Polarity": "Neg"
+     }
+    },
+    {
+     "form": "shan't",
+     "features": {
+      "Polarity": "Neg"
+     }
+    },
+    {
+     "form": "cannot",
+     "features": {
+      "Polarity": "Neg"
+     }
+    },
+    {
+     "form": "can't",
+     "features": {
+      "Polarity": "Neg"
+     }
+    },
+    {
+     "form": "wouldn't",
+     "features": {
+      "Polarity": "Neg"
+     }
+    },
+    {
+     "form": "shouldn't",
+     "features": {
+      "Polarity": "Neg"
+     }
+    },
+    {
+     "form": "couldn't",
+     "features": {
+      "Polarity": "Neg"
+     }
+    },
+    {
+     "form": "mustn't",
+     "features": {
+      "Polarity": "Neg"
+     }
+    },
+    {
+     "form": "mayn't",
+     "features": {
+      "Polarity": "Neg"
+     }
+    },
+    {
+     "form": "mightn't",
+     "features": {
+      "Polarity": "Neg"
+     }
+    },
+    {
+     "form": "oughtn't",
+     "features": {
+      "Polarity": "Neg"
+     }
+    },
+    {
+     "form": "needn't",
+     "features": {
+      "Polarity": "Neg"
+     }
+    },
+    {
+     "form": "daren't",
+     "features": {
+      "Polarity": "Neg"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "the",
+   "category": "DET",
+   "forms": [
+    {
+     "form": "the",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "a",
+   "category": "DET",
+   "forms": [
+    {
+     "form": "a",
+     "features": {}
+    },
+    {
+     "form": "an",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "this",
+   "category": "DET",
+   "forms": [
+    {
+     "form": "this",
+     "features": {}
+    },
+    {
+     "form": "these",
+     "features": {
+      "Number": "Pl"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "that",
+   "category": "DET",
+   "forms": [
+    {
+     "form": "that",
+     "features": {}
+    },
+    {
+     "form": "those",
+     "features": {
+      "Number": "Pl"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "no",
+   "category": "DET",
+   "forms": [
+    {
+     "form": "no",
+     "features": {
+      "Polarity": "Neg"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "no",
+   "category": "ADV",
+   "forms": [
+    {
+     "form": "no",
+     "features": {
+      "Polarity": "Neg"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "each",
+   "category": "DET",
+   "forms": [
+    {
+     "form": "each",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "all",
+   "category": "DET",
+   "forms": [
+    {
+     "form": "all",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "any",
+   "category": "DET",
+   "forms": [
+    {
+     "form": "any",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "some",
+   "category": "DET",
+   "forms": [
+    {
+     "form": "some",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "i",
+   "category": "PRON",
+   "forms": [
+    {
+     "form": "i",
+     "features": {
+      "Case": "Nom",
+      "Person": "1",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "me",
+     "features": {
+      "Case": "Acc",
+      "Person": "1",
+      "Number": "Sing"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "you",
+   "category": "PRON",
+   "forms": [
+    {
+     "form": "you",
+     "features": {
+      "Case": "Nom",
+      "Person": "2",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "you",
+     "features": {
+      "Case": "Acc",
+      "Person": "2",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "you",
+     "features": {
+      "Case": "Nom",
+      "Person": "2",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "you",
+     "features": {
+      "Case": "Acc",
+      "Person": "2",
+      "Number": "Pl"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "he",
+   "category": "PRON",
+   "forms": [
+    {
+     "form": "he",
+     "features": {
+      "Case": "Nom",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "him",
+     "features": {
+      "Case": "Acc",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "she",
+   "category": "PRON",
+   "forms": [
+    {
+     "form": "she",
+     "features": {
+      "Case": "Nom",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "her",
+     "features": {
+      "Case": "Acc",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "it",
+   "category": "PRON",
+   "forms": [
+    {
+     "form": "it",
+     "features": {
+      "Case": "Nom",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "it",
+     "features": {
+      "Case": "Acc",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "we",
+   "category": "PRON",
+   "forms": [
+    {
+     "form": "we",
+     "features": {
+      "Case": "Nom",
+      "Person": "1",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "us",
+     "features": {
+      "Case": "Acc",
+      "Person": "1",
+      "Number": "Pl"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "they",
+   "category": "PRON",
+   "forms": [
+    {
+     "form": "they",
+     "features": {
+      "Case": "Nom",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "them",
+     "features": {
+      "Case": "Acc",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "who",
+   "category": "PRON",
+   "forms": [
+    {
+     "form": "who",
+     "features": {
+      "Case": "Nom",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "whom",
+     "features": {
+      "Case": "Acc",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "nobody",
+   "category": "PRON",
+   "forms": [
+    {
+     "form": "nobody",
+     "features": {
+      "Polarity": "Neg"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "nothing",
+   "category": "PRON",
+   "forms": [
+    {
+     "form": "nothing",
+     "features": {
+      "Polarity": "Neg"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "none",
+   "category": "PRON",
+   "forms": [
+    {
+     "form": "none",
+     "features": {
+      "Polarity": "Neg"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "nowhere",
+   "category": "PRON",
+   "forms": [
+    {
+     "form": "nowhere",
+     "features": {
+      "Polarity": "Neg"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "company",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "company",
+     "features": {
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "companies",
+     "features": {
+      "Number": "Pl"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "screw",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "screw",
+     "features": {
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "screws",
+     "features": {
+      "Number": "Pl"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "bolt",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "bolt",
+     "features": {
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "bolts",
+     "features": {
+      "Number": "Pl"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "factory",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "factory",
+     "features": {
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "factories",
+     "features": {
+      "Number": "Pl"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "contract",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "contract",
+     "features": {
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "contracts",
+     "features": {
+      "Number": "Pl"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "machine",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "machine",
+     "features": {
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "machines",
+     "features": {
+      "Number": "Pl"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "order",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "order",
+     "features": {
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "orders",
+     "features": {
+      "Number": "Pl"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "report",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "report",
+     "features": {
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "reports",
+     "features": {
+      "Number": "Pl"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "director",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "director",
+     "features": {
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "directors",
+     "features": {
+      "Number": "Pl"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "audit",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "audit",
+     "features": {
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "audits",
+     "features": {
+      "Number": "Pl"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "time",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "time",
+     "features": {
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "times",
+     "features": {
+      "Number": "Pl"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "month",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "month",
+     "features": {
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "months",
+     "features": {
+      "Number": "Pl"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "price",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "price",
+     "features": {
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "prices",
+     "features": {
+      "Number": "Pl"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "fact",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "fact",
+     "features": {
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "facts",
+     "features": {
+      "Number": "Pl"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "delivery",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "delivery",
+     "features": {
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "deliveries",
+     "features": {
+      "Number": "Pl"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "never",
+   "category": "ADV",
+   "forms": [
+    {
+     "form": "never",
+     "features": {
+      "Polarity": "Neg"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "monthly",
+   "category": "ADV",
+   "forms": [
+    {
+     "form": "monthly",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "there",
+   "category": "ADV",
+   "forms": [
+    {
+     "form": "there",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "neither",
+   "category": "CCONJ",
+   "forms": [
+    {
+     "form": "neither",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "nor",
+   "category": "CCONJ",
+   "forms": [
+    {
+     "form": "nor",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "and",
+   "category": "CCONJ",
+   "forms": [
+    {
+     "form": "and",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "but",
+   "category": "CCONJ",
+   "forms": [
+    {
+     "form": "but",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "or",
+   "category": "CCONJ",
+   "forms": [
+    {
+     "form": "or",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "to",
+   "category": "ADP",
+   "forms": [
+    {
+     "form": "to",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "to",
+   "category": "PART",
+   "forms": [
+    {
+     "form": "to",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "of",
+   "category": "ADP",
+   "forms": [
+    {
+     "form": "of",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "in",
+   "category": "ADP",
+   "forms": [
+    {
+     "form": "in",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "on",
+   "category": "ADP",
+   "forms": [
+    {
+     "form": "on",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "for",
+   "category": "ADP",
+   "forms": [
+    {
+     "form": "for",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "with",
+   "category": "ADP",
+   "forms": [
+    {
+     "form": "with",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "by",
+   "category": "ADP",
+   "forms": [
+    {
+     "form": "by",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "from",
+   "category": "ADP",
+   "forms": [
+    {
+     "form": "from",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "at",
+   "category": "ADP",
+   "forms": [
+    {
+     "form": "at",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "as",
+   "category": "ADP",
+   "forms": [
+    {
+     "form": "as",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "into",
+   "category": "ADP",
+   "forms": [
+    {
+     "form": "into",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "over",
+   "category": "ADP",
+   "forms": [
+    {
+     "form": "over",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "under",
+   "category": "ADP",
+   "forms": [
+    {
+     "form": "under",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "between",
+   "category": "ADP",
+   "forms": [
+    {
+     "form": "between",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "without",
+   "category": "ADP",
+   "forms": [
+    {
+     "form": "without",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "before",
+   "category": "ADP",
+   "forms": [
+    {
+     "form": "before",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "after",
+   "category": "ADP",
+   "forms": [
+    {
+     "form": "after",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "that",
+   "category": "SCONJ",
+   "forms": [
+    {
+     "form": "that",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "if",
+   "category": "SCONJ",
+   "forms": [
+    {
+     "form": "if",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "whether",
+   "category": "SCONJ",
+   "forms": [
+    {
+     "form": "whether",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "unless",
+   "category": "SCONJ",
+   "forms": [
+    {
+     "form": "unless",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "because",
+   "category": "SCONJ",
+   "forms": [
+    {
+     "form": "because",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "since",
+   "category": "SCONJ",
+   "forms": [
+    {
+     "form": "since",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "although",
+   "category": "SCONJ",
+   "forms": [
+    {
+     "form": "although",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "when",
+   "category": "SCONJ",
+   "forms": [
+    {
+     "form": "when",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "while",
+   "category": "SCONJ",
+   "forms": [
+    {
+     "form": "while",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "until",
+   "category": "SCONJ",
+   "forms": [
+    {
+     "form": "until",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "before",
+   "category": "SCONJ",
+   "forms": [
+    {
+     "form": "before",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "after",
+   "category": "SCONJ",
+   "forms": [
+    {
+     "form": "after",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "false",
+   "category": "ADJ",
+   "forms": [
+    {
+     "form": "false",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "true",
+   "category": "ADJ",
+   "forms": [
+    {
+     "form": "true",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "which",
+   "category": "DET",
+   "forms": [
+    {
+     "form": "which",
+     "features": {}
+    }
+   ]
+  }
+ ],
+ "feature_vocabulary": {
+  "source": "UD",
+  "version": "2.14",
+  "features": {
+   "Case": [
+    "Nom",
+    "Acc"
+   ],
+   "Number": [
+    "Sing",
+    "Pl"
+   ],
+   "Person": [
+    "1",
+    "2",
+    "3"
+   ],
+   "Polarity": [
+    "Neg",
+    "Pos"
+   ],
+   "Tense": [
+    "Pres",
+    "Past"
+   ],
+   "VerbForm": [
+    "Fin",
+    "Inf",
+    "Part"
+   ]
+  }
+ },
+ "boundary_declarations": [
+  {
+   "id": "that-comp",
+   "kind": "complementiser",
+   "match": "token",
+   "surface": "that"
+  },
+  {
+   "id": "who-adnominal",
+   "kind": "adnominal",
+   "match": "token",
+   "surface": "who"
+  },
+  {
+   "id": "which-adnominal",
+   "kind": "adnominal",
+   "match": "token",
+   "surface": "which"
+  },
+  {
+   "id": "whether-interrogative",
+   "kind": "interrogative",
+   "match": "token",
+   "surface": "whether",
+   "effect": "excluded"
+  },
+  {
+   "id": "if-conditional",
+   "kind": "conditional",
+   "match": "token",
+   "surface": "if",
+   "effect": "excluded"
+  },
+  {
+   "id": "unless-conditional",
+   "kind": "conditional",
+   "match": "token",
+   "surface": "unless",
+   "effect": "excluded"
+  },
+  {
+   "id": "modal-may",
+   "kind": "modal",
+   "match": "token",
+   "surface": "may",
+   "effect": "excluded"
+  },
+  {
+   "id": "modal-might",
+   "kind": "modal",
+   "match": "token",
+   "surface": "might",
+   "effect": "excluded"
+  },
+  {
+   "id": "modal-can",
+   "kind": "modal",
+   "match": "token",
+   "surface": "can",
+   "effect": "excluded"
+  },
+  {
+   "id": "modal-could",
+   "kind": "modal",
+   "match": "token",
+   "surface": "could",
+   "effect": "excluded"
+  },
+  {
+   "id": "modal-would",
+   "kind": "modal",
+   "match": "token",
+   "surface": "would",
+   "effect": "excluded"
+  },
+  {
+   "id": "modal-should",
+   "kind": "modal",
+   "match": "token",
+   "surface": "should",
+   "effect": "excluded"
+  },
+  {
+   "id": "modal-must",
+   "kind": "modal",
+   "match": "token",
+   "surface": "must",
+   "effect": "excluded"
+  },
+  {
+   "id": "because-adverbial",
+   "kind": "adverbial",
+   "match": "token",
+   "surface": "because"
+  },
+  {
+   "id": "since-adverbial",
+   "kind": "adverbial",
+   "match": "token",
+   "surface": "since"
+  },
+  {
+   "id": "although-adverbial",
+   "kind": "adverbial",
+   "match": "token",
+   "surface": "although"
+  },
+  {
+   "id": "when-adverbial",
+   "kind": "adverbial",
+   "match": "token",
+   "surface": "when"
+  },
+  {
+   "id": "while-adverbial",
+   "kind": "adverbial",
+   "match": "token",
+   "surface": "while"
+  },
+  {
+   "id": "until-adverbial",
+   "kind": "adverbial",
+   "match": "token",
+   "surface": "until"
+  },
+  {
+   "id": "before-adverbial",
+   "kind": "adverbial",
+   "match": "token",
+   "surface": "before"
+  },
+  {
+   "id": "after-adverbial",
+   "kind": "adverbial",
+   "match": "token",
+   "surface": "after"
+  },
+  {
+   "id": "without-adverbial",
+   "kind": "adverbial",
+   "match": "token",
+   "surface": "without"
+  }
+ ],
+ "constructions": [
+  {
+   "kind": "negator",
+   "id": "not-sentence",
+   "construction": "sentence",
+   "lemma": "not",
+   "zones": [
+    "subject",
+    "finite",
+    "remainder",
+    "arguments",
+    "postfield"
+   ],
+   "scope": "predicate_complex"
+  },
+  {
+   "kind": "negator",
+   "id": "not-constituent",
+   "construction": "constituent",
+   "lemma": "not",
+   "zones": [
+    "subject",
+    "finite",
+    "remainder",
+    "arguments",
+    "postfield"
+   ],
+   "scope": "constituent",
+   "rescue_constituent": "but"
+  },
+  {
+   "kind": "negator",
+   "id": "never-sentence",
+   "construction": "sentence",
+   "lemma": "never",
+   "zones": [
+    "subject",
+    "finite",
+    "remainder",
+    "arguments",
+    "postfield"
+   ],
+   "scope": "predicate_complex"
+  },
+  {
+   "kind": "negator",
+   "id": "no-determiner",
+   "construction": "determiner",
+   "lemma": "no",
+   "zones": [
+    "subject",
+    "finite",
+    "remainder",
+    "arguments",
+    "postfield"
+   ],
+   "scope": "head"
+  },
+  {
+   "kind": "negator",
+   "id": "nobody-member",
+   "construction": "concord-member",
+   "lemma": "nobody",
+   "zones": [
+    "subject",
+    "finite",
+    "remainder",
+    "arguments",
+    "postfield"
+   ],
+   "scope": "predicate_complex"
+  },
+  {
+   "kind": "negator",
+   "id": "nothing-member",
+   "construction": "concord-member",
+   "lemma": "nothing",
+   "zones": [
+    "subject",
+    "finite",
+    "remainder",
+    "arguments",
+    "postfield"
+   ],
+   "scope": "predicate_complex"
+  },
+  {
+   "kind": "negator",
+   "id": "none-member",
+   "construction": "concord-member",
+   "lemma": "none",
+   "zones": [
+    "subject",
+    "finite",
+    "remainder",
+    "arguments",
+    "postfield"
+   ],
+   "scope": "predicate_complex"
+  },
+  {
+   "kind": "negator",
+   "id": "nowhere-member",
+   "construction": "concord-member",
+   "lemma": "nowhere",
+   "zones": [
+    "subject",
+    "finite",
+    "remainder",
+    "arguments",
+    "postfield"
+   ],
+   "scope": "predicate_complex"
+  },
+  {
+   "kind": "paired",
+   "id": "neither-nor",
+   "carriers": [
+    "neither",
+    "nor"
+   ],
+   "scope_zones": [
+    "arguments",
+    "postfield"
+   ],
+   "lone_member": "possible"
+  },
+  {
+   "kind": "paired",
+   "id": "neither-nor-subject",
+   "carriers": [
+    "neither",
+    "nor"
+   ],
+   "scope_zones": [
+    "subject",
+    "arguments"
+   ],
+   "lone_member": "possible"
+  },
+  {
+   "kind": "denial",
+   "id": "denial-deny",
+   "lemma": "deny",
+   "unit": "sentence"
+  },
+  {
+   "kind": "denial",
+   "id": "denial-refuse",
+   "lemma": "refuse",
+   "unit": "sentence"
+  },
+  {
+   "kind": "denial",
+   "id": "denial-refute",
+   "lemma": "refute",
+   "unit": "sentence"
+  },
+  {
+   "kind": "denial",
+   "id": "denial-reject",
+   "lemma": "reject",
+   "unit": "sentence"
+  },
+  {
+   "kind": "denial",
+   "id": "denial-frame-false",
+   "carriers": [
+    "it",
+    "is",
+    "false",
+    "that"
+   ],
+   "unit": "sentence"
+  },
+  {
+   "kind": "denial",
+   "id": "denial-frame-not-true",
+   "carriers": [
+    "it",
+    "is",
+    "not",
+    "true",
+    "that"
+   ],
+   "unit": "sentence"
+  },
+  {
+   "kind": "report",
+   "id": "report-say",
+   "lemma": "say"
+  },
+  {
+   "kind": "report",
+   "id": "report-state",
+   "lemma": "state"
+  },
+  {
+   "kind": "report",
+   "id": "report-announce",
+   "lemma": "announce"
+  },
+  {
+   "kind": "report",
+   "id": "report-claim",
+   "lemma": "claim"
+  },
+  {
+   "kind": "report",
+   "id": "report-report",
+   "lemma": "report"
+  },
+  {
+   "kind": "report",
+   "id": "report-declare",
+   "lemma": "declare"
+  },
+  {
+   "kind": "report",
+   "id": "report-explain",
+   "lemma": "explain"
+  },
+  {
+   "kind": "report",
+   "id": "report-note",
+   "lemma": "note"
+  },
+  {
+   "kind": "report",
+   "id": "report-argue",
+   "lemma": "argue"
+  },
+  {
+   "kind": "negator",
+   "id": "interrogative",
+   "construction": "sentence",
+   "carriers": [
+    "?"
+   ],
+   "zones": [
+    "subject",
+    "finite",
+    "remainder",
+    "arguments",
+    "postfield"
+   ],
+   "scope": "predicate_complex",
+   "force": "interrogative"
+  }
+ ],
+ "templates": [
+  {
+   "id": "en-main-svo",
+   "family": "fixed-svo",
+   "zones": [
+    {
+     "id": "subject",
+     "role": "subject"
+    },
+    {
+     "id": "finite",
+     "role": "predicate-anchor"
+    },
+    {
+     "id": "remainder",
+     "role": "predicate-remainder"
+    },
+    {
+     "id": "arguments",
+     "role": "arguments-and-scope"
+    },
+    {
+     "id": "postfield",
+     "role": "arguments-and-scope"
+    }
+   ],
+   "subject_zone": [
+    "subject",
+    "arguments",
+    "postfield"
+   ],
+   "coordination": {
+    "markers": [
+     "and",
+     "or"
+    ]
+   }
+  }
+ ],
+ "constraints": [
+  {
+   "id": "np-membership",
+   "shape": "zone_membership",
+   "zone": "np",
+   "categories": [
+    "DET",
+    "NOUN",
+    "ADJ",
+    "PROPN",
+    "PRON",
+    "NUM"
+   ]
+  }
+ ],
+ "concord": "none"
+}
