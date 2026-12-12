@@ -117,7 +117,7 @@ class RoutingDeclaration:
 @dataclass(frozen=True)
 class Construction:
     kind: str                      # "negator" | "paired" |
-    # "denial"
+    # "denial" | "report" | "cancellation"
     id: str
     construction: str | None = None  # negator entries
     zones: tuple[str, ...] = ()
@@ -125,14 +125,16 @@ class Construction:
     rescue_constituent: str | None = None
     hold_effect: bool | None = None
     carriers: tuple[str, ...] = ()   # paired entries; also a
-    # negator entry realised by carrier forms jointly, and a
-    # denial entry realised by a carrier frame
+    # negator entry realised by carrier forms jointly, a
+    # denial entry realised by a carrier frame, and a
+    # cancellation entry's cancelling frame (whose first
+    # form is the negator form it cancels)
     scope_zones: tuple[str, ...] = ()
     lone_member: str | None = None
     lemma: str | None = None       # negator entries: the
     # carrier readings' lemma (the link from the declaration
-    # to the tokens that carry it); denial entries: the
-    # denial predicate's lemma
+    # to the tokens that carry it); denial and report
+    # entries: the matrix predicate's lemma
     force: str | None = None       # negator entries:
     # "declarative" | "interrogative" — the construction's
     # force is declared, never inferred
@@ -219,6 +221,8 @@ class Format2Surface:
     readings_by_form: Mapping[str, frozenset[Reading]]
     templates: tuple[Template, ...] = ()
     concord: str = "none"
+    closed_expansions: tuple[tuple[str, str], ...] = ()
+    garbled_relations: tuple[str, ...] = ()
 
 
 def readings_for_token(surface: Format2Surface,
@@ -228,6 +232,8 @@ def readings_for_token(surface: Format2Surface,
     declared source has an empty set — it is unknown, not a
     wildcard."""
     folded = unicodedata.normalize("NFC", token).lower()
+    for source, expansion in surface.closed_expansions:
+        folded = folded.replace(source, expansion)
     return surface.readings_by_form.get(folded, frozenset())
 
 
@@ -240,6 +246,7 @@ _ARTEFACT_FIELDS = {
     "paradigms", "affix_chains", "constraints", "routing",
     "detection", "quote_pairs", "constructions",
     "boundary_declarations", "templates", "concord",
+    "closed_expansions", "garbled_relations",
 }
 
 _REQUIRED_FIELDS = {
@@ -263,7 +270,7 @@ _SUBJECT_RECOVERIES = ("agreement", "inheritance",
 _CONCORD_RULES = ("none", "strict", "non-strict", "doubling")
 _BOUNDARY_KINDS = (
     "conditional", "modal", "report", "interrogative",
-    "complementiser", "quotative", "adnominal")
+    "complementiser", "quotative", "adnominal", "adverbial")
 _MARK_MODES = ("token", "suffix")
 
 
@@ -767,11 +774,41 @@ def _validate_constructions(value, defects: list[str]) -> None:
                     f"['sentence'] — a denial is declared at "
                     f"the unit its complement is identified "
                     f"at")
+        elif kind == "report":
+            if not _ls._check_keys(
+                    e, {"kind", "id", "lemma"},
+                    {"kind", "id", "lemma"}, f, defects):
+                continue
+            _name(e["id"], f"{f}.id", defects)
+            _name(e["lemma"], f"{f}.lemma", defects)
+        elif kind == "cancellation":
+            if not _ls._check_keys(
+                    e, {"kind", "id", "carriers"},
+                    {"kind", "id", "carriers"}, f, defects):
+                continue
+            _name(e["id"], f"{f}.id", defects)
+            # A cancellation construction (§3.3) declares
+            # the frame that cancels a negation: the carrier
+            # forms stand contiguously in the scope, and the
+            # first form is the negator form the frame
+            # cancels.
+            carriers = e["carriers"]
+            if not isinstance(carriers, list) \
+                    or len(carriers) < 2:
+                defects.append(
+                    f"{f}.carriers must be a list of at "
+                    f"least two carrier forms: the negator "
+                    f"form the frame cancels, then the forms "
+                    f"that complete the frame")
+            else:
+                for c in carriers:
+                    _folded_form(c, f"{f}.carriers", defects)
         else:
             defects.append(
                 f"{f}.kind {kind!r} is not a construction "
                 f"kind the schema types "
-                f"['negator', 'paired', 'denial']")
+                f"['negator', 'paired', 'denial', 'report', "
+                f"'cancellation']")
 
 
 def _validate_boundaries(value, defects: list[str]) -> None:
@@ -982,6 +1019,21 @@ def validate_format2_surface(data) -> list[str]:
         defects.append(
             f"concord {data['concord']!r} is not a collapse "
             f"rule {list(_CONCORD_RULES)}")
+    for i, e in enumerate(data.get("closed_expansions") or []):
+        if not isinstance(e, dict) \
+                or set(e) != {"source", "expansion"} \
+                or not isinstance(e.get("source"), str) \
+                or not isinstance(e.get("expansion"), str) \
+                or not e["source"] or not e["expansion"]:
+            defects.append(
+                f"closed_expansions[{i}] is not a "
+                f"source/expansion pair")
+    if "garbled_relations" in data and (
+            not isinstance(data["garbled_relations"], list)
+            or not all(isinstance(g, str) and g
+                       for g in data["garbled_relations"])):
+        defects.append(
+            "garbled_relations is not a list of forms")
     # A construction's declared configuration names the
     # boundary declaration that opens its instance; the id
     # must resolve.
@@ -1161,7 +1213,12 @@ def format2_surface_from_artefact(
                     tuple(e["coordination"]["markers"])
                     if "coordination" in e else None))
             for e in data.get("templates") or ()),
-        concord=data.get("concord", "none"))
+        concord=data.get("concord", "none"),
+        closed_expansions=tuple(
+            (e["source"], e["expansion"])
+            for e in data.get("closed_expansions") or ()),
+        garbled_relations=tuple(
+            data.get("garbled_relations") or ()))
 
 
 # ------------------------------------------------------------------

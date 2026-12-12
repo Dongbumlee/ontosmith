@@ -7,6 +7,12 @@
       "status": "in_force"
     },
     {
+      "kind": "language_surface_format2",
+      "path": "packs/lang-de/language_surface_format2.json",
+      "sha256": "258d0c5125897796599b43aa3e5cb00f126e71ea7ba1a4d7ff627130f9a4e39e",
+      "status": "in_force"
+    },
+    {
       "kind": "conformance_corpus",
       "path": "packs/lang-de/conformance_cases.jsonl",
       "sha256": "74cb83a381b05bb283d09887d0c003616e81cf85be2eaa053aed9862005917c9",
@@ -18,17 +24,18 @@
   "contents_index": {
     "conformance_corpus": "conformance_cases.jsonl — cue/scope/polarity-labelled cases",
     "language_surface": "the German scoped-polarity surface (DESIGN §2.2)",
+    "language_surface_format2": "language_surface_format2.json — the format-2 reading-model surface",
     "payload": "profile/setup_config.json — the pack's profile payload"
   },
   "display_name": "German (lang-de)",
   "pack_format": 1,
   "pack_id": "lang-de",
-  "pack_version": "0.1.0",
+  "pack_version": "0.2.0",
   "payload": {
     "kind": "setup_config",
     "path": "packs/lang-de/profile/setup_config.json",
     "profile_version": 1,
-    "sha256": "5327c5576e5ee943085ac3b1f2d3e14a78a4627e2f8977c29c83bb899bb4bc2f"
+    "sha256": "27435672d85b204794ebec2b51a60da0eab24fe47cfcc7a5497f1f5c2b40f80f"
   },
   "profile_family": "lang-de",
   "status": "draft"

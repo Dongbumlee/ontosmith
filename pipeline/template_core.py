@@ -113,6 +113,11 @@ def _sentence_tokens(surface: Format2Surface,
             out.append(seg)
         elif _ls._is_word_segment(seg) and any(
                 ch.isalnum() for ch in seg):
+            # The token stream is a comparison copy: the
+            # pack's declared closed expansions apply here,
+            # as they do in the reading lookup.
+            for source, expansion in surface.closed_expansions:
+                seg = seg.replace(source, expansion)
             out.append(seg)
     return out
 
@@ -128,13 +133,26 @@ class Candidate:
     relation's lemma, and — where the pack declares them —
     the endpoints' lemmas. An endpoint with no lemma (given
     or derivable from its own readings) is named by the
-    citation-form path alone."""
+    citation-form path alone.
+
+    The relation side may itself carry a declared shape:
+    ``relation_negation`` names the negation the relation
+    text requests ("determiner" — the negated-determiner
+    proposition; "sentence" — the predicate-complex
+    negation), and ``relation_particle`` names a separable
+    predicate complex by the lemma its stranded particle
+    carries, the stem standing in ``relation``. A candidate
+    is attested only by a clause stating the proposition
+    *as requested*: the same machinery judges the request
+    side (§1.5)."""
 
     subject: str
     relation: str
     object_: str
     subject_lemma: str | None = None
     object_lemma: str | None = None
+    relation_negation: str | None = None
+    relation_particle: str | None = None
 
 
 @dataclass(frozen=True)
@@ -312,18 +330,39 @@ def _continues_np(readings: frozenset[Reading]) -> bool:
 
 def _np_spans(tokens: list[TokenItem]) -> list[list[int]]:
     """Noun-phrase spans over a token sequence: a span starts
-    at a token carrying a DET reading and continues while a
-    crossed token keeps a reading that can continue it.
+    at a token carrying a DET reading and continues over
+    pre-head material (determiners, adjectives, numerals)
+    and over the span's one head noun. A second head noun
+    is a new phrase, not a continuation — two bare nouns
+    side by side are two phrases (a dative object and an
+    accusative object), and a span that swallowed both
+    would bind the first phrase's determiner to the
+    second phrase's head. A run with no head noun at all
+    is not a phrase: a determiner-shaped token standing
+    alone (a separable particle in determiner's clothing)
+    forms no span, and no span operation — protection,
+    membership narrowing, binding — may act on it.
     Positions are indices into ``tokens``."""
     spans: list[list[int]] = []
     i = 0
     while i < len(tokens):
         if any(r.category == "DET" for r in tokens[i].readings):
             j = i + 1
-            while j < len(tokens) and _continues_np(
-                    tokens[j].readings):
+            head_seen = any(
+                r.category in _NP_HEAD
+                for r in tokens[i].readings)
+            while j < len(tokens):
+                readings = tokens[j].readings
+                is_head = any(r.category in _NP_HEAD
+                              for r in readings)
+                if is_head and head_seen:
+                    break
+                if not _continues_np(readings):
+                    break
+                head_seen = head_seen or is_head
                 j += 1
-            spans.append(list(range(i, j)))
+            if head_seen:
+                spans.append(list(range(i, j)))
             i = j
         else:
             i += 1
@@ -585,7 +624,14 @@ def _carve(surface: Format2Surface,
     opens a nested span running to the next comma, the next
     marker, or the end of the token list. The marker itself
     belongs to neither instance — it is the boundary signal.
-    Nested spans are instantiated recursively."""
+    Nested spans are instantiated recursively.
+
+    A conditional marker is the exception the amendment-1
+    ruling declares: a conditional asserts neither the
+    antecedent nor the consequent, wherever in the sentence
+    it stands, so its instance spans the whole level — the
+    span is every token of the level but the marker, and
+    the level's items are that one block."""
     items: list[Item] = []
     i = 0
     while i < len(tokens):
@@ -594,6 +640,32 @@ def _carve(surface: Format2Surface,
             items.append(tokens[i])
             i += 1
             continue
+        if decl.kind == "conditional":
+            span_tokens = [t for k, t in enumerate(tokens)
+                           if k != i]
+            # The span is the whole level, but its clauses
+            # are still clauses: instances are built per
+            # comma-separated run of the span, the comma
+            # being the tokeniser's one boundary signal —
+            # the antecedent instantiates as the subordinate
+            # clause it is, the consequent as a main clause,
+            # and the boundary's environment covers both.
+            instances: list[Instance] = []
+            run: list[TokenItem] = []
+            for t in span_tokens:
+                if t.text == ",":
+                    if run:
+                        instances.extend(
+                            _build_instances(surface, run))
+                    run = []
+                else:
+                    run.append(t)
+            if run:
+                instances.extend(_build_instances(surface, run))
+            return [BlockItem(NestedSpan(
+                boundary=decl, marker=tokens[i],
+                tokens=tuple(span_tokens),
+                instances=tuple(instances)))]
         j = i + 1
         span_tokens: list[TokenItem] = []
         while j < len(tokens):
@@ -823,6 +895,30 @@ def _paired_effect(surface: Format2Surface,
     return None
 
 
+def _cancelled(surface: Format2Surface, scope: ZoneTokens,
+               carrier_tok: TokenItem) \
+        -> f2.Construction | None:
+    """The cancellation construction cancelling this
+    carrier, if one stands in the scope (§3.3): its frame —
+    the negator form first, then the forms that complete
+    it — stands contiguously in the scope with the carrier
+    at the frame's head. Cancellation is declared, never
+    recognised from the forms alone: no declared frame, no
+    cancellation."""
+    forms = [tok.folded for tok, _z in scope]
+    for canc in surface.constructions:
+        if canc.kind != "cancellation" or not canc.carriers:
+            continue
+        if canc.carriers[0] != carrier_tok.folded:
+            continue
+        n = len(canc.carriers)
+        for k in range(len(forms) - n + 1):
+            if tuple(forms[k:k + n]) == canc.carriers \
+                    and scope[k][0] is carrier_tok:
+                return canc
+    return None
+
+
 def _polarity(surface: Format2Surface, inst: Instance,
               scope: ZoneTokens,
               complex_tokens: list[TokenItem],
@@ -869,6 +965,12 @@ def _polarity(surface: Format2Surface, inst: Instance,
             continue
         rescue = rescues[0]
         for carrier in _carrier_tokens(c, scope):
+            canc = _cancelled(surface, scope, carrier)
+            if canc is not None:
+                note = f"negation:cancelled:{canc.id}"
+                if note not in effects:
+                    effects.append(note)
+                continue
             consumed.add(carrier.index)
             between = [tok for tok, _z in scope
                        if carrier.index < tok.index
@@ -879,6 +981,13 @@ def _polarity(surface: Format2Surface, inst: Instance,
     bound = _determiner_binding(surface, inst, scope, obj_tok)
     if bound is not None:
         return REFUSED, [*effects, bound]
+    # Determiner negation binding the candidate's subject
+    # head: a clause whose subject phrase is negated does
+    # not state the affirmative proposition either.
+    for st in subj_tokens:
+        bound = _determiner_binding(surface, inst, scope, st)
+        if bound is not None:
+            return REFUSED, [*effects, bound]
     # Paired constructions over the candidate's endpoints.
     paired = _paired_effect(
         surface, scope, [*subj_tokens, obj_tok])
@@ -893,8 +1002,17 @@ def _polarity(surface: Format2Surface, inst: Instance,
     for c in surface.constructions:
         if c.kind != "negator" or c.construction != "sentence":
             continue
-        carriers = [t for t in _carrier_tokens(c, scope)
-                    if t.index not in consumed]
+        carriers = []
+        for t in _carrier_tokens(c, scope):
+            if t.index in consumed:
+                continue
+            canc = _cancelled(surface, scope, t)
+            if canc is not None:
+                note = f"negation:cancelled:{canc.id}"
+                if note not in effects:
+                    effects.append(note)
+                continue
+            carriers.append(t)
         if carriers:
             sentence_fired = True
             effects.append(f"negated:sentence:{c.id}")
@@ -1003,10 +1121,36 @@ def _judge_instance(surface: Format2Surface,
               lemmas: frozenset[str]) -> bool:
         return token_names_endpoint(surface, tok, text, lemmas)
 
-    subj_tokens = [tok for tok, zid in toks
-                   if zid in template.subject_zone
-                   and names(tok, candidate.subject,
-                             subj_lemmas)]
+    # The subject is one constituent, named at its head.
+    # In each subject zone, the naming tokens are the
+    # determiner-led phrases' heads, plus bare tokens
+    # standing before the zone's first phrase (a bare
+    # subject, or a topicalised phrase of the candidate's
+    # own). A token inside a phrase but not at its head,
+    # or standing after a phrase, is that phrase's
+    # dependent — the prepositional complement of a
+    # negated subject phrase does not name the subject.
+    subj_tokens = []
+    for zid in template.subject_zone:
+        zt = [tok for tok, z in toks if z == zid]
+        spans = _np_spans(zt)
+        in_span = {p for s in spans for p in s}
+        heads: set[int] = set()
+        for s in spans:
+            head = next(
+                (p for p in s
+                 if any(r.category in _NP_HEAD
+                        for r in zt[p].readings)), None)
+            heads.add(head if head is not None else s[-1])
+        first_start = spans[0][0] if spans else None
+        for pos, tok in enumerate(zt):
+            if not names(tok, candidate.subject, subj_lemmas):
+                continue
+            if pos in heads or (
+                    pos not in in_span and (
+                        first_start is None
+                        or pos < first_start)):
+                subj_tokens.append(tok)
     obj_tokens = [tok for tok, _z in toks
                   if names(tok, candidate.object_, obj_lemmas)]
     if not obj_tokens:
@@ -1080,10 +1224,22 @@ def _judge_instance(surface: Format2Surface,
                 for r in tok.readings)), None)
     if occ_tok is None:
         return UNATTESTED, [*effects, "occurrence:not_found"]
+    if candidate.relation_particle is not None and not any(
+            r.category == "PART"
+            and r.lemma == candidate.relation_particle
+            for tok in complex_tokens for r in tok.readings):
+        # A separable complex is stem and particle together,
+        # in the same segment's complex: the stem alone —
+        # or a particle stranded by another verb — is not
+        # the requested occurrence.
+        return UNATTESTED, [*effects,
+                            "occurrence:particle_not_found"]
     status, pol_effects = _polarity(
         surface, inst, scope, complex_tokens, obj_tok,
         subj_tokens, anchor_tok, boundary_id)
     effects = effects + pol_effects
+    status, effects = _compose_requested(
+        surface, candidate, status, effects, toks)
     # Denial (§3.4), the complement-slot site: the instance's
     # anchor is a declared denial predicate and the
     # candidate's occurrence is non-anchor predicate
@@ -1107,6 +1263,84 @@ def _judge_instance(surface: Format2Surface,
     return status, effects
 
 
+def _requested_negator_present(
+        surface: Format2Surface, candidate: Candidate,
+        toks: ZoneTokens) -> bool:
+    """Whether a token standing in the instance carries the
+    requested negation's carrier reading — anywhere in the
+    instance, not only where this instance's zone layout
+    lets a construction fire. A clause whose negator the
+    layout does not model has not been shown to state the
+    affirmative."""
+    for tok, _zid in toks:
+        for c in surface.constructions:
+            if candidate.relation_negation == "determiner":
+                if c.kind == "negator" \
+                        and c.construction == "determiner" \
+                        and any(
+                            r.category == "DET"
+                            and r.lemma == c.lemma
+                            and r.satisfies({"Polarity": "Neg"})
+                            for r in tok.readings):
+                    return True
+            elif c.kind == "negator" and c.lemma is not None \
+                    and any(r.lemma == c.lemma
+                            for r in tok.readings):
+                return True
+            elif c.kind == "paired" and tok.folded \
+                    in c.carriers:
+                return True
+    return False
+
+
+def _compose_requested(surface: Format2Surface,
+                       candidate: Candidate, status: str,
+                       effects: list[str],
+                       toks: ZoneTokens) \
+        -> tuple[str, list[str]]:
+    """Compose the clause's polarity outcome with the
+    polarity the candidate's relation side requests.
+    ``_polarity`` judges an affirmative candidate; a
+    candidate whose relation text is itself negated is
+    attested only by a clause stating that same negation,
+    refused by a clause that holds, refused as invented by
+    a clause stating the affirmative, and unattested by a
+    clause stating a negation of another declared kind —
+    the request side is judged by the same machinery as
+    the text side (§1.5). The invented refusal is a claim
+    about the clause: it fires only when no carrier of the
+    requested negation stands in the instance at all; a
+    carrier standing where this instance's zones do not
+    model it leaves the clause unjudged for the request,
+    not affirmative."""
+    if candidate.relation_negation is None:
+        return status, effects
+    if status == ATTESTED:
+        if _requested_negator_present(surface, candidate,
+                                      toks):
+            return UNATTESTED, [*effects,
+                                "negation:unmodelled"]
+        return REFUSED, [*effects, "negation:invented"]
+    if status != REFUSED:
+        return status, effects
+    negated = [e for e in effects if e.startswith("negated:")]
+    if not negated:
+        return status, effects  # a hold refuses every request
+    head = negated[0]
+    if head.startswith("negated:determiner:"):
+        clause_kind = "determiner"
+    elif head.startswith("negated:constituent:"):
+        clause_kind = "constituent"
+    else:
+        # negated:predicate_complex (with its sentence
+        # construction) and negated:paired:* both negate
+        # the whole proposition.
+        clause_kind = "sentence"
+    if clause_kind == candidate.relation_negation:
+        return ATTESTED, effects
+    return UNATTESTED, effects
+
+
 def _denial_anchor(surface: Format2Surface,
                    anchor_tok: TokenItem) \
         -> f2.Construction | None:
@@ -1123,6 +1357,78 @@ def _denial_anchor(surface: Format2Surface,
 # ------------------------------------------------------------------
 # The verdict: a quote judged in its containing instance
 # ------------------------------------------------------------------
+
+
+def candidate_for_relation(surface: Format2Surface,
+                           subject: str, relation_text: str,
+                           object_: str) -> Candidate:
+    """Build the candidate for one stated relation text,
+    reading the request side with the same declared data as
+    the text side (§1.5): the predicate lemma is the
+    lexical verb's — a periphrastic relation (auxiliary +
+    participle or infinitive) is requested by its content
+    verb, and a bare auxiliary relation by the auxiliary; a
+    negated determiner in the relation text requests the
+    determiner proposition, a sentence negator the
+    predicate-complex negation; a stranded particle names
+    its separable complex. A relation text carrying no
+    verb reading names no proposition and is refused."""
+    if " ".join(_fold(relation_text).split()) \
+            in surface.garbled_relations:
+        raise ValueError(
+            f"relation text {relation_text!r} is one of the "
+            f"surface's declared garbled relations; it names "
+            f"no proposition")
+    tokens = [TokenItem(text, i,
+                        f2.readings_for_token(surface, text))
+              for i, text in enumerate(
+                  _sentence_tokens(surface, relation_text))]
+    negation: str | None = None
+    for tok in tokens:
+        for c in surface.constructions:
+            if c.kind == "negator" \
+                    and c.construction == "determiner" and any(
+                        r.category == "DET"
+                        and r.lemma == c.lemma
+                        and r.satisfies({"Polarity": "Neg"})
+                        for r in tok.readings):
+                negation = "determiner"
+    if negation is None:
+        for tok in tokens:
+            if any(c.kind == "negator"
+                   and c.construction == "sentence"
+                   and c.lemma is not None
+                   and any(r.lemma == c.lemma
+                           for r in tok.readings)
+                   for c in surface.constructions):
+                negation = "sentence"
+    particle: str | None = None
+    for tok in tokens:
+        for r in tok.readings:
+            if r.category == "PART" and r.lemma != tok.folded:
+                particle = r.lemma
+    lemma: str | None = None
+    for tok in tokens:
+        verbs = sorted({r.lemma for r in tok.readings
+                        if r.category == "VERB"})
+        if verbs:
+            lemma = verbs[0]
+            break
+    if lemma is None:
+        for tok in tokens:
+            aux = sorted({r.lemma for r in tok.readings
+                          if r.category == "AUX"})
+            if aux:
+                lemma = aux[0]
+                break
+    if lemma is None:
+        raise ValueError(
+            f"relation text {relation_text!r} carries no "
+            f"verb reading under this surface; it names no "
+            f"proposition")
+    return Candidate(subject, lemma, object_,
+                     relation_negation=negation,
+                     relation_particle=particle)
 
 
 def _find_span(folded: list[str],
@@ -1216,6 +1522,71 @@ def _complement_denial(
     return None
 
 
+def _complement_report(
+        surface: Format2Surface, blocks: list[NestedSpan],
+        direct: list[tuple[int, TokenItem]],
+        block: NestedSpan) -> f2.Construction | None:
+    """The report construction whose complement slot
+    ``block`` fills, if any: a direct token carries the
+    report predicate's lemma before the block, and the
+    block is the first complementiser span after it — the
+    nearest such governor claims the slot. A reported
+    proposition is its source's, not the author's: the
+    report predicate, not the complementiser, is what
+    excludes it (the legacy mechanism's governor shape)."""
+    claims: list[tuple[int, f2.Construction]] = []
+    for c in surface.constructions:
+        if c.kind != "report" or c.lemma is None:
+            continue
+        hit = next(
+            (i for i, t in direct
+             if any(r.lemma == c.lemma for r in t.readings)),
+            None)
+        if hit is not None:
+            claims.append((hit, c))
+    for carrier_index, c in sorted(
+            claims, key=lambda pair: pair[0], reverse=True):
+        complement = next(
+            (b for b in blocks
+             if b.boundary.kind == "complementiser"
+             and b.start > carrier_index), None)
+        if complement is block:
+            return c
+    return None
+
+
+def _candidate_material(surface: Format2Surface,
+                        candidate: Candidate,
+                        block: NestedSpan) -> bool:
+    """Whether the candidate's own material stands inside
+    a span: a token naming an endpoint, or a token carrying
+    the relation's lemma or its separable particle.
+    §3.4's identification-failure rule is scoped to the
+    affected span's candidate — a span the mechanism cannot
+    identify refuses the candidate judged from it, and no
+    other."""
+    subj_lemmas = endpoint_lemmas(
+        surface, candidate.subject, candidate.subject_lemma)
+    obj_lemmas = endpoint_lemmas(
+        surface, candidate.object_, candidate.object_lemma)
+    for tok in block.tokens:
+        if token_names_endpoint(
+                surface, tok, candidate.subject, subj_lemmas):
+            return True
+        if token_names_endpoint(
+                surface, tok, candidate.object_, obj_lemmas):
+            return True
+        if any(r.lemma == candidate.relation
+               for r in tok.readings):
+            return True
+        if candidate.relation_particle is not None and any(
+                r.category == "PART"
+                and r.lemma == candidate.relation_particle
+                for r in tok.readings):
+            return True
+    return False
+
+
 def template_verdict(surface: Format2Surface,
                      candidate: Candidate, quote: str,
                      excerpt: str) -> TemplateVerdict:
@@ -1231,14 +1602,16 @@ def template_verdict(surface: Format2Surface,
     matters: the frame's instance is identified from the
     boundary markers in the sentence, not from the quote's
     extent. A marker whose span cannot be instantiated
-    refuses (identification failure never skips an
-    exclusion). A nested instance standing in a denial
-    construction's complement slot is denied instead: an
-    attestation is refused as denied, and a refusal by
-    negation holds — denial composed with a negated
-    complement is not an attestation of the opposite.
-    Composition: an attestation stands only when no judging
-    instance refuses."""
+    refuses the candidate whose own material stands in the
+    span (identification failure never skips an exclusion).
+    A nested instance standing in a denial construction's
+    complement slot is denied instead: an attestation is
+    refused as denied, and a refusal by negation holds —
+    denial composed with a negated complement is not an
+    attestation of the opposite. A nested instance standing
+    in a report construction's complement slot is excluded
+    as reported. Composition: an attestation stands only
+    when no judging instance refuses."""
     quote_folded = [_fold(t)
                     for t in _sentence_tokens(surface, quote)]
     if not quote_folded:
@@ -1265,16 +1638,23 @@ def template_verdict(surface: Format2Surface,
                                  inst.steps))
         for block, level_blocks, direct in \
                 _blocks_with_context(items, tokens):
-            if block.end < span[0] or block.start > span[1]:
+            extent = [block.start, block.end] + [
+                t.index for t in block.tokens]
+            if max(extent) < span[0] or min(extent) > span[1]:
                 continue
             if not block.instances:
-                verdicts.append((
-                    REFUSED, None,
-                    [f"identification_failure:"
-                     f"{block.boundary.id}"], ()))
+                if _candidate_material(
+                        surface, candidate, block):
+                    verdicts.append((
+                        REFUSED, None,
+                        [f"identification_failure:"
+                         f"{block.boundary.id}"], ()))
                 continue
             denial = _complement_denial(
                 surface, level_blocks, direct, block)
+            report = _complement_report(
+                surface, level_blocks, direct, block) \
+                if denial is None else None
             for inst in block.instances:
                 status, effects = _judge_instance(
                     surface, candidate, inst, block.boundary.id)
@@ -1289,6 +1669,11 @@ def template_verdict(surface: Format2Surface,
                     effects = [*effects,
                                f"hold:denial_of_negative:"
                                f"{denial.id}"]
+                elif report is not None \
+                        and status == ATTESTED:
+                    status = REFUSED
+                    effects = [*effects,
+                               f"environment:report:{report.id}"]
                 elif status == ATTESTED \
                         and block.boundary.effect == "excluded":
                     status = REFUSED

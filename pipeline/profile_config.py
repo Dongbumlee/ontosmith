@@ -1476,6 +1476,145 @@ def resolved_language_surfaces(root) -> dict[str, Surface]:
     return surfaces
 
 
+def pack_language_surface_format2(pack_dir):
+    """The pack's format-2 language surface, or None.
+
+    The format-2 surface is pack DATA beside the format-1
+    surface: a language pack ships it as a
+    ``language_surface_format2`` artefact in its manifest,
+    sha256-pinned like every other artefact. Returns None
+    when the manifest lists no such artefact — the pack has
+    not migrated. Fail-closed: a listed artefact that is
+    missing, pin-drifted, or fails format-2 validation
+    raises ValueError naming the defect.
+    """
+    import hashlib
+    import json
+
+    from .format2_surface import format2_surface_from_artefact
+    manifest = load_pack_manifest(pack_dir)
+    root = _pack_root(pack_dir)
+    for art in manifest.get("artefacts") or []:
+        if not isinstance(art, dict) \
+                or art.get("kind") != "language_surface_format2":
+            continue
+        apath = root / art["path"]
+        if not apath.exists():
+            raise ValueError(
+                f"pack {manifest['pack_id']!r}: "
+                f"language_surface_format2 artefact not found: "
+                f"{apath}")
+        raw = apath.read_bytes()
+        digest = hashlib.sha256(raw).hexdigest()
+        if art.get("sha256") and digest != art["sha256"]:
+            raise ValueError(
+                f"pack {manifest['pack_id']!r}: "
+                f"language_surface_format2 artefact pin "
+                f"mismatch — manifest pins "
+                f"sha256:{art['sha256'][:16]}… but {apath} "
+                f"hashes to sha256:{digest[:16]}…")
+        data = json.loads(raw.decode("utf-8"))
+        return format2_surface_from_artefact(
+            data, pack_id=manifest["pack_id"],
+            pack_version=manifest["pack_version"],
+            artefact_sha256=digest)
+    return None
+
+
+def resolved_language_surfaces_format2(root) -> dict:
+    """The installed packs' format-2 surfaces, resolved as
+    one set: {lang: Format2Surface}.
+
+    This is the candidate set the format-2 router consumes:
+    every installed pack that has migrated, presented whole
+    — a routing decision is only ever made against the full
+    installed set, so the router's abstention is never
+    voided by a hand-assembled subset. The duplicate rule
+    of _language_pack_entries applies unchanged: two packs
+    for one language inside one tree refuse; the same
+    language in two trees resolves only when the format-2
+    pins are identical.
+    """
+    import hashlib
+    import json
+
+    from .format2_surface import format2_surface_from_artefact
+    entries: dict[str, dict] = {}
+    origin: dict[str, Path] = {}
+    for tree in packs_dir_candidates(root):
+        if not tree.is_dir():
+            continue
+        seen_in_tree: dict[str, str] = {}
+        for pack_dir in sorted(tree.iterdir()):
+            if not pack_dir.is_dir() \
+                    or not (pack_dir / "pack.json").exists():
+                continue
+            manifest = load_pack_manifest(pack_dir)
+            arts = [a for a in manifest.get("artefacts") or []
+                    if isinstance(a, dict)
+                    and a.get("kind")
+                    == "language_surface_format2"]
+            if not arts:
+                continue
+            art = arts[0]
+            apath = _pack_root(pack_dir) / art["path"]
+            if not apath.exists():
+                raise ValueError(
+                    f"pack {manifest['pack_id']!r}: "
+                    f"language_surface_format2 artefact not "
+                    f"found: {apath}")
+            raw = apath.read_bytes()
+            digest = hashlib.sha256(raw).hexdigest()
+            if art.get("sha256") and digest != art["sha256"]:
+                raise ValueError(
+                    f"pack {manifest['pack_id']!r}: "
+                    f"language_surface_format2 artefact pin "
+                    f"mismatch — manifest pins "
+                    f"sha256:{art['sha256'][:16]}… but {apath} "
+                    f"hashes to sha256:{digest[:16]}…")
+            data = json.loads(raw.decode("utf-8"))
+            lang = data.get("lang") if isinstance(data, dict) \
+                else None
+            if not isinstance(lang, str) or not lang:
+                raise ValueError(
+                    f"pack {manifest['pack_id']!r}: "
+                    f"language_surface_format2 artefact "
+                    f"declares no language")
+            if lang in seen_in_tree:
+                raise ValueError(
+                    f"two language packs for {lang!r} in one "
+                    f"tree ({tree}): "
+                    f"{seen_in_tree[lang]!r} and "
+                    f"{manifest['pack_id']!r}; the installed "
+                    f"set must resolve each language to "
+                    f"exactly one pack per tree")
+            seen_in_tree[lang] = manifest["pack_id"]
+            if lang in entries:
+                prev = entries[lang]
+                if prev["sha256"] != digest:
+                    raise ValueError(
+                        f"language {lang!r} resolves to "
+                        f"different format-2 surfaces in two "
+                        f"trees: "
+                        f"{prev['manifest']['pack_id']!r} "
+                        f"{prev['manifest']['pack_version']} "
+                        f"({origin[lang]}) and "
+                        f"{manifest['pack_id']!r} "
+                        f"{manifest['pack_version']} ({tree}); "
+                        f"refusing to choose between them")
+                continue
+            entries[lang] = {
+                "pack_dir": pack_dir, "manifest": manifest,
+                "data": data, "sha256": digest}
+            origin[lang] = tree
+    return {
+        lang: format2_surface_from_artefact(
+            e["data"], pack_id=e["manifest"]["pack_id"],
+            pack_version=e["manifest"]["pack_version"],
+            artefact_sha256=e["sha256"])
+        for lang, e in entries.items()}
+
+
 def installed_packs_dir() -> Path:
     """The pack tree of an installed (wheel) layout.
 

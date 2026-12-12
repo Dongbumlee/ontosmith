@@ -230,6 +230,15 @@ def _apply_incompatibility(
     mate_snapshot = [frozenset(t) for t in mates]
     changed = False
     for index, readings in enumerate(snapshot):
+        if not any(
+                constraint.mate_zone != constraint.zone
+                or mate_index != index
+                for mate_index in range(len(mate_snapshot))):
+            # A token is not its own zone-mate: with no
+            # other token to be a mate, there is nothing
+            # for a reading to be incompatible with, and
+            # incompatibility with nothing removes nothing.
+            continue
         removed = set()
         for reading in readings:
             supported = False
