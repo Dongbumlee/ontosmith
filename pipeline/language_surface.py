@@ -1434,7 +1434,10 @@ class DetectionOutcome:
 #: against the corpus tests/test_detection.py carries —
 #: in-set documents at document and quote lengths, out-of-set
 #: Latin documents that must default, boilerplate mixes).
-#: The script stage accepts on share alone. The within-script
+#: The script stage accepts on share alone, but only for a
+#: script that identifies its language (disjoint from every
+#: other candidate's ranges and from the default surface's
+#: shared script). The within-script
 #: stage accepts only when the winner clears three floors
 #: together: its absolute profile evidence, its margin over
 #: the runner-up (the floor decreasing as volume grows — a
@@ -1569,11 +1572,15 @@ def detect_language(text: str,
     """Detect a document's language against the candidate
     surfaces. Two classes, in order:
 
-    - the script class: when exactly one candidate's script
-      ranges are disjoint from every other's and that
-      candidate takes at least the share floor of the signal
+    - the script class: when exactly one candidate leads,
+      its script ranges are disjoint from every other
+      candidate's and from the default surface's, and it
+      takes at least the share floor of the signal
       characters, the script decides (Hangul against a Latin
-      field is near-determined);
+      field is near-determined). A leader on the default's
+      shared script decides nothing here — exclusion of the
+      disjoint candidates is not identification — and falls
+      through to the within-script class;
     - the within-script class: Cavnar–Trenkle profile
       scoring over the candidates sharing the leading
       script, accepted only over the acceptance floors
@@ -1600,8 +1607,23 @@ def detect_language(text: str,
         # script is vacuously disjoint — a Latin document in
         # an English-only world still has to earn its
         # assignment in the within-script stage.
+        #
+        # The class is decisive only when the leading script
+        # identifies the language: disjoint from every other
+        # candidate's ranges AND from the default surface's.
+        # The default's script is a shared script — Latin is
+        # also the script of languages with no pack
+        # (Portuguese, Dutch) — so a leader on it has excluded
+        # the disjoint candidates without identifying
+        # anything. Such a leader goes to the within-script
+        # stage, whose floors decide between a detection and
+        # the default, and script share is never written as
+        # its evidence.
+        default_surface = next(
+            (s for s in surfaces if s.lang == "en"), ENGLISH)
         if any(o.detection.scripts for o in others) and all(
-                not _ranges_overlap(lead, o) for o in others):
+                not _ranges_overlap(lead, o) for o in others) \
+                and not _ranges_overlap(lead, default_surface):
             share = top / svol if svol else 0.0
             runner = max((scores[s.lang] for s in others),
                          default=0.0)
