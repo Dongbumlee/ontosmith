@@ -197,13 +197,20 @@ class Surface:
     scoped_polarity: bool
     word_cut_check: bool
     # The embedding classes of §1.3 step 3, carried by the
-    # schema amendment: an artefact that declares none of
-    # them resolves with all four empty, which is the
-    # pre-amendment behaviour exactly.
+    # first schema amendment: an artefact that declares
+    # none of them resolves with all four empty, which is
+    # the pre-amendment behaviour exactly.
     conditional_markers: tuple[EmbeddingSurface, ...] = ()
     modal_surfaces: tuple[EmbeddingSurface, ...] = ()
     report_verbs: tuple[str, ...] = ()
     only_particles: tuple[str, ...] = ()
+    # The second amendment's two fields: the inverted
+    # punctuation pairs whose spans step 3 excludes, and
+    # the licenser frames inside which an n-word carries
+    # its any-reading (step 5). Declared-empty by default,
+    # like the first amendment's fields.
+    interrogative_pairs: tuple[tuple[str, str], ...] = ()
+    licenser_frames: tuple[str, ...] = ()
 
 
 # ------------------------------------------------------------------
@@ -502,17 +509,19 @@ _ARTEFACT_FIELDS = {
     "accent_exception_pairs", "subject_inheritance",
     "subject_required", "detection",
     "conditional_markers", "modal_surfaces", "report_verbs",
-    "only_particles",
+    "only_particles", "interrogative_pairs",
+    "licenser_frames",
 }
 
 #: Fields an artefact may omit: ``particles`` (a pack that
 #: declares none gets plain substring topic behaviour) and
-#: the schema amendment's four embedding fields, which
-#: default to empty — an artefact written before the
-#: amendment stays valid and behaves exactly as it did.
+#: the schema amendments' optional fields, which default
+#: to empty — an artefact written before an amendment
+#: stays valid and behaves exactly as it did.
 _OPTIONAL_FIELDS = {
     "particles", "conditional_markers", "modal_surfaces",
-    "report_verbs", "only_particles",
+    "report_verbs", "only_particles", "interrogative_pairs",
+    "licenser_frames",
 }
 
 _MARK_MODES = ("token", "suffix")
@@ -762,6 +771,23 @@ def _validate_marked_surfaces(value, field: str,
                 f"{f}.match {e.get('match')!r} is not a "
                 f"match mode the core implements "
                 f"{list(_MARK_MODES)}")
+
+
+def _validate_interrogative_pairs(value,
+                                  defects: list[str]) -> None:
+    """The second amendment's punctuation pairs: entries of
+    {open, close}, both folded non-empty strings — the
+    inverted marks whose span §1.3 step 3 excludes."""
+    entries = _obj_list(value, "interrogative_pairs", defects)
+    if entries is None:
+        return
+    for i, e in enumerate(entries):
+        f = f"interrogative_pairs[{i}]"
+        if not _check_keys(e, {"open", "close"},
+                           {"open", "close"}, f, defects):
+            continue
+        _folded_str(e, "open", f, defects)
+        _folded_str(e, "close", f, defects)
 
 
 def _validate_particles(value, defects: list[str]) -> None:
@@ -1105,6 +1131,12 @@ def validate_surface(data) -> list[str]:
     if "only_particles" in data:
         _str_list(data["only_particles"], "only_particles",
                   defects)
+    if "interrogative_pairs" in data:
+        _validate_interrogative_pairs(
+            data["interrogative_pairs"], defects)
+    if "licenser_frames" in data:
+        _str_list(data["licenser_frames"], "licenser_frames",
+                  defects)
     return defects
 
 
@@ -1251,7 +1283,12 @@ def surface_from_artefact(data, *, pack_id: str,
             for e in data.get("modal_surfaces") or ()),
         report_verbs=tuple(data.get("report_verbs") or ()),
         only_particles=tuple(data.get("only_particles")
-                             or ()))
+                             or ()),
+        interrogative_pairs=tuple(
+            (e["open"], e["close"])
+            for e in data.get("interrogative_pairs") or ()),
+        licenser_frames=tuple(data.get("licenser_frames")
+                              or ()))
 
 
 # ------------------------------------------------------------------
@@ -1769,7 +1806,17 @@ def _discriminator_languages(quote: str,
     with no letter, and proper-noun-shaped tokens (capitalized,
     not quote-initial, no candidate's hint word) — are removed
     before the scan, so a name identical across languages
-    cannot carry the decision."""
+    cannot carry the decision.
+
+    The no-letter removal is the numeral/unit rule, and it
+    is mechanism, not data: a numeral or a unit symbol is
+    the same in every language that uses the script, so it
+    singles out none — whatever a candidate's profile or
+    script ranges happen to declare. The scan therefore
+    drops letter-less tokens outright and consults letter
+    characters only, so the property holds even against a
+    profile that contains digit trigrams or a script range
+    that covers the digits."""
     if len(surfaces) < 2:
         return set()
     hint_sets = {s.lang: set(s.detection.hint_words)
@@ -1784,6 +1831,11 @@ def _discriminator_languages(quote: str,
     for seg in _uax29_segments(folded):
         if not _is_word_segment(seg):
             continue
+        if not any(ch.isalpha() for ch in seg):
+            # A numeral or unit token: removed before the
+            # scan, like every non-evidence token — it does
+            # not even take the quote-initial slot.
+            continue
         is_first = first
         first = False
         low = seg.lower()
@@ -1796,6 +1848,8 @@ def _discriminator_languages(quote: str,
                     for o in hint_sets if o != lang):
                 found.add(lang)
         for ch in seg:
+            if not ch.isalpha():
+                continue
             for lang, chars in unique_chars.items():
                 if ch in chars:
                     found.add(lang)

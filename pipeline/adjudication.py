@@ -521,26 +521,50 @@ def find_extending_span(excerpt: str, quote: str, subject: str,
 # while mere non-attestation at excerpt level does not.
 #
 # The embedding exclusion of step 3 is implemented over
-# the schema amendment's declared classes: a conditional
-# marker taints its whole sentence (the amendment's scope
-# ruling — a conditional asserts neither antecedent nor
-# consequent categorically); a modal surface excludes its
-# clause; and a quoted span in a sentence carrying a
+# the schema amendments' declared classes: a conditional
+# marker taints its whole sentence (the first amendment's
+# scope ruling — a conditional asserts neither antecedent
+# nor consequent categorically); a modal surface excludes
+# its clause; a quoted span in a sentence carrying a
 # declared report surface is a report complement, whose
-# occurrences do not count. What remains unimplemented is
-# named here in full, as stage-5 work — no current surface
-# declares data any of it would consume, and stage 5
-# implements each item before the es/de data that first
-# exercises it lands: the interrogative-span exclusion
-# (the schema declares no inverted-punctuation-pair
-# field); the es clause-keeping profile's different-
-# subject exclusion; and step 5's concord collapse,
-# determiner-paradigm binding, paired frames, constituent
-# negation, expletive-negator lookalikes, n-word
-# licensing, and lookalike cancellation. Corpus cases
-# that turn on an inexpressible shape are recorded as
-# known holds in the affected pack's conformance record,
-# per the design's §6 rule that an inexpressible case is
+# occurrences do not count; and a span between a declared
+# inverted punctuation pair (the second amendment's
+# interrogative pairs) is excluded the same way. Step 3's
+# keeping also reads the pro-drop profile's different-
+# subject exclusion: under a profile that neither
+# inherits nor requires the subject, a clause naming
+# another subject before its predicate is not kept.
+#
+# Step 5's declared operations are implemented in full:
+# the concord collapse (a group's members count once, by
+# the candidate occurrence's position class, with the
+# plain negator excluded or governing as the class
+# dictates, and an ungoverned postverbal member
+# unresolved); n-word licensing (a member inside a
+# declared licenser frame — the second amendment's field —
+# carries its any-reading); determiner-paradigm binding
+# (a paradigm form negates the noun phrase it heads, or
+# the subject argument when it stands for it);
+# paired-frame coordination (a negating pair negates
+# each conjunct); constituent negation (a plain negator
+# with a declared rescue negates its constituent, not
+# the predicate); and the lookalike readings (a
+# multi-token negator frame cancels the negators it
+# covers — the expletive frames and the affirmative
+# pairs — while a hold-reading entry refuses its clause,
+# the ambiguous frames being unresolvable from surfaces).
+#
+# What remains unimplemented is named here in full: no
+# operation of §1.3 remains. What remains are the limits
+# the design itself states — denial-as-event is a §6
+# measurement, not an operation; a separated German
+# compound whose parts no declared operation reads is a
+# fail-closed blind spot the design names; and the
+# negator inventory's direction class is a typing the
+# design declares no operation reads. Corpus cases that
+# turn on an inexpressible shape are recorded as known
+# holds in the affected pack's conformance record, per
+# the design's §6 rule that an inexpressible case is
 # reported, never coded around.
 
 _ATTESTED = "attested"
@@ -838,7 +862,10 @@ def _copula_occurrences(tokens: list[str], surface: Surface) \
 
 
 def _occurrences(tokens: list[str], surface: Surface,
-                 stems: frozenset) -> list[_Occurrence]:
+                 stems: frozenset,
+                 cancelled: frozenset = frozenset(),
+                 licensed: frozenset = frozenset()) \
+        -> list[_Occurrence]:
     """The relation's predicate realizations over a token
     list, for the relation's own (stem, entry) pairs: frame
     realizations, attached token negators, and affirmative
@@ -849,11 +876,18 @@ def _occurrences(tokens: list[str], surface: Surface,
     negated form of a stem is not also its affirmative form.
     A bare stem token (the stem itself, carrying no ending)
     is a noun use, not a predicate realization, and yields
-    no occurrence."""
+    no occurrence. A token negator a declared lookalike
+    cancels, or a concord member a declared licenser frame
+    licenses (``cancelled`` / ``licensed`` carry their
+    sentence token indices), forms no occurrence, so the
+    stem token falls back to its affirmative form."""
     best: dict[tuple[str, int], _Occurrence] = {}
     rank = {"form": 0, "token": 1, "frame": 2}
     for occ in _frame_occurrences(tokens, surface, stems) \
-            + _token_negator_occurrences(tokens, surface, stems):
+            + [o for o in _token_negator_occurrences(
+                tokens, surface, stems)
+               if o.start not in cancelled
+               and o.start not in licensed]:
         key = (occ.stem, occ.entry, occ.stem_idx)
         if key not in best or rank[occ.kind] > rank[best[key].kind]:
             best[key] = occ
@@ -871,7 +905,9 @@ def _occurrences(tokens: list[str], surface: Surface,
     return list(best.values())
 
 
-def _any_occurrences(tokens: list[str], surface: Surface) \
+def _any_occurrences(tokens: list[str], surface: Surface,
+                     cancelled: frozenset = frozenset(),
+                     licensed: frozenset = frozenset()) \
         -> list[_Occurrence]:
     """Every verbal predicate realization over a token list,
     stems enumerated from the tokens themselves. This is
@@ -880,11 +916,15 @@ def _any_occurrences(tokens: list[str], surface: Surface) \
     clause), and the relation's own analysis, whose
     citation form strips cleanly; attestation itself is
     judged with _occurrences, forward from the relation's
-    stems."""
+    stems. Cancelled and licensed token negators form no
+    occurrence here either."""
     best: dict[tuple[str, int], _Occurrence] = {}
     rank = {"form": 0, "token": 1, "frame": 2}
     for occ in _frame_occurrences(tokens, surface) \
-            + _token_negator_occurrences(tokens, surface):
+            + [o for o in _token_negator_occurrences(
+                tokens, surface)
+               if o.start not in cancelled
+               and o.start not in licensed]:
         key = (occ.stem, occ.entry, occ.stem_idx)
         if key not in best or rank[occ.kind] > rank[best[key].kind]:
             best[key] = occ
@@ -1051,6 +1091,29 @@ _QUOTE_PAIRS = {'"': '"', "'": "'", "“": "”",
                 "\u2018": "\u2019", "「": "」"}
 
 
+def _indices_in_spans(sentence: str, tokens: list[str],
+                      surface: Surface,
+                      spans: list[tuple[int, int]]) \
+        -> set[int] | None:
+    """The token indices overlapping any of the character
+    spans of the normalized sentence, or None when a token
+    cannot be placed (the tokens are segments of this same
+    normalized text by construction; if one cannot be
+    placed, no exclusion is located and none is applied)."""
+    norm = _comparison_norm(sentence, surface)
+    out: set[int] = set()
+    cursor = 0
+    for idx, tok in enumerate(tokens):
+        pos = norm.find(tok, cursor)
+        if pos < 0:
+            return None
+        end = pos + len(tok)
+        cursor = end
+        if any(pos < b and a < end for a, b in spans):
+            out.add(idx)
+    return out
+
+
 def _report_excluded_tokens(sentence: str,
                             tokens: list[str],
                             surface: Surface) -> frozenset:
@@ -1080,19 +1143,8 @@ def _report_excluded_tokens(sentence: str,
         i = j + 1
     if not spans:
         return frozenset()
-    quoted: set[int] = set()
-    cursor = 0
-    for idx, tok in enumerate(tokens):
-        pos = norm.find(tok, cursor)
-        if pos < 0:
-            # The tokens are segments of this same normalized
-            # text by construction; if one cannot be placed,
-            # no exclusion is located and none is applied.
-            return frozenset()
-        end = pos + len(tok)
-        cursor = end
-        if any(pos < b and a < end for a, b in spans):
-            quoted.add(idx)
+    quoted = _indices_in_spans(sentence, tokens, surface,
+                                spans)
     if not quoted:
         return frozenset()
     if any(idx not in quoted
@@ -1102,14 +1154,455 @@ def _report_excluded_tokens(sentence: str,
     return frozenset()
 
 
+def _interrogative_excluded_tokens(sentence: str,
+                                   tokens: list[str],
+                                   surface: Surface) \
+        -> frozenset:
+    """The token indices of one sentence that stand inside
+    an interrogative span (§1.3 step 3): from a declared
+    inverted opening mark to its closing mark — or to the
+    sentence's end, when the closing mark was itself the
+    boundary character that split the sentence off. A
+    question asserts nothing, whatever relation surface it
+    contains, so the span is not evidence. Surfaces that
+    declare no pairs exclude nothing."""
+    if not surface.interrogative_pairs or not tokens:
+        return frozenset()
+    norm = _comparison_norm(sentence, surface)
+    spans: list[tuple[int, int]] = []
+    i = 0
+    while i < len(norm):
+        hit = next(((o, c) for o, c
+                    in surface.interrogative_pairs
+                    if norm.startswith(o, i)), None)
+        if hit is None:
+            i += 1
+            continue
+        open_, close = hit
+        j = norm.find(close, i + len(open_))
+        end = j + len(close) if j >= 0 else len(norm)
+        spans.append((i, end))
+        i = end
+    if not spans:
+        return frozenset()
+    found = _indices_in_spans(sentence, tokens, surface,
+                              spans)
+    return frozenset(found) if found is not None \
+        else frozenset()
+
+
+def _token_names(token: str, endpoint_norm: str,
+                 surface: Surface) -> bool:
+    """One token naming an endpoint: equal to one of the
+    endpoint's tokens, or carrying it under an attached
+    particle — the per-token half of _named_in, for the
+    operations that bind a negator to the noun phrase it
+    stands in."""
+    if not endpoint_norm:
+        return False
+    return any(token == et or token.startswith(et)
+               for et in _surface_tokens(endpoint_norm,
+                                         surface))
+
+
+def _seq_at(tokens: list[str], start: int,
+            seq: tuple[str, ...]) -> bool:
+    """A declared multi-token surface (a lookalike's
+    negator or rescue, a licenser frame) standing at a
+    token position."""
+    return 0 <= start and tuple(
+        tokens[start:start + len(seq)]) == seq
+
+
+def _seq_positions(tokens: list[str], seq: tuple[str, ...],
+                   lo: int = 0) -> list[int]:
+    """Every start position of a token sequence in a token
+    list, at or after ``lo``."""
+    if not seq:
+        return []
+    return [i for i in range(lo, len(tokens) - len(seq) + 1)
+            if _seq_at(tokens, i, seq)]
+
+
+def _rescue_after(tokens: list[str], surface: Surface,
+                  rescue: tuple[str, ...], after: int) \
+        -> int | None:
+    """The start of a lookalike's rescue sequence after a
+    token position, or None: the search runs to the next
+    free clause connector or the sentence's end — a
+    connector token that itself opens the rescue sequence
+    is the rescue, not a boundary. The comma is not a
+    boundary here: the canonical rescue shapes (nicht X,
+    sondern Y; no solo … sino) stand across one."""
+    free = set(surface.clause_connectors)
+    j = after + 1
+    while j < len(tokens):
+        if _seq_at(tokens, j, rescue):
+            return j
+        if tokens[j] in free:
+            return None
+        j += 1
+    return None
+
+
+def _lookalike_effects(tokens: list[str],
+                       surface: Surface) \
+        -> tuple[frozenset, frozenset]:
+    """Step 5's lookalike readings over one sentence:
+    (cancelled, held) — the sentence token indices of
+    token negators a declared lookalike cancels, and of
+    negators whose clause a hold-reading lookalike puts on
+    hold.
+
+    An entry fires when its negator sequence and its
+    rescue sequence stand in the same connector-bounded
+    stretch of the sentence (the rescue may precede the
+    negator — the frame heads, hasta que no — or follow
+    it — the reassertions, sino / sondern; a connector
+    that itself opens a rescue sequence is that rescue,
+    not a boundary). The negator tokens an entry covers
+    are the sequence tokens that are themselves declared
+    token negators. Two readings by entry shape:
+
+    - a negator sequence of more than one token cancels
+      the negators it covers: the expletive frames (hasta
+      que no, comparative que no) and the affirmative
+      pairs (no solo …) — the covered negator forms no
+      occurrence, so its stem token falls back to its
+      affirmative form;
+    - an entry whose negator is a single declared token
+      negator never cancels: it is the constituent shape,
+      and _endpoint_effects scopes it to its constituent
+      instead;
+    - an entry with reading "hold" cancels nothing: its
+      clause holds — the genuinely ambiguous frames
+      (negator after a fear verb) are not resolvable from
+      surfaces, so they refuse rather than resolve."""
+    if not surface.lookalikes:
+        return frozenset(), frozenset()
+    free = set(surface.clause_connectors)
+    rescue_seqs = [tuple(e.rescue.split())
+                   for e in surface.lookalikes if e.rescue]
+    boundaries = {
+        i for i, tok in enumerate(tokens)
+        if tok in free and not any(
+            _seq_at(tokens, i, rs) for rs in rescue_seqs)}
+    token_negators = {n.surface for n in surface.negators
+                      if n.form == "token" and n.surface}
+
+    def same_stretch(a: int, b: int) -> bool:
+        lo, hi = min(a, b), max(a, b)
+        return not any(lo < x < hi for x in boundaries)
+
+    cancelled: set[int] = set()
+    held: set[int] = set()
+    for entry in surface.lookalikes:
+        neg_seq = tuple(entry.negator.split())
+        res_seq = tuple(entry.rescue.split())
+        if not neg_seq or not res_seq:
+            continue
+        for s in _seq_positions(tokens, neg_seq):
+            covered = {s + k for k, tok in enumerate(neg_seq)
+                       if tok in token_negators}
+            if not covered:
+                continue
+            if not any(same_stretch(s, r)
+                       for r in _seq_positions(tokens,
+                                               res_seq)):
+                continue
+            if entry.reading == "hold":
+                held |= covered
+            elif len(neg_seq) == 1 \
+                    and neg_seq[0] in token_negators:
+                continue
+            else:
+                cancelled |= covered
+    return frozenset(cancelled), frozenset(held)
+
+
+def _member_polarities(surface: Surface) -> dict[str, str]:
+    """The concord groups' member surfaces and the
+    polarity each carries: token members by their surface,
+    determiner-shaped members by every paradigm form. A
+    member's polarity is its entry's declared polarity;
+    a determiner entry declares none, and its group's
+    negation is the plain negative."""
+    out: dict[str, str] = {}
+    for n in surface.negators:
+        if not n.concord_group:
+            continue
+        pol = n.polarity or "negative"
+        if n.form == "token" and n.surface:
+            out[n.surface] = pol
+        for form in n.paradigm:
+            out[form] = pol
+    return out
+
+
+def _licensed_member_positions(
+        clause_tokens: list[str], surface: Surface,
+        member_surfaces: set[str]) -> frozenset:
+    """Clause-relative positions of concord members
+    standing inside a declared licenser frame (§1.3
+    step 5's n-word licensing): a licenser sequence
+    occurring earlier in the clause opens a frame whose
+    complement runs to the clause's end, and a member
+    inside it carries its any-reading — it negates
+    nothing and orphans nothing."""
+    if not surface.licenser_frames or not member_surfaces:
+        return frozenset()
+    openings: list[tuple[int, int]] = []
+    for frame in surface.licenser_frames:
+        seq = tuple(frame.split())
+        if seq:
+            openings.extend(
+                (s, len(seq))
+                for s in _seq_positions(clause_tokens, seq))
+    if not openings:
+        return frozenset()
+    return frozenset(
+        i for i, tok in enumerate(clause_tokens)
+        if tok in member_surfaces
+        and any(i >= s + length for s, length in openings))
+
+
+def _concord_reading(tokens: list[str],
+                     rng: tuple[int, int],
+                     rel_occs: list[_Occurrence],
+                     surface: Surface) \
+        -> tuple[str | None, bool, frozenset]:
+    """Step 5's concord collapse for one clause range.
+    Returns (polarity, unresolved, excluded_starts): the
+    single negation the clause's concord group collapses
+    to (None when no member is in play), whether a
+    member's reading is unresolved (the clause refuses),
+    and the sentence indices of negator tokens the
+    collapse excludes from the double-negation count.
+
+    Position class is a property of the occurrence, read
+    against the candidate's own predicate occurrence —
+    the finite verb whose polarity is being judged. A
+    member before it, with no plain negator before the
+    member, negates alone and excludes the plain negator;
+    a member after it counts only with the clause's
+    governing negator (a plain negator token standing
+    before the predicate); a member after it with no
+    governing negator negates nothing, and polarity
+    resting on it is unresolved. A member inside a
+    declared licenser frame is not in play at all."""
+    clause_tokens = tokens[rng[0]:rng[1]]
+    members_by_surface = _member_polarities(surface)
+    if not members_by_surface or not rel_occs:
+        return None, False, frozenset()
+    licensed = _licensed_member_positions(
+        clause_tokens, surface, set(members_by_surface))
+    members = [(i, members_by_surface[tok])
+               for i, tok in enumerate(clause_tokens)
+               if tok in members_by_surface
+               and i not in licensed]
+    if not members:
+        return None, False, frozenset()
+    ref = min(o.stem_idx for o in rel_occs) - rng[0]
+    plain: dict[str, str] = {}
+    for n in surface.negators:
+        if n.form == "token" and n.surface \
+                and not n.concord_group:
+            plain[n.surface] = n.polarity or "negative"
+    plain_pos = [i for i, tok in enumerate(clause_tokens)
+                 if tok in plain]
+    preverbal = [(i, p) for i, p in members
+                 if i < ref
+                 and not any(pp < i for pp in plain_pos)]
+    if preverbal:
+        first, pol = preverbal[0]
+        excluded = {rng[0] + pp for pp in plain_pos} | {
+            rng[0] + i for i, _ in members if i != first}
+        return pol, False, frozenset(excluded)
+    governors = [pp for pp in plain_pos if pp < ref]
+    if governors:
+        excluded = {rng[0] + i for i, _ in members}
+        return plain[clause_tokens[governors[0]]], False, \
+            frozenset(excluded)
+    return None, True, frozenset()
+
+
+def _endpoint_effects(tokens: list[str],
+                      rng: tuple[int, int],
+                      any_occs: list[_Occurrence],
+                      rel_positions: set[int],
+                      surface: Surface, subj_n: str,
+                      obj_n: str) -> tuple[bool, bool]:
+    """(object_negated, subject_negated) for one clause
+    range, from the step-5 operations that negate an
+    endpoint rather than the predicate:
+
+    - determiner-paradigm binding: a paradigm form heads
+      a noun phrase; the phrase is read from the token
+      after the determiner to the first endpoint it
+      names, the first verb-form token, or the range's
+      end. An endpoint named there is negated. A phrase
+      naming neither, standing before the clause's first
+      verb form, stands for the subject argument itself
+      (the pronominal case — Keiner liefert Mehl — and
+      common-noun subject phrases alike); after the verb
+      it negates some other argument and does not touch
+      this candidate. Concord-grouped determiner entries
+      are the concord rule's, not this one's. The scan
+      crosses a coordination inside the clause, so a
+      determiner can bind a coordinated sibling named
+      later in its clause; the failure direction is
+      refusal of the sibling's positive candidate, never
+      attestation of a negated argument.
+    - paired frames: a negating pair negates each
+      conjunct it coordinates — the span after its open
+      to its close, and the span after its close; an
+      endpoint named in a conjunct span is negated. A
+      lone open or close (the pair split across ranges)
+      negates the span it opens in this range.
+    - constituent negation: a plain token negator whose
+      next token is not the relation's predicate token,
+      with a declared lookalike rescue standing later in
+      the sentence, negates the constituent between it
+      and the rescue only — an endpoint named there is
+      negated; the predicate and the rest of the clause
+      are untouched. A negator standing immediately
+      before the predicate is the predicate's own
+      negator, never a constituent negator."""
+    obj_neg = subj_neg = False
+    verb_positions = {o.stem_idx for o in any_occs
+                      if rng[0] <= o.stem_idx < rng[1]}
+    first_verb = min(verb_positions) if verb_positions \
+        else rng[1]
+    paradigms: set[str] = set()
+    for n in surface.negators:
+        if n.form == "determiner" and not n.concord_group:
+            paradigms |= set(n.paradigm)
+    for i in range(rng[0], rng[1]):
+        if tokens[i] not in paradigms:
+            continue
+        bound = None
+        for j in range(i + 1, rng[1]):
+            if j in verb_positions:
+                break
+            if _token_names(tokens[j], obj_n, surface):
+                bound = "object"
+                break
+            if _token_names(tokens[j], subj_n, surface):
+                bound = "subject"
+                break
+        if bound == "object":
+            obj_neg = True
+        elif bound == "subject":
+            subj_neg = True
+        elif i < first_verb:
+            subj_neg = True
+    for frame in surface.paired_frames:
+        if frame.polarity != "negative":
+            continue
+        opens = [i for i in range(rng[0], rng[1])
+                 if tokens[i] == frame.open]
+        closes = [i for i in range(rng[0], rng[1])
+                  if tokens[i] == frame.close]
+        spans: list[tuple[int, int]] = []
+        paired: set[int] = set()
+        for oi in opens:
+            ci = next((c for c in closes if c > oi), None)
+            if ci is None:
+                spans.append((oi + 1, rng[1]))
+            else:
+                spans.append((oi + 1, ci))
+                spans.append((ci + 1, rng[1]))
+                paired.add(ci)
+        for ci in closes:
+            if ci not in paired:
+                spans.append((ci + 1, rng[1]))
+        for a, b in spans:
+            seg = tokens[a:b]
+            if any(_token_names(t, obj_n, surface)
+                   for t in seg):
+                obj_neg = True
+            if any(_token_names(t, subj_n, surface)
+                   for t in seg):
+                subj_neg = True
+    plain_negators = {n.surface for n in surface.negators
+                      if n.form == "token" and n.surface
+                      and not n.concord_group}
+    for entry in surface.lookalikes:
+        neg_seq = tuple(entry.negator.split())
+        if entry.reading == "hold" or len(neg_seq) != 1 \
+                or neg_seq[0] not in plain_negators:
+            continue
+        res_seq = tuple(entry.rescue.split())
+        if not res_seq:
+            continue
+        for p in range(rng[0], rng[1]):
+            if tokens[p] != neg_seq[0] \
+                    or p + 1 >= rng[1] \
+                    or p + 1 in rel_positions:
+                continue
+            r = _rescue_after(tokens, surface, res_seq, p)
+            if r is None:
+                continue
+            seg = tokens[p + 1:r]
+            if any(_token_names(t, obj_n, surface)
+                   for t in seg):
+                obj_neg = True
+            if any(_token_names(t, subj_n, surface)
+                   for t in seg):
+                subj_neg = True
+    return obj_neg, subj_neg
+
+
+def _names_different_subject(
+        clause_tokens: list[str],
+        any_occs: list[_Occurrence],
+        rng: tuple[int, int], subj_n: str, obj_n: str,
+        surface: Surface) -> bool:
+    """The pro-drop profile's different-subject reading
+    (§1.3 step 3): a content token standing before the
+    clause's first predicate occurrence, naming neither
+    endpoint and no declared negator form, reads as
+    another subject named in the clause. Subject naming
+    is not required under this profile — Spanish drops
+    its subjects — but a clause that names a different
+    one is not this candidate's clause. The reading is
+    positional, a tendency the mechanism exploits like
+    constituent negation's; its failure direction is
+    exclusion, never attestation."""
+    if not subj_n:
+        return False
+    first = min((o.stem_idx for o in any_occs
+                 if rng[0] <= o.stem_idx < rng[1]),
+                default=None)
+    if first is None:
+        return False
+    negator_forms: set[str] = set()
+    for n in surface.negators:
+        if n.surface:
+            negator_forms.add(n.surface)
+        negator_forms |= set(n.paradigm)
+    for tok in clause_tokens[:first - rng[0]]:
+        if tok in surface.stopwords \
+                or tok in negator_forms:
+            continue
+        if _token_names(tok, obj_n, surface) \
+                or _token_names(tok, subj_n, surface):
+            continue
+        return True
+    return False
+
+
 def _hold_fires(clause_tokens: list[str],
                 clause_occs: list[_Occurrence],
-                surface: Surface, obj_n: str) -> bool:
+                surface: Surface, obj_n: str,
+                extra_negator: bool = False) -> bool:
     """§1.3 step 5's hold triggers on one kept clause. A
     hold is unresolved polarity: it refuses, it never
-    attests."""
-    any_negator = any(o.polarity != "positive"
-                      for o in clause_occs)
+    attests. ``extra_negator`` records a negation in force
+    that formed no occurrence of its own (a concord
+    collapse onto a separated member)."""
+    any_negator = extra_negator or any(
+        o.polarity != "positive" for o in clause_occs)
     # A declared quantifier surface combined with a negator
     # in the clause: genuinely ambiguous between partial
     # and total readings.
@@ -1148,25 +1641,30 @@ def _clause_verdict(shape: _Shape, tokens: list[str],
                     donors: list[tuple[int, int]],
                     surface: Surface, subj_n: str,
                     obj_n: str,
-                    quoted: frozenset = frozenset()) \
+                    excluded: frozenset = frozenset(),
+                    cancelled: frozenset = frozenset(),
+                    held: frozenset = frozenset()) \
         -> tuple[bool, bool]:
     """Steps 4, 5 and 7 for one kept clause: returns
     (attests, refuses). ``occs`` are the relation's own
     realizations; ``any_occs`` are the clause-level scan the
-    hold triggers read. ``quoted`` carries the sentence's
-    report-complement token indices (step 3): an occurrence
-    whose stem token stands inside the complement does not
-    count, for attestation, refusal, or the hold triggers
-    alike."""
+    hold triggers read. ``excluded`` carries the sentence's
+    step-3 excluded token indices (report complements and
+    interrogative spans): an occurrence whose stem token
+    stands inside one does not count, for attestation,
+    refusal, or the hold triggers alike. ``cancelled`` and
+    ``held`` carry the sentence's lookalike outcomes
+    (step 5): a cancelled negator formed no occurrence at
+    all, and a held negator refuses its clause outright."""
     clause_tokens = tokens[rng[0]:rng[1]]
     clause_occs = [o for o in any_occs
                    if rng[0] <= o.stem_idx < rng[1]
-                   and o.stem_idx not in quoted]
+                   and o.stem_idx not in excluded]
     if shape.kind == "copula":
         counting = [
             o for o in cop_occs
             if rng[0] <= o.stem_idx < rng[1]
-            and o.stem_idx not in quoted
+            and o.stem_idx not in excluded
             and o.stem == shape.noun
             and not _bound_to_other(tokens, rng, o,
                                     subj_n, obj_n, surface)]
@@ -1183,14 +1681,27 @@ def _clause_verdict(shape: _Shape, tokens: list[str],
         return attests, refuses
     mine = [o for o in occs
             if rng[0] <= o.stem_idx < rng[1]
-            and o.stem_idx not in quoted]
+            and o.stem_idx not in excluded]
     counting = [o for o in mine
                 if not _bound_to_other(tokens, rng, o,
                                        subj_n, obj_n, surface)]
-    refuses = any(o.polarity != shape.polarity
-                  for o in counting)
-    attests = any(o.polarity == shape.polarity
-                  for o in counting)
+    polarity, unresolved, concord_excluded = _concord_reading(
+        tokens, rng, mine, surface)
+    obs = list(counting)
+    if polarity is not None and any(
+            o.polarity == "positive" for o in counting):
+        anchor = min(counting, key=lambda o: o.stem_idx)
+        obs = [o for o in counting
+               if o.polarity != "positive"] + [
+            _Occurrence(anchor.stem, anchor.entry, polarity,
+                        anchor.stem_idx, anchor.start,
+                        anchor.end, "concord")]
+    refuses = any(o.polarity != shape.polarity for o in obs)
+    attests = any(o.polarity == shape.polarity for o in obs)
+    if unresolved:
+        attests = False
+        refuses = True
+    donors_applied = False
     if not mine:
         # Step 4: predicate inheritance. A kept clause that
         # names the object but carries no predicate token
@@ -1205,32 +1716,90 @@ def _clause_verdict(shape: _Shape, tokens: list[str],
             donor_occs = [
                 o for o in occs
                 if donor[0] <= o.stem_idx < donor[1]
-                and o.stem_idx not in quoted
+                and o.stem_idx not in excluded
                 and (o.stem, o.entry) in shape.stems
                 and not _bound_to_other(tokens, donor, o,
                                         subj_n, obj_n, surface)]
+            if not donor_occs:
+                continue
+            donors_applied = True
+            d_polarity, d_unresolved, _ = _concord_reading(
+                tokens, donor, donor_occs, surface)
+            d_obs = list(donor_occs)
+            if d_polarity is not None and any(
+                    o.polarity == "positive"
+                    for o in donor_occs):
+                anchor = min(donor_occs,
+                             key=lambda o: o.stem_idx)
+                d_obs = [o for o in donor_occs
+                         if o.polarity != "positive"] + [
+                    _Occurrence(anchor.stem, anchor.entry,
+                                d_polarity, anchor.stem_idx,
+                                anchor.start, anchor.end,
+                                "concord")]
+            d_obj_neg, d_subj_neg = _endpoint_effects(
+                tokens, donor, any_occs,
+                {o.stem_idx for o in occs}, surface,
+                subj_n, obj_n)
+            if d_unresolved:
+                attests = False
+                refuses = True
             if any(o.polarity != shape.polarity
-                   for o in donor_occs):
+                   for o in d_obs):
                 refuses = True
             if any(o.polarity == shape.polarity
-                   for o in donor_occs):
+                   for o in d_obs) and not d_obj_neg:
                 attests = True
+            if d_subj_neg and shape.polarity == "positive":
+                refuses = True
+    rel_positions = {o.stem_idx for o in occs}
+    obj_neg, subj_neg = _endpoint_effects(
+        tokens, rng, any_occs, rel_positions, surface,
+        subj_n, obj_n)
+    if obj_neg and obs:
+        # A negated object argument is not the candidate's
+        # object: a positive observation does not attest
+        # it, and an already-negative observation now
+        # testifies against a different triple — so it
+        # refuses the positive candidate too, exactly as
+        # _bound_to_other's object binding does.
+        if attests and not refuses:
+            refuses = True
+        attests = False
+    if donors_applied and obj_neg:
+        # An endpoint negated in the inheriting clause
+        # itself is not this candidate's argument either.
+        attests = False
+    if subj_neg and shape.polarity == "positive":
+        refuses = True
     if attests:
         attests = all(t in clause_tokens for t in shape.extra)
-    if _hold_fires(clause_tokens, clause_occs, surface, obj_n):
+    if _hold_fires(clause_tokens, clause_occs, surface,
+                   obj_n,
+                   extra_negator=polarity is not None):
+        refuses = True
+    if any(rng[0] <= h < rng[1] for h in held):
+        # A hold-reading lookalike's clause: genuinely
+        # ambiguous polarity is a hold, never resolved.
         refuses = True
     # Unrelated double negation is a hold: two independent
     # negator realizations of the candidate's predicate in
-    # one clause are never logically resolved. (A concord
-    # group's members share one realization's span by
-    # construction of the count: distinct spans are what
-    # makes two negations independent here.)
-    neg_spans = {(o.start, o.end) for o in
-                 _frame_occurrences(tokens, surface, shape.stems)
-                 + _token_negator_occurrences(
-                     tokens, surface, shape.stems)
+    # one clause are never logically resolved. Realizations
+    # a declared operation accounts for do not count: a
+    # cancelled negator formed none, and a concord member's
+    # own negator token is the concord rule's realization,
+    # not an independent one.
+    member_surfaces = set(_member_polarities(surface))
+    neg_occs = _frame_occurrences(tokens, surface,
+                                  shape.stems)
+    neg_occs += [x for x in _token_negator_occurrences(
+        tokens, surface, shape.stems)
+        if x.start not in cancelled
+        and tokens[x.start] not in member_surfaces]
+    neg_spans = {(o.start, o.end) for o in neg_occs
                  if rng[0] <= o.stem_idx < rng[1]
-                 and o.stem_idx not in quoted}
+                 and o.stem_idx not in excluded
+                 and o.start not in concord_excluded}
     if len(neg_spans) >= 2:
         refuses = True
     return attests, refuses
@@ -1261,13 +1830,20 @@ def _scoped_verdict(subject: str, relation: str, object_: str,
         # step — it is skipped whole.
         if _conditional_taints(tokens, surface):
             continue
-        # Step 3's report exclusion: the token indices
-        # standing inside a report complement in this
-        # sentence. Clauses opening inside the complement
-        # are excluded below; occurrences inside it are
+        # Step 3's report and interrogative exclusions:
+        # the token indices standing inside a report
+        # complement or an interrogative span in this
+        # sentence. Clauses opening inside an excluded span
+        # are excluded below; occurrences inside one are
         # filtered in _clause_verdict.
-        quoted = _report_excluded_tokens(sentence, tokens,
-                                         surface)
+        excluded = _report_excluded_tokens(
+            sentence, tokens, surface) | \
+            _interrogative_excluded_tokens(sentence, tokens,
+                                           surface)
+        # Step 5's lookalike outcomes for this sentence:
+        # cancelled negators form no occurrences, held
+        # negators refuse their clause.
+        cancelled, held = _lookalike_effects(tokens, surface)
         sentence_text = " ".join(tokens)
         # Step 2 at sentence unit, before clause scoping:
         # verb-headed denials fire on their own surface when
@@ -1282,8 +1858,22 @@ def _scoped_verdict(subject: str, relation: str, object_: str,
         if surface.denial_match_unit == "sentence" \
                 and any(p in sentence_text for p in patterns):
             refused = True
-        occs = _occurrences(tokens, surface, shape.stems)
-        any_occs = _any_occurrences(tokens, surface)
+        # Step 5's licensed members, clause-scoped: a
+        # member inside a licenser frame of its own clause
+        # forms no negator occurrence.
+        member_surfaces = set(_member_polarities(surface))
+        licensed: set[int] = set()
+        for rng in ranges:
+            licensed |= {
+                rng[0] + i
+                for i in _licensed_member_positions(
+                    tokens[rng[0]:rng[1]], surface,
+                    member_surfaces)}
+        occs = _occurrences(tokens, surface, shape.stems,
+                            cancelled, frozenset(licensed))
+        any_occs = _any_occurrences(tokens, surface,
+                                    cancelled,
+                                    frozenset(licensed))
         cop_occs = _copula_occurrences(tokens, surface)
         # Clause keeping (step 3), per the declared subject
         # profile, in one pass that also settles each
@@ -1293,13 +1883,13 @@ def _scoped_verdict(subject: str, relation: str, object_: str,
         for rng in ranges:
             clause_tokens = tokens[rng[0]:rng[1]]
             # Step 3's remaining exclusions: a clause that
-            # opens inside a report complement, or carries
+            # opens inside an excluded span, or carries
             # a declared modal surface, is not an attesting
             # clause. An excluded clause can neither donate
             # nor receive an inherited subject or predicate,
             # so it leaves the inheritance bookkeeping below
             # untouched as well.
-            if rng[0] in quoted or any(
+            if rng[0] in excluded or any(
                     _marker_matches(tok, m)
                     for tok in clause_tokens
                     for m in surface.modal_surfaces):
@@ -1320,6 +1910,10 @@ def _scoped_verdict(subject: str, relation: str, object_: str,
                 subject_ok = inherited
             elif surface.subject_required:
                 subject_ok = False
+            elif _names_different_subject(
+                    clause_tokens, any_occs, rng, subj_n,
+                    obj_n, surface):
+                subject_ok = False
             else:
                 subject_ok = True
             infos.append((rng, names_object and subject_ok))
@@ -1337,7 +1931,8 @@ def _scoped_verdict(subject: str, relation: str, object_: str,
                 continue
             attests, refuses = _clause_verdict(
                 shape, tokens, rng, occs, any_occs, cop_occs,
-                donors, surface, subj_n, obj_n, quoted)
+                donors, surface, subj_n, obj_n, excluded,
+                cancelled, held)
             attested = attested or attests
             refused = refused or refuses
     if refused:
