@@ -64,10 +64,23 @@
       "status": "measured_baseline",
       "treatment": "The core §1.3 mechanism (steps 2–4) widened to the frozen text; lang-es stands at 0.1.0 (draft), its surface artefact and corpus expectations untouched.",
       "verdict": "The three mechanism findings are closed on the design's side of the line — the implementation now reads what §1.3 steps 2–4 state. What remains is priced and assigned: the four alternation classes and the two collisions are the stage-6 measurement's enumeration (E-4), and the in-force flip remains that stage's seat verdict."
+    },
+    {
+      "id": "E-6",
+      "date": "2026-12-12",
+      "status": "measured_adopted",
+      "baseline": "format 2 (the reading model): a second pinned artefact, language_surface_format2.json, beside the format-1 artefact; pack_version 0.2.0",
+      "content": "The format-2 Spanish surface: 120 paradigm triples carrying the stem-change classes as data (stressed/unstressed present stems, preterite stems incl. the strong set, the irregular participles), the indicative present, preterite, imperfect and future plus infinitive, gerund and participle series; the subjunctive and conditional series stay undeclared (E-1 decision (2) carried — no readings, fail closed). 41 constructions: the sentence negator with its zone extent, the expletive no as a hold-effect construction firing only after the complementiser boundary, the interrogative and exclamative marks, the negative determiner, the six concord members, the two cancellations, the denial lemmas and frames, the report lemmas. 13 boundaries: the complementiser, the conditional, the sin adjunct, the ten modal periphrases. Three constraints: np membership, the np-agreement bundle incompatibility (minimal pair mp-np-agreement-es), anchor membership. The gerund is declared VerbForm=Part: the reading model's finite/remainder split has no third non-finite class, and the gerund is a non-finite form the remainder rules license.",
+      "delta": "Against the format-1 record (105/111, E-1): the new mechanism meets 104/111 expectations. Thirteen verdicts change. Six change toward the expectation — the entire format-1 residue closes: es-companies_faithful_negative (subject naming over the full endpoint phrase), es2-form_contar_preterite, es2-form_pedir_imperfect, es2-form_strong_preterite, es2-form_irregular_participle (the stem classes, now paradigm data), es2-prodrop_other_subject_collision (the disposition recorded at the freeze: the collision is a judge-layer limitation, and the new mechanism's veto coincides with the gold veto without closing the limitation). Seven change away, each a legacy keep the new mechanism refuses, each dispositioned in the gate record: the negated-quantifier subject pair (es2-concord_nadie_faithful, es2-concord_ninguna_faithful), the matrix subject of a nested clause (es2-expletive_hasta_que_no), the relativised endpoint trio (es2-expletive_comparative_que_no, es2-relative_negative_faithful, es2-relative_positive), and the dejar de periphrasis scope (es2-expletive_no_dejar_de). Every flip away is in the refusal direction.",
+      "gate": "tests/test_lang_es_format2.py: TestCorpusUnderTheNewMechanism asserts the mismatch set equals the dispositioned set exactly, and TestProbes pins the derivations (expletive hold and its non-citation outside the configuration, the denial-frame governance rule, the own-subject guard, the minimal pair).",
+      "instrument": "The corpus pass and a census-evidence probe: of 38 attested census sentences the new mechanism's sentence-level outcome agrees with the census label on 35; the three divergences are named (two que complements under stipulative matrix clauses, which the redesign prices only under a governor; one future form the legacy modal inventory never listed).",
+      "population": "111",
+      "treatment": "Each case passes through the format-2 template core: the candidate is built from the relation text and the endpoints' head lemmas; verdicts compose per sentence, REFUSED above ATTESTED above UNATTESTED; a case with a quote distinct from its excerpt is judged on the quote against the excerpt.",
+      "verdict": "The format-2 surface is the pack's conformance baseline from this record on; the format-1 artefact remains pinned beside it until the legacy retirement stage."
     }
   ],
   "pack_id": "lang-es",
-  "pack_version": "0.1.0",
+  "pack_version": "0.2.0",
   "record_format": 1,
   "spec": "docs/PACK_DESIGN.md §2"
 }

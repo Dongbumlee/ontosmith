@@ -7,6 +7,12 @@
       "status": "in_force"
     },
     {
+      "kind": "language_surface_format2",
+      "path": "packs/lang-es/language_surface_format2.json",
+      "sha256": "fec594fede5eb3cef04a6e8dc9c0f6efa848ff51ac8e39b901c5c3675167d6e9",
+      "status": "in_force"
+    },
+    {
       "kind": "conformance_corpus",
       "path": "packs/lang-es/conformance_cases.jsonl",
       "sha256": "6387c2db2936a2fe11f9da52725a06f5ff027dc0acef890082b8de90d11de073",
@@ -16,19 +22,20 @@
   "assembled": "2026-12-11",
   "conformance_record": "conformance.json",
   "contents_index": {
-    "conformance_corpus": "conformance_cases.jsonl \u2014 cue/scope/polarity-labelled cases",
-    "language_surface": "the Spanish scoped-polarity surface (DESIGN \u00a72.2)",
-    "payload": "profile/setup_config.json \u2014 the pack's profile payload"
+    "conformance_corpus": "conformance_cases.jsonl — cue/scope/polarity-labelled cases",
+    "language_surface": "the Spanish scoped-polarity surface (DESIGN §2.2)",
+    "payload": "profile/setup_config.json — the pack's profile payload",
+    "language_surface_format2": "language_surface_format2.json — the format-2 reading-model surface"
   },
   "display_name": "Spanish (lang-es)",
   "pack_format": 1,
   "pack_id": "lang-es",
-  "pack_version": "0.1.0",
+  "pack_version": "0.2.0",
   "payload": {
     "kind": "setup_config",
     "path": "packs/lang-es/profile/setup_config.json",
     "profile_version": 1,
-    "sha256": "cc5552a70dec7af84d8c37cd8952a289d645e32ec283b04ff710bdeb979f4082"
+    "sha256": "0549e5b814f769f7ba9b5450aaa7510986a3f965b53f478ebf44b5be6e6f9dd0"
   },
   "profile_family": "lang-es",
   "status": "draft"
