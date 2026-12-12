@@ -19,10 +19,11 @@ never as one pass number:
   adjudication enforcement's own order) returns, against
   the expectation. The gate path consumes the pack's
   scoped-polarity data through the §1.3 mechanism, and the
-  full-corpus agreement test asserts agreement everywhere
-  except the holds recorded in the pack's conformance
-  record (K-4) — asserted exactly, in both directions, so
-  the record cannot drift from the behaviour silently.
+  full-corpus agreement test asserts agreement everywhere:
+  the seven holds recorded at K-4 are all closed at K-7
+  (two seed expectations corrected to the frozen design,
+  three data completions, two closed by the schema
+  amendment), and the hold set stands empty.
 """
 import itertools
 import json
@@ -194,7 +195,12 @@ class TestCueCoverage(_Corpus):
         if kind == "npi":
             return set(ko.npi_surfaces)
         if kind == "quantifier":
-            return set(ko.quantifier_holds)
+            # The step-5 hold-trigger family: the declared
+            # quantifier surfaces plus the only-particle,
+            # which holds by its own rule in the same
+            # family and is declared in its own field.
+            return set(ko.quantifier_holds) \
+                | set(ko.only_particles)
         raise AssertionError(kind)
 
     def test_every_cue_surface_is_present_and_declared(self):
@@ -272,37 +278,19 @@ class TestPolarityOutcome(_Corpus):
                                  "keep", case["id"])
 
     def test_full_corpus_agreement(self):
-        # The §1.3 consumer has landed: the gate path runs
-        # the mechanism over the pack's data, and the corpus
-        # agrees in full except the seven holds recorded
-        # with their causes in the pack's conformance record
-        # (K-4) — cases that turn on data or scope the
-        # frozen design does not declare, or on an
-        # expectation the frozen design's text supersedes.
-        # The assertion is exact in both directions: a new
-        # disagreement fails it, and a recorded hold that
-        # starts passing fails it too, so the record and
-        # the behaviour cannot drift apart silently.
-        holds = {
-            # The step-8 containing-sentence narrowing
-            # against the seed matrix's wider rule.
-            "ko-positive_quote_hides_conflict",
-            "ko-negative_quote_hides_conflict",
-            # The pinned ㄹ-drop limitation.
-            "ko2-native_make_adnominal",
-            # Past-tense triggers the declared classes do
-            # not carry.
-            "ko2-native_help_past",
-            "ko2-native_mor_past",
-            # The step-3 embedding classes the artefact
-            # schema has no field to declare.
-            "ko2-emb_conditional",
-            "ko2-emb_quotation_neutral",
-        }
+        # The §1.3 consumer has landed and the repair pass
+        # has closed every hold the consumer stage recorded
+        # (conformance record K-7): the corpus agrees in
+        # full, 124 of 124, and the hold set stands empty.
+        # The assertion stays exact: any disagreement —
+        # a regression, or a case whose expectation was
+        # edited without the behaviour — fails it, so the
+        # record and the behaviour cannot drift apart
+        # silently.
         mismatches = {
             case["id"] for case in self.cases
             if self._gate_verdict(case) != case["expected"]}
-        self.assertEqual(mismatches, holds)
+        self.assertEqual(mismatches, set())
 
 
 if __name__ == "__main__":

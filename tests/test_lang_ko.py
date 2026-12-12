@@ -15,6 +15,7 @@ the inventory audit against the published KoNUBench frame.
 The corpus-level consequences are pinned in
 tests/test_lang_ko_conformance.py.
 """
+import dataclasses
 import hashlib
 import json
 import unittest
@@ -50,19 +51,21 @@ class TestKoreanPack(unittest.TestCase):
 
     def test_pack_is_in_force(self):
         # In force since the §1.3 consumer landed in the
-        # gate path (conformance record K-4): the mechanism
-        # the pack's data declares is now the mechanism that
-        # judges Korean candidates.
+        # gate path (conformance record K-4); 0.3.0 is the
+        # repair pass that closed the K-4 holds (K-7): the
+        # schema amendment's embedding classes declared,
+        # the ㄹ class and the past-tense triggers added,
+        # 밖에 moved to its own field.
         manifest = profile_config.load_pack_manifest(PACK_DIR)
         self.assertEqual(manifest["status"], "in_force")
-        self.assertEqual(manifest["pack_version"], "0.2.0")
+        self.assertEqual(manifest["pack_version"], "0.3.0")
 
     def test_payload_is_the_minimal_metadata(self):
         cfg = profile_config.pack_setup_config(PACK_DIR)
         self.assertEqual(cfg, {"family": "lang-ko",
                                "language": "ko",
                                "pack_id": "lang-ko",
-                               "pack_version": "0.2.0",
+                               "pack_version": "0.3.0",
                                "profile_version": 1})
 
     def test_surface_resolves_through_the_pack_machinery(self):
@@ -100,7 +103,22 @@ class TestKoreanPack(unittest.TestCase):
         self.assertEqual(len(surf.denial_frames), 11)
         self.assertEqual(len(surf.predicate_forms), 4)
         self.assertEqual(surf.quantifier_holds,
-                         ("모든", "모두", "전부", "밖에"))
+                         ("모든", "모두", "전부"))
+        # The only-particle is declared in its own field
+        # (the schema amendment), not inside the quantifier
+        # list it rode in at K-1.
+        self.assertEqual(surf.only_particles, ("밖에",))
+        # The amendment's embedding classes: the -(으)면
+        # conditional as a suffix marker, an empty modal
+        # inventory (no Korean modal case has forced one
+        # yet), and the report-verb class.
+        self.assertEqual(
+            [(m.surface, m.match)
+             for m in surf.conditional_markers],
+            [("면", "suffix")])
+        self.assertEqual(surf.modal_surfaces, ())
+        self.assertEqual(surf.report_verbs,
+                         ("발표", "보도", "소문", "주장"))
         self.assertEqual(len(surf.npi_surfaces), 5)
         # 102 letters carry a role form inside the modern
         # syllable composition ranges; the compatibility
@@ -235,13 +253,50 @@ class TestStemMachineryOverPackData(unittest.TestCase):
                 ls.form_matches(stem, token, entry, self.ko),
                 (stem, token))
 
-    def test_l_drop_is_a_pinned_limitation(self):
-        # 만든다 (from 만들다) deletes the stem-final ㄹ; no
-        # declared class can delete a stem-final jamo, so the
-        # form is not derivable and the shape fails closed.
+    def test_l_class_derives_its_forms(self):
+        # The syllable-level ㄹ class (들 -> 드, triggers
+        # the ㄴ/ㅂ/ㅅ-initial endings) derives the
+        # adnominal and honorific forms the K-4 hold turned
+        # on, for its declared verb family.
+        for stem, token in (("만들", "만드는"),
+                            ("만들", "만드세요"),
+                            ("만들", "만드신다"),
+                            ("흔들", "흔드는"),
+                            ("떠들", "떠드는")):
+            self.assertTrue(
+                ls.form_matches(stem, token, self.native,
+                                self.ko),
+                (stem, token))
+
+    def test_l_class_plain_declarative_stays_underivable(self):
+        # 만든다 still does not derive: after the vowel-final
+        # rewritten stem the declarative ending is its
+        # post-vocalic allomorph ㄴ다, which cannot be
+        # written as a folded trigger string (a bare
+        # choseong is not NFC-stable, and the compatibility
+        # spelling never composes). The class's 는다-shaped
+        # junction is not declared, so the shape fails
+        # closed — a recorded narrowing (conformance record
+        # K-7), not a silent gap.
         self.assertFalse(
             ls.form_matches("만들", "만든다", self.native,
                             self.ko))
+
+    def test_past_tense_triggers_derive(self):
+        # The past-tense trigger pair (았다 / 었다) the ㅂ
+        # and 르 classes gained at K-7: the ㅂ class through
+        # its declared coalescence table, the 르 class
+        # through its ending-initial map.
+        for stem, token, entry in (
+                ("돕", "도왔다", self.pieup),
+                ("덥", "더웠다", self.pieup),
+                ("춥", "추웠다", self.pieup),
+                ("모르", "몰랐다", self.native),
+                ("빠르", "빨랐다", self.native),
+                ("흐르", "흘렀다", self.native)):
+            self.assertTrue(
+                ls.form_matches(stem, token, entry, self.ko),
+                (stem, token))
 
     def test_copula_entry_declares_the_frame(self):
         self.assertEqual(self.copula.affirmative, "이다")
@@ -287,15 +342,81 @@ class TestScopedMechanism(unittest.TestCase):
         # §1.3 step 8's chosen narrowing: a sibling
         # sentence's contradiction is not reached — the
         # re-check reads the containing sentence only. (The
-        # two seed corpus cases that expect the wider,
-        # PR #114 rule are recorded holds, conformance
-        # record K-4.)
+        # two seed corpus cases that expected the wider,
+        # PR #114 rule were corrected to this reading,
+        # conformance record K-7.)
         excerpt = ("푸른소재는 양극재를 공급한다. "
                    "푸른소재는 양극재를 안 공급한다.")
         self.assertIsNone(
             adj.quote_failure_class(
                 "푸른소재는 양극재를 공급한다.", "푸른소재",
                 "공급한다", "양극재", excerpt, surface=self.ko))
+
+    def test_conditional_sentence_does_not_attest(self):
+        # Step 3's conditional exclusion, at the amended
+        # scope: the marker (체결되면) sits in the
+        # antecedent, the candidate's proposition in the
+        # consequent — the whole sentence is inside the
+        # conditional environment and attests nothing.
+        self.assertFalse(adj.relation_attested(
+            "공급한다",
+            "계약이 체결되면 푸른소재는 양극재를 공급한다.",
+            surface=self.ko, subject="푸른소재",
+            object_="양극재"))
+
+    def test_report_complement_does_not_attest(self):
+        # Step 3's report exclusion: the proposition stands
+        # inside a quotation the sentence attributes through
+        # a declared report surface (발표) — the report is
+        # asserted, the proposition is not.
+        self.assertFalse(adj.relation_attested(
+            "공급한다",
+            "\"푸른소재는 양극재를 공급한다\"는 발표가 있었다.",
+            surface=self.ko, subject="푸른소재",
+            object_="양극재"))
+        # The same quotation with no report surface beside
+        # it stands as direct evidence and still attests:
+        # the exclusion reads the declared class, not the
+        # quote marks alone.
+        self.assertTrue(adj.relation_attested(
+            "공급한다",
+            "\"푸른소재는 양극재를 공급한다\"는 문구가 적혀 있다.",
+            surface=self.ko, subject="푸른소재",
+            object_="양극재"))
+
+    def test_modal_surface_excludes_its_clause(self):
+        # The modal leg of step 3, exercised with a modal
+        # surface the shipped pack does not declare (its
+        # modal inventory is empty): with the surface
+        # declared, the modalized clause does not attest;
+        # under the shipped data the same text attests.
+        text = "푸른소재는 양극재를 공급할 수 있다."
+        self.assertTrue(adj.relation_attested(
+            "공급한다", text, surface=self.ko,
+            subject="푸른소재", object_="양극재"))
+        modal_ko = dataclasses.replace(
+            self.ko, modal_surfaces=(
+                ls.EmbeddingSurface("수", "token"),))
+        self.assertFalse(adj.relation_attested(
+            "공급한다", text, surface=modal_ko,
+            subject="푸른소재", object_="양극재"))
+
+    def test_token_mode_conditional_marker(self):
+        # The marker field's token mode, exercised with a
+        # conditional adverb the shipped pack does not
+        # declare (its inventory is the suffix marker):
+        # declared as a token marker, 만약 puts its
+        # sentence inside the conditional environment.
+        text = "만약 푸른소재는 양극재를 공급한다."
+        self.assertTrue(adj.relation_attested(
+            "공급한다", text, surface=self.ko,
+            subject="푸른소재", object_="양극재"))
+        marked_ko = dataclasses.replace(
+            self.ko, conditional_markers=(
+                ls.EmbeddingSurface("만약", "token"),))
+        self.assertFalse(adj.relation_attested(
+            "공급한다", text, surface=marked_ko,
+            subject="푸른소재", object_="양극재"))
 
     def test_endpoint_less_reading_judges_polarity(self):
         self.assertTrue(adj.relation_attested(

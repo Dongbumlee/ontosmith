@@ -1283,6 +1283,12 @@
       "source": "ￜ"
     }
   ],
+  "conditional_markers": [
+    {
+      "match": "suffix",
+      "surface": "면"
+    }
+  ],
   "denial_frames": [
     "사실이 아니",
     "사실이 아닙",
@@ -1686,6 +1692,7 @@
   ],
   "lang": "ko",
   "lookalikes": [],
+  "modal_surfaces": [],
   "negators": [
     {
       "direction": "pre",
@@ -1749,6 +1756,9 @@
     "전혀",
     "결코",
     "하나도"
+  ],
+  "only_particles": [
+    "밖에"
   ],
   "paired_frames": [],
   "particles": {
@@ -1917,7 +1927,9 @@
           "stem_form": "ᆯ",
           "trigger_endings": [
             "아요",
-            "어요"
+            "어요",
+            "았다",
+            "었다"
           ],
           "verbs": [
             "모르",
@@ -1957,6 +1969,23 @@
             "이렇",
             "저렇",
             "어떻"
+          ]
+        },
+        {
+          "exceptions": [],
+          "stem_final": "들",
+          "stem_form": "드",
+          "trigger_endings": [
+            "는",
+            "네",
+            "습니다",
+            "세요",
+            "신다"
+          ],
+          "verbs": [
+            "만들",
+            "흔들",
+            "떠들"
           ]
         }
       ],
@@ -2005,7 +2034,9 @@
           "stem_form": "우",
           "trigger_endings": [
             "아요",
-            "어요"
+            "어요",
+            "았다",
+            "었다"
           ],
           "verbs": [
             "돕",
@@ -2046,8 +2077,13 @@
   "quantifier_holds": [
     "모든",
     "모두",
-    "전부",
-    "밖에"
+    "전부"
+  ],
+  "report_verbs": [
+    "발표",
+    "보도",
+    "소문",
+    "주장"
   ],
   "scoped_polarity": true,
   "sentence_boundaries": ".!?;\n。！？",

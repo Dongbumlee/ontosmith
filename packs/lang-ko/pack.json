@@ -2,16 +2,16 @@
   "artefacts": [
     {
       "kind": "language_surface",
-      "note": "The Korean surface artefact: the unicode_word_runs token strategy on the UAX #29 segmenter, scoped polarity declared with the typed negator inventory (standalone 안/못 token negators and the 하지/지/수/고 있지 frame negators), the denial frames (surface frames, the {head}{particle} 아니 templates, and the 부인/반박/정정 verb frames) matched at clause unit, the particle sets (topic/nominative/accusative and the locative suffixes the 안-as-noun disambiguation reads), predicate-form data for 하다 verbs (suffix strip), native verbs (stem rewrite with the ㄷ/ㅅ/르/ㅎ alternation classes), ㅂ-irregular verbs (stem rewrite with the vowel-coalescence table), and the copula frame, the compatibility-jamo composition table (102 letters whose role forms fall inside the modern syllable ranges), the fold-stable closed-expansion table (circled and parenthesised forms and squared units whose decompositions are plain spellings), and the detection block (Hangul script ranges, a function-word hint list, and a ranked trigram profile generated from authored Korean contract prose). Consumed through pipeline.language_surface.",
+      "note": "The Korean surface artefact: the unicode_word_runs token strategy on the UAX #29 segmenter, scoped polarity declared with the typed negator inventory (standalone 안/못 token negators and the 하지/지/수/고 있지 frame negators), the denial frames (surface frames, the {head}{particle} 아니 templates, and the 부인/반박/정정 verb frames) matched at clause unit, the particle sets (topic/nominative/accusative and the locative suffixes the 안-as-noun disambiguation reads), predicate-form data for 하다 verbs (suffix strip), native verbs (stem rewrite with the ㄷ/ㅅ/르/ㅎ/ㄹ alternation classes), ㅂ-irregular verbs (stem rewrite with the vowel-coalescence table), and the copula frame; the embedding classes of the design's step 3 as amended (a suffix conditional marker, an empty modal inventory, and the report-verb class) and the only-particle 밖에 declared in its own field, the compatibility-jamo composition table (102 letters whose role forms fall inside the modern syllable ranges), the fold-stable closed-expansion table (circled and parenthesised forms and squared units whose decompositions are plain spellings), and the detection block (Hangul script ranges, a function-word hint list, and a ranked trigram profile generated from authored Korean contract prose). Consumed through pipeline.language_surface.",
       "path": "packs/lang-ko/language_surface.json",
-      "sha256": "d366518df252a8997c29ea0eaf219acca35586d950bc82f0fbd87dd3a6078691",
+      "sha256": "e75c02aebd692321bb543607001d3f8b2e9b6e83b0c9fcf00497a159dbbcf80e",
       "status": "in_force"
     },
     {
       "kind": "conformance_cases",
       "note": "The pack's conformance corpus: the PR #114 acceptance matrix (49 cases) expanded with the ending/register, formal-frame, native-verb, copula, split-하다, scope, spacing, denial, embedded-clause, encoding, mixture, 안-probe, topic-break, and conflict families (124 cases total), each case carrying cue, scope, and polarity component labels alongside the keep/veto expectation.",
       "path": "packs/lang-ko/conformance_cases.jsonl",
-      "sha256": "8367c4568b1cfaac7f1d39908a263abc19e9bff6c658d469df8a2cc291211358",
+      "sha256": "bed84d02c272c086b162d35f15d5882da0dbba7a56e0bf7f795eebb4690492cc",
       "status": "in_force"
     }
   ],
@@ -25,13 +25,13 @@
   "display_name": "Korean (language pack)",
   "pack_format": 1,
   "pack_id": "lang-ko",
-  "pack_version": "0.2.0",
+  "pack_version": "0.3.0",
   "payload": {
     "kind": "setup_config",
     "note": "Metadata-only payload: the pack's own identity declaration. Never merged into a run's config — language is orthogonal to the domain a run binds, and this pack's surface rides as the language_surface artefact below.",
     "path": "packs/lang-ko/profile/setup_config.json",
     "profile_version": 1,
-    "sha256": "65515b2c5f0bbb4f38739e5f465db0062a34257ed256494febc84030a34000de"
+    "sha256": "15125729c7f55751c55f03fbf574519a61af1a31c53ce8848657038d812f63b2"
   },
   "profile_family": "lang-ko",
   "status": "in_force"
