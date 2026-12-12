@@ -375,6 +375,31 @@ class TestSurfaceForPair(unittest.TestCase):
             "anything at all", "en", {"en": ls.ENGLISH})
         self.assertEqual(surf.lang, "en")
 
+    def test_numerals_carry_no_evidence(self):
+        # §4.2's numeral/unit rule, pinned as mechanism: a
+        # candidate whose declared evidence would single it
+        # out on digits alone — the same letter inventory as
+        # its pair, plus a profile containing a digit
+        # trigram and a script range covering the digits —
+        # still earns no evidence from a numeral token. The
+        # quote's words are shared and single out nobody, so
+        # the document's language governs. (When the scan
+        # consulted non-letter characters, the digit was
+        # unique to this candidate and singled it out.)
+        plain = _fixture("zz", ES_TRAIN, ES_HINTS)
+        digit = dataclasses.replace(
+            plain, lang="num", pack_id="lang-num",
+            detection=ls.DetectionData(
+                scripts=(*LATIN, ("0030", "0039", 1.0)),
+                hint_words=ES_HINTS,
+                profiles=(*tuple(
+                    ls.trigram_profile(ES_TRAIN, 300)),
+                    "111")))
+        surfaces = {"num": digit, "zz": plain}
+        surf = ls.surface_for_pair(
+            "el 111 contrato", "zz", surfaces)
+        self.assertEqual(surf.lang, "zz")
+
     def test_empty_set_is_the_english_default(self):
         surf = ls.surface_for_pair("anything", "de", {})
         self.assertEqual(surf.lang, "en")

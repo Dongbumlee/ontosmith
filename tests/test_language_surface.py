@@ -294,6 +294,57 @@ class TestValidation(unittest.TestCase):
         self.assertEqual(surf.report_verbs, ("dice",))
         self.assertEqual(surf.only_particles, ("solo",))
 
+    def test_amendment2_fields_may_be_absent(self):
+        # The second amendment's two fields default to
+        # empty like the first's: an artefact declaring
+        # neither resolves with both empty, and an artefact
+        # declaring them explicitly empty resolves to the
+        # identical surface — undeclared behaviour is
+        # byte-identical by construction.
+        absent = ls.surface_from_artefact(
+            self._data(), pack_id="lang-en",
+            pack_version="0.2.0", artefact_sha256="0" * 64)
+        self.assertEqual(absent.interrogative_pairs, ())
+        self.assertEqual(absent.licenser_frames, ())
+        data = self._data()
+        data["interrogative_pairs"] = []
+        data["licenser_frames"] = []
+        empty = ls.surface_from_artefact(
+            data, pack_id="lang-en", pack_version="0.2.0",
+            artefact_sha256="0" * 64)
+        self.assertEqual(absent, empty)
+
+    def test_amendment2_fields_validate_and_resolve(self):
+        data = self._data()
+        data["interrogative_pairs"] = [
+            {"open": "¿", "close": "?"},
+            {"open": "¡", "close": "!"}]
+        data["licenser_frames"] = ["sin", "no hay"]
+        self.assertEqual(ls.validate_surface(data), [])
+        surf = ls.surface_from_artefact(
+            data, pack_id="lang-en", pack_version="0.2.0",
+            artefact_sha256="0" * 64)
+        self.assertEqual(surf.interrogative_pairs,
+                         (("¿", "?"), ("¡", "!")))
+        self.assertEqual(surf.licenser_frames,
+                         ("sin", "no hay"))
+
+    def test_interrogative_pair_missing_close_refused(self):
+        data = self._data()
+        data["interrogative_pairs"] = [{"open": "¿"}]
+        self._refused(data)
+
+    def test_interrogative_pair_extra_key_refused(self):
+        data = self._data()
+        data["interrogative_pairs"] = [
+            {"open": "¿", "close": "?", "match": "token"}]
+        self._refused(data)
+
+    def test_unfolded_licenser_frame_refused(self):
+        data = self._data()
+        data["licenser_frames"] = ["Sin"]
+        self._refused(data)
+
     def test_unknown_match_mode_refused(self):
         data = self._data()
         data["conditional_markers"] = [
