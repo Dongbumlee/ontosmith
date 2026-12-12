@@ -1026,18 +1026,240 @@ class TestZoneMembershipSemantics(unittest.TestCase):
 
     def test_membership_at_the_template_level(self):
         # The de fixture's anchor zone declares the same
-        # semantics: after narrowing, the anchor token
-        # carries only its finite reading.
-        surface = _surface(_de_artefact(), "lang-de")
+        # semantics — and the pin must be genuine at this
+        # level too: the anchor candidate is syncretic
+        # *liefern* in a verb-final instance, carrying an
+        # infinitive reading (which asserts VerbForm=Inf)
+        # and a reading that asserts nothing at all,
+        # beside its finite reading. Membership removes
+        # both: the infinitive asserts the wrong value, the
+        # bare reading asserts no value. With narrowing
+        # disabled the anchor keeps all three readings;
+        # under compatibility semantics the bare reading
+        # survives (it conflicts with nothing), so the
+        # assertion below fails under both mutations. (The
+        # earlier form of this test anchored on *liefert*,
+        # whose reading set is a singleton by paradigm
+        # construction — the assertion held with narrowing
+        # disabled entirely.)
+        data = _de_artefact()
+        for par in data["paradigms"]:
+            if par["lemma"] == "liefern":
+                par["forms"].append(
+                    {"form": "liefern", "features": {}})
+        surface = _surface(data, "lang-de")
         instances = tc.instantiate_sentence(
-            surface, "Die Firma liefert Schrauben.")
-        main = next(i for i in instances
-                    if i.template.id == "de-main-v2")
-        anchor = main.zone_tokens("finite")[0]
+            surface, "Die Firmen Schrauben liefern.")
+        final = next(i for i in instances
+                     if i.template.id == "de-subordinate-final")
+        anchor = final.zone_tokens("finite")[0]
+        self.assertEqual(anchor.folded, "liefern")
         self.assertEqual(anchor.readings, frozenset({
             Reading("liefern", "VERB", (
-                ("Number", "Sing"), ("Person", "3"),
+                ("Number", "Pl"), ("Person", "3"),
                 ("Tense", "Pres"), ("VerbForm", "Fin")))}))
+
+
+# ------------------------------------------------------------------
+# Identification failure (§3.4) — the named closure rule, pinned
+# ------------------------------------------------------------------
+
+
+class TestIdentificationFailure(unittest.TestCase):
+    """§3.4: a boundary marker whose span cannot be
+    instantiated is an environment the mechanism cannot
+    clear — the candidate whose quote stands in the span is
+    refused with ``identification_failure:<id>``. An
+    instantiable span is judged normally (here: excluded),
+    and a root clause with no marker at stake attests."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.surface = _surface(_es_artefact(), "lang-es")
+
+    def verdict(self, quote):
+        return tc.template_verdict(
+            self.surface,
+            tc.Candidate("empresa", "suministrar",
+                         "tornillos"),
+            quote, quote + ".")
+
+    def test_uninstantiable_span_refuses(self):
+        # The *que*-span carries no finite verb: no template
+        # instantiates it, so the proposition the quote
+        # stands in is not judged — it is refused.
+        v = self.verdict(
+            "La empresa teme que la empresa tornillos")
+        self.assertEqual(v.status, tc.REFUSED)
+        self.assertIn("identification_failure:bq", v.effects)
+
+    def test_instantiable_span_is_judged_not_failed(self):
+        # The same marker with an instantiable complement:
+        # the span is judged and its boundary environment
+        # excludes the attestation — a different refusal,
+        # by a different rule.
+        v = self.verdict(
+            "La empresa teme que la empresa suministra "
+            "tornillos")
+        self.assertEqual(v.status, tc.REFUSED)
+        self.assertIn("environment:complementiser", v.effects)
+        self.assertNotIn("identification_failure:bq",
+                         v.effects)
+
+    def test_root_clause_control_attests(self):
+        v = self.verdict("La empresa suministra tornillos")
+        self.assertEqual(v.status, tc.ATTESTED)
+
+
+# ------------------------------------------------------------------
+# Denial (§3.4) — a matrix template with a complement slot
+# ------------------------------------------------------------------
+
+
+def _de_denial_artefact() -> dict:
+    """The de fixture surface extended with the denial
+    typing: denial constructions (two verb-typed, one
+    frame-typed), their paradigms, and a complementiser
+    boundary carrying no effect of its own — the
+    environment of a *dass* instance is applied by the
+    matrix-side construction that governs it, not by the
+    marker."""
+    data = _de_artefact()
+    data["boundary_declarations"] = [
+        {"id": "dass-comp", "kind": "complementiser",
+         "surface": "dass", "match": "token"},
+        {"id": "wenn-cond", "kind": "conditional",
+         "surface": "wenn", "match": "token",
+         "effect": "excluded"},
+    ]
+    fin3 = {"Person": "3", "Number": "Sing",
+            "VerbForm": "Fin", "Tense": "Pres"}
+    data["paradigms"] = data["paradigms"] + [
+        _par("sein", "AUX", [("ist", fin3)]),
+        _par("wahr", "ADJ", [("wahr", {})]),
+        _par("zu", "PART", [("zu", {})]),
+        _par("planen", "VERB", [("plant", fin3),
+                                ("planen",
+                                 {"VerbForm": "Inf"})]),
+        _par("leugnen", "VERB", [("leugnet", fin3),
+                                 ("leugnen",
+                                  {"VerbForm": "Inf"})]),
+        _par("bestreiten", "VERB",
+             [("bestreitet", fin3),
+              ("bestreiten", {"VerbForm": "Inf"})]),
+    ]
+    data["constructions"] = data["constructions"] + [
+        {"kind": "denial", "id": "leugnen-denial",
+         "lemma": "leugnen", "unit": "sentence"},
+        {"kind": "denial", "id": "bestreiten-denial",
+         "lemma": "bestreiten", "unit": "sentence"},
+        {"kind": "denial", "id": "nicht-wahr-frame",
+         "carriers": ["es", "ist", "nicht", "wahr"],
+         "unit": "sentence"},
+    ]
+    return data
+
+
+class TestDenialTyping(unittest.TestCase):
+    """§3.4's denial typing, on the frozen corpus shapes.
+    A denied proposition is refused as denied — a verdict
+    distinct from exclusion and from unattested — and the
+    denial of a negated proposition holds instead of
+    composing through."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.surface = _surface(_de_denial_artefact(),
+                               "lang-de")
+
+    def verdict(self, subject, relation, obj, quote):
+        return tc.template_verdict(
+            self.surface,
+            tc.Candidate(subject, relation, obj),
+            quote, quote + ".")
+
+    def test_leugnen_zu_complement_is_denied(self):
+        # Acceptance shape (a): *leugnen* with a
+        # zu-infinitive complement and no complementiser
+        # token. The complement's predicate stands in the
+        # matrix instance's remainder, the denial verb is
+        # its anchor — the proposition is identified and
+        # refused as denied.
+        v = self.verdict("Firma", "liefern", "Schrauben",
+                         "Die Firma leugnet, Schrauben zu "
+                         "liefern")
+        self.assertEqual(v.status, tc.REFUSED)
+        self.assertIn("denied:leugnen-denial", v.effects)
+
+    def test_denial_of_a_negated_complement_holds(self):
+        # Acceptance shape (b): the complement states the
+        # candidate's negation (*keine Schrauben*); the
+        # denial of that negated proposition does not
+        # resolve into an attestation of the affirmative —
+        # the verdict holds.
+        v = self.verdict("Firma", "liefern", "Schrauben",
+                         "Die Firma bestreitet, keine "
+                         "Schrauben zu liefern")
+        self.assertEqual(v.status, tc.REFUSED)
+        self.assertIn(
+            "hold:denial_of_negative:bestreiten-denial",
+            v.effects)
+        self.assertNotIn("denied:bestreiten-denial",
+                         v.effects)
+
+    def test_frame_denial_denies_the_dass_complement(self):
+        # The frame stands in the matrix instance; the
+        # *dass* span is its complement slot.
+        v = self.verdict("Firma", "liefern", "Schrauben",
+                         "Es ist nicht wahr, dass die Firma "
+                         "Schrauben liefert")
+        self.assertEqual(v.status, tc.REFUSED)
+        self.assertIn("denied:nicht-wahr-frame", v.effects)
+
+    def test_frame_control_attests(self):
+        # Without the denial frame the same complement,
+        # under a boundary carrying no effect, attests.
+        v = self.verdict("Firma", "liefern", "Schrauben",
+                         "Es ist wahr, dass die Firma "
+                         "Schrauben liefert")
+        self.assertEqual(v.status, tc.ATTESTED)
+
+    def test_zu_complement_of_a_plain_verb_attests(self):
+        # The remainder site is the denial's only when the
+        # anchor carries the denial: a plain verb's
+        # infinitive complement attests normally.
+        v = self.verdict("Firma", "liefern", "Schrauben",
+                         "Die Firma plant, Schrauben zu "
+                         "liefern")
+        self.assertEqual(v.status, tc.ATTESTED)
+
+    def test_the_denial_predicate_itself_attests(self):
+        # The denial verb as the candidate's own relation:
+        # the occurrence is the anchor, not complement
+        # material, and no conversion applies.
+        v = self.verdict("Firma", "bestreiten", "Schrauben",
+                         "Die Firma bestreitet die Schrauben")
+        self.assertEqual(v.status, tc.ATTESTED)
+
+    def test_denial_declaration_validation(self):
+        # A denial construction declares exactly one
+        # carrier and the unit the core consumes.
+        data = _de_denial_artefact()
+        for entry in data["constructions"]:
+            if entry.get("kind") == "denial" \
+                    and entry["id"] == "leugnen-denial":
+                entry["carriers"] = ["leugnet"]
+        defects = f2.validate_format2_surface(data)
+        self.assertTrue(any("exactly one carrier" in d
+                            for d in defects), defects)
+        data = _de_denial_artefact()
+        for entry in data["constructions"]:
+            if entry.get("kind") == "denial" \
+                    and entry["id"] == "leugnen-denial":
+                del entry["unit"]
+        defects = f2.validate_format2_surface(data)
+        self.assertTrue(any("unit" in d for d in defects),
+                        defects)
 
 
 # ------------------------------------------------------------------

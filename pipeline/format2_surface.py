@@ -116,7 +116,8 @@ class RoutingDeclaration:
 
 @dataclass(frozen=True)
 class Construction:
-    kind: str                      # "negator" | "paired"
+    kind: str                      # "negator" | "paired" |
+    # "denial"
     id: str
     construction: str | None = None  # negator entries
     zones: tuple[str, ...] = ()
@@ -124,18 +125,23 @@ class Construction:
     rescue_constituent: str | None = None
     hold_effect: bool | None = None
     carriers: tuple[str, ...] = ()   # paired entries; also a
-    # negator entry realised by carrier forms jointly
+    # negator entry realised by carrier forms jointly, and a
+    # denial entry realised by a carrier frame
     scope_zones: tuple[str, ...] = ()
     lone_member: str | None = None
     lemma: str | None = None       # negator entries: the
     # carrier readings' lemma (the link from the declaration
-    # to the tokens that carry it)
+    # to the tokens that carry it); denial entries: the
+    # denial predicate's lemma
     force: str | None = None       # negator entries:
     # "declarative" | "interrogative" — the construction's
     # force is declared, never inferred
     fires_after: str | None = None  # negator entries: the id
     # of the boundary declaration whose instance is this
     # construction's declared configuration
+    unit: str | None = None        # denial entries: the unit
+    # the denial is declared at ("sentence" — the only unit
+    # the template core consumes)
 
 
 @dataclass(frozen=True)
@@ -188,7 +194,10 @@ class BoundaryDeclaration:
     kind: str
     surface: str
     match: str                     # "token" | "suffix"
-    effect: str                    # "excluded"
+    effect: str | None = None      # "excluded", or None: the
+    # span is a plain nested instance whose environment, if
+    # any, is applied by a matrix-side construction (a
+    # complementiser under a denial or report predicate)
 
 
 @dataclass(frozen=True)
@@ -718,10 +727,51 @@ def _validate_constructions(value, defects: list[str]) -> None:
                     f"{f}.lone_member {e['lone_member']!r} "
                     f"must be 'possible': a lone carrier is a "
                     f"possible negation, never a fact")
+        elif kind == "denial":
+            if not _ls._check_keys(
+                    e, {"kind", "id", "lemma", "carriers",
+                        "unit"},
+                    {"kind", "id", "unit"}, f, defects):
+                continue
+            _name(e["id"], f"{f}.id", defects)
+            # A denial construction is a matrix template with
+            # a complement slot (§3.4): its carrier is the
+            # denial predicate's lemma, or a carrier frame
+            # jointly realised in the matrix instance — one
+            # of the two, never both, never neither.
+            if ("lemma" in e) == ("carriers" in e):
+                defects.append(
+                    f"{f} names exactly one carrier: a "
+                    f"denial construction declares 'lemma' "
+                    f"(the denial predicate's lemma) or "
+                    f"'carriers' (the frame forms that "
+                    f"jointly realise it), not both and not "
+                    f"neither")
+            if "lemma" in e:
+                _name(e["lemma"], f"{f}.lemma", defects)
+            if "carriers" in e:
+                carriers = e["carriers"]
+                if not isinstance(carriers, list) \
+                        or not carriers:
+                    defects.append(
+                        f"{f}.carriers must be a non-empty "
+                        f"list of carrier forms")
+                else:
+                    for c in carriers:
+                        _folded_form(c, f"{f}.carriers",
+                                     defects)
+            if e["unit"] != "sentence":
+                defects.append(
+                    f"{f}.unit {e['unit']!r} is not a unit "
+                    f"the template core consumes "
+                    f"['sentence'] — a denial is declared at "
+                    f"the unit its complement is identified "
+                    f"at")
         else:
             defects.append(
                 f"{f}.kind {kind!r} is not a construction "
-                f"kind the schema types ['negator', 'paired']")
+                f"kind the schema types "
+                f"['negator', 'paired', 'denial']")
 
 
 def _validate_boundaries(value, defects: list[str]) -> None:
@@ -733,7 +783,7 @@ def _validate_boundaries(value, defects: list[str]) -> None:
         f = f"boundary_declarations[{i}]"
         if not _ls._check_keys(
                 e, {"id", "kind", "surface", "match", "effect"},
-                {"id", "kind", "surface", "match", "effect"},
+                {"id", "kind", "surface", "match"},
                 f, defects):
             continue
         _name(e["id"], f"{f}.id", defects)
@@ -746,11 +796,15 @@ def _validate_boundaries(value, defects: list[str]) -> None:
             defects.append(
                 f"{f}.match {e['match']!r} is not a match "
                 f"mode {list(_MARK_MODES)}")
-        if e["effect"] != "excluded":
+        if "effect" in e and e["effect"] != "excluded":
             defects.append(
                 f"{f}.effect {e['effect']!r} must be "
                 f"'excluded': an embedding environment "
-                f"excludes its proposition from attestation")
+                f"excludes its proposition from attestation. "
+                f"A boundary with no environment of its own "
+                f"declares no effect — its environment, if "
+                f"any, is applied by a matrix-side "
+                f"construction")
 
 
 def _validate_templates(value, defects: list[str]) -> None:
@@ -1083,13 +1137,14 @@ def format2_surface_from_artefact(
                 lone_member=e.get("lone_member"),
                 lemma=e.get("lemma"),
                 force=e.get("force"),
-                fires_after=e.get("fires_after"))
+                fires_after=e.get("fires_after"),
+                unit=e.get("unit"))
             for e in data.get("constructions") or ()),
         boundary_declarations=tuple(
             BoundaryDeclaration(
                 id=e["id"], kind=e["kind"],
                 surface=e["surface"], match=e["match"],
-                effect=e["effect"])
+                effect=e.get("effect"))
             for e in data.get("boundary_declarations") or ()),
         readings_by_form=_reading_index(paradigms, chains),
         templates=tuple(
