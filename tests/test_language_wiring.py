@@ -180,7 +180,7 @@ class TestInstalledSetRules(_TmpRoot):
         _write_lang_pack(self.root, "en", shipped,
                          version="0.2.0")
         surfaces = pc.resolved_language_surfaces(self.root)
-        self.assertEqual(sorted(surfaces), ["en"])
+        self.assertEqual(sorted(surfaces), ["en", "ko"])
         self.assertEqual(surfaces["en"], ls.ENGLISH)
 
     def test_shared_script_profile_rule(self):
@@ -206,7 +206,7 @@ class TestInstalledSetRules(_TmpRoot):
                       profiles=ls.trigram_profile(ES_TRAIN, 300),
                       hints=ES_HINTS))
         surfaces = pc.resolved_language_surfaces(self.root)
-        self.assertEqual(sorted(surfaces), ["en", "es"])
+        self.assertEqual(sorted(surfaces), ["en", "es", "ko"])
         self.assertEqual(surfaces["es"].lang, "es")
 
 
@@ -254,8 +254,10 @@ class TestCreateLanguageWiring(_CreateCase):
                 batch_cli.cmd_create(args)
 
     def test_unknown_pin_refuses_at_creation(self):
+        # The unknown example is a language with no shipped
+        # pack (this test named ko until the ko pack shipped).
         with self.assertRaises(SystemExit):
-            self._create("pin-ko", language="ko")
+            self._create("pin-fr", language="fr")
 
     def test_malformed_pin_refuses_at_creation(self):
         with self.assertRaises(SystemExit):
@@ -337,6 +339,14 @@ class TestIngestLanguage(_TmpRoot):
                 for r in rows}
 
     def test_detected_and_defaulted(self):
+        # The detection script stage leaves a shared-script
+        # (Latin) leader to the within-script stage, where
+        # the two-condition floor decides (design §6
+        # item 11): a genuine English document records
+        # ("en", "detected"), and an out-of-set Latin
+        # document lands below the floor and records
+        # ("en", "defaulted") rather than wearing an in-set
+        # label — with a disjoint-script pack (ko) installed.
         b = self._batch("ingest-auto")
         got = self._ingest(b, {"en.txt": EN_DOC,
                                "es.txt": ES_DOC})

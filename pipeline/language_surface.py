@@ -126,6 +126,18 @@ class Lookalike:
 
 
 @dataclass(frozen=True)
+class EmbeddingSurface:
+    """One declared embedding-environment surface (the
+    schema amendment's conditional markers and modal
+    surfaces): the surface string and how it matches a
+    token — ``token`` (the whole token) or ``suffix`` (the
+    token ends in the surface, for markers that ride inside
+    a predicate eojeol)."""
+    surface: str
+    match: str                     # "token" | "suffix"
+
+
+@dataclass(frozen=True)
 class StemAlternation:
     stem_final: str
     stem_form: str
@@ -184,6 +196,14 @@ class Surface:
     subject_required: bool
     scoped_polarity: bool
     word_cut_check: bool
+    # The embedding classes of §1.3 step 3, carried by the
+    # schema amendment: an artefact that declares none of
+    # them resolves with all four empty, which is the
+    # pre-amendment behaviour exactly.
+    conditional_markers: tuple[EmbeddingSurface, ...] = ()
+    modal_surfaces: tuple[EmbeddingSurface, ...] = ()
+    report_verbs: tuple[str, ...] = ()
+    only_particles: tuple[str, ...] = ()
 
 
 # ------------------------------------------------------------------
@@ -481,7 +501,21 @@ _ARTEFACT_FIELDS = {
     "closed_expansions", "protected_forms",
     "accent_exception_pairs", "subject_inheritance",
     "subject_required", "detection",
+    "conditional_markers", "modal_surfaces", "report_verbs",
+    "only_particles",
 }
+
+#: Fields an artefact may omit: ``particles`` (a pack that
+#: declares none gets plain substring topic behaviour) and
+#: the schema amendment's four embedding fields, which
+#: default to empty — an artefact written before the
+#: amendment stays valid and behaves exactly as it did.
+_OPTIONAL_FIELDS = {
+    "particles", "conditional_markers", "modal_surfaces",
+    "report_verbs", "only_particles",
+}
+
+_MARK_MODES = ("token", "suffix")
 
 _NEGATOR_FORMS = ("token", "frame", "determiner")
 _TOKEN_POLARITIES = ("negative", "unable")
@@ -706,6 +740,28 @@ def _validate_lookalikes(value, defects: list[str]) -> None:
             continue
         for k in ("negator", "rescue", "reading"):
             _folded_str(e, k, f, defects)
+
+
+def _validate_marked_surfaces(value, field: str,
+                              defects: list[str]) -> None:
+    """The amendment's marker fields (conditional_markers,
+    modal_surfaces): entries of {surface, match}, the
+    surface folded, the match one of the modes the core
+    implements."""
+    entries = _obj_list(value, field, defects)
+    if entries is None:
+        return
+    for i, e in enumerate(entries):
+        f = f"{field}[{i}]"
+        if not _check_keys(e, {"surface", "match"},
+                           {"surface", "match"}, f, defects):
+            continue
+        _folded_str(e, "surface", f, defects)
+        if e.get("match") not in _MARK_MODES:
+            defects.append(
+                f"{f}.match {e.get('match')!r} is not a "
+                f"match mode the core implements "
+                f"{list(_MARK_MODES)}")
 
 
 def _validate_particles(value, defects: list[str]) -> None:
@@ -967,7 +1023,7 @@ def validate_surface(data) -> list[str]:
     for k in data:
         if k not in _ARTEFACT_FIELDS:
             defects.append(f"unknown field {k!r}")
-    for k in sorted(_ARTEFACT_FIELDS - {"particles"}):
+    for k in sorted(_ARTEFACT_FIELDS - _OPTIONAL_FIELDS):
         if k not in data:
             defects.append(f"missing field {k!r}")
     if defects:
@@ -1036,6 +1092,19 @@ def validate_surface(data) -> list[str]:
     _validate_accent_pairs(data["accent_exception_pairs"],
                             defects)
     _validate_detection(data["detection"], defects)
+    if "conditional_markers" in data:
+        _validate_marked_surfaces(
+            data["conditional_markers"], "conditional_markers",
+            defects)
+    if "modal_surfaces" in data:
+        _validate_marked_surfaces(
+            data["modal_surfaces"], "modal_surfaces", defects)
+    if "report_verbs" in data:
+        _str_list(data["report_verbs"], "report_verbs",
+                  defects)
+    if "only_particles" in data:
+        _str_list(data["only_particles"], "only_particles",
+                  defects)
     return defects
 
 
@@ -1171,7 +1240,18 @@ def surface_from_artefact(data, *, pack_id: str,
         subject_inheritance=data["subject_inheritance"],
         subject_required=data["subject_required"],
         scoped_polarity=data["scoped_polarity"],
-        word_cut_check=data["word_cut_check"])
+        word_cut_check=data["word_cut_check"],
+        conditional_markers=tuple(
+            EmbeddingSurface(surface=e["surface"],
+                             match=e["match"])
+            for e in data.get("conditional_markers") or ()),
+        modal_surfaces=tuple(
+            EmbeddingSurface(surface=e["surface"],
+                             match=e["match"])
+            for e in data.get("modal_surfaces") or ()),
+        report_verbs=tuple(data.get("report_verbs") or ()),
+        only_particles=tuple(data.get("only_particles")
+                             or ()))
 
 
 # ------------------------------------------------------------------
