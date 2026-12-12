@@ -5369,6 +5369,6154 @@
      "features": {}
     }
    ]
+  },
+  {
+   "lemma": "machen",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "macht",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "machen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "machen",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "machte",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "machten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "gemacht",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "begehen",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "begeht",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "begehen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "begehen",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "beging",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "begingen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "begangen",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "bestimmen",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "bestimmt",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "bestimmen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "bestimmen",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "bestimmte",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "bestimmten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "bestimmt",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "stehen",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "steht",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "stehen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "stehen",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "stand",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "standen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "gestanden",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "ordnen",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "ordnet",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "ordnen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "ordnen",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "ordnete",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "ordneten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "geordnet",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "absehen",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "absieht",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "absehen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "absehen",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "absah",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "absahen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "abgesehen",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "ermöglichen",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "ermöglicht",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "ermöglichen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "ermöglichen",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "ermöglichte",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "ermöglichten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "ermöglicht",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "lassen",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "lässt",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "lassen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "lassen",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "ließ",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "ließen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "gelassen",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "gehen",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "geht",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "gehen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "gehen",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "ging",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "gingen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "gegangen",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "herstellen",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "herstellt",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "herstellen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "herstellen",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "herstellte",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "herstellten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "hergestellt",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "verschaffen",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "verschafft",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "verschaffen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "verschaffen",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "verschaffte",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "verschafften",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "verschafft",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "verpflichten",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "verpflichtet",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "verpflichten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "verpflichten",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "verpflichtete",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "verpflichteten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "verpflichtet",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "gebrauchen",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "gebraucht",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "gebrauchen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "gebrauchen",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "gebrauchte",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "gebrauchten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "gebraucht",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "gehören",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "gehört",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "gehören",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "gehören",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "gehörte",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "gehörten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "gehört",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "aufgeben",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "aufgibt",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "aufgeben",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "aufgeben",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "aufgab",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "aufgaben",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "aufgegeben",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "verhindern",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "verhindert",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "verhindern",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "verhindern",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "verhinderte",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "verhinderten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "verhindert",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "enthalten",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "enthält",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "enthalten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "enthalten",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "enthielt",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "enthielten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "enthalten",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "überlassen",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "überlässt",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "überlassen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "überlassen",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "überließ",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "überließen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "überlassen",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "liegen",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "liegt",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "liegen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "liegen",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "lag",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "lagen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "gelegen",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "stellen",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "stellt",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "stellen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "stellen",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "stellte",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "stellten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "gestellt",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "anbieten",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "anbietet",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "anbieten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "anbieten",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "anbot",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "anboten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "angeboten",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "vornehmen",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "vornimmt",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "vornehmen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "vornehmen",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "vornahm",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "vornahmen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "vorgenommen",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "gleichstehen",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "gleichsteht",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "gleichstehen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "gleichstehen",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "gleichstand",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "gleichstanden",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "gleichgestanden",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "beziehen",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "bezieht",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "beziehen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "beziehen",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "bezog",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "bezogen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "bezogen",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "handeln",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "handelt",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "handeln",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "handeln",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "handelte",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "handelten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "gehandelt",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "bleiben",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "bleibt",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "bleiben",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "bleiben",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "blieb",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "blieben",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "geblieben",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "verlieren",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "verliert",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "verlieren",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "verlieren",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "verlor",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "verloren",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "verloren",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "innehaben",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "innehat",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "innehaben",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "innehaben",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "innehatte",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "innehatten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "innegehabt",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "erreichen",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "erreicht",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "erreichen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "erreichen",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "erreichte",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "erreichten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "erreicht",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "erteilen",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "erteilt",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "erteilen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "erteilen",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "erteilte",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "erteilten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "erteilt",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "sehen",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "sieht",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "sehen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "sehen",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "sah",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "sahen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "gesehen",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "gebieten",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "gebietet",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "gebieten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "gebieten",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "gebot",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "geboten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "geboten",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "widerrufen",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "widerruft",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "widerrufen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "widerrufen",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "widerrief",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "widerriefen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "widerrufen",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "erfordern",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "erfordert",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "erfordern",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "erfordern",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "erforderte",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "erforderten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "erfordert",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "entsprechen",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "entspricht",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "entsprechen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "entsprechen",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "entsprach",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "entsprachen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "entsprochen",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "beseitigen",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "beseitigt",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "beseitigen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "beseitigen",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "beseitigte",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "beseitigten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "beseitigt",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "verjähren",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "verjährt",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "verjähren",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "verjähren",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "verjährte",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "verjährten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "verjährt",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "beginnen",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "beginnt",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "beginnen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "beginnen",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "begann",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "begannen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "begonnen",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "hinarbeiten",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "hinarbeitet",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "hinarbeiten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "hinarbeiten",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "hinarbeitete",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "hinarbeiteten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "hingearbeitet",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "kommen",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "kommt",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "kommen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "kommen",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "kam",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "kamen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "gekommen",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "aufrechterhalten",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "aufrechterhält",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "aufrechterhalten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "aufrechterhalten",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "aufrechterhielt",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "aufrechterhielten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "aufrechterhalten",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "ergehen",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "ergeht",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "ergehen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "ergehen",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "erging",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "ergingen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "ergangen",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "erkennen",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "erkennt",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "erkennen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "erkennen",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "erkannte",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "erkannten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "erkannt",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "ausführen",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "ausführt",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "ausführen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "ausführen",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "ausführte",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "ausführten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "ausgeführt",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "abwenden",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "abwendet",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "abwenden",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "abwenden",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "abwendete",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "abwendeten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "abgewendet",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "mindern",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "mindert",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "mindern",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "mindern",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "minderte",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "minderten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "gemindert",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "verbreiten",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "verbreitet",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "verbreiten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "verbreiten",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "verbreitete",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "verbreiteten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "verbreitet",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "unterhalten",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "unterhält",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "unterhalten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "unterhalten",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "unterhielt",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "unterhielten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "unterhalten",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "beteiligen",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "beteiligt",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "beteiligen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "beteiligen",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "beteiligte",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "beteiligten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "beteiligt",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "leisten",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "leistet",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "leisten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "leisten",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "leistete",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "leisteten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "geleistet",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "beschimpfen",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "beschimpft",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "beschimpfen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "beschimpfen",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "beschimpfte",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "beschimpften",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "beschimpft",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "beeinträchtigen",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "beeinträchtigt",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "beeinträchtigen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "beeinträchtigen",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "beeinträchtigte",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "beeinträchtigten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "beeinträchtigt",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "kennen",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "kennt",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "kennen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "kennen",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "kannte",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "kannten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "gekannt",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "genügen",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "genügt",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "genügen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "genügen",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "genügte",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "genügten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "genügt",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "vorbereiten",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "vorbereitet",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "vorbereiten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "vorbereiten",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "vorbereitete",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "vorbereiteten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "vorbereitet",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "verletzen",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "verletzt",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "verletzen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "verletzen",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "verletzte",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "verletzten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "verletzt",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "treten",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "tritt",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "treten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "treten",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "trat",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "traten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "getreten",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "definieren",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "definiert",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "definieren",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "definieren",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "definierte",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "definierten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "definiert",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "richten",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "richtet",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "richten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "richten",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "richtete",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "richteten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "gerichtet",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "überwiegen",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "überwiegt",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "überwiegen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "überwiegen",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "überwog",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "überwogen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "überwogen",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "achten",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "achtet",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "achten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "achten",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "achtete",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "achteten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "geachtet",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "verbleiben",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "verbleibt",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "verbleiben",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "verbleiben",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "verblieb",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "verblieben",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "verblieben",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "bekleiden",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "bekleidet",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "bekleiden",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "bekleiden",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "bekleidete",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "bekleideten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "bekleidet",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "erlangen",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "erlangt",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "erlangen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "erlangen",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "erlangte",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "erlangten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "erlangt",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "sprechen",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "spricht",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "sprechen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "sprechen",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "sprach",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "sprachen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "gesprochen",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "verhängen",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "verhängt",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "verhängen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "verhängen",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "verhängte",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "verhängten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "verhängt",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "teilen",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "teilt",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "teilen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "teilen",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "teilte",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "teilten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "geteilt",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "ausreichen",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "ausreicht",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "ausreichen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "ausreichen",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "ausreichte",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "ausreichten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "ausgereicht",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "unterstellen",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "unterstellt",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "unterstellen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "unterstellen",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "unterstellte",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "unterstellten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "unterstellt",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "einwilligen",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "einwilligt",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "einwilligen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "einwilligen",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "einwilligte",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "einwilligten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "eingewilligt",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "ergeben",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "ergibt",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "ergeben",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "ergeben",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "ergab",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "ergaben",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "ergeben",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "vorliegen",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "vorliegt",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "vorliegen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "vorliegen",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "vorlag",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "vorlagen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "vorgelegen",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "verbüßen",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "verbüßt",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "verbüßen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "verbüßen",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "verbüßte",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "verbüßten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "verbüßt",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "unterziehen",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "unterzieht",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "unterziehen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "unterziehen",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "unterzog",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "unterzogen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "unterzogen",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "betreuen",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "betreut",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "betreuen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "betreuen",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "betreute",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "betreuten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "betreut",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "behandeln",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "behandelt",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "behandeln",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "behandeln",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "behandelte",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "behandelten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "behandelt",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "prüfen",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "prüft",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "prüfen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "prüfen",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "prüfte",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "prüften",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "geprüft",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "betragen",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "beträgt",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "betragen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "betragen",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "betrug",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "betrugen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "betragen",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "laufen",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "läuft",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "laufen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "laufen",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "lief",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "liefen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "gelaufen",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "überwachen",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "überwacht",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "überwachen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "überwachen",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "überwachte",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "überwachten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "überwacht",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "berühren",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "berührt",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "berühren",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "berühren",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "berührte",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "berührten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "berührt",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "entscheiden",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "entscheidet",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "entscheiden",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "entscheiden",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "entschied",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "entschieden",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "entschieden",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "erscheinen",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "erscheint",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "erscheinen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "erscheinen",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "erschien",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "erschienen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "erschienen",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "bestehen",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "besteht",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "bestehen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "bestehen",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "bestand",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "bestanden",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "bestanden",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "erhöhen",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "erhöht",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "erhöhen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "erhöhen",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "erhöhte",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "erhöhten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "erhöht",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "ermäßigen",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "ermäßigt",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "ermäßigen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "ermäßigen",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "ermäßigte",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "ermäßigten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "ermäßigt",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "nehmen",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "nimmt",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "nehmen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "nehmen",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "nahm",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "nahmen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "genommen",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "würdigen",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "würdigt",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "würdigen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "würdigen",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "würdigte",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "würdigten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "gewürdigt",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "transportieren",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "transportiert",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "transportieren",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "transportieren",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "transportierte",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "transportierten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "transportiert",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "verwenden",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "verwendet",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "verwenden",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "verwenden",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "verwendete",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "verwendeten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "verwendet",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "bezeichnen",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "bezeichnet",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "bezeichnen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "bezeichnen",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "bezeichnete",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "bezeichneten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "bezeichnet",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "beurkunden",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "beurkundet",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "beurkunden",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "beurkunden",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "beurkundete",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "beurkundeten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "beurkundet",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "widmen",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "widmet",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "widmen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "widmen",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "widmete",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "widmeten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "gewidmet",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "zählen",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "zählt",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "zählen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "zählen",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "zählte",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "zählten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "gezählt",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "erarbeiten",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "erarbeitet",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "erarbeiten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "erarbeiten",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "erarbeitete",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "erarbeiteten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "erarbeitet",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "verursachen",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "verursacht",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "verursachen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "verursachen",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "verursachte",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "verursachten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "verursacht",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "verabschieden",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "verabschiedet",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "verabschieden",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "verabschieden",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "verabschiedete",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "verabschiedeten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "verabschiedet",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "verschulden",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "verschuldet",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "verschulden",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "verschulden",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "verschuldete",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "verschuldeten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "verschuldet",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "verurteilen",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "verurteilt",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "verurteilen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "verurteilen",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "verurteilte",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "verurteilten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "verurteilt",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "zurückkehren",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "zurückkehrt",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "zurückkehren",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "zurückkehren",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "zurückkehrte",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "zurückkehrten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "zurückgekehrt",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "anerkennen",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "anerkennt",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "anerkennen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "anerkennen",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "anerkannte",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "anerkannten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "anerkannt",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "anordnen",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "anordnet",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "anordnen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "anordnen",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "anordnete",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "anordneten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "angeordnet",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "festlegen",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "festlegt",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "festlegen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "festlegen",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "festlegte",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "festlegten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "festgelegt",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "einführen",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "einführt",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "einführen",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "einführen",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "einführte",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "einführten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "eingeführt",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "regeln",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "regelt",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "regeln",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "regeln",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "regelte",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "regelten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "geregelt",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "erweitern",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "erweitert",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "erweitern",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "erweitern",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "erweiterte",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Sing",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "erweiterten",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Number": "Pl",
+      "Person": "3",
+      "Mood": "Ind"
+     }
+    },
+    {
+     "form": "erweitert",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
   }
  ],
  "constraints": [
