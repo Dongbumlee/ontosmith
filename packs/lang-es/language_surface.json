@@ -1,0 +1,901 @@
+{
+  "accent_exception_pairs": [
+    [
+      "sí",
+      "si"
+    ],
+    [
+      "año",
+      "ano"
+    ],
+    [
+      "él",
+      "el"
+    ],
+    [
+      "sé",
+      "se"
+    ],
+    [
+      "dé",
+      "de"
+    ],
+    [
+      "tú",
+      "tu"
+    ],
+    [
+      "más",
+      "mas"
+    ],
+    [
+      "mí",
+      "mi"
+    ],
+    [
+      "té",
+      "te"
+    ],
+    [
+      "aún",
+      "aun"
+    ]
+  ],
+  "clause_connectors": [
+    "pero",
+    "mas",
+    "sino",
+    "aunque",
+    "mientras",
+    "porque",
+    "y",
+    "e"
+  ],
+  "closed_expansions": [
+    {
+      "expansion": "ff",
+      "source": "ﬀ"
+    },
+    {
+      "expansion": "fi",
+      "source": "ﬁ"
+    },
+    {
+      "expansion": "fl",
+      "source": "ﬂ"
+    },
+    {
+      "expansion": "ffi",
+      "source": "ﬃ"
+    },
+    {
+      "expansion": "ffl",
+      "source": "ﬄ"
+    }
+  ],
+  "compat_jamo_map": [],
+  "conditional_markers": [
+    {
+      "match": "token",
+      "surface": "si"
+    }
+  ],
+  "denial_frames": [
+    "es falso que",
+    "es mentira que",
+    "es imposible que",
+    "es improbable que",
+    "no es cierto que",
+    "no es verdad que",
+    "no es evidente que",
+    "no consta que",
+    "era falso que",
+    "era mentira que",
+    "no era cierto que",
+    "no era verdad que",
+    "dudo que",
+    "duda que",
+    "no creo que",
+    "no pienso que",
+    {
+      "form": "verb",
+      "surface": "niega"
+    },
+    {
+      "form": "verb",
+      "surface": "niegan"
+    },
+    {
+      "form": "verb",
+      "surface": "negó"
+    },
+    {
+      "form": "verb",
+      "surface": "negaron"
+    },
+    {
+      "form": "verb",
+      "surface": "desmiente"
+    },
+    {
+      "form": "verb",
+      "surface": "desmienten"
+    },
+    {
+      "form": "verb",
+      "surface": "desmintió"
+    },
+    {
+      "form": "verb",
+      "surface": "desmintieron"
+    }
+  ],
+  "denial_match_unit": "sentence",
+  "detection": {
+    "hint_words": [
+      "el",
+      "la",
+      "los",
+      "las",
+      "un",
+      "una",
+      "unos",
+      "unas",
+      "de",
+      "del",
+      "a",
+      "al",
+      "en",
+      "con",
+      "por",
+      "para",
+      "que",
+      "y",
+      "o",
+      "es",
+      "son",
+      "era",
+      "fue",
+      "se",
+      "su",
+      "lo",
+      "como",
+      "más",
+      "pero",
+      "ya",
+      "también",
+      "muy",
+      "cuando",
+      "entre",
+      "sobre",
+      "hasta",
+      "desde",
+      "hay",
+      "han",
+      "ni",
+      "otro",
+      "otra",
+      "este",
+      "esta",
+      "esto",
+      "según",
+      "donde",
+      "mientras",
+      "porque"
+    ],
+    "profiles": [
+      " de",
+      "de ",
+      "os ",
+      " la",
+      "es ",
+      "la ",
+      "as ",
+      "el ",
+      " co",
+      "ent",
+      " lo",
+      " en",
+      "en ",
+      "s d",
+      " el",
+      "ión",
+      "por",
+      "tra",
+      "te ",
+      " y ",
+      "e l",
+      "ón ",
+      "aci",
+      "nte",
+      "ció",
+      " se",
+      " es",
+      " tr",
+      "ran",
+      "los",
+      "o d",
+      "ort",
+      "sti",
+      "ica",
+      "con",
+      "spo",
+      "que",
+      " pr",
+      "rte",
+      "ans",
+      "est",
+      "a d",
+      " ca",
+      "nsp",
+      "ue ",
+      "cio",
+      " qu",
+      "ien",
+      " re",
+      "a e",
+      "res",
+      " un",
+      " in",
+      "se ",
+      "tic",
+      "ida",
+      "dad",
+      "e c",
+      "n d",
+      " pa",
+      "s, ",
+      "ado",
+      "ion",
+      "do ",
+      "e e",
+      "ist",
+      "e p",
+      "e s",
+      "n e",
+      "s e",
+      "com",
+      "las",
+      "ra ",
+      "par",
+      "ar ",
+      "al ",
+      "des",
+      "to ",
+      "del",
+      "pro",
+      "s p",
+      "log",
+      "e d",
+      "a c",
+      "a l",
+      "s c",
+      " di",
+      "men",
+      "n l",
+      "or ",
+      " ==",
+      "== ",
+      "les",
+      " su",
+      "ogí",
+      " a ",
+      "nto",
+      "ara",
+      "ico",
+      "íst",
+      "e t",
+      "nes",
+      "iza",
+      "tos",
+      "per",
+      "gís",
+      "s y",
+      "ici",
+      "na ",
+      " po",
+      "ada",
+      "an ",
+      " o ",
+      "ter",
+      "cia",
+      "era",
+      "dos",
+      "ntr",
+      "str",
+      "nci",
+      " al",
+      "ca ",
+      "ona",
+      "o e",
+      "un ",
+      "ene",
+      " si",
+      "one",
+      "s a",
+      "ad ",
+      " me",
+      "o, ",
+      "sta",
+      ", e",
+      "l t",
+      "car",
+      "a p",
+      "ste",
+      "ari",
+      "on ",
+      "e a",
+      "emp",
+      "pre",
+      "s. ",
+      "cos",
+      "ero",
+      "ale",
+      "ili",
+      "===",
+      "tro",
+      "da ",
+      "esa",
+      "liz",
+      "cad",
+      " mo",
+      " pu",
+      "ade",
+      "nta",
+      "s s",
+      "ios",
+      "tiv",
+      " pe",
+      "l c",
+      "duc",
+      "dis",
+      "mie",
+      "int",
+      ". e",
+      "tes",
+      "pue",
+      "den",
+      "rec",
+      ", l",
+      "ant",
+      "fic",
+      "tri",
+      "min",
+      "ema",
+      "ner",
+      " ha",
+      "ta ",
+      " ac",
+      "n c",
+      "nal",
+      "esp",
+      "o c",
+      "ro ",
+      "cen",
+      "io ",
+      "cto",
+      "ali",
+      " ve",
+      "rio",
+      "s q",
+      "ede",
+      "una",
+      " em",
+      "es,",
+      "ial",
+      "ten",
+      " ge",
+      "a s",
+      "uci",
+      "act",
+      "ser",
+      "enc",
+      "o. ",
+      "s o",
+      "r l",
+      "cul",
+      "a, ",
+      "n s",
+      "a a",
+      " so",
+      "and",
+      "mo ",
+      "ros",
+      "o p",
+      "tre",
+      "no ",
+      "imi",
+      "mer",
+      "a i",
+      "alm",
+      "y l",
+      "e u",
+      "s l",
+      "mac",
+      "ore",
+      "o a",
+      "ble",
+      "r e",
+      "l d",
+      "aje",
+      "s m",
+      "dor",
+      "er ",
+      "e, ",
+      "ace",
+      "ido",
+      "ndo",
+      "lid",
+      "orm",
+      "ma ",
+      "edi",
+      " cu",
+      "ria",
+      "n p",
+      "ces",
+      "ina",
+      ". l",
+      "n a",
+      "ont",
+      "mod",
+      "re ",
+      "a r",
+      "sto",
+      "ia ",
+      "omo",
+      "lo ",
+      "e m",
+      "d d",
+      "ía ",
+      "mpr",
+      " ti",
+      "ami",
+      "os,",
+      "y e",
+      "ena",
+      " te",
+      " ma",
+      "s i",
+      " op",
+      "co ",
+      "for",
+      "rma",
+      "ras",
+      "iva",
+      "tar",
+      "a m",
+      " ta",
+      "uct",
+      "odu",
+      "o l",
+      " no",
+      "o s",
+      "tas",
+      ", p",
+      "tan",
+      "l p",
+      "so ",
+      "cua",
+      "ren",
+      "a t",
+      "eci",
+      "ect",
+      "das",
+      "odo",
+      "tim",
+      "a o"
+    ],
+    "scripts": [
+      {
+        "range": [
+          "0041",
+          "005A"
+        ],
+        "weight": 1.0
+      },
+      {
+        "range": [
+          "0061",
+          "007A"
+        ],
+        "weight": 1.0
+      },
+      {
+        "range": [
+          "00C0",
+          "00FF"
+        ],
+        "weight": 1.0
+      },
+      {
+        "range": [
+          "0100",
+          "017F"
+        ],
+        "weight": 1.0
+      }
+    ]
+  },
+  "format": 1,
+  "garbled_relations": [
+    "es",
+    "son",
+    "era",
+    "eran",
+    "fue",
+    "fueron",
+    "sea",
+    "sean",
+    "está",
+    "están",
+    "estaba",
+    "estaban",
+    "hay",
+    "es el",
+    "es la",
+    "es un",
+    "es una"
+  ],
+  "interrogative_pairs": [
+    {
+      "close": "?",
+      "open": "¿"
+    },
+    {
+      "close": "!",
+      "open": "¡"
+    }
+  ],
+  "lang": "es",
+  "licenser_frames": [
+    "sin",
+    "sin que",
+    "antes de",
+    "antes de que",
+    "más que",
+    "menos que",
+    "no hay quien"
+  ],
+  "lookalikes": [
+    {
+      "negator": "no solo",
+      "reading": "affirmative",
+      "rescue": "sino también"
+    },
+    {
+      "negator": "hasta que no",
+      "reading": "affirmative",
+      "rescue": "hasta que"
+    },
+    {
+      "negator": "no bien",
+      "reading": "affirmative",
+      "rescue": "bien"
+    },
+    {
+      "negator": "que no",
+      "reading": "affirmative",
+      "rescue": "más"
+    },
+    {
+      "negator": "que no",
+      "reading": "affirmative",
+      "rescue": "menos"
+    },
+    {
+      "negator": "teme que no",
+      "reading": "hold",
+      "rescue": "teme que"
+    },
+    {
+      "negator": "temo que no",
+      "reading": "hold",
+      "rescue": "temo que"
+    },
+    {
+      "negator": "temen que no",
+      "reading": "hold",
+      "rescue": "temen que"
+    },
+    {
+      "negator": "teme no",
+      "reading": "hold",
+      "rescue": "teme"
+    },
+    {
+      "negator": "temo no",
+      "reading": "hold",
+      "rescue": "temo"
+    }
+  ],
+  "modal_surfaces": [
+    {
+      "match": "token",
+      "surface": "puede"
+    },
+    {
+      "match": "token",
+      "surface": "pueden"
+    },
+    {
+      "match": "token",
+      "surface": "podría"
+    },
+    {
+      "match": "token",
+      "surface": "podrían"
+    },
+    {
+      "match": "token",
+      "surface": "debe"
+    },
+    {
+      "match": "token",
+      "surface": "deben"
+    },
+    {
+      "match": "token",
+      "surface": "debería"
+    },
+    {
+      "match": "token",
+      "surface": "deberían"
+    },
+    {
+      "match": "token",
+      "surface": "quiere"
+    },
+    {
+      "match": "token",
+      "surface": "quieren"
+    }
+  ],
+  "negators": [
+    {
+      "direction": "pre",
+      "form": "token",
+      "polarity": "negative",
+      "surface": "no"
+    },
+    {
+      "direction": "pre",
+      "form": "token",
+      "polarity": "negative",
+      "surface": "sin"
+    },
+    {
+      "concord_group": "es-nwords",
+      "form": "token",
+      "polarity": "negative",
+      "surface": "nadie"
+    },
+    {
+      "concord_group": "es-nwords",
+      "form": "token",
+      "polarity": "negative",
+      "surface": "nada"
+    },
+    {
+      "concord_group": "es-nwords",
+      "form": "token",
+      "polarity": "negative",
+      "surface": "nunca"
+    },
+    {
+      "concord_group": "es-nwords",
+      "form": "token",
+      "polarity": "negative",
+      "surface": "jamás"
+    },
+    {
+      "concord_group": "es-nwords",
+      "form": "token",
+      "polarity": "negative",
+      "surface": "tampoco"
+    },
+    {
+      "concord_group": "es-nwords",
+      "form": "token",
+      "polarity": "negative",
+      "surface": "ni"
+    },
+    {
+      "concord_group": "es-nwords",
+      "form": "determiner",
+      "paradigm": [
+        "ningún",
+        "ninguno",
+        "ninguna",
+        "ningunos",
+        "ningunas"
+      ]
+    }
+  ],
+  "npi_surfaces": [],
+  "paired_frames": [],
+  "predicate_forms": [
+    {
+      "affirmative_endings": [
+        "amos",
+        "asteis",
+        "aron",
+        "aba",
+        "abas",
+        "ábamos",
+        "abais",
+        "aban",
+        "é",
+        "aste",
+        "ó",
+        "aré",
+        "arás",
+        "ará",
+        "aremos",
+        "aréis",
+        "arán",
+        "as",
+        "a",
+        "áis",
+        "an",
+        "ar",
+        "ando",
+        "ado"
+      ],
+      "stem_strategy": "suffix_strip"
+    },
+    {
+      "affirmative_endings": [
+        "emos",
+        "isteis",
+        "ieron",
+        "ía",
+        "ías",
+        "íamos",
+        "íais",
+        "ían",
+        "í",
+        "iste",
+        "ió",
+        "eré",
+        "erás",
+        "erá",
+        "eremos",
+        "eréis",
+        "erán",
+        "es",
+        "e",
+        "éis",
+        "en",
+        "er",
+        "iendo",
+        "ido"
+      ],
+      "stem_strategy": "suffix_strip"
+    },
+    {
+      "affirmative_endings": [
+        "imos",
+        "isteis",
+        "ieron",
+        "ía",
+        "ías",
+        "íamos",
+        "íais",
+        "ían",
+        "í",
+        "iste",
+        "ió",
+        "iré",
+        "irás",
+        "irá",
+        "iremos",
+        "iréis",
+        "irán",
+        "es",
+        "e",
+        "ís",
+        "en",
+        "ir",
+        "iendo",
+        "ido"
+      ],
+      "stem_strategy": "suffix_strip"
+    }
+  ],
+  "protected_forms": [],
+  "quantifier_holds": [],
+  "report_verbs": [
+    "dijo",
+    "dice",
+    "dicen",
+    "declaró",
+    "declara",
+    "afirmó",
+    "afirma",
+    "anunció",
+    "anuncia",
+    "informó",
+    "informa",
+    "señaló",
+    "señala",
+    "aseguró",
+    "asegura",
+    "sostuvo",
+    "sostiene",
+    "añadió",
+    "agregó"
+  ],
+  "scoped_polarity": true,
+  "sentence_boundaries": ".!?\n",
+  "stopwords": [
+    "el",
+    "la",
+    "los",
+    "las",
+    "un",
+    "una",
+    "unos",
+    "unas",
+    "de",
+    "del",
+    "a",
+    "al",
+    "en",
+    "con",
+    "por",
+    "para",
+    "que",
+    "y",
+    "e",
+    "o",
+    "u",
+    "se",
+    "le",
+    "les",
+    "lo",
+    "su",
+    "sus",
+    "mi",
+    "mis",
+    "tu",
+    "tus",
+    "es",
+    "son",
+    "era",
+    "eran",
+    "fue",
+    "fueron",
+    "sea",
+    "sean",
+    "está",
+    "están",
+    "estaba",
+    "estaban",
+    "he",
+    "has",
+    "ha",
+    "hemos",
+    "habéis",
+    "han",
+    "había",
+    "habías",
+    "habíamos",
+    "habíais",
+    "habían",
+    "haya",
+    "hayas",
+    "hayan",
+    "sí",
+    "también",
+    "ya",
+    "hoy",
+    "ayer",
+    "ahora",
+    "bien"
+  ],
+  "subject_inheritance": false,
+  "subject_required": false,
+  "suffix_connectors": [],
+  "token_strategy": "unicode_word_runs",
+  "word_cut_check": true
+}

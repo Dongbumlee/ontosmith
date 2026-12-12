@@ -56,6 +56,18 @@ ES_TRAIN = (
 ES_HINTS = ["el", "la", "los", "las", "de", "del", "que", "en",
             "una", "con", "por", "para", "este", "esta", "será",
             "podrá", "durante", "entre"]
+FR_TRAIN = (
+    "Le présent contrat établit les conditions dans "
+    "lesquelles l'entreprise fournira les services décrits "
+    "dans l'annexe. Les parties conviennent que toute "
+    "modification devra être consignée par écrit et signée "
+    "par les deux parties. Le délai de validité sera de "
+    "douze mois à compter de la date de signature, "
+    "renouvelable par périodes égales sauf avis contraire "
+    "donné trente jours à l'avance.")
+FR_HINTS = ["le", "la", "les", "des", "de", "du", "que",
+            "dans", "une", "avec", "pour", "par", "sera",
+            "pourra", "pendant", "entre"]
 EN_DOC = ("The supplier shall deliver the goods within thirty "
           "days of the purchase order. If delivery is delayed "
           "beyond the agreed date, the buyer may cancel the "
@@ -67,6 +79,12 @@ ES_DOC = ("El proveedor deberá entregar la mercancía en un "
           "el comprador podrá cancelar el pedido y reclamar la "
           "devolución de las cantidades ya abonadas en virtud "
           "del presente acuerdo.")
+IT_DOC = ("Il fornitore dovrà consegnare la merce entro trenta "
+          "giorni dalla data dell'ordine di acquisto. Se la "
+          "consegna viene ritardata oltre la data concordata, "
+          "l'acquirente potrà annullare l'ordine e richiedere "
+          "il rimborso delle somme già versate ai sensi del "
+          "presente accordo.")
 
 
 def _sha(text: str) -> str:
@@ -180,14 +198,16 @@ class TestInstalledSetRules(_TmpRoot):
         _write_lang_pack(self.root, "en", shipped,
                          version="0.2.0")
         surfaces = pc.resolved_language_surfaces(self.root)
-        self.assertEqual(sorted(surfaces), ["en", "ko"])
+        self.assertEqual(sorted(surfaces), ["en", "es", "ko"])
         self.assertEqual(surfaces["en"], ls.ENGLISH)
 
     def test_shared_script_profile_rule(self):
-        # es competes with en/de inside the Latin script: an
+        # fr competes with en/de inside the Latin script: an
         # empty profile refuses the set's resolution, naming
-        # the pack.
-        _write_lang_pack(self.root, "es", _artefact("es"))
+        # the pack. (The fixture language is an unshipped
+        # one: a shipped language's fixture would collide
+        # with the shipped pack across trees first.)
+        _write_lang_pack(self.root, "fr", _artefact("fr"))
         _write_lang_pack(
             self.root, "de",
             _artefact("de", profiles=ls.trigram_profile(
@@ -195,19 +215,20 @@ class TestInstalledSetRules(_TmpRoot):
                 "Leistungen und die Pflichten der Parteien.", 50)))
         with self.assertRaises(ValueError) as cm:
             pc.resolved_language_surfaces(self.root)
-        self.assertIn("lang-es", str(cm.exception))
+        self.assertIn("lang-fr", str(cm.exception))
         self.assertIn("empty detection profile",
                       str(cm.exception))
 
     def test_shared_script_profiles_resolve(self):
         _write_lang_pack(
-            self.root, "es",
-            _artefact("es",
-                      profiles=ls.trigram_profile(ES_TRAIN, 300),
-                      hints=ES_HINTS))
+            self.root, "fr",
+            _artefact("fr",
+                      profiles=ls.trigram_profile(FR_TRAIN, 300),
+                      hints=FR_HINTS))
         surfaces = pc.resolved_language_surfaces(self.root)
-        self.assertEqual(sorted(surfaces), ["en", "es", "ko"])
-        self.assertEqual(surfaces["es"].lang, "es")
+        self.assertEqual(sorted(surfaces),
+                         ["en", "es", "fr", "ko"])
+        self.assertEqual(surfaces["fr"].lang, "fr")
 
 
 class _CreateCase(_TmpRoot):
@@ -296,14 +317,14 @@ class TestCreateLanguageWiring(_CreateCase):
         # match its manifest pin: creation refuses by name
         # rather than running under an unverified surface.
         pack_dir = _write_lang_pack(
-            self.root, "es",
-            _artefact("es",
-                      profiles=ls.trigram_profile(ES_TRAIN, 300),
-                      hints=ES_HINTS))
+            self.root, "fr",
+            _artefact("fr",
+                      profiles=ls.trigram_profile(FR_TRAIN, 300),
+                      hints=FR_HINTS))
         artefact = pack_dir / "language_surface.json"
         artefact.write_text(
             artefact.read_text().replace(
-                '"lang": "es"', '"lang": "es" '))
+                '"lang": "fr"', '"lang": "fr" '))
         with self.assertRaises(SystemExit):
             self._create("broken-pack")
 
@@ -343,15 +364,19 @@ class TestIngestLanguage(_TmpRoot):
         # (Latin) leader to the within-script stage, where
         # the two-condition floor decides (design §6
         # item 11): a genuine English document records
-        # ("en", "detected"), and an out-of-set Latin
-        # document lands below the floor and records
-        # ("en", "defaulted") rather than wearing an in-set
-        # label — with a disjoint-script pack (ko) installed.
+        # ("en", "detected"), a genuine Spanish document
+        # records ("es", "detected") now that lang-es is
+        # installed, and an out-of-set Latin document lands
+        # below the floor and records ("en", "defaulted")
+        # rather than wearing an in-set label — with a
+        # disjoint-script pack (ko) installed.
         b = self._batch("ingest-auto")
         got = self._ingest(b, {"en.txt": EN_DOC,
-                               "es.txt": ES_DOC})
+                               "es.txt": ES_DOC,
+                               "it.txt": IT_DOC})
         self.assertEqual(got["en.txt"], ("en", "detected"))
-        self.assertEqual(got["es.txt"], ("en", "defaulted"))
+        self.assertEqual(got["es.txt"], ("es", "detected"))
+        self.assertEqual(got["it.txt"], ("en", "defaulted"))
 
     def test_pinned_skips_detection(self):
         b = self._batch(
