@@ -138,7 +138,8 @@ class TestResolveSetupConfigInstalled(InstalledLayoutCase):
 class TestLanguagePackInstalled(InstalledLayoutCase):
     def test_language_pack_dirs_from_installed_tree(self):
         self.assertEqual(pc.language_pack_dirs(self.root),
-                         [self.installed / "lang-en",
+                         [self.installed / "lang-de",
+                          self.installed / "lang-en",
                           self.installed / "lang-es",
                           self.installed / "lang-ko"])
 
@@ -148,7 +149,8 @@ class TestLanguagePackInstalled(InstalledLayoutCase):
         # installed data-files tree, through its manifest
         # pin, to the same surface the checkout tree gives.
         surfaces = pc.resolved_language_surfaces(self.root)
-        self.assertEqual(sorted(surfaces), ["en", "es", "ko"])
+        self.assertEqual(sorted(surfaces),
+                         ["de", "en", "es", "ko"])
         self.assertEqual(surfaces["en"], ls.ENGLISH)
 
     def test_korean_surface_resolves_installed(self):
@@ -164,6 +166,13 @@ class TestLanguagePackInstalled(InstalledLayoutCase):
             ROOT / "packs" / "lang-es")
         self.assertIsNotNone(checkout)
         self.assertEqual(surfaces["es"], checkout)
+
+    def test_german_surface_resolves_installed(self):
+        surfaces = pc.resolved_language_surfaces(self.root)
+        checkout = pc.pack_language_surface(
+            ROOT / "packs" / "lang-de")
+        self.assertIsNotNone(checkout)
+        self.assertEqual(surfaces["de"], checkout)
 
 
 class TestSourceTreePrecedence(unittest.TestCase):

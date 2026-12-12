@@ -198,19 +198,20 @@ class TestInstalledSetRules(_TmpRoot):
         _write_lang_pack(self.root, "en", shipped,
                          version="0.2.0")
         surfaces = pc.resolved_language_surfaces(self.root)
-        self.assertEqual(sorted(surfaces), ["en", "es", "ko"])
+        self.assertEqual(sorted(surfaces),
+                         ["de", "en", "es", "ko"])
         self.assertEqual(surfaces["en"], ls.ENGLISH)
 
     def test_shared_script_profile_rule(self):
-        # fr competes with en/de inside the Latin script: an
+        # fr competes with en/it inside the Latin script: an
         # empty profile refuses the set's resolution, naming
         # the pack. (The fixture language is an unshipped
         # one: a shipped language's fixture would collide
         # with the shipped pack across trees first.)
         _write_lang_pack(self.root, "fr", _artefact("fr"))
         _write_lang_pack(
-            self.root, "de",
-            _artefact("de", profiles=ls.trigram_profile(
+            self.root, "it",
+            _artefact("it", profiles=ls.trigram_profile(
                 "Der Vertrag regelt die Bedingungen der "
                 "Leistungen und die Pflichten der Parteien.", 50)))
         with self.assertRaises(ValueError) as cm:
@@ -227,7 +228,7 @@ class TestInstalledSetRules(_TmpRoot):
                       hints=FR_HINTS))
         surfaces = pc.resolved_language_surfaces(self.root)
         self.assertEqual(sorted(surfaces),
-                         ["en", "es", "fr", "ko"])
+                         ["de", "en", "es", "fr", "ko"])
         self.assertEqual(surfaces["fr"].lang, "fr")
 
 
