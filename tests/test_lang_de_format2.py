@@ -30,7 +30,12 @@ artefact beside the format-1 surface. These tests pin:
   denial conversion over a *dass* complement is not
   downgraded by a conditional standing in the same
   sentence, and a complement inside a conditional
-  antecedent is refused by its governor's conversion.
+  antecedent is refused by its governor's conversion;
+- the interrogative mark: the pack declares the question
+  mark as token material and as the interrogative
+  construction's carrier, so a question holds; verb-first
+  order without the mark carries no force and is not
+  caught.
 """
 import json
 import unittest
@@ -287,6 +292,67 @@ class TestGovernedComplementsBesideConditionals(_DeSurface):
         self.assertEqual(v.status, tc.REFUSED)
         self.assertIn("environment:report:report-erklären",
                       v.effects)
+
+
+class TestInterrogativeMark(_DeSurface):
+    """Interrogative force is typed on a declared carrier,
+    and German's carrier is the question mark: the pack
+    declares it as token material, and the fragezeichen
+    construction reads it. A question's proposition does
+    not attest — it holds. The candidate is the census
+    shape (Das Unternehmen / liefern / Schrauben, the
+    phrase endpoint named by its head's lemma)."""
+
+    def judge(self, text):
+        cand = tc.Candidate(
+            "Das Unternehmen", "liefern", "Schrauben",
+            subject_lemma="unternehmen")
+        return tc.template_verdict(
+            self.surface, cand, text, text)
+
+    def test_verb_first_question_holds(self):
+        v = self.judge("Liefert das Unternehmen Schrauben?")
+        self.assertEqual(v.status, tc.UNATTESTED)
+        self.assertIn(
+            "environment:interrogative:fragezeichen",
+            v.effects)
+
+    def test_auxiliary_question_holds(self):
+        v = self.judge(
+            "Hat das Unternehmen Schrauben geliefert?")
+        self.assertEqual(v.status, tc.UNATTESTED)
+        self.assertIn(
+            "environment:interrogative:fragezeichen",
+            v.effects)
+
+    def test_declarative_control_attests(self):
+        v = self.judge("Das Unternehmen liefert Schrauben.")
+        self.assertEqual(v.status, tc.ATTESTED)
+        self.assertFalse(any(
+            e.startswith("environment:interrogative")
+            for e in v.effects), v.effects)
+
+    def test_verb_first_without_the_mark_is_not_caught(self):
+        # No mark, no carrier: the mechanism does not infer
+        # force from verb-first order, so the string is
+        # judged as it was before the mark was admitted.
+        v = self.judge("Liefert das Unternehmen Schrauben.")
+        self.assertEqual(v.status, tc.ATTESTED)
+        self.assertFalse(any(
+            e.startswith("environment:interrogative")
+            for e in v.effects), v.effects)
+
+    def test_verb_first_conditional_without_the_mark(self):
+        # A verb-first conditional has no conditional
+        # marker either; without the question mark the
+        # interrogative environment does not catch it.
+        v = self.judge(
+            "Liefert das Unternehmen Schrauben, "
+            "steigt der Preis.")
+        self.assertEqual(v.status, tc.ATTESTED)
+        self.assertFalse(any(
+            e.startswith("environment:interrogative")
+            for e in v.effects), v.effects)
 
 
 class TestAgreementMinimalPair(_DeSurface):

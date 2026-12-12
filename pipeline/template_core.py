@@ -105,11 +105,16 @@ def _sentence_tokens(surface: Format2Surface,
                      sentence: str) -> list[str]:
     """The token stream of one sentence: word segments, plus
     the comma — a declared boundary signal the nested-span
-    rule reads. Other punctuation is not token material."""
+    rule reads — plus any further non-word segments the
+    surface declares as token material (a question mark,
+    where the pack declares it: the carrier of interrogative
+    force). Other punctuation is not token material."""
     folded = unicodedata.normalize("NFC", sentence)
     out: list[str] = []
     for seg in _ls._uax29_segments(folded):
         if seg == ",":
+            out.append(seg)
+        elif seg in surface.token_material:
             out.append(seg)
         elif _ls._is_word_segment(seg) and any(
                 ch.isalnum() for ch in seg):

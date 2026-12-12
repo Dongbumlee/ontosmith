@@ -6148,6 +6148,20 @@
    "kind": "report",
    "id": "report-besagen",
    "lemma": "besagen"
+  },
+  {
+   "kind": "negator",
+   "id": "fragezeichen",
+   "construction": "sentence",
+   "carriers": [
+    "?"
+   ],
+   "zones": [
+    "mittelfeld",
+    "verbalklammer"
+   ],
+   "scope": "predicate_complex",
+   "force": "interrogative"
   }
  ],
  "boundary_declarations": [
@@ -6571,5 +6585,8 @@
   "waren",
   "hat",
   "haben"
+ ],
+ "token_material": [
+  "?"
  ]
 }

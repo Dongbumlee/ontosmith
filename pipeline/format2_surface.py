@@ -223,6 +223,11 @@ class Format2Surface:
     concord: str = "none"
     closed_expansions: tuple[tuple[str, str], ...] = ()
     garbled_relations: tuple[str, ...] = ()
+    token_material: tuple[str, ...] = ()
+    # Non-word segments the tokeniser keeps as tokens for
+    # this pack (a question mark, where the pack declares
+    # it: the carrier of interrogative force). Undeclared
+    # punctuation is not token material.
 
 
 def readings_for_token(surface: Format2Surface,
@@ -246,7 +251,7 @@ _ARTEFACT_FIELDS = {
     "paradigms", "affix_chains", "constraints", "routing",
     "detection", "quote_pairs", "constructions",
     "boundary_declarations", "templates", "concord",
-    "closed_expansions", "garbled_relations",
+    "closed_expansions", "garbled_relations", "token_material",
 }
 
 _REQUIRED_FIELDS = {
@@ -1034,6 +1039,16 @@ def validate_format2_surface(data) -> list[str]:
                        for g in data["garbled_relations"])):
         defects.append(
             "garbled_relations is not a list of forms")
+    if "token_material" in data and (
+            not isinstance(data["token_material"], list)
+            or not all(isinstance(m, str) and m
+                       and not any(ch.isalnum() for ch in m)
+                       for m in data["token_material"])):
+        defects.append(
+            "token_material is not a list of non-word "
+            "segments (punctuation the tokeniser keeps as "
+            "tokens); a word segment is already token "
+            "material by the word rule")
     # A construction's declared configuration names the
     # boundary declaration that opens its instance; the id
     # must resolve.
@@ -1223,7 +1238,9 @@ def format2_surface_from_artefact(
              for e in data.get("closed_expansions") or ()),
             key=lambda pair: (-len(pair[0]), pair[0]))),
         garbled_relations=tuple(
-            data.get("garbled_relations") or ()))
+            data.get("garbled_relations") or ()),
+        token_material=tuple(
+            data.get("token_material") or ()))
 
 
 # ------------------------------------------------------------------
