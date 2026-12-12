@@ -426,6 +426,35 @@ class TestScopedMechanism(unittest.TestCase):
             "공급한다", "푸른소재는 양극재를 안 공급한다.",
             surface=self.ko))
 
+    def test_only_particle_hold_is_declaration_gated(self):
+        # Step 5's only-particle hold: over a 밖에 clause
+        # the plain negative reading is not the whole
+        # story — 밖에 scopes the negation to its noun
+        # alone ("nothing but cathode material"), so the
+        # negative candidate's polarity stays unresolved
+        # and the gate refuses it. The hold reads the
+        # declaration: with only_particles cleared, the
+        # same text and candidate attest on the plain
+        # negative reading. (The corpus's own 밖에 case
+        # names an object outside its excerpt and vetoes
+        # either way; this pair is what discriminates the
+        # rule.)
+        text = "푸른소재는 양극재밖에 공급하지 않는다."
+        self.assertFalse(adj.relation_attested(
+            "공급하지 않는다", text, surface=self.ko,
+            subject="푸른소재", object_="양극재"))
+        cleared = dataclasses.replace(
+            self.ko, only_particles=())
+        self.assertTrue(adj.relation_attested(
+            "공급하지 않는다", text, surface=cleared,
+            subject="푸른소재", object_="양극재"))
+        # The positive candidate is refused under both
+        # declarations — the flip is the hold's alone.
+        for surf in (self.ko, cleared):
+            self.assertFalse(adj.relation_attested(
+                "공급한다", text, surface=surf,
+                subject="푸른소재", object_="양극재"))
+
 
 class TestInventoryAudit(unittest.TestCase):
     """The KoNUBench inventory audit (conformance record
