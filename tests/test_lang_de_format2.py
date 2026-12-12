@@ -128,7 +128,7 @@ class TestPackLoading(_DeSurface):
 
     def test_installed_candidate_set_is_presented_whole(self):
         resolved = pc.resolved_language_surfaces_format2(ROOT)
-        self.assertEqual(set(resolved), {"de", "es"})
+        self.assertEqual(set(resolved), {"de", "es", "ko"})
         self.assertEqual(resolved["de"].pack_id, "lang-de")
         self.assertEqual(resolved["es"].pack_id, "lang-es")
 

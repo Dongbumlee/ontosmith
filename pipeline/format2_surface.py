@@ -154,6 +154,22 @@ class TemplateZone:
 
 
 @dataclass(frozen=True)
+class CoordinationMarker:
+    """One coordination marker of a template: the form that
+    joins two clause segments, how it matches (a whole token
+    or a suffix of one), and where it stands — opening the
+    segment it introduces (a conjunction before its clause)
+    or closing the segment it terminates (a connective
+    ending on a verb-final clause's own predicate). A plain
+    string in the artefact is the token-matched,
+    segment-opening marker."""
+
+    form: str
+    match: str = "token"        # "token" | "suffix"
+    position: str = "opens"     # "opens" | "closes"
+
+
+@dataclass(frozen=True)
 class Template:
     """One declared clause template: a named zone structure.
     The family groups templates for the audit sheet; the
@@ -168,7 +184,8 @@ class Template:
     zones: tuple[TemplateZone, ...]
     subject_zone: tuple[str, ...]
     subject_recovery: str | None = None
-    coordination_markers: tuple[str, ...] | None = None
+    coordination_markers: tuple[CoordinationMarker, ...] \
+        | None = None
 
     def zone(self, zone_id: str) -> TemplateZone | None:
         for z in self.zones:
@@ -200,6 +217,25 @@ class BoundaryDeclaration:
     # span is a plain nested instance whose environment, if
     # any, is applied by a matrix-side construction (a
     # complementiser under a denial or report predicate)
+    span: str = "follows"          # "follows" | "precedes":
+    # where the span's material stands relative to the
+    # marker — after it (a complementiser's clause) or
+    # before it (an adnominal ending's clause, whose
+    # material precedes the ending that closes it)
+    marker_membership: str = "outside"  # "outside" |
+    # "inside": whether the marker token belongs to the
+    # nested instance it opens (inside: it is the span's own
+    # first or last token — an adnominal ending IS its
+    # clause's predicate) or to neither instance (outside:
+    # the boundary signal only, the standing rule)
+    requires: tuple[tuple[str, str], ...] = ()
+    # A feature bundle the marker token must carry a
+    # satisfying reading for, for the boundary to fire at
+    # all: a suffix-matched ending is identified by the
+    # reading that carries it, not by the string alone — a
+    # noun token that merely ends in the ending's syllables
+    # (a topic-marked subject ending in the adnominal
+    # syllable) is not a clause boundary.
 
 
 @dataclass(frozen=True)
@@ -228,6 +264,13 @@ class Format2Surface:
     # this pack (a question mark, where the pack declares
     # it: the carrier of interrogative force). Undeclared
     # punctuation is not token material.
+    compat_jamo_map: tuple[_ls.JamoForms, ...] = ()
+    # The compatibility-jamo patch (§1.5, kept): declared
+    # source characters with their conjoining forms per
+    # syllable role, composed positionally into real
+    # syllables before comparison — a closed expansion
+    # cannot express it, because one source character's
+    # conjoining form depends on its position in the run.
 
 
 def readings_for_token(surface: Format2Surface,
@@ -239,6 +282,10 @@ def readings_for_token(surface: Format2Surface,
     folded = unicodedata.normalize("NFC", token).lower()
     for source, expansion in surface.closed_expansions:
         folded = folded.replace(source, expansion)
+    if surface.compat_jamo_map:
+        folded = unicodedata.normalize(
+            "NFC", _ls._jamo_compose(folded,
+                                     surface.compat_jamo_map))
     return surface.readings_by_form.get(folded, frozenset())
 
 
@@ -252,6 +299,7 @@ _ARTEFACT_FIELDS = {
     "detection", "quote_pairs", "constructions",
     "boundary_declarations", "templates", "concord",
     "closed_expansions", "garbled_relations", "token_material",
+    "compat_jamo_map",
 }
 
 _REQUIRED_FIELDS = {
@@ -277,6 +325,9 @@ _BOUNDARY_KINDS = (
     "conditional", "modal", "report", "interrogative",
     "complementiser", "quotative", "adnominal", "adverbial")
 _MARK_MODES = ("token", "suffix")
+_SPAN_DIRECTIONS = ("follows", "precedes")
+_MARKER_MEMBERSHIPS = ("outside", "inside")
+_MARKER_POSITIONS = ("opens", "closes")
 
 
 def _name(value, field: str, defects: list[str]) -> str | None:
@@ -816,7 +867,8 @@ def _validate_constructions(value, defects: list[str]) -> None:
                 f"'cancellation']")
 
 
-def _validate_boundaries(value, defects: list[str]) -> None:
+def _validate_boundaries(value, defects: list[str],
+                         vocab) -> None:
     entries = _ls._obj_list(value, "boundary_declarations",
                             defects)
     if entries is None:
@@ -824,7 +876,8 @@ def _validate_boundaries(value, defects: list[str]) -> None:
     for i, e in enumerate(entries):
         f = f"boundary_declarations[{i}]"
         if not _ls._check_keys(
-                e, {"id", "kind", "surface", "match", "effect"},
+                e, {"id", "kind", "surface", "match", "effect",
+                    "span", "marker_membership", "requires"},
                 {"id", "kind", "surface", "match"},
                 f, defects):
             continue
@@ -847,6 +900,32 @@ def _validate_boundaries(value, defects: list[str]) -> None:
                 f"declares no effect — its environment, if "
                 f"any, is applied by a matrix-side "
                 f"construction")
+        if "span" in e and e["span"] not in _SPAN_DIRECTIONS:
+            defects.append(
+                f"{f}.span {e['span']!r} is not a span "
+                f"direction {list(_SPAN_DIRECTIONS)}")
+        if "marker_membership" in e \
+                and e["marker_membership"] \
+                not in _MARKER_MEMBERSHIPS:
+            defects.append(
+                f"{f}.marker_membership "
+                f"{e['marker_membership']!r} is not a "
+                f"membership {list(_MARKER_MEMBERSHIPS)}")
+        if e["kind"] == "conditional" and (
+                e.get("span", "follows") != "follows"
+                or e.get("marker_membership", "outside")
+                != "outside"):
+            defects.append(
+                f"{f} declares a span direction or marker "
+                f"membership on a conditional boundary: the "
+                f"amendment-1 ruling fixes the conditional's "
+                f"span as the whole level and its marker as "
+                f"the level's own token, so a direction or "
+                f"membership declaration on it is "
+                f"contradictory data")
+        if "requires" in e:
+            _features(e["requires"], f"{f}.requires",
+                      defects, vocab)
 
 
 def _validate_templates(value, defects: list[str]) -> None:
@@ -952,15 +1031,44 @@ def _validate_templates(value, defects: list[str]) -> None:
                     defects):
                 continue
             markers = coord["markers"]
-            if not isinstance(markers, list) or not all(
-                    isinstance(m, str) and m for m in markers):
+            if not isinstance(markers, list):
                 defects.append(
                     f"{cf}.markers must be a list of "
-                    f"coordination marker forms (empty = "
+                    f"coordination markers (empty = "
                     f"asyndetic coordination)")
             else:
-                for m in markers:
-                    _folded_form(m, f"{cf}.markers", defects)
+                for j, m in enumerate(markers):
+                    mf = f"{cf}.markers[{j}]"
+                    if isinstance(m, str):
+                        if not m:
+                            defects.append(
+                                f"{mf} must be a non-empty "
+                                f"marker form or a marker "
+                                f"object")
+                        else:
+                            _folded_form(m, mf, defects)
+                        continue
+                    if not isinstance(m, dict) \
+                            or not _ls._check_keys(
+                                m, {"form", "match",
+                                    "position"},
+                                {"form"}, mf, defects):
+                        continue
+                    _folded_form(m["form"], f"{mf}.form",
+                                 defects)
+                    if "match" in m \
+                            and m["match"] not in _MARK_MODES:
+                        defects.append(
+                            f"{mf}.match {m['match']!r} is "
+                            f"not a match mode "
+                            f"{list(_MARK_MODES)}")
+                    if "position" in m and m["position"] \
+                            not in _MARKER_POSITIONS:
+                        defects.append(
+                            f"{mf}.position "
+                            f"{m['position']!r} is not a "
+                            f"marker position "
+                            f"{list(_MARKER_POSITIONS)}")
 
 
 def validate_format2_surface(data) -> list[str]:
@@ -1017,7 +1125,7 @@ def validate_format2_surface(data) -> list[str]:
         _validate_constructions(data["constructions"], defects)
     if "boundary_declarations" in data:
         _validate_boundaries(data["boundary_declarations"],
-                             defects)
+                             defects, vocab)
     if "templates" in data:
         _validate_templates(data["templates"], defects)
     if "concord" in data and data["concord"] not in _CONCORD_RULES:
@@ -1033,6 +1141,9 @@ def validate_format2_surface(data) -> list[str]:
             defects.append(
                 f"closed_expansions[{i}] is not a "
                 f"source/expansion pair")
+    if "compat_jamo_map" in data:
+        _ls._validate_jamo_map(data["compat_jamo_map"],
+                               defects)
     if "garbled_relations" in data and (
             not isinstance(data["garbled_relations"], list)
             or not all(isinstance(g, str) and g
@@ -1211,7 +1322,12 @@ def format2_surface_from_artefact(
             BoundaryDeclaration(
                 id=e["id"], kind=e["kind"],
                 surface=e["surface"], match=e["match"],
-                effect=e.get("effect"))
+                effect=e.get("effect"),
+                span=e.get("span", "follows"),
+                marker_membership=e.get(
+                    "marker_membership", "outside"),
+                requires=tuple(sorted(
+                    (e.get("requires") or {}).items())))
             for e in data.get("boundary_declarations") or ()),
         readings_by_form=_reading_index(paradigms, chains),
         templates=tuple(
@@ -1225,7 +1341,15 @@ def format2_surface_from_artefact(
                 subject_zone=tuple(e["subject_zone"]),
                 subject_recovery=e.get("subject_recovery"),
                 coordination_markers=(
-                    tuple(e["coordination"]["markers"])
+                    tuple(
+                        CoordinationMarker(form=m)
+                        if isinstance(m, str) else
+                        CoordinationMarker(
+                            form=m["form"],
+                            match=m.get("match", "token"),
+                            position=m.get("position",
+                                           "opens"))
+                        for m in e["coordination"]["markers"])
                     if "coordination" in e else None))
             for e in data.get("templates") or ()),
         concord=data.get("concord", "none"),
@@ -1240,7 +1364,13 @@ def format2_surface_from_artefact(
         garbled_relations=tuple(
             data.get("garbled_relations") or ()),
         token_material=tuple(
-            data.get("token_material") or ()))
+            data.get("token_material") or ()),
+        compat_jamo_map=tuple(
+            _ls.JamoForms(source=e["source"],
+                          choseong=e["choseong"],
+                          jungseong=e["jungseong"],
+                          jongseong=e["jongseong"])
+            for e in data.get("compat_jamo_map") or ()))
 
 
 # ------------------------------------------------------------------

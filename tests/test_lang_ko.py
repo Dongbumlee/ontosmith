@@ -55,17 +55,20 @@ class TestKoreanPack(unittest.TestCase):
         # repair pass that closed the K-4 holds (K-7): the
         # schema amendment's embedding classes declared,
         # the ㄹ class and the past-tense triggers added,
-        # 밖에 moved to its own field.
+        # 밖에 moved to its own field. 0.4.0 pins the
+        # format-2 artefact beside the format-1 surface;
+        # the format-1 surface and its in-force status
+        # are unchanged.
         manifest = profile_config.load_pack_manifest(PACK_DIR)
         self.assertEqual(manifest["status"], "in_force")
-        self.assertEqual(manifest["pack_version"], "0.3.0")
+        self.assertEqual(manifest["pack_version"], "0.4.0")
 
     def test_payload_is_the_minimal_metadata(self):
         cfg = profile_config.pack_setup_config(PACK_DIR)
         self.assertEqual(cfg, {"family": "lang-ko",
                                "language": "ko",
                                "pack_id": "lang-ko",
-                               "pack_version": "0.3.0",
+                               "pack_version": "0.4.0",
                                "profile_version": 1})
 
     def test_surface_resolves_through_the_pack_machinery(self):
