@@ -35,7 +35,14 @@ artefact beside the format-1 surface. These tests pin:
   mark as token material and as the interrogative
   construction's carrier, so a question holds; verb-first
   order without the mark carries no force and is not
-  caught.
+  caught;
+- the cross-segment own-subject guard on the donor path:
+  where the judged predicate complex is inherited from
+  an earlier segment, a home segment carrying its own
+  overt subject — before its own verb, or, in the
+  gapping shape, with no verb of its own — refuses the
+  candidate as another subject's, while a subjectless
+  coordinated segment still inherits.
 """
 import json
 import unittest
@@ -224,6 +231,60 @@ class TestProbeFamilies(_DeSurface):
         v = self.verdict("Firma", "lagert ein", "Stärke",
                          crossed)
         self.assertEqual(v.status, tc.UNATTESTED)
+
+
+class TestOwnSubjectGuardOnTheDonorPath(_DeSurface):
+    """The candidate's subject is named in the first
+    clause and its object stands in a coordinated second
+    clause: the predicate complex the second clause is
+    judged by is the first clause's, inherited — the
+    instance anchor stands in the earlier segment. The
+    guard reads the home segment's OWN pre-anchor field
+    (before its own verb, or the whole segment when it
+    carries none): a second clause with its own overt
+    subject is another subject's clause, and the
+    candidate is refused as such. A coordinated segment
+    with no subject of its own still inherits."""
+
+    def test_coordinated_same_verb_other_subject(self):
+        v = self.verdict(
+            "Firma", "liefert", "Stärke",
+            "Die Firma liefert Mehl, und die "
+            "Genossenschaft liefert Stärke.")
+        self.assertEqual(v.status, tc.REFUSED)
+        self.assertIn("subject:other_subject", v.effects)
+
+    def test_coordinated_different_verb_other_subject(
+            self):
+        v = self.verdict(
+            "Firma", "liefert", "Stärke",
+            "Die Firma liefert Mehl, und die "
+            "Genossenschaft kauft Stärke.")
+        self.assertEqual(v.status, tc.REFUSED)
+        self.assertIn("subject:other_subject", v.effects)
+
+    def test_gapping_other_subject(self):
+        # The second clause carries no verb of its own;
+        # its whole field is its own, and the subject
+        # constituent standing in it is another subject's.
+        v = self.verdict(
+            "Firma", "liefert", "Stärke",
+            "Die Firma liefert Mehl, und die "
+            "Genossenschaft Stärke.")
+        self.assertEqual(v.status, tc.REFUSED)
+        self.assertIn("subject:other_subject", v.effects)
+
+    def test_subjectless_segment_still_inherits(self):
+        # The control: the second segment names no subject
+        # of its own — the bare constituent standing in it
+        # is the candidate's object — so the first
+        # clause's subject carries and the occurrence
+        # attests by inheritance.
+        v = self.verdict(
+            "Firma", "liefert", "Mehl",
+            "Die Firma liefert keine Stärke, aber Mehl.")
+        self.assertEqual(v.status, tc.ATTESTED)
+        self.assertIn("predicate:inheritance", v.effects)
 
 
 class TestGovernedComplementsBesideConditionals(_DeSurface):

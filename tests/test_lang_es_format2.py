@@ -446,6 +446,24 @@ class TestProbes(_EsSurface):
         self.assertEqual(v.status, tc.REFUSED)
         self.assertIn("subject:other_subject", v.effects)
 
+    def test_gapping_other_subject_refuses_on_the_donor_path(
+            self):
+        # The gapping shape: the coordinated second clause
+        # carries no verb of its own, so the judged
+        # predicate complex is inherited from the first
+        # clause — the donor path, where the instance
+        # anchor stands in the earlier segment. The home
+        # segment's own field is the whole segment, and
+        # the subject constituent standing in it is
+        # another subject's: the candidate is refused,
+        # not attested from the first clause's subject.
+        v = self.verdict(
+            "Molinos del Sur", "suministra", "cemento",
+            "Molinos del Sur suministra harina, y Aceros "
+            "del Norte el cemento.")
+        self.assertEqual(v.status, tc.REFUSED)
+        self.assertIn("subject:other_subject", v.effects)
+
     def test_interrogative_and_exclamative_marks_hold(self):
         for text in (
                 "¿Suministra Molinos del Sur harina?",

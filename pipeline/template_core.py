@@ -1169,17 +1169,55 @@ def _segment_own_subject(surface: Format2Surface,
                          segment: ZoneTokens,
                          anchor_tok: TokenItem,
                          candidate: Candidate) -> bool:
-    """Whether a clause segment's pre-anchor field holds a
-    subject constituent of its own: a determiner-led span
-    not governed by an adposition, or a bare nominal head
-    not governed by an adposition, naming neither the
+    """Whether a clause segment's own pre-anchor field
+    holds a subject constituent of its own: a determiner-led
+    span not governed by an adposition, or a bare nominal
+    head not governed by an adposition, naming neither the
     candidate's subject nor its object. A subject named in
     an earlier segment does not carry into such a segment —
     the segment's clause is another subject's, and an
     inheritance that ignored it would attest one subject's
-    proposition from another subject's clause."""
-    pre = [tok for tok, _z in segment
-           if tok.index < anchor_tok.index]
+    proposition from another subject's clause.
+
+    The field is the segment's OWN: the material standing
+    before the segment's own predicate complex. When the
+    instance anchor stands in this segment, it is the
+    segment's complex anchor and the field runs to it.
+    When the anchor stands in an earlier segment — the
+    donor path, where the judged complex is inherited —
+    the field runs to the segment's own first
+    finite-reading token, the anchor of the complex the
+    segment itself carries; and when the segment carries
+    no finite reading at all (the gapping shape), the
+    whole segment is the field. Reading the field off the
+    instance anchor alone left it empty by construction
+    on the donor path — every token of the segment
+    follows an anchor standing in an earlier segment —
+    and the guard never fired there.
+
+    A determiner-led run whose head carries no nominal
+    reading — narrowed away, or never declared — forms
+    no _np_spans span: that builder's head requirement
+    serves binding, where acting on a headless run would
+    be wrong. The field question is structural, not
+    about the head's readings: a determiner standing
+    ungoverned in the field leads a constituent whose
+    head is the run's first head candidate, read or
+    unread, and a head naming neither endpoint is
+    another subject's constituent whatever its readings.
+    A lone determiner-shaped token leads nothing."""
+    own_anchor = next(
+        (tok for tok, _z in segment if tok is anchor_tok),
+        None)
+    if own_anchor is None:
+        own_anchor = next(
+            (tok for tok, _z in segment
+             if _has_finite_reading(tok.readings)), None)
+    if own_anchor is None:
+        pre = [tok for tok, _z in segment]
+    else:
+        pre = [tok for tok, _z in segment
+               if tok.index < own_anchor.index]
     markers = template.coordination_markers or ()
     if pre and pre[0].folded in markers:
         pre = pre[1:]
@@ -1213,6 +1251,38 @@ def _segment_own_subject(surface: Format2Surface,
                 and not _names(head, candidate.object_,
                                obj_lemmas):
             return True
+    # Determiner-led runs _np_spans does not return (their
+    # head carries no nominal reading): the run continues
+    # over noun-phrase material to its first head
+    # candidate — a token with a nominal reading, or a
+    # token with no readings at all.
+    pos = 0
+    while pos < len(pre):
+        if pos in in_span or _governed(pos) or not any(
+                r.category == "DET" for r in pre[pos].readings):
+            pos += 1
+            continue
+        head_at = None
+        j = pos + 1
+        while j < len(pre):
+            readings = pre[j].readings
+            if any(r.category in _NP_HEAD
+                   for r in readings) or not readings:
+                head_at = j
+                break
+            if not _continues_np(readings):
+                break
+            j += 1
+        if head_at is None:
+            pos += 1
+            continue
+        in_span.update(range(pos, head_at + 1))
+        head = pre[head_at]
+        if not _names(head, candidate.subject, subj_lemmas) \
+                and not _names(head, candidate.object_,
+                               obj_lemmas):
+            return True
+        pos = head_at + 1
     for pos, tok in enumerate(pre):
         if pos in in_span or _governed(pos):
             continue
