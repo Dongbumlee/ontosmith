@@ -16,13 +16,13 @@ never as one pass number:
   enough Hangul volume detects as Korean. Hard assertions.
 - polarity outcome — the verdict the real gate path
   (quote_failure_class plus the extend_quote remedy, in the
-  adjudication enforcement's own order) returns today,
-  against the expectation. The gate path does not consume
-  the pack's scoped-polarity data — relation_attested runs
-  containment only — so the full-corpus agreement test is
-  an expected failure that trips the moment the §1.3
-  consumer lands. The subsets the containment path already
-  decides correctly are hard assertions.
+  adjudication enforcement's own order) returns, against
+  the expectation. The gate path consumes the pack's
+  scoped-polarity data through the §1.3 mechanism, and the
+  full-corpus agreement test asserts agreement everywhere
+  except the holds recorded in the pack's conformance
+  record (K-4) — asserted exactly, in both directions, so
+  the record cannot drift from the behaviour silently.
 """
 import itertools
 import json
@@ -271,18 +271,38 @@ class TestPolarityOutcome(_Corpus):
                 self.assertEqual(self._gate_verdict(case),
                                  "keep", case["id"])
 
-    @unittest.expectedFailure
     def test_full_corpus_agreement(self):
-        # Blocked on the §1.3 scoped-polarity consumer: the
-        # pack declares scoped_polarity and the full typed
-        # inventory, but relation_attested runs containment
-        # only, so cued vetoes attest and inflected keeps
-        # fail. When the consumer lands this test starts
-        # passing and the expectedFailure marker must go.
-        mismatches = [
+        # The §1.3 consumer has landed: the gate path runs
+        # the mechanism over the pack's data, and the corpus
+        # agrees in full except the seven holds recorded
+        # with their causes in the pack's conformance record
+        # (K-4) — cases that turn on data or scope the
+        # frozen design does not declare, or on an
+        # expectation the frozen design's text supersedes.
+        # The assertion is exact in both directions: a new
+        # disagreement fails it, and a recorded hold that
+        # starts passing fails it too, so the record and
+        # the behaviour cannot drift apart silently.
+        holds = {
+            # The step-8 containing-sentence narrowing
+            # against the seed matrix's wider rule.
+            "ko-positive_quote_hides_conflict",
+            "ko-negative_quote_hides_conflict",
+            # The pinned ㄹ-drop limitation.
+            "ko2-native_make_adnominal",
+            # Past-tense triggers the declared classes do
+            # not carry.
+            "ko2-native_help_past",
+            "ko2-native_mor_past",
+            # The step-3 embedding classes the artefact
+            # schema has no field to declare.
+            "ko2-emb_conditional",
+            "ko2-emb_quotation_neutral",
+        }
+        mismatches = {
             case["id"] for case in self.cases
-            if self._gate_verdict(case) != case["expected"]]
-        self.assertEqual(mismatches, [])
+            if self._gate_verdict(case) != case["expected"]}
+        self.assertEqual(mismatches, holds)
 
 
 if __name__ == "__main__":

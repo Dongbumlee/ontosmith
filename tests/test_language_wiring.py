@@ -338,19 +338,15 @@ class TestIngestLanguage(_TmpRoot):
                                    r["language_source"])
                 for r in rows}
 
-    @unittest.expectedFailure
     def test_detected_and_defaulted(self):
-        # Blocked on the detection script class: with a
-        # disjoint-script pack installed (ko), the script
-        # stage accepts the Latin leader on script share
-        # alone, so an out-of-set Latin document is stamped
-        # ("en", "detected") without the within-script
-        # floors ever running. The design (§6 item 11)
-        # requires it to land below-floor — ("en",
-        # "defaulted") — rather than wear an in-set label.
-        # The marker trips when the script class is fixed
-        # to leave a default-language leader to the
-        # within-script stage.
+        # The detection script stage leaves a shared-script
+        # (Latin) leader to the within-script stage, where
+        # the two-condition floor decides (design §6
+        # item 11): a genuine English document records
+        # ("en", "detected"), and an out-of-set Latin
+        # document lands below the floor and records
+        # ("en", "defaulted") rather than wearing an in-set
+        # label — with a disjoint-script pack (ko) installed.
         b = self._batch("ingest-auto")
         got = self._ingest(b, {"en.txt": EN_DOC,
                                "es.txt": ES_DOC})

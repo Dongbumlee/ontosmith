@@ -1,18 +1,19 @@
 """The Korean language pack (lang-ko).
 
-The pack ships as a draft: its surface artefact is authored
-and validated, it resolves through the ordinary pack
-machinery, and per-candidate routing selects it for Korean
-quotes. What is pinned here is the data and the live seam
-behaviour over it — pack validation, the payload identity,
-detection and routing, the comparison pipeline's jamo
-composition and closed expansions, and the stem machinery
-(citation-form stripping and form recognition, including the
-irregular classes) running over the declared data.
+The pack is in force: its surface artefact is authored and
+validated, it resolves through the ordinary pack machinery,
+per-candidate routing selects it for Korean quotes, and the
+gate path consumes its scoped-polarity data through the
+§1.3 mechanism. What is pinned here is the data and the
+live seam behaviour over it — pack validation, the payload
+identity, detection and routing, the comparison pipeline's
+jamo composition and closed expansions, the stem machinery
+(citation-form stripping and form recognition, including
+the irregular classes) running over the declared data, and
+the inventory audit against the published KoNUBench frame.
 
-The scoped-polarity consumer the data feeds is the gate
-path's missing piece; the corpus-level consequences are
-pinned in tests/test_lang_ko_conformance.py.
+The corpus-level consequences are pinned in
+tests/test_lang_ko_conformance.py.
 """
 import hashlib
 import json
@@ -47,17 +48,21 @@ class TestKoreanPack(unittest.TestCase):
         self.assertEqual(pack_schema.validate_pack_dir(PACK_DIR),
                          [])
 
-    def test_pack_is_a_draft_until_the_stage_six_verdict(self):
+    def test_pack_is_in_force(self):
+        # In force since the §1.3 consumer landed in the
+        # gate path (conformance record K-4): the mechanism
+        # the pack's data declares is now the mechanism that
+        # judges Korean candidates.
         manifest = profile_config.load_pack_manifest(PACK_DIR)
-        self.assertEqual(manifest["status"], "draft")
-        self.assertEqual(manifest["pack_version"], "0.1.0")
+        self.assertEqual(manifest["status"], "in_force")
+        self.assertEqual(manifest["pack_version"], "0.2.0")
 
     def test_payload_is_the_minimal_metadata(self):
         cfg = profile_config.pack_setup_config(PACK_DIR)
         self.assertEqual(cfg, {"family": "lang-ko",
                                "language": "ko",
                                "pack_id": "lang-ko",
-                               "pack_version": "0.1.0",
+                               "pack_version": "0.2.0",
                                "profile_version": 1})
 
     def test_surface_resolves_through_the_pack_machinery(self):
@@ -241,6 +246,101 @@ class TestStemMachineryOverPackData(unittest.TestCase):
     def test_copula_entry_declares_the_frame(self):
         self.assertEqual(self.copula.affirmative, "이다")
         self.assertEqual(self.copula.negative, "아니다")
+
+
+class TestScopedMechanism(unittest.TestCase):
+    """The §1.3 consumer in the gate path, pinned at the
+    operations the corpus exercises only indirectly: the
+    word-cut check (mechanism 7), the excerpt-level
+    re-check (step 8) and its containing-sentence narrowing,
+    and the endpoint-less polarity reading."""
+
+    def setUp(self):
+        self.ko = _ko()
+
+    def test_word_cut_quote_is_truncated(self):
+        excerpt = ("푸른소재는 양극재를 공급한다는 보도는 "
+                   "사실이 아니다.")
+        self.assertEqual(
+            adj.quote_failure_class(
+                "푸른소재는 양극재를 공급한다", "푸른소재",
+                "공급한다", "양극재", excerpt, surface=self.ko),
+            "truncated_quote")
+
+    def test_closed_quote_is_not_a_word_cut(self):
+        excerpt = "푸른소재는 양극재를 공급한다."
+        self.assertIsNone(
+            adj.quote_failure_class(
+                "푸른소재는 양극재를 공급한다", "푸른소재",
+                "공급한다", "양극재", excerpt, surface=self.ko))
+
+    def test_excerpt_recheck_catches_the_omitted_denial(self):
+        excerpt = ("푸른소재는 양극재를 \"공급한다\"는 보도는 "
+                   "사실이 아니다.")
+        self.assertEqual(
+            adj.quote_failure_class(
+                "푸른소재는 양극재를 \"공급한다\"", "푸른소재",
+                "공급한다", "양극재", excerpt, surface=self.ko),
+            "relation_unattested")
+
+    def test_containing_sentence_narrowing(self):
+        # §1.3 step 8's chosen narrowing: a sibling
+        # sentence's contradiction is not reached — the
+        # re-check reads the containing sentence only. (The
+        # two seed corpus cases that expect the wider,
+        # PR #114 rule are recorded holds, conformance
+        # record K-4.)
+        excerpt = ("푸른소재는 양극재를 공급한다. "
+                   "푸른소재는 양극재를 안 공급한다.")
+        self.assertIsNone(
+            adj.quote_failure_class(
+                "푸른소재는 양극재를 공급한다.", "푸른소재",
+                "공급한다", "양극재", excerpt, surface=self.ko))
+
+    def test_endpoint_less_reading_judges_polarity(self):
+        self.assertTrue(adj.relation_attested(
+            "공급한다", "푸른소재는 양극재를 공급한다.",
+            surface=self.ko))
+        self.assertFalse(adj.relation_attested(
+            "공급한다", "푸른소재는 양극재를 안 공급한다.",
+            surface=self.ko))
+
+
+class TestInventoryAudit(unittest.TestCase):
+    """The KoNUBench inventory audit (conformance record
+    K-5): every form class in the published frame — the
+    long -지 않다 family and -지 못하다, the short forms,
+    말다 — has a declared counterpart in the pack's
+    inventories."""
+
+    def setUp(self):
+        self.ko = _ko()
+
+    def test_short_forms_are_the_token_negators(self):
+        self.assertEqual(
+            {n.surface for n in self.ko.negators
+             if n.form == "token"},
+            {"안", "못"})
+
+    def test_long_frames_carry_the_published_negators(self):
+        frame_negators: set[str] = set()
+        templates = set()
+        for n in self.ko.negators:
+            if n.form == "frame":
+                frame_negators.update(n.negators)
+                templates.add(n.template)
+        # 않 (-지 않다), 못 (-지 못하다), 말 (말다), and 아니
+        # (the formal -지 아니하다 reading).
+        self.assertTrue(
+            {"않", "못", "말", "아니"} <= frame_negators)
+        self.assertIn("하지 {neg}", templates)
+        self.assertIn("지 {neg}", templates)
+
+    def test_frames_beyond_the_benchmarks_classes(self):
+        templates = {n.template for n in self.ko.negators
+                     if n.form == "frame"}
+        self.assertIn("수 {neg}", templates)
+        self.assertIn("고 있지 {neg}", templates)
 
 
 if __name__ == "__main__":
