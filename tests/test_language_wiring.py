@@ -196,7 +196,7 @@ class TestInstalledSetRules(_TmpRoot):
             (ROOT / "packs/lang-en/language_surface.json")
             .read_text())
         _write_lang_pack(self.root, "en", shipped,
-                         version="0.2.0")
+                         version="0.3.0")
         surfaces = pc.resolved_language_surfaces(self.root)
         self.assertEqual(sorted(surfaces),
                          ["de", "en", "es", "ko"])
@@ -296,7 +296,7 @@ class TestCreateLanguageWiring(_CreateCase):
             frozen["language_surfaces"]["en"]["lang"], "en")
         prov = batch.language_provenance["packs"]["en"]
         self.assertEqual(prov["pack_id"], "lang-en")
-        self.assertEqual(prov["pack_version"], "0.2.0")
+        self.assertEqual(prov["pack_version"], "0.3.0")
         self.assertEqual(
             prov["surface_sha256"],
             ls.ENGLISH.artefact_sha256)

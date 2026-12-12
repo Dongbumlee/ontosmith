@@ -6,24 +6,31 @@
       "path": "packs/lang-en/language_surface.json",
       "sha256": "c5776878f57cf19d7380c467046e9f806d90445877868980c0a5fc15a186e270",
       "status": "in_force"
+    },
+    {
+      "kind": "language_surface_format2",
+      "path": "packs/lang-en/language_surface_format2.json",
+      "sha256": "104d211aa4daac19ec9091fde14799c018b14fd8dca9527148174b0f89476bf3",
+      "status": "in_force"
     }
   ],
   "assembled": "2026-12-11",
   "conformance_record": "conformance.json",
   "contents_index": {
     "language_surface": "The English surface data for the deterministic attestation gate (pipeline/adjudication.py): the garbled-relation set, the relation stopword set, the ASCII token strategy, and the sentence boundaries the extend_quote remedy widens by \u2014 extracted from the gate's compiled-in constants into this pinned artefact, plus the authored Latin ligature closed-expansion table (a closed Unicode fact; no code path folded ligatures before) and the authored detection block (script ranges, hint words, trigram profile). Consumed as the default Surface through pipeline.language_surface.",
-    "payload": "Metadata-only: the pack's own identity (family / pack_id / pack_version) and its language declaration. A language pack is not a domain pack \u2014 it is never resolved through the setup_config resolution and its payload is never merged into a run's config; the payload exists so the pack carries the same byte identity and provenance record as every other pack."
+    "payload": "Metadata-only: the pack's own identity (family / pack_id / pack_version) and its language declaration. A language pack is not a domain pack \u2014 it is never resolved through the setup_config resolution and its payload is never merged into a run's config; the payload exists so the pack carries the same byte identity and provenance record as every other pack.",
+    "language_surface_format2": "The English surface as declared data under the format-2 reading model: paradigms, boundary declarations, constructions and the clause template the template core instantiates; pinned beside the format-1 artefact it will replace at the legacy retirement."
   },
   "display_name": "English (language pack)",
   "pack_format": 1,
   "pack_id": "lang-en",
-  "pack_version": "0.2.0",
+  "pack_version": "0.3.0",
   "payload": {
     "kind": "setup_config",
     "note": "Metadata-only payload: the pack's own identity declaration. Never merged into a run's config \u2014 language is orthogonal to the domain a run binds, and this pack's surface rides as the language_surface artefact below.",
     "path": "packs/lang-en/profile/setup_config.json",
     "profile_version": 1,
-    "sha256": "291f167188ed251882a645e2202cdba4fffc9f9924359da3dd69bd41ce1ad702"
+    "sha256": "f7bb641a2a0269a49bb678fc6646804ddedf392535b3cabcb34ddde81ff574bb"
   },
   "profile_family": "lang-en",
   "status": "in_force"

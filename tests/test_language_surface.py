@@ -66,7 +66,7 @@ class TestEnglishPack(unittest.TestCase):
         self.assertEqual(cfg, {"family": "lang-en",
                                "language": "en",
                                "pack_id": "lang-en",
-                               "pack_version": "0.2.0",
+                               "pack_version": "0.3.0",
                                "profile_version": 1})
 
     def test_artefact_resolves_to_the_default_surface(self):
