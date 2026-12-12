@@ -1,0 +1,1012 @@
+"""Language surfaces, format 2: declared readings and routing.
+
+Format 2 is the redesigned pack surface. Where format 1 typed a
+token by the single class the legacy mechanism would consume,
+a format-2 surface declares the data the reading model
+(``pipeline/reading_model.py``) operates on:
+
+- paradigm triples — (lemma, category, form, feature-bundle)
+  rows; a form maps to *every* row declared for it, so a token's
+  reading set holds all of its declared readings at once;
+- affix-chain declarations for high-synthesis packs, expanded
+  deterministically at load into the same reading sets;
+- narrowing constraints, instances of the reading model's two
+  admitted shapes and no other;
+- construction and boundary declarations (typed data; the
+  template core that consumes them is a later stage);
+- quote pairs as declared pack data; and
+- the ``routing`` declaration: whether a capitalized,
+  non-quote-initial token counts as discriminator evidence for
+  this pack (``capitalized_tokens: evidence``) or is excluded
+  as proper-noun-shaped (``capitalized_tokens: excluded``).
+  Every format-2 surface declares it — the validator refuses
+  its absence — and the format-2 per-pair router below consumes
+  it in place of any core-owned capitalization premise.
+
+The router's failure direction is the adopted abstention: a
+pair whose discriminator evidence is empty under the declared
+rules, or that stays below the detection floors, abstains
+(``RoutingOutcome.status == "abstained"``, no surface) instead
+of falling back to the document language or the English
+default. Format-1 surfaces are untouched by this module: they
+load and route exactly as shipped, through
+``pipeline/language_surface.py``.
+"""
+from __future__ import annotations
+
+import unicodedata
+from collections.abc import Mapping
+from dataclasses import dataclass
+
+from . import language_surface as _ls
+from .language_surface import DetectionData, DetectionOutcome
+from .reading_model import (
+    CATEGORIES,
+    BundleIncompatibilityConstraint,
+    Constraint,
+    Reading,
+    ZoneMembershipConstraint,
+)
+
+# ------------------------------------------------------------------
+# Value types (the artefact's resolved form)
+# ------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class FeatureVocabulary:
+    """The pack's pinned feature vocabulary: a named source and
+    version, and the feature -> declared values map its bundles
+    may draw on. A bundle naming a feature or value outside
+    this map is refused at load."""
+
+    source: str
+    version: str
+    features: tuple[tuple[str, tuple[str, ...]], ...]
+
+    def values(self, feature: str) -> tuple[str, ...] | None:
+        for name, values in self.features:
+            if name == feature:
+                return values
+        return None
+
+
+@dataclass(frozen=True)
+class ParadigmForm:
+    form: str
+    features: tuple[tuple[str, str], ...] = ()
+
+
+@dataclass(frozen=True)
+class Paradigm:
+    lemma: str
+    category: str
+    forms: tuple[ParadigmForm, ...]
+
+
+@dataclass(frozen=True)
+class ChainMember:
+    form: str
+    features: tuple[tuple[str, str], ...] = ()
+
+
+@dataclass(frozen=True)
+class ChainSlot:
+    id: str
+    members: tuple[ChainMember, ...]
+
+
+@dataclass(frozen=True)
+class AffixChain:
+    lemma: str
+    category: str
+    stem: str
+    slots: tuple[ChainSlot, ...]
+
+
+@dataclass(frozen=True)
+class RoutingDeclaration:
+    capitalized_tokens: str  # "evidence" | "excluded"
+
+
+@dataclass(frozen=True)
+class Construction:
+    kind: str                      # "negator" | "paired"
+    id: str
+    construction: str | None = None  # negator entries
+    zones: tuple[str, ...] = ()
+    scope: str | None = None
+    rescue_constituent: str | None = None
+    hold_effect: bool | None = None
+    carriers: tuple[str, ...] = ()   # paired entries
+    scope_zones: tuple[str, ...] = ()
+    lone_member: str | None = None
+
+
+@dataclass(frozen=True)
+class BoundaryDeclaration:
+    id: str
+    kind: str
+    surface: str
+    match: str                     # "token" | "suffix"
+    effect: str                    # "excluded"
+
+
+@dataclass(frozen=True)
+class Format2Surface:
+    lang: str
+    pack_id: str
+    pack_version: str
+    artefact_sha256: str
+    token_strategy: str
+    feature_vocabulary: FeatureVocabulary
+    paradigms: tuple[Paradigm, ...]
+    affix_chains: tuple[AffixChain, ...]
+    constraints: tuple[Constraint, ...]
+    routing: RoutingDeclaration
+    detection: DetectionData
+    quote_pairs: tuple[tuple[str, str], ...]
+    constructions: tuple[Construction, ...]
+    boundary_declarations: tuple[BoundaryDeclaration, ...]
+    readings_by_form: Mapping[str, frozenset[Reading]]
+
+
+def readings_for_token(surface: Format2Surface,
+                       token: str) -> frozenset[Reading]:
+    """The reading set one token carries under this surface:
+    every declared reading of its folded form. A token with no
+    declared source has an empty set — it is unknown, not a
+    wildcard."""
+    folded = unicodedata.normalize("NFC", token).lower()
+    return surface.readings_by_form.get(folded, frozenset())
+
+
+# ------------------------------------------------------------------
+# Artefact validation (fail-closed, structural)
+# ------------------------------------------------------------------
+
+_ARTEFACT_FIELDS = {
+    "format", "lang", "token_strategy", "feature_vocabulary",
+    "paradigms", "affix_chains", "constraints", "routing",
+    "detection", "quote_pairs", "constructions",
+    "boundary_declarations",
+}
+
+_REQUIRED_FIELDS = {
+    "format", "lang", "token_strategy", "feature_vocabulary",
+    "paradigms", "routing", "detection",
+}
+
+_ROUTING_VALUES = ("evidence", "excluded")
+_CONSTRUCTION_TYPES = (
+    "sentence", "constituent", "determiner", "affixal",
+    "concord-member")
+_BOUNDARY_KINDS = (
+    "conditional", "modal", "report", "interrogative",
+    "complementiser", "quotative", "adnominal")
+_MARK_MODES = ("token", "suffix")
+
+
+def _name(value, field: str, defects: list[str]) -> str | None:
+    """A declared identifier (a lemma, a zone, a feature name):
+    a non-empty string. Identifiers are not match surfaces, so
+    no folded-form rule applies to them."""
+    if not isinstance(value, str) or not value:
+        defects.append(f"{field} must be a non-empty string")
+        return None
+    return value
+
+
+def _folded_form(value, field: str, defects: list[str],
+                 *, allow_empty: bool = False) -> str | None:
+    """A declared surface form: stored folded, as the loader
+    folds declared forms at load and lookup is by folded form —
+    a form that is not folded would silently never be found."""
+    if not isinstance(value, str) or (not value
+                                      and not allow_empty):
+        defects.append(f"{field} must be a non-empty string")
+        return None
+    if not _ls._folded(value):
+        defects.append(
+            f"{field} {value!r} is not in folded form "
+            f"(NFC-composed, lower-folded); declared forms are "
+            f"written folded, as lookup is by folded form")
+        return None
+    return value
+
+
+def _vocabulary(data: dict, defects: list[str]) \
+        -> dict[str, tuple[str, ...]] | None:
+    raw = data.get("feature_vocabulary")
+    if not isinstance(raw, dict):
+        defects.append("feature_vocabulary must be an object")
+        return None
+    if not _ls._check_keys(
+            raw, {"source", "version", "features"},
+            {"source", "version", "features"},
+            "feature_vocabulary", defects):
+        return None
+    _name(raw["source"], "feature_vocabulary.source", defects)
+    _name(raw["version"], "feature_vocabulary.version", defects)
+    features = raw["features"]
+    if not isinstance(features, dict) or not features:
+        defects.append(
+            "feature_vocabulary.features must be a non-empty "
+            "object of feature -> declared values")
+        return None
+    out: dict[str, tuple[str, ...]] = {}
+    for name, values in features.items():
+        if not isinstance(name, str) or not name:
+            defects.append(
+                "feature_vocabulary.features keys must be "
+                "non-empty strings")
+            continue
+        if not isinstance(values, list) or not values or not all(
+                isinstance(v, str) and v for v in values):
+            defects.append(
+                f"feature_vocabulary.features[{name!r}] must "
+                f"be a non-empty list of value strings")
+            continue
+        if len(set(values)) != len(values):
+            defects.append(
+                f"feature_vocabulary.features[{name!r}] "
+                f"declares a value twice")
+            continue
+        out[name] = tuple(values)
+    return out
+
+
+def _features(value, field: str, defects: list[str],
+              vocab: dict[str, tuple[str, ...]] | None) \
+        -> tuple[tuple[str, str], ...] | None:
+    """One feature bundle: a partial map over the pack's
+    declared vocabulary, single values only — a value that is
+    not a single member of the feature's declared value set
+    (a list, a disjunction) is refused."""
+    if not isinstance(value, dict):
+        defects.append(f"{field} must be an object")
+        return None
+    out = []
+    for name, v in value.items():
+        if not isinstance(name, str) or not name:
+            defects.append(
+                f"{field} keys must be non-empty strings")
+            return None
+        if not isinstance(v, str) or not v:
+            defects.append(
+                f"{field}[{name!r}] {v!r} is not a single "
+                f"declared value (bundles carry single values "
+                f"only; syncretism is multiple readings)")
+            return None
+        if vocab is not None:
+            declared = vocab.get(name)
+            if declared is None:
+                defects.append(
+                    f"{field} names feature {name!r}, which "
+                    f"the pack's feature_vocabulary does not "
+                    f"declare")
+                return None
+            if v not in declared:
+                defects.append(
+                    f"{field}[{name!r}] {v!r} is not a value "
+                    f"the pack's feature_vocabulary declares "
+                    f"for {name!r} {list(declared)}")
+                return None
+        out.append((name, v))
+    return tuple(sorted(out))
+
+
+def _validate_paradigms(value, defects: list[str],
+                        vocab) -> None:
+    entries = _ls._obj_list(value, "paradigms", defects)
+    if entries is None:
+        return
+    for i, e in enumerate(entries):
+        f = f"paradigms[{i}]"
+        if not _ls._check_keys(e, {"lemma", "category", "forms"},
+                               {"lemma", "category", "forms"},
+                               f, defects):
+            continue
+        _name(e["lemma"], f"{f}.lemma", defects)
+        if e["category"] not in CATEGORIES:
+            defects.append(
+                f"{f}.category {e['category']!r} is not a "
+                f"category of the reading model "
+                f"{list(CATEGORIES)}")
+        forms = _ls._obj_list(e["forms"], f"{f}.forms", defects)
+        if forms is None:
+            continue
+        if not forms:
+            defects.append(f"{f}.forms must be non-empty")
+        seen: set = set()
+        for j, row in enumerate(forms):
+            rf = f"{f}.forms[{j}]"
+            if not _ls._check_keys(row, {"form", "features"},
+                                   {"form", "features"},
+                                   rf, defects):
+                continue
+            form = _folded_form(row["form"], f"{rf}.form",
+                                defects)
+            feats = _features(row["features"],
+                              f"{rf}.features", defects, vocab)
+            if form is not None and feats is not None:
+                key = (form, feats)
+                if key in seen:
+                    defects.append(
+                        f"{rf} duplicates an earlier row of "
+                        f"this paradigm (same form and bundle)")
+                seen.add(key)
+
+
+def _validate_chains(value, defects: list[str], vocab) -> None:
+    entries = _ls._obj_list(value, "affix_chains", defects)
+    if entries is None:
+        return
+    for i, e in enumerate(entries):
+        f = f"affix_chains[{i}]"
+        if not _ls._check_keys(
+                e, {"lemma", "category", "stem", "slots"},
+                {"lemma", "category", "stem", "slots"},
+                f, defects):
+            continue
+        _name(e["lemma"], f"{f}.lemma", defects)
+        if e["category"] not in CATEGORIES:
+            defects.append(
+                f"{f}.category {e['category']!r} is not a "
+                f"category of the reading model "
+                f"{list(CATEGORIES)}")
+        _folded_form(e["stem"], f"{f}.stem", defects)
+        slots = _ls._obj_list(e["slots"], f"{f}.slots", defects)
+        if slots is None:
+            continue
+        if not slots:
+            defects.append(f"{f}.slots must be non-empty")
+        slot_ids: set[str] = set()
+        owned_features: set[str] = set()
+        for j, slot in enumerate(slots):
+            slot_features: set[str] = set()
+            sf = f"{f}.slots[{j}]"
+            if not _ls._check_keys(slot, {"id", "members"},
+                                   {"id", "members"}, sf,
+                                   defects):
+                continue
+            sid = _name(slot["id"], f"{sf}.id", defects)
+            if sid is not None:
+                if sid in slot_ids:
+                    defects.append(
+                        f"{sf}.id {sid!r} is declared twice "
+                        f"in this chain")
+                slot_ids.add(sid)
+            members = _ls._obj_list(slot["members"],
+                                    f"{sf}.members", defects)
+            if members is None:
+                continue
+            if not members:
+                defects.append(f"{sf}.members must be non-empty")
+            for k, member in enumerate(members):
+                mf = f"{sf}.members[{k}]"
+                if not _ls._check_keys(
+                        member, {"form", "features"},
+                        {"form", "features"}, mf, defects):
+                    continue
+                # A chain member's form may be empty: that is
+                # how a slot declares itself optional.
+                _folded_form(member["form"], f"{mf}.form",
+                             defects, allow_empty=True)
+                feats = _features(member["features"],
+                                  f"{mf}.features", defects,
+                                  vocab)
+                if feats is not None:
+                    for name, _v in feats:
+                        if name in owned_features:
+                            defects.append(
+                                f"{mf}.features names {name!r}, "
+                                f"already contributed by an "
+                                f"earlier slot of this chain; "
+                                f"a chain feature is owned by "
+                                f"exactly one slot")
+                        slot_features.add(name)
+            owned_features |= slot_features
+
+
+def _validate_polarity_fields(e: dict, f: str,
+                              defects: list[str]) -> None:
+    relevant = e.get("polarity_relevant", False)
+    if not isinstance(relevant, bool):
+        defects.append(f"{f}.polarity_relevant must be a boolean")
+        return
+    for key in ("audit_ref", "minimal_pair"):
+        if key in e:
+            _name(e[key], f"{f}.{key}", defects)
+    if relevant:
+        # A polarity-relevant narrowing constraint ships only
+        # with its provenance and its check: the audit-sheet
+        # trace and the minimal pair the gate executes.
+        for key in ("audit_ref", "minimal_pair"):
+            if key not in e:
+                defects.append(
+                    f"{f} is polarity-relevant but declares "
+                    f"no {key!r}: a polarity-relevant "
+                    f"constraint traces to the pack's audit "
+                    f"sheet and is covered by a minimal pair")
+
+
+def _validate_constraints(value, defects: list[str],
+                          vocab) -> None:
+    entries = _ls._obj_list(value, "constraints", defects)
+    if entries is None:
+        return
+    seen_ids: set[str] = set()
+    for i, e in enumerate(entries):
+        f = f"constraints[{i}]"
+        shape = e.get("shape")
+        if shape not in ("bundle_incompatibility",
+                         "zone_membership"):
+            defects.append(
+                f"{f}.shape {shape!r} is not a constraint "
+                f"shape the core admits "
+                f"['bundle_incompatibility', 'zone_membership'] "
+                f"— the shape inventory is closed")
+            continue
+        cid = _name(e.get("id"), f"{f}.id", defects)
+        if cid is not None:
+            if cid in seen_ids:
+                defects.append(
+                    f"{f}.id {cid!r} is declared twice")
+            seen_ids.add(cid)
+        _validate_polarity_fields(e, f, defects)
+        if shape == "bundle_incompatibility":
+            if not _ls._check_keys(
+                    e, {"id", "shape", "zone", "mate_zone",
+                        "features", "polarity_relevant",
+                        "audit_ref", "minimal_pair"},
+                    {"id", "shape", "zone", "mate_zone",
+                     "features"}, f, defects):
+                continue
+            _name(e["zone"], f"{f}.zone", defects)
+            _name(e["mate_zone"], f"{f}.mate_zone", defects)
+            feats = e["features"]
+            if not isinstance(feats, list) or not feats or not all(
+                    isinstance(x, str) and x for x in feats):
+                defects.append(
+                    f"{f}.features must be a non-empty list "
+                    f"of feature names")
+            elif vocab is not None:
+                for name in feats:
+                    if name not in vocab:
+                        defects.append(
+                            f"{f}.features names {name!r}, "
+                            f"which the pack's "
+                            f"feature_vocabulary does not "
+                            f"declare")
+        else:  # zone_membership
+            if not _ls._check_keys(
+                    e, {"id", "shape", "zone", "categories",
+                        "features", "polarity_relevant",
+                        "audit_ref", "minimal_pair"},
+                    {"id", "shape", "zone", "categories"},
+                    f, defects):
+                continue
+            _name(e["zone"], f"{f}.zone", defects)
+            cats = e["categories"]
+            if not isinstance(cats, list) or not cats:
+                defects.append(
+                    f"{f}.categories must be a non-empty list")
+            else:
+                for c in cats:
+                    if c not in CATEGORIES:
+                        defects.append(
+                            f"{f}.categories names {c!r}, "
+                            f"not a category of the reading "
+                            f"model {list(CATEGORIES)}")
+            if "features" in e:
+                _features(e["features"], f"{f}.features",
+                          defects, vocab)
+
+
+def _validate_routing(data: dict, defects: list[str]) -> None:
+    if "routing" not in data:
+        defects.append(
+            "missing field 'routing': every format-2 surface "
+            "declares its routing evidence — what counts as "
+            "discriminator evidence is a pack fact, and the "
+            "router owns no capitalization premise of its own")
+        return
+    raw = data["routing"]
+    if not isinstance(raw, dict):
+        defects.append("routing must be an object")
+        return
+    if not _ls._check_keys(raw, {"capitalized_tokens"},
+                           {"capitalized_tokens"}, "routing",
+                           defects):
+        return
+    if raw["capitalized_tokens"] not in _ROUTING_VALUES:
+        defects.append(
+            f"routing.capitalized_tokens "
+            f"{raw['capitalized_tokens']!r} must be one of "
+            f"{list(_ROUTING_VALUES)}")
+
+
+def _validate_quote_pairs(value, defects: list[str]) -> None:
+    entries = _ls._obj_list(value, "quote_pairs", defects)
+    if entries is None:
+        return
+    for i, e in enumerate(entries):
+        f = f"quote_pairs[{i}]"
+        if not _ls._check_keys(e, {"open", "close"},
+                               {"open", "close"}, f, defects):
+            continue
+        _folded_form(e["open"], f"{f}.open", defects)
+        _folded_form(e["close"], f"{f}.close", defects)
+
+
+def _validate_constructions(value, defects: list[str]) -> None:
+    entries = _ls._obj_list(value, "constructions", defects)
+    if entries is None:
+        return
+    for i, e in enumerate(entries):
+        f = f"constructions[{i}]"
+        kind = e.get("kind")
+        if kind == "negator":
+            if not _ls._check_keys(
+                    e, {"kind", "id", "construction", "zones",
+                        "scope", "rescue_constituent",
+                        "hold_effect"},
+                    {"kind", "id", "construction", "zones",
+                     "scope"}, f, defects):
+                continue
+            _name(e["id"], f"{f}.id", defects)
+            if e["construction"] not in _CONSTRUCTION_TYPES:
+                defects.append(
+                    f"{f}.construction "
+                    f"{e['construction']!r} is not a negator "
+                    f"construction type "
+                    f"{list(_CONSTRUCTION_TYPES)}")
+            zones = e["zones"]
+            if not isinstance(zones, list) or not zones or not all(
+                    isinstance(z, str) and z for z in zones):
+                defects.append(
+                    f"{f}.zones must be a non-empty list of "
+                    f"zone names")
+            _name(e["scope"], f"{f}.scope", defects)
+            if "rescue_constituent" in e:
+                _folded_form(e["rescue_constituent"],
+                             f"{f}.rescue_constituent", defects)
+            if "hold_effect" in e and not isinstance(
+                    e["hold_effect"], bool):
+                defects.append(
+                    f"{f}.hold_effect must be a boolean")
+        elif kind == "paired":
+            if not _ls._check_keys(
+                    e, {"kind", "id", "carriers", "scope_zones",
+                        "lone_member"},
+                    {"kind", "id", "carriers", "scope_zones",
+                     "lone_member"}, f, defects):
+                continue
+            _name(e["id"], f"{f}.id", defects)
+            carriers = e["carriers"]
+            if not isinstance(carriers, list) \
+                    or len(carriers) != 2:
+                defects.append(
+                    f"{f}.carriers must be a pair of carrier "
+                    f"forms (a paired construction has two "
+                    f"carrier slots)")
+            else:
+                for c in carriers:
+                    _folded_form(c, f"{f}.carriers", defects)
+            zones = e["scope_zones"]
+            if not isinstance(zones, list) or len(zones) != 2 \
+                    or not all(isinstance(z, str) and z
+                               for z in zones):
+                defects.append(
+                    f"{f}.scope_zones must be a pair of zone "
+                    f"names (a paired construction negates two "
+                    f"zones)")
+            if e["lone_member"] != "possible":
+                defects.append(
+                    f"{f}.lone_member {e['lone_member']!r} "
+                    f"must be 'possible': a lone carrier is a "
+                    f"possible negation, never a fact")
+        else:
+            defects.append(
+                f"{f}.kind {kind!r} is not a construction "
+                f"kind the schema types ['negator', 'paired']")
+
+
+def _validate_boundaries(value, defects: list[str]) -> None:
+    entries = _ls._obj_list(value, "boundary_declarations",
+                            defects)
+    if entries is None:
+        return
+    for i, e in enumerate(entries):
+        f = f"boundary_declarations[{i}]"
+        if not _ls._check_keys(
+                e, {"id", "kind", "surface", "match", "effect"},
+                {"id", "kind", "surface", "match", "effect"},
+                f, defects):
+            continue
+        _name(e["id"], f"{f}.id", defects)
+        if e["kind"] not in _BOUNDARY_KINDS:
+            defects.append(
+                f"{f}.kind {e['kind']!r} is not a boundary "
+                f"kind {list(_BOUNDARY_KINDS)}")
+        _folded_form(e["surface"], f"{f}.surface", defects)
+        if e["match"] not in _MARK_MODES:
+            defects.append(
+                f"{f}.match {e['match']!r} is not a match "
+                f"mode {list(_MARK_MODES)}")
+        if e["effect"] != "excluded":
+            defects.append(
+                f"{f}.effect {e['effect']!r} must be "
+                f"'excluded': an embedding environment "
+                f"excludes its proposition from attestation")
+
+
+def validate_format2_surface(data) -> list[str]:
+    """Structural validation of one format-2 surface artefact
+    (the parsed JSON). Returns the defect list (empty = valid).
+
+    Fail-closed, as the format-1 validator is: unknown fields
+    are refused, required fields must be present and
+    well-typed, declared forms are stored folded, bundles draw
+    only on the pack's declared feature vocabulary with single
+    values, constraint instances name only the two admitted
+    shapes, and the ``routing`` declaration is required."""
+    defects: list[str] = []
+    if not isinstance(data, dict):
+        return ["surface artefact is not a JSON object"]
+    for k in data:
+        if k not in _ARTEFACT_FIELDS:
+            defects.append(f"unknown field {k!r}")
+    for k in sorted(_REQUIRED_FIELDS):
+        if k not in data:
+            defects.append(f"missing field {k!r}")
+    if any(d.startswith(("unknown field", "missing field"))
+           for d in defects):
+        return defects
+    if data["format"] != 2:
+        defects.append(
+            f"format {data['format']!r} is not 2 (this loader "
+            f"reads surface format 2)")
+    _name(data["lang"], "lang", defects)
+    strategy = data["token_strategy"]
+    if strategy == _ls.SUBSTRING:
+        defects.append(
+            "token_strategy 'substring' is registered for "
+            "spaceless scripts but not shippable: the strategy "
+            "is not implemented, so an artefact naming it "
+            "refuses the load")
+    elif strategy not in _ls._KNOWN_STRATEGIES:
+        defects.append(
+            f"token_strategy {strategy!r} is not a strategy "
+            f"the core implements {list(_ls._KNOWN_STRATEGIES)}")
+    vocab = _vocabulary(data, defects)
+    _validate_routing(data, defects)
+    _validate_paradigms(data["paradigms"], defects, vocab)
+    if "affix_chains" in data:
+        _validate_chains(data["affix_chains"], defects, vocab)
+    if "constraints" in data:
+        _validate_constraints(data["constraints"], defects,
+                              vocab)
+    if "detection" in data:
+        _ls._validate_detection(data["detection"], defects)
+    if "quote_pairs" in data:
+        _validate_quote_pairs(data["quote_pairs"], defects)
+    if "constructions" in data:
+        _validate_constructions(data["constructions"], defects)
+    if "boundary_declarations" in data:
+        _validate_boundaries(data["boundary_declarations"],
+                             defects)
+    return defects
+
+
+# ------------------------------------------------------------------
+# Resolution: artefact -> Format2Surface
+# ------------------------------------------------------------------
+
+
+def _constraint(e: dict) -> Constraint:
+    common = {
+        "id": e["id"],
+        "polarity_relevant": e.get("polarity_relevant", False),
+        "audit_ref": e.get("audit_ref"),
+        "minimal_pair": e.get("minimal_pair"),
+    }
+    if e["shape"] == "bundle_incompatibility":
+        return BundleIncompatibilityConstraint(
+            zone=e["zone"], mate_zone=e["mate_zone"],
+            features=tuple(e["features"]), **common)
+    return ZoneMembershipConstraint(
+        zone=e["zone"], categories=tuple(e["categories"]),
+        features=tuple(sorted(
+            (e.get("features") or {}).items())), **common)
+
+
+def _reading_index(
+        paradigms: tuple[Paradigm, ...],
+        chains: tuple[AffixChain, ...]) \
+        -> dict[str, frozenset[Reading]]:
+    index: dict[str, set[Reading]] = {}
+
+    def add(form: str, reading: Reading) -> None:
+        index.setdefault(form, set()).add(reading)
+
+    for paradigm in paradigms:
+        for row in paradigm.forms:
+            add(row.form, Reading(paradigm.lemma,
+                                  paradigm.category, row.features))
+    for chain in chains:
+        # Load-time expansion: the stem joined to one member
+        # of each slot, in slot order — every generated form
+        # traces to declared chain members, and the resolved
+        # index is the artefact the gate audits.
+        partials: list[tuple[str, dict[str, str]]] = [
+            (chain.stem, {})]
+        for slot in chain.slots:
+            expanded = []
+            for form, feats in partials:
+                for member in slot.members:
+                    merged = dict(feats)
+                    merged.update(dict(member.features))
+                    expanded.append(
+                        (form + member.form, merged))
+            partials = expanded
+        for form, feats in partials:
+            add(form, Reading(chain.lemma, chain.category,
+                              tuple(sorted(feats.items()))))
+    return {form: frozenset(readings)
+            for form, readings in index.items()}
+
+
+def format2_surface_from_artefact(
+        data, *, pack_id: str, pack_version: str,
+        artefact_sha256: str) -> Format2Surface:
+    """Resolve one parsed format-2 artefact to a
+    ``Format2Surface``. Raises ValueError naming every defect
+    when the artefact fails validation."""
+    defects = validate_format2_surface(data)
+    if defects:
+        raise ValueError(
+            "format-2 surface artefact fails validation: "
+            + "; ".join(defects))
+    vocab_raw = data["feature_vocabulary"]
+    paradigms = tuple(
+        Paradigm(
+            lemma=e["lemma"], category=e["category"],
+            forms=tuple(
+                ParadigmForm(
+                    form=row["form"],
+                    features=tuple(sorted(
+                        row["features"].items())))
+                for row in e["forms"]))
+        for e in data["paradigms"])
+    chains = tuple(
+        AffixChain(
+            lemma=e["lemma"], category=e["category"],
+            stem=e["stem"],
+            slots=tuple(
+                ChainSlot(
+                    id=slot["id"],
+                    members=tuple(
+                        ChainMember(
+                            form=m["form"],
+                            features=tuple(sorted(
+                                m["features"].items())))
+                        for m in slot["members"]))
+                for slot in e["slots"]))
+        for e in data.get("affix_chains") or ())
+    det = data["detection"]
+    return Format2Surface(
+        lang=data["lang"],
+        pack_id=pack_id,
+        pack_version=pack_version,
+        artefact_sha256=artefact_sha256,
+        token_strategy=data["token_strategy"],
+        feature_vocabulary=FeatureVocabulary(
+            source=vocab_raw["source"],
+            version=vocab_raw["version"],
+            features=tuple(
+                (name, tuple(values)) for name, values
+                in vocab_raw["features"].items())),
+        paradigms=paradigms,
+        affix_chains=chains,
+        constraints=tuple(
+            _constraint(e) for e in data.get("constraints")
+            or ()),
+        routing=RoutingDeclaration(
+            capitalized_tokens=data["routing"]
+            ["capitalized_tokens"]),
+        detection=DetectionData(
+            scripts=tuple(
+                (s["range"][0], s["range"][1],
+                 float(s["weight"]))
+                for s in det["scripts"]),
+            hint_words=tuple(det["hint_words"]),
+            profiles=tuple(det["profiles"])),
+        quote_pairs=tuple(
+            (e["open"], e["close"])
+            for e in data.get("quote_pairs") or ()),
+        constructions=tuple(
+            Construction(
+                kind=e["kind"], id=e["id"],
+                construction=e.get("construction"),
+                zones=tuple(e.get("zones") or ()),
+                scope=e.get("scope"),
+                rescue_constituent=e.get("rescue_constituent"),
+                hold_effect=e.get("hold_effect"),
+                carriers=tuple(e.get("carriers") or ()),
+                scope_zones=tuple(e.get("scope_zones") or ()),
+                lone_member=e.get("lone_member"))
+            for e in data.get("constructions") or ()),
+        boundary_declarations=tuple(
+            BoundaryDeclaration(
+                id=e["id"], kind=e["kind"],
+                surface=e["surface"], match=e["match"],
+                effect=e["effect"])
+            for e in data.get("boundary_declarations") or ()),
+        readings_by_form=_reading_index(paradigms, chains))
+
+
+# ------------------------------------------------------------------
+# The format-2 per-pair router (declared evidence + abstention)
+# ------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class RoutingOutcome:
+    """One format-2 routing decision. ``status`` is "routed"
+    (``surface`` set) or "abstained" (``surface`` is None: the
+    pair is not judged under any surface — the unknown verdict,
+    never a fallback surface's verdict)."""
+
+    status: str
+    surface: Format2Surface | None
+    reason: str
+    evidence_languages: tuple[str, ...] = ()
+    detection: DetectionOutcome | None = None
+
+
+def _unique_chars_format2(
+        surfaces: list[Format2Surface]) -> dict[str, frozenset[str]]:
+    """The discriminator inventory of a format-2 candidate
+    set: for each language, the characters attested for it
+    alone — present in its script ranges, its profile
+    trigrams, or its hint words, and in no other candidate's.
+    Computed from the surfaces, never declared (the legacy
+    scan's inventory, recomputed for format-2 surfaces)."""
+    char_sets: dict[str, set[str]] = {}
+    range_sets: dict[str, set[int]] = {}
+    for s in surfaces:
+        chars: set[str] = set()
+        for g in s.detection.profiles:
+            chars |= set(g)
+        for w in s.detection.hint_words:
+            chars |= set(w)
+        char_sets[s.lang] = chars
+        cps: set[int] = set()
+        for lo, hi, _ in s.detection.scripts:
+            cps |= set(range(int(lo, 16), int(hi, 16) + 1))
+        range_sets[s.lang] = cps
+    out: dict[str, frozenset[str]] = {}
+    for s in surfaces:
+        chars = set(char_sets[s.lang])
+        cps = set(range_sets[s.lang])
+        for o in surfaces:
+            if o is not s:
+                chars -= char_sets[o.lang]
+                cps -= range_sets[o.lang]
+        out[s.lang] = frozenset(chars | {chr(cp) for cp in cps})
+    return out
+
+
+def _discriminator_languages_format2(
+        quote: str,
+        surfaces: list[Format2Surface]) -> set[str]:
+    """The discriminator evidence of one quote, under each
+    candidate's declared routing rule. A token singles out a
+    language when it is exactly one candidate's hint word or
+    carries a character attested for exactly one candidate —
+    the inventory computed from the surfaces, as in the legacy
+    scan — but a capitalized, non-quote-initial token that is
+    no candidate's hint word is evidence only for a candidate
+    whose routing declaration counts capitalized tokens as
+    evidence; for a candidate declaring them excluded, the
+    token is proper-noun-shaped and carries no evidence for
+    it. The core owns no capitalization rule of its own: the
+    same token is evidence, or not, per pack declaration."""
+    if len(surfaces) < 2:
+        return set()
+    hint_sets = {s.lang: set(s.detection.hint_words)
+                 for s in surfaces}
+    all_hints: set[str] = set()
+    for hs in hint_sets.values():
+        all_hints |= hs
+    by_lang = {s.lang: s for s in surfaces}
+    unique_chars = _unique_chars_format2(surfaces)
+    folded = unicodedata.normalize("NFC", quote)
+    found: set[str] = set()
+    first = True
+    for seg in _ls._uax29_segments(folded):
+        if not _ls._is_word_segment(seg):
+            continue
+        if not any(ch.isalpha() for ch in seg):
+            continue  # numerals/units single out nobody
+        is_first = first
+        first = False
+        low = seg.lower()
+        proper_shaped = not is_first and seg[:1].isupper() \
+            and low not in all_hints
+        singled: set[str] = set()
+        for lang, hs in hint_sets.items():
+            if low in hs and all(
+                    low not in hint_sets[o]
+                    for o in hint_sets if o != lang):
+                singled.add(lang)
+        for ch in seg:
+            if not ch.isalpha():
+                continue
+            for lang, chars in unique_chars.items():
+                if ch in chars:
+                    singled.add(lang)
+        for lang in singled:
+            if proper_shaped and by_lang[lang].routing \
+                    .capitalized_tokens == "excluded":
+                continue
+            found.add(lang)
+    return found
+
+
+def route_pair_format2(
+        quote: str, doc_lang: str,
+        surfaces: dict[str, Format2Surface]) -> RoutingOutcome:
+    """The format-2 surface one (relation, quote) pair is
+    judged under — or the abstention. In order:
+
+    1. the quote's own script, when it is dominant and
+       disjoint (the script class of detection);
+    2. the discriminator evidence, consumed under each
+       candidate's declared routing rule: exactly one singled
+       language decides;
+    3. the quote's own detection, when it clears the floors;
+
+    and otherwise the pair **abstains**: a below-floor pair,
+    and a quote whose discriminator evidence is empty under
+    its candidates' declared rules, returns the unknown
+    verdict instead of falling back to the document language
+    or the English default. ``doc_lang`` is accepted for
+    signature parity with the legacy router and is
+    deliberately not a fallback here."""
+    if not surfaces:
+        return RoutingOutcome("abstained", None, "no_surfaces")
+    if len(surfaces) == 1:
+        only = next(iter(surfaces.values()))
+        return RoutingOutcome("routed", only, "single_surface")
+    candidates = list(surfaces.values())
+    folded = unicodedata.normalize("NFC", quote)
+    scores, svol = _ls._script_scores(folded, candidates)
+    top = max(scores.values()) if scores else 0.0
+    if top > 0:
+        leaders = [s for s in candidates
+                   if scores[s.lang] == top]
+        if len(leaders) == 1:
+            lead = leaders[0]
+            others = [s for s in candidates if s is not lead]
+            if any(o.detection.scripts for o in others) \
+                    and all(not _ls._ranges_overlap(lead, o)
+                            for o in others) \
+                    and svol >= _ls._MIN_SCRIPT_VOLUME \
+                    and top / svol >= _ls._SCRIPT_SHARE_FLOOR:
+                return RoutingOutcome("routed", lead, "script")
+    singled = _discriminator_languages_format2(quote, candidates)
+    if len(singled) == 1:
+        lang = next(iter(singled))
+        return RoutingOutcome("routed", surfaces[lang],
+                              "discriminator", (lang,))
+    outcome = _ls.detect_language(quote, candidates)
+    if not outcome.defaulted and outcome.lang in surfaces:
+        return RoutingOutcome(
+            "routed", surfaces[outcome.lang], "detection",
+            tuple(sorted(singled)), outcome)
+    reason = "empty_evidence" if not singled else "below_floor"
+    return RoutingOutcome("abstained", None, reason,
+                          tuple(sorted(singled)), outcome)
