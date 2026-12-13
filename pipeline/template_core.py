@@ -1719,12 +1719,17 @@ def _polarity(surface: Format2Surface, inst: Instance,
             return REFUSED, [*effects, f"hold:{c.id}"]
         if c.force == "interrogative":
             return UNATTESTED, [*effects, f"environment:interrogative:{c.id}"]
-    # Constituent negation with a declared rescue: the rescue
-    # standing in the segment re-scopes the carrier to the
-    # constituent between carrier and rescue; the predicate
-    # complex is untouched, and the consumed carrier is
-    # unavailable to a sentence construction of the same
-    # lemma.
+    # Constituent negation with a declared rescue: a rescue
+    # re-scopes a carrier only over the constituent the two
+    # of them bound — the material between the carrier and
+    # the first rescue standing after it. A rescue standing
+    # before a carrier bounds no constituent with it: it
+    # neither re-scopes nor consumes that carrier, and the
+    # carrier remains available to a sentence construction
+    # of the same lemma. Where a rescue does bound a
+    # constituent with the carrier, the predicate complex
+    # is untouched, and the consumed carrier is unavailable
+    # to a sentence construction of the same lemma.
     consumed: set[int] = set()
     for c in surface.constructions:
         if c.kind != "negator" or c.construction != "constituent" \
@@ -1735,7 +1740,6 @@ def _polarity(surface: Format2Surface, inst: Instance,
                    if tok.folded == c.rescue_constituent]
         if not rescues:
             continue
-        rescue = rescues[0]
         for carrier in _carrier_tokens(c, scope):
             canc = _cancelled(surface, scope, carrier)
             if canc is not None:
@@ -1743,6 +1747,11 @@ def _polarity(surface: Format2Surface, inst: Instance,
                 if note not in effects:
                     effects.append(note)
                 continue
+            after = [tok for tok in rescues
+                     if carrier.index < tok.index]
+            if not after:
+                continue
+            rescue = after[0]
             consumed.add(carrier.index)
             between = [tok for tok, _z in scope
                        if carrier.index < tok.index
