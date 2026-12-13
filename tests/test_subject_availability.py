@@ -266,13 +266,25 @@ class TestConstituentReadingDe(_Surface):
         # subject's span. For governance reading the
         # head's constituent is its own determiner-led
         # material, "die Zahlung", which "nach" does not
-        # govern: the attestation stands. (The merged
-        # span itself is unchanged; protection, narrowing
-        # and binding still act on it.)
-        self.assertAttested(
+        # govern — the naming stands, and no availability
+        # refusal issues. (The merged span itself is
+        # unchanged; protection, narrowing and binding
+        # still act on it.) The candidate nevertheless
+        # does not attest on the composed tree: under
+        # the §3 carve theory the finite modal "soll"
+        # is a member of the candidate's own predicate
+        # complex, so the instance converts and refuses
+        # on the modal ground — the fifth GAP-family
+        # conversion, accepted with that programme's
+        # merge. The refusal names the modal ground
+        # only; the void-matrix mechanism this case was
+        # first registered under remains open.
+        v = self.verdict(
             "Zahlung", "erfolgen", "später",
             "Eine Vereinbarung, nach der die Zahlung des "
             "Gehalts später erfolgen soll, ist nichtig.")
+        self.assertEqual(v.status, tc.REFUSED)
+        self.assertIn("environment:modal", v.effects)
 
 
 class TestNeighbourUnchanged(_Surface):

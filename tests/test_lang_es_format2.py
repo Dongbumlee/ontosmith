@@ -69,6 +69,21 @@ DISPOSITIONED = {
     # not type; the sentence negation reads over the
     # whole predicate complex and refuses.
     "es2-expletive_no_dejar_de",
+    # The licensing adjuncts (§3.3 admission): the sin
+    # adjunct's interior and the comparative / antes-de
+    # que spans do not instantiate under the pack's one
+    # finite template, so the spans do not stand as
+    # blocks; their material stands in the level, and the
+    # concord member each contained (nada, nunca, nadie)
+    # stands in the matrix instance postverbal and
+    # ungoverned, which the standing concord composition
+    # holds. The extent refusal for candidates whose
+    # material stands inside is unchanged (§3.4); these
+    # are the hosting level's own candidates, priced in
+    # the §3 programme's appendix class.
+    "es2-licensing_sin_nada",
+    "es2-licensing_comparative",
+    "es2-licensing_antes_de",
 }
 
 # The six mismatches the format-1 baseline carries
@@ -392,14 +407,18 @@ class TestProbes(_EsSurface):
             e.startswith("environment:report")
             for e in v.effects), v.effects)
 
-    def test_a_modal_span_refuses_by_identification(self):
+    def test_a_modalised_clause_refuses_by_conversion(self):
+        # Modality is a property of the predicate complex
+        # (§3.3): the modalised clause is judged by its own
+        # instance and the unmodalised candidate is refused
+        # by conversion — the path this case took when the
+        # modal kind was a boundary (identification failure
+        # of the span) is the same refusal, restated.
         v = self.verdict(
             "Molinos del Sur", "suministra", "harina",
             "Molinos del Sur puede suministrar harina.")
         self.assertEqual(v.status, tc.REFUSED)
-        self.assertTrue(any(
-            e.startswith("identification_failure")
-            for e in v.effects), v.effects)
+        self.assertIn("environment:modal", v.effects)
 
     def test_a_conditional_taints_the_sentence(self):
         v = self.verdict(
@@ -411,19 +430,31 @@ class TestProbes(_EsSurface):
 
     def test_sin_governs_an_adjunct_instance(self):
         # The candidate's material inside the sin adjunct
-        # refuses by identification failure; a candidate
-        # outside it is untouched, and a concord member
-        # inside it is structurally licensed.
+        # refuses by identification failure — over the
+        # adjunct's extent (§3.4), whether or not the span
+        # stands as a block. The adjunct's interior does
+        # not instantiate (decir is non-finite and the
+        # pack's one template is finite), so under §3.3
+        # the span does not stand; its material stands in
+        # the level, and the concord member it contained
+        # stands in the matrix instance postverbal and
+        # ungoverned, which the standing concord
+        # composition holds — the licensing the block's
+        # containment used to perform is not reproduced
+        # for a span that does not stand.
         v = self.verdict(
             "Molinos del Sur", "suministra", "harina",
             "Molinos del Sur salió sin suministrar la "
             "harina.")
         self.assertEqual(v.status, tc.REFUSED)
+        self.assertIn("identification_failure:sin-adjunct",
+                      v.effects)
         v = self.verdict(
             "Molinos del Sur", "suministra", "harina",
             "Molinos del Sur suministra harina sin decir "
             "nada.")
-        self.assertEqual(v.status, tc.ATTESTED)
+        self.assertEqual(v.status, tc.REFUSED)
+        self.assertIn("hold:concord_ungoverned", v.effects)
 
     def test_prodrop_inheritance_and_the_own_subject_guard(
             self):

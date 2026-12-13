@@ -246,12 +246,20 @@ class TestPrecedesOutside(unittest.TestCase):
         }]))
 
     def test_marker_stays_in_the_level(self):
+        # The span's interior is a clause of its own: a
+        # span stands as a block only if it instantiates
+        # as its kind requires (§3.3), and the placement
+        # this class pins is the admitted span's — the
+        # marker outside the span, standing in the level
+        # as its own token after the block it closes.
         tokens = _tokens(
-            self.surface, "회의 뒤에 회사가 부품을 공급한다")
+            self.surface,
+            "회사가 부품을 공급한다 뒤에 회사가 부품을 공급한다")
         items = tc._carve(self.surface, tokens)
         self.assertIsInstance(items[0], tc.BlockItem)
         self.assertEqual(
-            [t.text for t in items[0].span.tokens], ["회의"])
+            [t.text for t in items[0].span.tokens],
+            ["회사가", "부품을", "공급한다"])
         self.assertIsInstance(items[1], tc.TokenItem)
         self.assertEqual(items[1].text, "뒤에")
 
