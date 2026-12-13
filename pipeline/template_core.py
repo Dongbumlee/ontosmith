@@ -1530,10 +1530,209 @@ def _segment_own_subject(surface: Format2Surface,
         if not any(r.category in ("NOUN", "PROPN")
                    for r in tok.readings):
             continue
+        if all(_reading_governed(r) for r in tok.readings
+               if r.category in _NP_HEAD):
+            # The unified governance rule (§3.2, subject
+            # availability): a bare head every nominal
+            # reading of which is governed — an oblique
+            # case, a governed role — is a governed
+            # argument of the segment's clause, not its
+            # subject. The adposition half of the rule is
+            # the _governed check above; this is its
+            # feature half, which this loop did not read.
+            continue
         if not _names(tok, candidate.subject, subj_lemmas) \
                 and not _names(tok, candidate.object_,
                                obj_lemmas):
             return True
+    return False
+
+
+def _reading_governed(reading: Reading) -> bool:
+    """A reading governed in the feature realisation of
+    governance: it carries an oblique case — a ``Case``
+    value other than the subject's own ``Nom`` — or a
+    governed role — a ``Role`` value other than the
+    subject's own ``Topic``. A reading carrying neither
+    feature, or carrying only the subject's own values,
+    is ungoverned. The values named are the subject's
+    own role data (§2.4); every other value the pack's
+    declared vocabulary assigns to those features is a
+    governed value."""
+    return any(
+        (name == "Case" and value != "Nom")
+        or (name == "Role" and value != "Topic")
+        for name, value in reading.features)
+
+
+def _bare_run_start(zt: list[TokenItem], pos: int) -> int:
+    """The first position of the bare run the token at
+    ``pos`` terminates: the maximal sequence of
+    noun-phrase material ending at that token, extended
+    leftwards over every consecutive token that continues
+    a noun phrase without heading one (pre-head material:
+    a determiner, adjective or numeral reading, and no
+    nominal reading), stopping at the first token that
+    does not continue a noun phrase, at a token that is
+    itself a head candidate (a nominal reading, or no
+    readings at all — either is another phrase's head,
+    not this head's material), or at the zone's left
+    edge. This is the run construction
+    ``_segment_own_subject`` builds forwards over the
+    same continuation test, read from its head end."""
+    start = pos
+    j = pos - 1
+    while j >= 0:
+        readings = zt[j].readings
+        if not readings \
+                or any(r.category in _NP_HEAD
+                       for r in readings) \
+                or not _continues_np(readings):
+            break
+        start = j
+        j -= 1
+    return start
+
+
+def _constituent_start(zt: list[TokenItem],
+                       spans: list[list[int]],
+                       pos: int) -> int:
+    """The first position of the constituent the token at
+    ``pos`` stands in, for governance reading: the
+    determiner-led run of the noun-phrase span containing
+    it that the token itself stands in, or — standing
+    bare — the bare run it terminates.
+
+    A span is not necessarily its head's own noun phrase:
+    the span construction continues over any
+    determiner-shaped material standing before the head,
+    so a foreign determiner-led constituent — a relative
+    pronoun's phrase, fronted inside the clause the head
+    belongs to — can be merged into the head's span. That
+    material is not the head's noun phrase, and its
+    governor does not govern the head (§3.2, as amended):
+    within a span, a determiner-led run begins at each
+    token carrying a determiner reading, and the
+    constituent a token is read through is the run
+    containing it — for the head, the last determiner-led
+    run within the span, the one terminating at the head.
+    The span construction itself is unchanged:
+    protection, narrowing and binding act on the merged
+    span; only the availability rule's constituent
+    reading is amended."""
+    for span in spans:
+        if span and span[0] <= pos <= span[-1]:
+            start = span[0]
+            for p in span:
+                if p > pos:
+                    break
+                if any(r.category == "DET"
+                       for r in zt[p].readings):
+                    start = p
+            return start
+    return _bare_run_start(zt, pos)
+
+
+def _passive_frame(surface: Format2Surface, inst: Instance,
+                   anchor_tok: TokenItem) \
+        -> f2.Construction | None:
+    """The passive frame this instance stands in, if any:
+    a declared frame (§2.2) whose auxiliary lemma the
+    instance's anchor carries, with a participle
+    occurrence standing in the frame's declared remainder
+    zone. The distinguishing datum is the auxiliary in
+    combination with the participle — the participle
+    alone stands in the active perfect too, under a
+    different auxiliary. A pack that declares no passive
+    frame recognises no passive instance."""
+    for frame in surface.constructions:
+        if frame.kind != "passive_frame" \
+                or len(frame.zones) != 2:
+            continue
+        anchor_zone_id, remainder_zone_id = frame.zones
+        if inst.template.anchor_zone().id != anchor_zone_id:
+            continue
+        if not any(r.lemma == frame.lemma
+                   and r.category in _ANCHOR_CATEGORIES
+                   for r in anchor_tok.readings):
+            continue
+        if any(r.category in _ANCHOR_CATEGORIES
+               and r.satisfies({"VerbForm": "Part"})
+               for tok in inst.zone_tokens(remainder_zone_id)
+               for r in tok.readings):
+            return frame
+    return None
+
+
+def _subject_available(frame: f2.Construction | None,
+                       toks: ZoneTokens,
+                       zt: list[TokenItem],
+                       spans: list[list[int]], pos: int,
+                       tok: TokenItem,
+                       lemmas: frozenset[str]) -> bool:
+    """Subject availability (§3.2): whether the naming of
+    the candidate's subject by the token at ``pos`` of
+    the zone token list ``zt`` may fill the subject
+    role. A naming is governed — and so unavailable —
+    when it is governed on every path by which it names:
+
+    - feature governance: every reading under which the
+      token names the endpoint is governed (an oblique
+      case or a governed role on the naming readings
+      themselves — the postposition a Korean noun chain
+      writes onto its head's readings);
+    - adposition governance: the token's constituent —
+      the determiner-led run of the span it stands in,
+      or the bare run it terminates — is immediately
+      preceded in the instance by a token carrying an
+      adposition reading, whatever the head's own
+      features say.
+
+    A governed naming still names the endpoint for every
+    other purpose: availability constrains role filling,
+    not naming. The one declared route back is the
+    passive frame: in a passive instance, a naming
+    governed by the frame's declared agent governor —
+    and by no other governor — is available, the agent
+    being the passive proposition's demoted subject."""
+    if lemmas:
+        naming = [r for r in tok.readings
+                  if r.lemma in lemmas]
+    else:
+        # The citation-form path names by form, not by a
+        # reading: the token's readings as a whole are
+        # what governance can read. A token carrying no
+        # readings carries no governance data, and a
+        # governance claim over an empty reading set is
+        # not made.
+        naming = list(tok.readings)
+    feature_governed = bool(naming) and all(
+        _reading_governed(r) for r in naming)
+    first = zt[_constituent_start(zt, spans, pos)]
+    governor: TokenItem | None = None
+    for other, _zid in toks:
+        if other.index >= first.index:
+            break
+        governor = other
+    adp_governor = governor if governor is not None and any(
+        r.category == "ADP" for r in governor.readings) \
+        else None
+    if not feature_governed and adp_governor is None:
+        return True
+    if frame is None:
+        return False
+    if adp_governor is not None \
+            and isinstance(frame.agent_governor, str) \
+            and any(r.category == "ADP"
+                    and r.lemma == frame.agent_governor
+                    for r in adp_governor.readings):
+        return True
+    if feature_governed \
+            and isinstance(frame.agent_governor, tuple) \
+            and naming and all(
+                r.satisfies(dict(frame.agent_governor))
+                for r in naming):
+        return True
     return False
 
 
@@ -1565,6 +1764,7 @@ def _judge_instance(surface: Format2Surface,
     remainder = template.remainder_zone()
     complex_zone_ids = {anchor_zone_id} | (
         {remainder.id} if remainder is not None else set())
+    frame = _passive_frame(surface, inst, anchor_tok)
     subj_lemmas = endpoint_lemmas(
         surface, candidate.subject, candidate.subject_lemma)
     obj_lemmas = endpoint_lemmas(
@@ -1583,6 +1783,14 @@ def _judge_instance(surface: Format2Surface,
     # or standing after a phrase, is that phrase's
     # dependent — the prepositional complement of a
     # negated subject phrase does not name the subject.
+    # And a naming that stands at such a position fills
+    # the role only when it is subject-available (§3.2):
+    # a governed naming — an adposition governing its
+    # constituent, or an oblique case or governed role on
+    # its own naming readings — names the endpoint but
+    # does not fill the subject role, save under the
+    # declared passive frame, whose agent governor's
+    # naming is the demoted subject's own.
     subj_tokens = []
     for zid in template.subject_zone:
         zt = [tok for tok, z in toks if z == zid]
@@ -1603,7 +1811,10 @@ def _judge_instance(surface: Format2Surface,
                     pos not in in_span and (
                         first_start is None
                         or pos < first_start)):
-                subj_tokens.append(tok)
+                if _subject_available(
+                        frame, toks, zt, spans, pos, tok,
+                        subj_lemmas):
+                    subj_tokens.append(tok)
     obj_tokens = [tok for tok, _z in toks
                   if names(tok, candidate.object_, obj_lemmas)]
     if not obj_tokens and bound_head is not None \
@@ -1673,11 +1884,31 @@ def _judge_instance(surface: Format2Surface,
                 return UNATTESTED, ["subject:unrecovered"]
         elif recovery == "inheritance":
             home_at = segments.index(home)
-            inherited = [tok for seg in segments[:home_at]
-                         for tok, zid in seg
-                         if zid in template.subject_zone
-                         and names(tok, candidate.subject,
-                                   subj_lemmas)]
+            # The sibling collection: any naming token in
+            # an earlier segment's subject zone, with no
+            # positional restriction — and the same
+            # availability rule (§3.2). A non-head token's
+            # governance is read through the constituent
+            # that contains it: standing inside a span,
+            # the span's; standing bare, its bare run's;
+            # the feature half reads the token's own
+            # naming readings in both cases.
+            inherited = []
+            for seg in segments[:home_at]:
+                for tok, zid in seg:
+                    if zid not in template.subject_zone \
+                            or not names(
+                                tok, candidate.subject,
+                                subj_lemmas):
+                        continue
+                    zt = [t for t, z in seg if z == zid]
+                    spans = _np_spans(zt)
+                    pos = next(i for i, t in enumerate(zt)
+                               if t is tok)
+                    if _subject_available(
+                            frame, toks, zt, spans, pos, tok,
+                            subj_lemmas):
+                        inherited.append(tok)
             if inherited:
                 if _segment_own_subject(
                         surface, template, home, anchor_tok,

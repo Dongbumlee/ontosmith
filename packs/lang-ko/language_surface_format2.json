@@ -30,7 +30,10 @@
     "Gen",
     "Loc",
     "Ins",
-    "Dat"
+    "Dat",
+    "Abl",
+    "Com",
+    "Ter"
    ],
    "Role": [
     "Topic"
@@ -614,27 +617,39 @@
       },
       {
        "form": "와",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "과",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "이랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "부터",
-       "features": {}
+       "features": {
+        "Case": "Abl"
+       }
       },
       {
        "form": "까지",
-       "features": {}
+       "features": {
+        "Case": "Ter"
+       }
       }
      ]
     }
@@ -738,27 +753,39 @@
       },
       {
        "form": "와",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "과",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "이랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "부터",
-       "features": {}
+       "features": {
+        "Case": "Abl"
+       }
       },
       {
        "form": "까지",
-       "features": {}
+       "features": {
+        "Case": "Ter"
+       }
       }
      ]
     }
@@ -862,27 +889,39 @@
       },
       {
        "form": "와",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "과",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "이랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "부터",
-       "features": {}
+       "features": {
+        "Case": "Abl"
+       }
       },
       {
        "form": "까지",
-       "features": {}
+       "features": {
+        "Case": "Ter"
+       }
       }
      ]
     }
@@ -986,27 +1025,39 @@
       },
       {
        "form": "와",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "과",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "이랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "부터",
-       "features": {}
+       "features": {
+        "Case": "Abl"
+       }
       },
       {
        "form": "까지",
-       "features": {}
+       "features": {
+        "Case": "Ter"
+       }
       }
      ]
     }
@@ -1110,27 +1161,39 @@
       },
       {
        "form": "와",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "과",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "이랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "부터",
-       "features": {}
+       "features": {
+        "Case": "Abl"
+       }
       },
       {
        "form": "까지",
-       "features": {}
+       "features": {
+        "Case": "Ter"
+       }
       }
      ]
     }
@@ -1234,27 +1297,39 @@
       },
       {
        "form": "와",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "과",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "이랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "부터",
-       "features": {}
+       "features": {
+        "Case": "Abl"
+       }
       },
       {
        "form": "까지",
-       "features": {}
+       "features": {
+        "Case": "Ter"
+       }
       }
      ]
     }
@@ -1358,27 +1433,39 @@
       },
       {
        "form": "와",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "과",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "이랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "부터",
-       "features": {}
+       "features": {
+        "Case": "Abl"
+       }
       },
       {
        "form": "까지",
-       "features": {}
+       "features": {
+        "Case": "Ter"
+       }
       }
      ]
     }
@@ -1482,27 +1569,39 @@
       },
       {
        "form": "와",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "과",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "이랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "부터",
-       "features": {}
+       "features": {
+        "Case": "Abl"
+       }
       },
       {
        "form": "까지",
-       "features": {}
+       "features": {
+        "Case": "Ter"
+       }
       }
      ]
     }
@@ -1606,27 +1705,39 @@
       },
       {
        "form": "와",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "과",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "이랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "부터",
-       "features": {}
+       "features": {
+        "Case": "Abl"
+       }
       },
       {
        "form": "까지",
-       "features": {}
+       "features": {
+        "Case": "Ter"
+       }
       }
      ]
     }
@@ -1730,27 +1841,39 @@
       },
       {
        "form": "와",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "과",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "이랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "부터",
-       "features": {}
+       "features": {
+        "Case": "Abl"
+       }
       },
       {
        "form": "까지",
-       "features": {}
+       "features": {
+        "Case": "Ter"
+       }
       }
      ]
     }
@@ -1854,27 +1977,39 @@
       },
       {
        "form": "와",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "과",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "이랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "부터",
-       "features": {}
+       "features": {
+        "Case": "Abl"
+       }
       },
       {
        "form": "까지",
-       "features": {}
+       "features": {
+        "Case": "Ter"
+       }
       }
      ]
     }
@@ -1978,27 +2113,39 @@
       },
       {
        "form": "와",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "과",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "이랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "부터",
-       "features": {}
+       "features": {
+        "Case": "Abl"
+       }
       },
       {
        "form": "까지",
-       "features": {}
+       "features": {
+        "Case": "Ter"
+       }
       }
      ]
     }
@@ -2102,27 +2249,39 @@
       },
       {
        "form": "와",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "과",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "이랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "부터",
-       "features": {}
+       "features": {
+        "Case": "Abl"
+       }
       },
       {
        "form": "까지",
-       "features": {}
+       "features": {
+        "Case": "Ter"
+       }
       }
      ]
     }
@@ -2226,27 +2385,39 @@
       },
       {
        "form": "와",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "과",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "이랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "부터",
-       "features": {}
+       "features": {
+        "Case": "Abl"
+       }
       },
       {
        "form": "까지",
-       "features": {}
+       "features": {
+        "Case": "Ter"
+       }
       }
      ]
     }
@@ -2350,27 +2521,39 @@
       },
       {
        "form": "와",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "과",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "이랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "부터",
-       "features": {}
+       "features": {
+        "Case": "Abl"
+       }
       },
       {
        "form": "까지",
-       "features": {}
+       "features": {
+        "Case": "Ter"
+       }
       }
      ]
     }
@@ -2474,27 +2657,39 @@
       },
       {
        "form": "와",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "과",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "이랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "부터",
-       "features": {}
+       "features": {
+        "Case": "Abl"
+       }
       },
       {
        "form": "까지",
-       "features": {}
+       "features": {
+        "Case": "Ter"
+       }
       }
      ]
     }
@@ -2598,27 +2793,39 @@
       },
       {
        "form": "와",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "과",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "이랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "부터",
-       "features": {}
+       "features": {
+        "Case": "Abl"
+       }
       },
       {
        "form": "까지",
-       "features": {}
+       "features": {
+        "Case": "Ter"
+       }
       }
      ]
     }
@@ -2722,27 +2929,39 @@
       },
       {
        "form": "와",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "과",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "이랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "부터",
-       "features": {}
+       "features": {
+        "Case": "Abl"
+       }
       },
       {
        "form": "까지",
-       "features": {}
+       "features": {
+        "Case": "Ter"
+       }
       }
      ]
     }
@@ -2846,27 +3065,39 @@
       },
       {
        "form": "와",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "과",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "이랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "부터",
-       "features": {}
+       "features": {
+        "Case": "Abl"
+       }
       },
       {
        "form": "까지",
-       "features": {}
+       "features": {
+        "Case": "Ter"
+       }
       }
      ]
     }
@@ -2970,27 +3201,39 @@
       },
       {
        "form": "와",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "과",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "이랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "부터",
-       "features": {}
+       "features": {
+        "Case": "Abl"
+       }
       },
       {
        "form": "까지",
-       "features": {}
+       "features": {
+        "Case": "Ter"
+       }
       }
      ]
     }
@@ -3094,27 +3337,39 @@
       },
       {
        "form": "와",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "과",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "이랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "부터",
-       "features": {}
+       "features": {
+        "Case": "Abl"
+       }
       },
       {
        "form": "까지",
-       "features": {}
+       "features": {
+        "Case": "Ter"
+       }
       }
      ]
     }
@@ -3218,27 +3473,39 @@
       },
       {
        "form": "와",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "과",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "이랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "부터",
-       "features": {}
+       "features": {
+        "Case": "Abl"
+       }
       },
       {
        "form": "까지",
-       "features": {}
+       "features": {
+        "Case": "Ter"
+       }
       }
      ]
     }
@@ -3342,27 +3609,39 @@
       },
       {
        "form": "와",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "과",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "이랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "부터",
-       "features": {}
+       "features": {
+        "Case": "Abl"
+       }
       },
       {
        "form": "까지",
-       "features": {}
+       "features": {
+        "Case": "Ter"
+       }
       }
      ]
     }
@@ -3466,27 +3745,39 @@
       },
       {
        "form": "와",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "과",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "이랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "부터",
-       "features": {}
+       "features": {
+        "Case": "Abl"
+       }
       },
       {
        "form": "까지",
-       "features": {}
+       "features": {
+        "Case": "Ter"
+       }
       }
      ]
     }
@@ -3590,27 +3881,39 @@
       },
       {
        "form": "와",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "과",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "이랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "부터",
-       "features": {}
+       "features": {
+        "Case": "Abl"
+       }
       },
       {
        "form": "까지",
-       "features": {}
+       "features": {
+        "Case": "Ter"
+       }
       }
      ]
     }
@@ -3714,27 +4017,39 @@
       },
       {
        "form": "와",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "과",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "이랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "부터",
-       "features": {}
+       "features": {
+        "Case": "Abl"
+       }
       },
       {
        "form": "까지",
-       "features": {}
+       "features": {
+        "Case": "Ter"
+       }
       }
      ]
     }
@@ -3838,27 +4153,39 @@
       },
       {
        "form": "와",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "과",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "이랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "부터",
-       "features": {}
+       "features": {
+        "Case": "Abl"
+       }
       },
       {
        "form": "까지",
-       "features": {}
+       "features": {
+        "Case": "Ter"
+       }
       }
      ]
     }
@@ -3962,27 +4289,39 @@
       },
       {
        "form": "와",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "과",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "이랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "부터",
-       "features": {}
+       "features": {
+        "Case": "Abl"
+       }
       },
       {
        "form": "까지",
-       "features": {}
+       "features": {
+        "Case": "Ter"
+       }
       }
      ]
     }
@@ -4086,27 +4425,39 @@
       },
       {
        "form": "와",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "과",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "이랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "부터",
-       "features": {}
+       "features": {
+        "Case": "Abl"
+       }
       },
       {
        "form": "까지",
-       "features": {}
+       "features": {
+        "Case": "Ter"
+       }
       }
      ]
     }
@@ -4210,27 +4561,39 @@
       },
       {
        "form": "와",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "과",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "이랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "부터",
-       "features": {}
+       "features": {
+        "Case": "Abl"
+       }
       },
       {
        "form": "까지",
-       "features": {}
+       "features": {
+        "Case": "Ter"
+       }
       }
      ]
     }
@@ -4334,27 +4697,39 @@
       },
       {
        "form": "와",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "과",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "이랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "부터",
-       "features": {}
+       "features": {
+        "Case": "Abl"
+       }
       },
       {
        "form": "까지",
-       "features": {}
+       "features": {
+        "Case": "Ter"
+       }
       }
      ]
     }
@@ -4458,27 +4833,39 @@
       },
       {
        "form": "와",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "과",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "이랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "부터",
-       "features": {}
+       "features": {
+        "Case": "Abl"
+       }
       },
       {
        "form": "까지",
-       "features": {}
+       "features": {
+        "Case": "Ter"
+       }
       }
      ]
     }
@@ -4582,27 +4969,39 @@
       },
       {
        "form": "와",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "과",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "이랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "부터",
-       "features": {}
+       "features": {
+        "Case": "Abl"
+       }
       },
       {
        "form": "까지",
-       "features": {}
+       "features": {
+        "Case": "Ter"
+       }
       }
      ]
     }
@@ -4706,27 +5105,39 @@
       },
       {
        "form": "와",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "과",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "이랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "부터",
-       "features": {}
+       "features": {
+        "Case": "Abl"
+       }
       },
       {
        "form": "까지",
-       "features": {}
+       "features": {
+        "Case": "Ter"
+       }
       }
      ]
     }
@@ -4830,27 +5241,39 @@
       },
       {
        "form": "와",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "과",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "이랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "부터",
-       "features": {}
+       "features": {
+        "Case": "Abl"
+       }
       },
       {
        "form": "까지",
-       "features": {}
+       "features": {
+        "Case": "Ter"
+       }
       }
      ]
     }
@@ -4954,27 +5377,39 @@
       },
       {
        "form": "와",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "과",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "이랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "부터",
-       "features": {}
+       "features": {
+        "Case": "Abl"
+       }
       },
       {
        "form": "까지",
-       "features": {}
+       "features": {
+        "Case": "Ter"
+       }
       }
      ]
     }
@@ -5078,27 +5513,39 @@
       },
       {
        "form": "와",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "과",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "이랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "부터",
-       "features": {}
+       "features": {
+        "Case": "Abl"
+       }
       },
       {
        "form": "까지",
-       "features": {}
+       "features": {
+        "Case": "Ter"
+       }
       }
      ]
     }
@@ -5202,27 +5649,39 @@
       },
       {
        "form": "와",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "과",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "이랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "부터",
-       "features": {}
+       "features": {
+        "Case": "Abl"
+       }
       },
       {
        "form": "까지",
-       "features": {}
+       "features": {
+        "Case": "Ter"
+       }
       }
      ]
     }
@@ -5326,27 +5785,39 @@
       },
       {
        "form": "와",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "과",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "이랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "부터",
-       "features": {}
+       "features": {
+        "Case": "Abl"
+       }
       },
       {
        "form": "까지",
-       "features": {}
+       "features": {
+        "Case": "Ter"
+       }
       }
      ]
     }
@@ -5450,27 +5921,39 @@
       },
       {
        "form": "와",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "과",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "이랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "부터",
-       "features": {}
+       "features": {
+        "Case": "Abl"
+       }
       },
       {
        "form": "까지",
-       "features": {}
+       "features": {
+        "Case": "Ter"
+       }
       }
      ]
     }
@@ -5574,27 +6057,39 @@
       },
       {
        "form": "와",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "과",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "이랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "부터",
-       "features": {}
+       "features": {
+        "Case": "Abl"
+       }
       },
       {
        "form": "까지",
-       "features": {}
+       "features": {
+        "Case": "Ter"
+       }
       }
      ]
     }
@@ -5698,27 +6193,39 @@
       },
       {
        "form": "와",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "과",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "이랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "부터",
-       "features": {}
+       "features": {
+        "Case": "Abl"
+       }
       },
       {
        "form": "까지",
-       "features": {}
+       "features": {
+        "Case": "Ter"
+       }
       }
      ]
     }
@@ -5822,27 +6329,39 @@
       },
       {
        "form": "와",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "과",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "이랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "부터",
-       "features": {}
+       "features": {
+        "Case": "Abl"
+       }
       },
       {
        "form": "까지",
-       "features": {}
+       "features": {
+        "Case": "Ter"
+       }
       }
      ]
     }
@@ -5946,27 +6465,39 @@
       },
       {
        "form": "와",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "과",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "이랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "부터",
-       "features": {}
+       "features": {
+        "Case": "Abl"
+       }
       },
       {
        "form": "까지",
-       "features": {}
+       "features": {
+        "Case": "Ter"
+       }
       }
      ]
     }
@@ -6070,27 +6601,39 @@
       },
       {
        "form": "와",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "과",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "이랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "부터",
-       "features": {}
+       "features": {
+        "Case": "Abl"
+       }
       },
       {
        "form": "까지",
-       "features": {}
+       "features": {
+        "Case": "Ter"
+       }
       }
      ]
     }
@@ -6194,27 +6737,39 @@
       },
       {
        "form": "와",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "과",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "이랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "부터",
-       "features": {}
+       "features": {
+        "Case": "Abl"
+       }
       },
       {
        "form": "까지",
-       "features": {}
+       "features": {
+        "Case": "Ter"
+       }
       }
      ]
     }
@@ -6318,27 +6873,39 @@
       },
       {
        "form": "와",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "과",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "이랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "부터",
-       "features": {}
+       "features": {
+        "Case": "Abl"
+       }
       },
       {
        "form": "까지",
-       "features": {}
+       "features": {
+        "Case": "Ter"
+       }
       }
      ]
     }
@@ -6442,27 +7009,39 @@
       },
       {
        "form": "와",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "과",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "이랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "부터",
-       "features": {}
+       "features": {
+        "Case": "Abl"
+       }
       },
       {
        "form": "까지",
-       "features": {}
+       "features": {
+        "Case": "Ter"
+       }
       }
      ]
     }
@@ -6566,27 +7145,39 @@
       },
       {
        "form": "와",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "과",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "이랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "부터",
-       "features": {}
+       "features": {
+        "Case": "Abl"
+       }
       },
       {
        "form": "까지",
-       "features": {}
+       "features": {
+        "Case": "Ter"
+       }
       }
      ]
     }
@@ -6690,27 +7281,39 @@
       },
       {
        "form": "와",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "과",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "이랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "부터",
-       "features": {}
+       "features": {
+        "Case": "Abl"
+       }
       },
       {
        "form": "까지",
-       "features": {}
+       "features": {
+        "Case": "Ter"
+       }
       }
      ]
     }
@@ -6814,27 +7417,39 @@
       },
       {
        "form": "와",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "과",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "이랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "부터",
-       "features": {}
+       "features": {
+        "Case": "Abl"
+       }
       },
       {
        "form": "까지",
-       "features": {}
+       "features": {
+        "Case": "Ter"
+       }
       }
      ]
     }
@@ -6938,27 +7553,39 @@
       },
       {
        "form": "와",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "과",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "이랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "부터",
-       "features": {}
+       "features": {
+        "Case": "Abl"
+       }
       },
       {
        "form": "까지",
-       "features": {}
+       "features": {
+        "Case": "Ter"
+       }
       }
      ]
     }
@@ -7062,27 +7689,39 @@
       },
       {
        "form": "와",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "과",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "이랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "부터",
-       "features": {}
+       "features": {
+        "Case": "Abl"
+       }
       },
       {
        "form": "까지",
-       "features": {}
+       "features": {
+        "Case": "Ter"
+       }
       }
      ]
     }
@@ -7186,27 +7825,39 @@
       },
       {
        "form": "와",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "과",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "이랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "랑",
-       "features": {}
+       "features": {
+        "Case": "Com"
+       }
       },
       {
        "form": "부터",
-       "features": {}
+       "features": {
+        "Case": "Abl"
+       }
       },
       {
        "form": "까지",
-       "features": {}
+       "features": {
+        "Case": "Ter"
+       }
       }
      ]
     }

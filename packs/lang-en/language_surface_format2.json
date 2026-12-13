@@ -6870,6 +6870,26 @@
    ],
    "scope": "predicate_complex",
    "force": "interrogative"
+  },
+  {
+   "kind": "passive_frame",
+   "id": "passive-frame-be",
+   "lemma": "be",
+   "agent_governor": "by",
+   "zones": [
+    "finite",
+    "remainder"
+   ]
+  },
+  {
+   "kind": "passive_frame",
+   "id": "passive-frame-get",
+   "lemma": "get",
+   "agent_governor": "by",
+   "zones": [
+    "finite",
+    "remainder"
+   ]
   }
  ],
  "templates": [
