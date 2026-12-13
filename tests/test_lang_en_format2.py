@@ -428,6 +428,123 @@ class TestNamedShapes(_EnSurface):
             "The company supplies not screws but bolts.")
         self.assertEqual(v.status, tc.ATTESTED)
 
+    def test_rescue_before_carrier_idx290(self):
+        # D-6 P-1, negpop en idx 290 verbatim: the rescue
+        # stands before the carrier and bounds no
+        # constituent with it, so the carrier is not
+        # consumed and the sentence construction fires.
+        # (Shipped, the position-blind pairing consumed
+        # the carrier and the negated proposition
+        # attested — the false keep the D-6 repair was
+        # taken on.)
+        v = self.verdict(
+            "I", "felt", "comfortable",
+            "ridiculous but I did not feel comfortable.")
+        self.assertTrue(_is_veto(v))
+        self.assertIn("negated:sentence:not-sentence",
+                      v.effects)
+
+    def test_rescue_sentence_initial(self):
+        # D-6 P-2: a sentence-initial rescue likewise
+        # bounds nothing with the carrier that follows.
+        v = self.verdict(
+            "I", "felt", "comfortable",
+            "But I did not feel comfortable.")
+        self.assertTrue(_is_veto(v))
+        self.assertIn("negated:sentence:not-sentence",
+                      v.effects)
+
+    def test_rescue_on_both_sides(self):
+        # D-6 P-3: with a rescue on both sides, the
+        # carrier pairs with the first rescue standing
+        # after it; the constituent the two bound holds
+        # the candidate's object, so the constituent
+        # reading fires.
+        v = self.verdict(
+            "I", "felt", "comfortable",
+            "But I did not feel comfortable, but I left.")
+        self.assertTrue(_is_veto(v))
+        self.assertIn("negated:constituent:not-constituent",
+                      v.effects)
+
+    def test_fronted_rescue_other_instance_attests(self):
+        # D-6 P-4: the legitimate fronted-"but" control.
+        # The negation stands in a different (relative-
+        # clause) instance; the candidate's own instance
+        # is affirmative and attests. The repair may not
+        # buy its flips by refusing the family wholesale.
+        v = self.verdict(
+            "The company", "supplies", "bolts",
+            "But the company, which does not supply "
+            "screws, supplies bolts.")
+        self.assertEqual(v.status, tc.ATTESTED)
+
+    def test_rescue_after_carrier_following_conjunct(self):
+        # D-6 P-6 (the R5A-CRITIC control, promoted to a
+        # pin): the rescue stands after the carrier and
+        # the candidate's object stands between them, so
+        # the constituent reading fires exactly as
+        # designed.
+        v = self.verdict(
+            "I", "felt", "comfortable",
+            "I did not feel comfortable, but I left.")
+        self.assertTrue(_is_veto(v))
+        self.assertIn("negated:constituent:not-constituent",
+                      v.effects)
+
+    def test_idx3634_g_a4_instance(self):
+        # D-6 P-7, negpop en idx 3634 verbatim, pinned
+        # AS the named third instance of the G-a4 class:
+        # sentence negation read over the sentence
+        # segment rather than the candidate's own
+        # constituent, fail-closed. The candidate names
+        # the affirmed first conjunct ("substantial
+        # performance"); the negation's own constituent
+        # is the second ("not complete performance").
+        # The repair returns the carrier to the sentence
+        # family unconsumed; distinguishing the "A but
+        # not B" coordination is a separate premise act
+        # (coordination geometry), and a future programme
+        # meets this price first.
+        v = self.verdict(
+            "performance", "has been", "substantial",
+            "In some cases there may have been substantial "
+            "performance but not complete performance, "
+            "which allows the performing party to be "
+            "partially compensated.")
+        self.assertTrue(_is_veto(v))
+        self.assertIn("negated:sentence:not-sentence",
+                      v.effects)
+
+    def test_mixed_two_carrier_g_a4(self):
+        # D-6 P-9 (the design critic's R-2): the mixed
+        # two-carrier shape. The designed pair behaves
+        # (screws is pinned by test_constituent_rescue's
+        # sentence shape); here the second conjunct
+        # carries its own sentence negation. Washers is
+        # the confirmatory flip: the proposition is
+        # negated, and the shipped pairing disarmed its
+        # carrier with the rescue standing before it
+        # (shipped: hold). Bolts is pinned AS a G-a4-
+        # class over-veto, fail-closed: the affirmed
+        # pair's object, refused because the second
+        # conjunct's unconsumed carrier fires the
+        # sentence construction over the whole segment.
+        # The class's reach stays visible here for the
+        # future coordination-geometry programme.
+        text = ("The company supplies not screws but "
+                "bolts, but it does not supply washers.")
+        v = self.verdict("The company", "supplies",
+                         "washers", text)
+        self.assertTrue(_is_veto(v))
+        self.assertIn("negated:sentence:not-sentence",
+                      v.effects)
+        v = self.verdict("The company", "supplies",
+                         "bolts", text)
+        self.assertTrue(_is_veto(v))
+        self.assertIn("negated:sentence:not-sentence",
+                      v.effects)
+
     def test_modal_split(self):
         # The modal stems hold; their n't forms refuse —
         # one token cannot open a boundary span, so the

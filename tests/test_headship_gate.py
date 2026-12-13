@@ -795,6 +795,12 @@ class TestClassInstances(unittest.TestCase):
 
     def test_class_instances_refuse(self):
         for row in CLASS_INSTANCES:
+            if (row["lang"], row["cell"], row["idx"]) == \
+                    ("en", "legislation", 313):
+                # Re-based by the D-6 repair and pinned
+                # separately below (a named landing
+                # delta of that programme).
+                continue
             with self.subTest(lang=row["lang"],
                               cell=row["cell"], idx=row["idx"]):
                 v = _verdict(
@@ -806,6 +812,39 @@ class TestClassInstances(unittest.TestCase):
                     any(e.endswith(":not_head")
                         for e in v.effects),
                     f"no not_head ground: {v.effects}")
+
+    def test_idx313_rebased_by_d6(self):
+        # NAMED LANDING DELTA (D-6): en legislation
+        # idx 313, candidate (Menu, means, establishment).
+        # This pin stood at UNATTESTED on the gate's
+        # object:not_head ground. The sentence carries
+        # "including, but not limited to, …" — the
+        # rescue standing before the carrier. Under the
+        # D-6 pairing premise the carrier is not
+        # consumed by the constituent construction, the
+        # sentence construction fires over the segment,
+        # and the polarity refusal supersedes the
+        # headship hold: the row is now REFUSED on
+        # negated:sentence:not-sentence. The movement is
+        # fail-closed and of the G-a4 segment-scope
+        # genus (the negated constituent is "limited";
+        # the candidate's proposition is not negated),
+        # registered as the D-6 design's third expected
+        # movement. This re-basing is presented for
+        # Dongbum's explicit acceptance at the D-6
+        # landing (the de3-e2 / M6-control precedent);
+        # it is not the headship gate's own call, and no
+        # other row of this class changes expectation.
+        row = next(r for r in CLASS_INSTANCES
+                   if (r["lang"], r["cell"], r["idx"])
+                   == ("en", "legislation", 313))
+        v = _verdict(
+            row["lang"], row["subject"], row["relation"],
+            row["object"], row["sentence"],
+            row["subject_lemma"], row["object_lemma"])
+        self.assertEqual(v.status, tc.REFUSED)
+        self.assertIn("negated:sentence:not-sentence",
+                      v.effects)
 
 
 class TestLegitimateShapes(unittest.TestCase):

@@ -210,6 +210,23 @@ class TestProbeFamilies(_DeSurface):
                          text)
         self.assertEqual(v.status, tc.ATTESTED)
 
+    def test_constituent_rescue_pairing_unmoved(self):
+        # D-6 P-8, the de radius witness: de declares
+        # the constituent+rescue construction, and its
+        # designed pairing — the rescue standing after
+        # the carrier — must be visibly unmoved by the
+        # D-6 pairing repair.
+        text = ("Die Firma liefert nicht Schrauben, "
+                "sondern Bolzen.")
+        v = self.verdict("Firma", "liefert",
+                         "Schrauben", text)
+        self.assertEqual(v.status, tc.REFUSED)
+        self.assertIn("negated:constituent:"
+                      "nicht-constituent", v.effects)
+        v = self.verdict("Firma", "liefert", "Bolzen",
+                         text)
+        self.assertEqual(v.status, tc.ATTESTED)
+
     def test_separable_crossed(self):
         # Stem and particle form one complex in one segment:
         # uncrossed, both complexes attest; crossed, neither
