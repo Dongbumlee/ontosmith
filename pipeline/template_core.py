@@ -1171,6 +1171,59 @@ def _subject_shaped(token: TokenItem) -> bool:
         for r in token.readings)
 
 
+def _clause_closing(token: TokenItem) -> bool:
+    """A token carrying a clause-closing verbal form: a
+    VERB/AUX reading whose VerbForm is Fin or Inf, the
+    forms that terminate a predicate (as opposed to the
+    adnominal and nominalised forms that continue a
+    phrase)."""
+    return any(
+        r.category in _ANCHOR_CATEGORIES
+        and (r.satisfies({"VerbForm": "Fin"})
+             or r.satisfies({"VerbForm": "Inf"}))
+        for r in token.readings)
+
+
+def _tailrun_cut(tail: list[TokenItem],
+                 subject_bound: bool) -> int:
+    """The index at which a precedes span's tail run
+    begins. The run is the material of the one clause
+    the marker closes, so it starts at that clause's
+    own left edge: at its subject-shaped token where
+    the clause presents one — the subject-shaped token
+    nearest the marker; a subject-shaped token further
+    left is another clause's — and after the nearest
+    clause-closing verbal token that is followed
+    inside the run by material of the marker's own
+    clause. The run's final token, standing immediately
+    before the marker, never bounds: where the marker
+    attaches to a preceding predicate that token is
+    the marker clause's own closing predicate material
+    (a main verb under an auxiliary, the verb of a
+    periphrastic complex, the last conjunct), and a
+    foreign clause closing there would leave the
+    marker's clause with no predicate at all.
+    Whichever bound stands nearer the marker governs.
+
+    The subject limb is keyed on the declaration's
+    kind by the caller: an adnominal clause presents
+    no subject of its own — the instance is
+    unsaturated, the role it lacks supplied from
+    outside the span — so no subject-shaped token in
+    an adnominal run is that clause's left edge."""
+    cut = 0
+    if subject_bound:
+        for idx in range(len(tail) - 1, -1, -1):
+            if _subject_shaped(tail[idx]):
+                cut = max(cut, idx)
+                break
+    for idx in range(len(tail) - 2, -1, -1):
+        if _clause_closing(tail[idx]):
+            cut = max(cut, idx + 1)
+            break
+    return cut
+
+
 def _itemisations(surface: Format2Surface,
                   tokens: list[TokenItem]) \
         -> list[tuple[list[Item], tuple[Extent, ...],
@@ -1248,8 +1301,14 @@ def _carve_level(surface: Format2Surface,
     token list, as before; a marker whose span precedes
     it closes a
     span over the run of plain tokens carved immediately
-    before it, back to the last block or comma — the
-    embedded clause the ending terminates. The marker's
+    before it, back to the last block or comma, and
+    bounded to the one clause the marker closes — the
+    embedded clause the ending terminates: the run
+    begins at that clause's own subject-shaped token
+    where the clause presents one, and after the
+    nearest clause-closing verbal token followed by
+    material of the marker's own clause; the run's
+    final token never bounds (`_tailrun_cut`). The marker's
     membership is the declaration's: outside, it belongs
     to neither instance; inside, it is the span's own
     first or last token. Nested spans are instantiated
@@ -1320,6 +1379,15 @@ def _carve_level(surface: Format2Surface,
             while items and isinstance(items[-1], TokenItem) \
                     and items[-1].text != ",":
                 tail.insert(0, items.pop())
+            # The run is bounded to the one clause the
+            # marker closes (`_tailrun_cut`); what the
+            # bound excludes returns to the level before
+            # the span is built.
+            cut = _tailrun_cut(
+                tail, subject_bound=decl.kind != "adnominal")
+            if cut:
+                items.extend(tail[:cut])
+                tail = tail[cut:]
             placed, admitted, returned = _admit(
                 _build_span(surface, decl, tokens[i], tail),
                 extents)
