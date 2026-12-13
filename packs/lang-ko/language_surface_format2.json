@@ -16898,6 +16898,550 @@
      ]
     }
    ]
+  },
+  {
+   "lemma": "점유물",
+   "category": "NOUN",
+   "stem": "점유물",
+   "slots": [
+    {
+     "id": "particle",
+     "members": [
+      {
+       "form": "",
+       "features": {}
+      },
+      {
+       "form": "이",
+       "features": {
+        "Case": "Nom"
+       }
+      },
+      {
+       "form": "가",
+       "features": {
+        "Case": "Nom"
+       }
+      },
+      {
+       "form": "을",
+       "features": {
+        "Case": "Acc"
+       }
+      },
+      {
+       "form": "를",
+       "features": {
+        "Case": "Acc"
+       }
+      },
+      {
+       "form": "은",
+       "features": {
+        "Role": "Topic"
+       }
+      },
+      {
+       "form": "는",
+       "features": {
+        "Role": "Topic"
+       }
+      },
+      {
+       "form": "의",
+       "features": {
+        "Case": "Gen"
+       }
+      },
+      {
+       "form": "에서",
+       "features": {
+        "Case": "Loc"
+       }
+      },
+      {
+       "form": "에",
+       "features": {
+        "Case": "Loc"
+       }
+      },
+      {
+       "form": "으로",
+       "features": {
+        "Case": "Ins"
+       }
+      },
+      {
+       "form": "로",
+       "features": {
+        "Case": "Ins"
+       }
+      },
+      {
+       "form": "에게",
+       "features": {
+        "Case": "Dat"
+       }
+      },
+      {
+       "form": "밖에",
+       "features": {}
+      },
+      {
+       "form": "도",
+       "features": {}
+      },
+      {
+       "form": "만",
+       "features": {}
+      },
+      {
+       "form": "와",
+       "features": {
+        "Case": "Com"
+       }
+      },
+      {
+       "form": "과",
+       "features": {
+        "Case": "Com"
+       }
+      },
+      {
+       "form": "이랑",
+       "features": {
+        "Case": "Com"
+       }
+      },
+      {
+       "form": "랑",
+       "features": {
+        "Case": "Com"
+       }
+      },
+      {
+       "form": "부터",
+       "features": {
+        "Case": "Abl"
+       }
+      },
+      {
+       "form": "까지",
+       "features": {
+        "Case": "Ter"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "lemma": "공개시장",
+   "category": "NOUN",
+   "stem": "공개시장",
+   "slots": [
+    {
+     "id": "particle",
+     "members": [
+      {
+       "form": "",
+       "features": {}
+      },
+      {
+       "form": "이",
+       "features": {
+        "Case": "Nom"
+       }
+      },
+      {
+       "form": "가",
+       "features": {
+        "Case": "Nom"
+       }
+      },
+      {
+       "form": "을",
+       "features": {
+        "Case": "Acc"
+       }
+      },
+      {
+       "form": "를",
+       "features": {
+        "Case": "Acc"
+       }
+      },
+      {
+       "form": "은",
+       "features": {
+        "Role": "Topic"
+       }
+      },
+      {
+       "form": "는",
+       "features": {
+        "Role": "Topic"
+       }
+      },
+      {
+       "form": "의",
+       "features": {
+        "Case": "Gen"
+       }
+      },
+      {
+       "form": "에서",
+       "features": {
+        "Case": "Loc"
+       }
+      },
+      {
+       "form": "에",
+       "features": {
+        "Case": "Loc"
+       }
+      },
+      {
+       "form": "으로",
+       "features": {
+        "Case": "Ins"
+       }
+      },
+      {
+       "form": "로",
+       "features": {
+        "Case": "Ins"
+       }
+      },
+      {
+       "form": "에게",
+       "features": {
+        "Case": "Dat"
+       }
+      },
+      {
+       "form": "밖에",
+       "features": {}
+      },
+      {
+       "form": "도",
+       "features": {}
+      },
+      {
+       "form": "만",
+       "features": {}
+      },
+      {
+       "form": "와",
+       "features": {
+        "Case": "Com"
+       }
+      },
+      {
+       "form": "과",
+       "features": {
+        "Case": "Com"
+       }
+      },
+      {
+       "form": "이랑",
+       "features": {
+        "Case": "Com"
+       }
+      },
+      {
+       "form": "랑",
+       "features": {
+        "Case": "Com"
+       }
+      },
+      {
+       "form": "부터",
+       "features": {
+        "Case": "Abl"
+       }
+      },
+      {
+       "form": "까지",
+       "features": {
+        "Case": "Ter"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "lemma": "자기재산",
+   "category": "NOUN",
+   "stem": "자기재산",
+   "slots": [
+    {
+     "id": "particle",
+     "members": [
+      {
+       "form": "",
+       "features": {}
+      },
+      {
+       "form": "이",
+       "features": {
+        "Case": "Nom"
+       }
+      },
+      {
+       "form": "가",
+       "features": {
+        "Case": "Nom"
+       }
+      },
+      {
+       "form": "을",
+       "features": {
+        "Case": "Acc"
+       }
+      },
+      {
+       "form": "를",
+       "features": {
+        "Case": "Acc"
+       }
+      },
+      {
+       "form": "은",
+       "features": {
+        "Role": "Topic"
+       }
+      },
+      {
+       "form": "는",
+       "features": {
+        "Role": "Topic"
+       }
+      },
+      {
+       "form": "의",
+       "features": {
+        "Case": "Gen"
+       }
+      },
+      {
+       "form": "에서",
+       "features": {
+        "Case": "Loc"
+       }
+      },
+      {
+       "form": "에",
+       "features": {
+        "Case": "Loc"
+       }
+      },
+      {
+       "form": "으로",
+       "features": {
+        "Case": "Ins"
+       }
+      },
+      {
+       "form": "로",
+       "features": {
+        "Case": "Ins"
+       }
+      },
+      {
+       "form": "에게",
+       "features": {
+        "Case": "Dat"
+       }
+      },
+      {
+       "form": "밖에",
+       "features": {}
+      },
+      {
+       "form": "도",
+       "features": {}
+      },
+      {
+       "form": "만",
+       "features": {}
+      },
+      {
+       "form": "와",
+       "features": {
+        "Case": "Com"
+       }
+      },
+      {
+       "form": "과",
+       "features": {
+        "Case": "Com"
+       }
+      },
+      {
+       "form": "이랑",
+       "features": {
+        "Case": "Com"
+       }
+      },
+      {
+       "form": "랑",
+       "features": {
+        "Case": "Com"
+       }
+      },
+      {
+       "form": "부터",
+       "features": {
+        "Case": "Abl"
+       }
+      },
+      {
+       "form": "까지",
+       "features": {
+        "Case": "Ter"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "lemma": "수요정도",
+   "category": "NOUN",
+   "stem": "수요정도",
+   "slots": [
+    {
+     "id": "particle",
+     "members": [
+      {
+       "form": "",
+       "features": {}
+      },
+      {
+       "form": "이",
+       "features": {
+        "Case": "Nom"
+       }
+      },
+      {
+       "form": "가",
+       "features": {
+        "Case": "Nom"
+       }
+      },
+      {
+       "form": "을",
+       "features": {
+        "Case": "Acc"
+       }
+      },
+      {
+       "form": "를",
+       "features": {
+        "Case": "Acc"
+       }
+      },
+      {
+       "form": "은",
+       "features": {
+        "Role": "Topic"
+       }
+      },
+      {
+       "form": "는",
+       "features": {
+        "Role": "Topic"
+       }
+      },
+      {
+       "form": "의",
+       "features": {
+        "Case": "Gen"
+       }
+      },
+      {
+       "form": "에서",
+       "features": {
+        "Case": "Loc"
+       }
+      },
+      {
+       "form": "에",
+       "features": {
+        "Case": "Loc"
+       }
+      },
+      {
+       "form": "으로",
+       "features": {
+        "Case": "Ins"
+       }
+      },
+      {
+       "form": "로",
+       "features": {
+        "Case": "Ins"
+       }
+      },
+      {
+       "form": "에게",
+       "features": {
+        "Case": "Dat"
+       }
+      },
+      {
+       "form": "밖에",
+       "features": {}
+      },
+      {
+       "form": "도",
+       "features": {}
+      },
+      {
+       "form": "만",
+       "features": {}
+      },
+      {
+       "form": "와",
+       "features": {
+        "Case": "Com"
+       }
+      },
+      {
+       "form": "과",
+       "features": {
+        "Case": "Com"
+       }
+      },
+      {
+       "form": "이랑",
+       "features": {
+        "Case": "Com"
+       }
+      },
+      {
+       "form": "랑",
+       "features": {
+        "Case": "Com"
+       }
+      },
+      {
+       "form": "부터",
+       "features": {
+        "Case": "Abl"
+       }
+      },
+      {
+       "form": "까지",
+       "features": {
+        "Case": "Ter"
+       }
+      }
+     ]
+    }
+   ]
   }
  ],
  "constraints": [

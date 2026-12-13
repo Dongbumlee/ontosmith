@@ -6444,6 +6444,46 @@
      "features": {}
     }
    ]
+  },
+  {
+   "lemma": "large",
+   "category": "ADJ",
+   "forms": [
+    {
+     "form": "large",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "hungry",
+   "category": "ADJ",
+   "forms": [
+    {
+     "form": "hungry",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "scanty",
+   "category": "ADJ",
+   "forms": [
+    {
+     "form": "scanty",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "five",
+   "category": "NUM",
+   "forms": [
+    {
+     "form": "five",
+     "features": {}
+    }
+   ]
   }
  ],
  "feature_vocabulary": {
