@@ -26,7 +26,14 @@ What this file pins:
   inside the prospective periphrastic, the locative
   rescue for the noun 안, the citation-shaped auxiliary
   forms, and the 만들다 stem-class pin (만든다 is not
-  derived).
+  derived);
+- the purpose kind (H-2): the 위한 class is carved by
+  its own boundary kind — a modifier clause whose head
+  saturates no role of it — so kor-a3 closes, the
+  saturation probe that separates the kind from the
+  adnominal widening holds, and a purpose opening whose
+  interior does not instantiate leaves nothing behind
+  (no extent, no identification failure).
 """
 import json
 import unittest
@@ -377,6 +384,108 @@ class TestProbes(_KoSurface):
         self.assertEqual(v.status, tc.UNATTESTED)
         self.assertTrue(any(
             e.startswith("environment:interrogative")
+            for e in v.effects), v.effects)
+
+
+class TestPurposeKind(_KoSurface):
+    A3_TEXT = (
+        "이 경우 행정자치부장관 또는 대통령령으로 정하는 "
+        "전문기관은 피해 확산방지, 피해 복구 등을 위한 "
+        "기술을 지원할 수 있다.")
+
+    def test_kor_a3_closes(self):
+        # 복구 is a bare conjunct inside the purpose
+        # modifier "복구 등을 위한" of 기술: the span is
+        # carved by the purpose kind, its interior is its
+        # own instance's material, and no instance fills
+        # the matrix subject role from it. The last fenced
+        # control in the ko programme closes.
+        v = self.verdict("복구", "지원한다", "기술",
+                         self.A3_TEXT)
+        self.assertEqual(v.status, tc.UNATTESTED)
+
+    def test_the_head_saturates_no_role_of_the_purpose_clause(
+            self):
+        # The discriminating probe: posed as the purpose
+        # clause's own proposition, (기술, 위한다, 복구)
+        # holds — 기술 is not the purpose-holder (the
+        # 전문기관 is), and the kind saturates nothing.
+        # Under the adnominal widening this attests, and
+        # it attests again if the purpose declarations
+        # ever slip behind the adnominal group (위한's
+        # last syllable is the adnominal suffix 한), so
+        # this one probe pins the kind and the
+        # declaration order together.
+        v = self.verdict("기술", "위한다", "복구",
+                         self.A3_TEXT)
+        self.assertEqual(v.status, tc.UNATTESTED)
+
+    def test_the_wihae_residue_holds(self):
+        # Row 64 of the ko-comp route assignment: 보호를
+        # stands inside the 위해 phrase as 위하다's
+        # object; 지원한다's object is the 등을
+        # coordination. The pair abstains.
+        v = self.verdict(
+            "소진예방센터는", "지원한다", "보호를",
+            "소진예방센터는 종사자의 정신건강 관리와 권익 "
+            "보호를 위해 심리검사·상담, 법률·노무 자문, "
+            "피해사례 접수·대응, 회복 프로그램 등을 "
+            "지원한다.")
+        self.assertEqual(v.status, tc.UNATTESTED)
+
+    def test_the_wihan_modifier_holds(self):
+        # Route H, row 150: 구축을 stands inside "구축을
+        # 위한 정보화전략계획", a 위한 modifier posed on a
+        # matrix object — kor-a3's question in the object
+        # slot.
+        v = self.verdict(
+            "내용은", "등이다", "구축을",
+            "주요 증액 내용은 범죄피해자 구조금·치료비·"
+            "생계비 지원 확대 37억 2000만 원, 스마일센터 "
+            "주말·야간 심리상담 확대 5억 6000만 원, 피해자 "
+            "국선전담변호사 및 상근 진술조력인 증원 등 "
+            "15억 5000만 원, 형사절차 정보제공 시스템 "
+            "구축을 위한 정보화전략계획 수립 3억 원 등이다.")
+        self.assertEqual(v.status, tc.UNATTESTED)
+
+    def test_the_nominalised_wihayeo_opening_leaves_nothing(
+            self):
+        # Control 33: 시행계획을 is the object of the -기
+        # nominalisation 수립·추진하기 inside the 위하여
+        # phrase. With the 위하여 declaration missing
+        # this pair attested on the authoring alone; with
+        # the opening typed by an embedding kind it was
+        # refused by identification failure. Under the
+        # purpose kind the opening dissolves recording
+        # nothing, and the pair abstains cleanly.
+        v = self.verdict(
+            "장은", "요구할", "시행계획을",
+            "③ 중앙행정기관의 장은 시행계획을 효율적으로 "
+            "수립·추진하기 위하여 소관 분야의 "
+            "개인정보처리자에게 제1항에 따른 자료제출 등을 "
+            "요구할 수 있다.")
+        self.assertEqual(v.status, tc.UNATTESTED)
+        self.assertFalse(any(
+            e.startswith("identification_failure")
+            for e in v.effects), v.effects)
+
+    def test_the_bare_nominal_wihayeo_opening_leaves_nothing(
+            self):
+        # Control 119: 활성화를 is the bare nominal
+        # standing before 위하여 ("활성화를 위하여") —
+        # the admission-failure genus's other shape. The
+        # opening does not instantiate; it leaves no
+        # extent behind, and the pair naming the nominal
+        # as the matrix object abstains on its own
+        # demerits, not on an identification failure.
+        v = self.verdict(
+            "행정자치부장관은", "마련하여야", "활성화를",
+            "⑤ 행정자치부장관은 영향평가의 활성화를 위하여 "
+            "관계 전문가의 육성, 영향평가 기준의 개발·보급 "
+            "등 필요한 조치를 마련하여야 한다.")
+        self.assertEqual(v.status, tc.UNATTESTED)
+        self.assertFalse(any(
+            e.startswith("identification_failure")
             for e in v.effects), v.effects)
 
 

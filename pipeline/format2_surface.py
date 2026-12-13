@@ -330,7 +330,8 @@ _SUBJECT_RECOVERIES = ("agreement", "inheritance",
 _CONCORD_RULES = ("none", "strict", "non-strict", "doubling")
 _BOUNDARY_KINDS = (
     "conditional", "report", "interrogative",
-    "complementiser", "quotative", "adnominal", "adverbial")
+    "complementiser", "quotative", "adnominal", "adverbial",
+    "purpose")
 _MARK_MODES = ("token", "suffix")
 _SPAN_DIRECTIONS = ("follows", "precedes")
 _MARKER_MEMBERSHIPS = ("outside", "inside")
