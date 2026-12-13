@@ -6570,6 +6570,46 @@
      "features": {}
     }
    ]
+  },
+  {
+   "lemma": "large",
+   "category": "ADJ",
+   "forms": [
+    {
+     "form": "large",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "hungry",
+   "category": "ADJ",
+   "forms": [
+    {
+     "form": "hungry",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "scanty",
+   "category": "ADJ",
+   "forms": [
+    {
+     "form": "scanty",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "five",
+   "category": "NUM",
+   "forms": [
+    {
+     "form": "five",
+     "features": {}
+    }
+   ]
   }
  ],
  "feature_vocabulary": {
@@ -7002,6 +7042,26 @@
    "lemma": "would",
    "zones": [
     "finite"
+   ]
+  },
+  {
+   "kind": "passive_frame",
+   "id": "passive-frame-be",
+   "lemma": "be",
+   "agent_governor": "by",
+   "zones": [
+    "finite",
+    "remainder"
+   ]
+  },
+  {
+   "kind": "passive_frame",
+   "id": "passive-frame-get",
+   "lemma": "get",
+   "agent_governor": "by",
+   "zones": [
+    "finite",
+    "remainder"
    ]
   }
  ],

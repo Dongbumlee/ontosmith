@@ -117,7 +117,8 @@ class RoutingDeclaration:
 @dataclass(frozen=True)
 class Construction:
     kind: str                      # "negator" | "paired" |
-    # "denial" | "report" | "cancellation" | "modal"
+    # "denial" | "report" | "cancellation" | "modal" |
+    # "passive_frame"
     id: str
     construction: str | None = None  # negator entries
     zones: tuple[str, ...] = ()
@@ -144,6 +145,12 @@ class Construction:
     unit: str | None = None        # denial entries: the unit
     # the denial is declared at ("sentence" — the only unit
     # the template core consumes)
+    agent_governor: str | tuple[tuple[str, str], ...] \
+        | None = None              # passive_frame entries:
+    # the agent governor — the agent adposition's lemma
+    # (adposition realisation, a string) or the agent
+    # case/role bundle (feature realisation, a feature
+    # bundle in the artefact, resolved to sorted pairs)
 
 
 @dataclass(frozen=True)
@@ -683,7 +690,8 @@ def _validate_quote_pairs(value, defects: list[str]) -> None:
         _folded_form(e["close"], f"{f}.close", defects)
 
 
-def _validate_constructions(value, defects: list[str]) -> None:
+def _validate_constructions(value, defects: list[str],
+                            vocab) -> None:
     entries = _ls._obj_list(value, "constructions", defects)
     if entries is None:
         return
@@ -879,12 +887,50 @@ def _validate_constructions(value, defects: list[str]) -> None:
             else:
                 for c in carriers:
                     _folded_form(c, f"{f}.carriers", defects)
+        elif kind == "passive_frame":
+            if not _ls._check_keys(
+                    e, {"kind", "id", "lemma", "agent_governor",
+                        "zones"},
+                    {"kind", "id", "lemma", "agent_governor",
+                     "zones"}, f, defects):
+                continue
+            _name(e["id"], f"{f}.id", defects)
+            _name(e["lemma"], f"{f}.lemma", defects)
+            # A passive frame (§2.2) declares a voice
+            # configuration of the predicate complex: the
+            # passive auxiliary's lemma, the agent governor,
+            # and the zones the configuration occupies. The
+            # governor is the agent adposition's lemma in an
+            # adposition-realising pack (a name), or the
+            # agent case/role bundle in a feature-realising
+            # pack (a feature bundle) — one of the two.
+            governor = e["agent_governor"]
+            if isinstance(governor, str):
+                _name(governor, f"{f}.agent_governor",
+                      defects)
+            elif isinstance(governor, dict):
+                _features(governor, f"{f}.agent_governor",
+                          defects, vocab)
+            else:
+                defects.append(
+                    f"{f}.agent_governor must be the agent "
+                    f"adposition's lemma (a string) or the "
+                    f"agent case/role bundle (an object)")
+            zones = e["zones"]
+            if not isinstance(zones, list) or len(zones) != 2 \
+                    or not all(isinstance(z, str) and z
+                               for z in zones):
+                defects.append(
+                    f"{f}.zones must be a pair of zone "
+                    f"names: the anchor zone the auxiliary "
+                    f"stands in, and the remainder zone the "
+                    f"participle stands in")
         else:
             defects.append(
                 f"{f}.kind {kind!r} is not a construction "
                 f"kind the schema types "
                 f"['negator', 'paired', 'denial', 'report', "
-                f"'cancellation', 'modal']")
+                f"'cancellation', 'modal', 'passive_frame']")
 
 
 def _validate_boundaries(value, defects: list[str],
@@ -1142,7 +1188,8 @@ def validate_format2_surface(data) -> list[str]:
     if "quote_pairs" in data:
         _validate_quote_pairs(data["quote_pairs"], defects)
     if "constructions" in data:
-        _validate_constructions(data["constructions"], defects)
+        _validate_constructions(data["constructions"], defects,
+                                vocab)
     if "boundary_declarations" in data:
         _validate_boundaries(data["boundary_declarations"],
                              defects, vocab)
@@ -1336,7 +1383,13 @@ def format2_surface_from_artefact(
                 lemma=e.get("lemma"),
                 force=e.get("force"),
                 fires_after=e.get("fires_after"),
-                unit=e.get("unit"))
+                unit=e.get("unit"),
+                agent_governor=(
+                    tuple(sorted(
+                        e["agent_governor"].items()))
+                    if isinstance(e.get("agent_governor"),
+                                  dict)
+                    else e.get("agent_governor")))
             for e in data.get("constructions") or ()),
         boundary_declarations=tuple(
             BoundaryDeclaration(
