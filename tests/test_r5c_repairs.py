@@ -1,0 +1,414 @@
+"""The R5-c repair package's pins and probes.
+
+What this file pins, per repair:
+
+- D-A (headship by station): the two registered segment
+  controls — a nominalised modal inside a determiner-led
+  constituent heads nothing; a bare noun-phrase
+  constituent inside a segment leaves the segment's own
+  verb heading it — and the audit-2658 pose, refused
+  environment:modal again.
+- D-B (the copula negator): the ko negpop idx-3505 pose,
+  refused negated:copula:neg-anida on the full population
+  sentence; the in-instance firing signature (the copula
+  fires inside its own instance through the sentence
+  family, with no adnominal span in the sentence); the
+  overlap control (a verb-final denial fallback claiming
+  an adnominal span leaves the copula silent on it, and
+  the same span is the copula's when the denial
+  declaration is absent); and the cross-pack probes —
+  en, de and es refuse their own sentence negations with
+  no copula effect anywhere, no pack but ko declaring a
+  copula.
+- D-C a4 (the recovery-scope premise): the worked
+  example's chain and inert set, read off the shipped
+  computation; the same-lemma danger control (a
+  different token of the head's lemma inside the span
+  is not chained, and its pose attests); the parties
+  control (the clause's own parties stand outside the
+  chain); and the kor-a2 / kor-a4 poses, not attested.
+- The four non-vacuity mutations, each on a scratch
+  copy of the ko pack: remove the 아니요 form and
+  idx 3505 attests again; re-type neg-anida back to
+  sentence and idx 3505 attests again; remove the 조치
+  chain and kor-a2 attests again; remove the 내용 chain
+  and kor-a4 attests again.
+"""
+import hashlib
+import json
+import shutil
+import tempfile
+import unittest
+from dataclasses import replace
+from pathlib import Path
+
+from pipeline import format2_surface as f2
+from pipeline import profile_config as pc
+from pipeline import template_core as tc
+
+ROOT = Path(__file__).resolve().parent.parent
+KO_PACK = ROOT / "packs" / "lang-ko"
+
+TEXT_3505 = (
+    "그런데 이 누그러움은 안심에서 오는 게 아니요, 자기를 "
+    "덮친 무서운 불행을 빈틈없이 알게 될 때가 박두한 것을 "
+    "두려워하는 마음에서 오는 것이다.")
+TEXT_A2 = (
+    "개인정보처리자는 제24조제3항에도 불구하고 주민등록번호가 "
+    "분실·도난·유출·위조·변조 또는 훼손되지 아니하도록 암호화 "
+    "조치를 통하여 안전하게 보관하여야 한다.")
+TEXT_A4 = (
+    "개인정보 처리방침의 내용과 개인정보처리자와 정보주체 간에 "
+    "체결한 계약의 내용이 다른 경우에는 정보주체에게 유리한 "
+    "것을 적용한다.")
+TEXT_AUDIT_2658 = (
+    "Die Ermächtigung kann für den Einzelfall oder "
+    "allgemein auch für die Verfolgung künftiger Taten "
+    "erteilt werden, die sich auf eine bestimmte "
+    "Vereinigung beziehen.")
+
+
+def _head_lemma(surface, text):
+    for tok in tc._sentence_tokens(surface, text):
+        for r in f2.readings_for_token(surface, tok):
+            if r.category in ("NOUN", "PROPN"):
+                return r.lemma
+    return None
+
+
+class _Surface(unittest.TestCase):
+    LANG = "ko"
+
+    @classmethod
+    def setUpClass(cls):
+        cls.surface = pc.pack_language_surface_format2(
+            ROOT / "packs" / f"lang-{cls.LANG}")
+
+    def verdict(self, subject, relation, object_, text):
+        cand = tc.candidate_for_relation(
+            self.surface, subject, relation, object_)
+        cand = replace(
+            cand,
+            subject_lemma=_head_lemma(self.surface, subject),
+            object_lemma=_head_lemma(self.surface, object_))
+        out = [tc.template_verdict(self.surface, cand, s, s)
+               for s in tc._sentences(text)]
+        if any(v.status == tc.REFUSED for v in out):
+            return next(v for v in out
+                        if v.status == tc.REFUSED)
+        if any(v.status == tc.ATTESTED for v in out):
+            return next(v for v in out
+                        if v.status == tc.ATTESTED)
+        return out[0]
+
+
+class TestDAStation(_Surface):
+    LANG = "de"
+
+    def _segment(self, text):
+        toks = [tc.TokenItem(t, i,
+                             f2.readings_for_token(
+                                 self.surface, t))
+                for i, t in enumerate(
+                    tc._sentence_tokens(self.surface, text))]
+        return tuple((t, "body") for t in toks)
+
+    def test_nominalised_modal_inside_a_constituent(self):
+        # The registered control segment: the modal stands
+        # inside a determiner-led constituent, so the
+        # segment heads no complex of its own.
+        seg = self._segment("und das Können der Antragsteller")
+        self.assertFalse(
+            tc._segment_heads_own_complex(
+                self.surface, seg, frozenset()))
+
+    def test_bare_np_constituent_leaves_the_verb_heading(self):
+        # The limitation segment: a bare noun-phrase
+        # constituent inside the segment does not stop
+        # the segment's own finite verb heading it.
+        seg = self._segment(
+            "Verurteilte Person verbüßt erstmals eine "
+            "Freiheitsstrafe")
+        self.assertTrue(
+            tc._segment_heads_own_complex(
+                self.surface, seg, frozenset()))
+
+    def test_audit_2658_refused_environment_modal(self):
+        v = self.verdict("Ermächtigung", "werden", "Taten",
+                         TEXT_AUDIT_2658)
+        self.assertEqual(v.status, tc.REFUSED)
+        self.assertIn("environment:modal", v.effects)
+
+
+class TestDBCopula(_Surface):
+    LANG = "ko"
+
+    def test_idx_3505_refused_by_the_copula(self):
+        v = self.verdict("누그러움", "오다", "안심에서",
+                         TEXT_3505)
+        self.assertEqual(v.status, tc.REFUSED)
+        self.assertIn("negated:copula:neg-anida", v.effects)
+
+    def test_copula_fires_inside_its_own_instance(self):
+        # A simple clause whose predicate is the copula
+        # itself: no adnominal span, no matrix claim — the
+        # copula fires in its own instance through the
+        # sentence family, and the clause's own candidate
+        # attests as the negated proposition it states.
+        v = self.verdict("그것", "아니다", "계약",
+                         "그것은 계약이 아니다.")
+        self.assertEqual(v.status, tc.ATTESTED)
+        self.assertIn("negated:sentence:neg-anida",
+                      v.effects)
+
+    def test_denial_claim_leaves_the_copula_silent(self):
+        # The overlap control: the verb-final denial
+        # fallback claims the adnominal span (the denial
+        # carrier closes the level), and the copula —
+        # whose slot the same span also fills — does not
+        # fire on it.
+        text = "당사자가 체결한 내용이 아니다."
+        v = self.verdict("당사자", "체결하다", "내용", text)
+        self.assertEqual(v.status, tc.REFUSED)
+        self.assertIn("denied:denial-anida", v.effects)
+        self.assertFalse(any(
+            e.startswith("negated:copula")
+            for e in v.effects))
+        # Without the denial declaration, the same span
+        # is the copula's: the silence above is the
+        # precedence, not a dead slot.
+        surface = replace(
+            self.surface,
+            constructions=tuple(
+                c for c in self.surface.constructions
+                if c.id != "denial-anida"))
+        cand = tc.candidate_for_relation(
+            surface, "당사자", "체결하다", "내용")
+        cand = replace(
+            cand,
+            subject_lemma=_head_lemma(surface, "당사자"),
+            object_lemma=_head_lemma(surface, "내용"))
+        out = [tc.template_verdict(surface, cand, s, s)
+               for s in tc._sentences(text)]
+        refused = [x for x in out if x.status == tc.REFUSED]
+        self.assertTrue(refused)
+        self.assertIn("negated:copula:neg-anida",
+                      refused[0].effects)
+
+    def test_positive_nominalisation_beside_the_copula(self):
+        v = self.verdict("당사자", "체결하다", "내용",
+                         "당사자가 체결한 내용이 무효이다.")
+        self.assertEqual(v.status, tc.ATTESTED)
+
+
+class TestDBCopulaCrossPack(unittest.TestCase):
+    def _verdict(self, lang, subject, relation, object_,
+                 text):
+        surface = pc.pack_language_surface_format2(
+            ROOT / "packs" / f"lang-{lang}")
+        cand = tc.candidate_for_relation(
+            surface, subject, relation, object_)
+        cand = replace(
+            cand,
+            subject_lemma=_head_lemma(surface, subject),
+            object_lemma=_head_lemma(surface, object_))
+        out = [tc.template_verdict(surface, cand, s, s)
+               for s in tc._sentences(text)]
+        if any(v.status == tc.REFUSED for v in out):
+            return next(v for v in out
+                        if v.status == tc.REFUSED)
+        if any(v.status == tc.ATTESTED for v in out):
+            return next(v for v in out
+                        if v.status == tc.ATTESTED)
+        return out[0]
+
+    def test_no_other_pack_declares_a_copula(self):
+        for lang in ("en", "de", "es"):
+            surface = pc.pack_language_surface_format2(
+                ROOT / "packs" / f"lang-{lang}")
+            self.assertFalse(any(
+                c.construction == "copula"
+                for c in surface.constructions), lang)
+
+    def test_en_sentence_negation_no_copula_effect(self):
+        v = self._verdict(
+            "en", "The company", "supplies", "screws",
+            "The company does not supply screws.")
+        self.assertEqual(v.status, tc.REFUSED)
+        self.assertFalse(any("copula" in e
+                             for e in v.effects))
+
+    def test_de_sentence_negation_no_copula_effect(self):
+        v = self._verdict(
+            "de", "Südmühlen", "liefert", "Mehl",
+            "Südmühlen liefert das Mehl nicht.")
+        self.assertEqual(v.status, tc.REFUSED)
+        self.assertFalse(any("copula" in e
+                             for e in v.effects))
+
+    def test_es_sentence_negation_no_copula_effect(self):
+        v = self._verdict(
+            "es", "Molinos del Sur", "suministra", "harina",
+            "Molinos del Sur no suministra harina.")
+        self.assertEqual(v.status, tc.REFUSED)
+        self.assertFalse(any("copula" in e
+                             for e in v.effects))
+
+
+class TestDCChain(_Surface):
+    LANG = "ko"
+
+    def test_kor_a4_pose_not_attested(self):
+        v = self.verdict("내용", "체결하다", "계약", TEXT_A4)
+        self.assertNotEqual(v.status, tc.ATTESTED)
+
+    def test_kor_a2_pose_not_attested(self):
+        v = self.verdict("조치", "보관한다", "주민등록번호",
+                         TEXT_A2)
+        self.assertNotEqual(v.status, tc.ATTESTED)
+
+    def test_worked_example_chain_and_inert_set(self):
+        toks = [tc.TokenItem(t, i,
+                             f2.readings_for_token(
+                                 self.surface, t))
+                for i, t in enumerate(
+                    tc._sentence_tokens(self.surface,
+                                        TEXT_A4))]
+        found = None
+        for items, _exts, level_inert in \
+                tc._itemisations(self.surface, toks):
+            for block, blocks, direct, _bi in \
+                    tc._blocks_with_context(items, toks,
+                                            level_inert):
+                if block.boundary.kind != "adnominal":
+                    continue
+                markers = {b.marker.index for b in blocks}
+                after = [t for i, t in direct
+                         if i > block.end
+                         and i not in markers
+                         and t.text != ","]
+                if not after:
+                    continue
+                level_tokens = sorted(
+                    {t.index: t for t in
+                     [t for _i, t in direct]
+                     + [t for b in blocks
+                        for t in b.tokens]}.values(),
+                    key=lambda t: t.index)
+                chain = tc._head_chain(level_tokens,
+                                       after[0])
+                found = (
+                    {toks[i].text for i in chain},
+                    {t.text for t in block.tokens
+                     if t.index in chain})
+        self.assertIsNotNone(found)
+        chain_texts, inert_texts = found
+        # The worked example, exactly: the chain is the
+        # head's phrase and its topic-chain conjunct; the
+        # span-internal part is the inert set.
+        self.assertEqual(
+            chain_texts,
+            {"개인정보", "처리방침의", "내용과", "계약의",
+             "내용이"})
+        self.assertEqual(
+            inert_texts,
+            {"개인정보", "처리방침의", "내용과"})
+        # The parties control: the clause's own parties
+        # stand outside the chain, judged on their merits.
+        self.assertNotIn("개인정보처리자와", chain_texts)
+        self.assertNotIn("정보주체", chain_texts)
+
+    def test_same_lemma_danger_control_attests(self):
+        # A different token of the head's lemma inside the
+        # span is not chained: the span's own subject,
+        # named by that token's phrase, attests on its
+        # merits.
+        v = self.verdict(
+            "당사자", "체결하다", "계약",
+            "계약의 당사자가 체결한 계약은 유효하다.")
+        self.assertEqual(v.status, tc.ATTESTED)
+
+
+def _scratch_surface(mutate):
+    tmp = Path(tempfile.mkdtemp(prefix="r5c-ko-"))
+    pack = tmp / "packs" / "lang-ko"
+    shutil.copytree(KO_PACK, pack)
+    art_path = pack / "language_surface_format2.json"
+    data = json.loads(art_path.read_text(encoding="utf-8"))
+    mutate(data)
+    raw = (json.dumps(data, indent=1, ensure_ascii=False)
+           + "\n").encode("utf-8")
+    art_path.write_bytes(raw)
+    sha = hashlib.sha256(raw).hexdigest()
+    pack_path = pack / "pack.json"
+    pack_text = pack_path.read_text(encoding="utf-8")
+    old_sha = json.loads(pack_text)["artefacts"][1]["sha256"]
+    assert pack_text.count(old_sha) == 1
+    pack_path.write_text(pack_text.replace(old_sha, sha),
+                         encoding="utf-8")
+    return pc.pack_language_surface_format2(pack)
+
+
+def _verdict_on(surface, subject, relation, object_, text):
+    cand = tc.candidate_for_relation(
+        surface, subject, relation, object_)
+    cand = replace(
+        cand,
+        subject_lemma=_head_lemma(surface, subject),
+        object_lemma=_head_lemma(surface, object_))
+    out = [tc.template_verdict(surface, cand, s, s)
+           for s in tc._sentences(text)]
+    if any(v.status == tc.REFUSED for v in out):
+        return next(v for v in out if v.status == tc.REFUSED)
+    if any(v.status == tc.ATTESTED for v in out):
+        return next(v for v in out
+                    if v.status == tc.ATTESTED)
+    return out[0]
+
+
+class TestNonVacuityMutations(unittest.TestCase):
+    def test_without_aniyeo_3505_attests_again(self):
+        def mutate(data):
+            for paradigm in data["paradigms"]:
+                paradigm["forms"] = [
+                    m for m in paradigm["forms"]
+                    if m["form"] != "아니요"]
+        surface = _scratch_surface(mutate)
+        v = _verdict_on(surface, "누그러움", "오다",
+                        "안심에서", TEXT_3505)
+        self.assertEqual(v.status, tc.ATTESTED)
+
+    def test_sentence_retyping_3505_attests_again(self):
+        def mutate(data):
+            for c in data["constructions"]:
+                if c.get("id") == "neg-anida":
+                    c["construction"] = "sentence"
+        surface = _scratch_surface(mutate)
+        v = _verdict_on(surface, "누그러움", "오다",
+                        "안심에서", TEXT_3505)
+        self.assertEqual(v.status, tc.ATTESTED)
+
+    def test_without_jochi_chain_kor_a2_attests_again(self):
+        def mutate(data):
+            data["affix_chains"] = [
+                c for c in data["affix_chains"]
+                if c.get("lemma") != "조치"]
+        surface = _scratch_surface(mutate)
+        v = _verdict_on(surface, "조치", "보관한다",
+                        "주민등록번호", TEXT_A2)
+        self.assertEqual(v.status, tc.ATTESTED)
+
+    def test_without_naeyong_chain_kor_a4_attests_again(
+            self):
+        def mutate(data):
+            data["affix_chains"] = [
+                c for c in data["affix_chains"]
+                if c.get("lemma") != "내용"]
+        surface = _scratch_surface(mutate)
+        v = _verdict_on(surface, "내용", "체결하다", "계약",
+                        TEXT_A4)
+        self.assertEqual(v.status, tc.ATTESTED)
+
+
+if __name__ == "__main__":
+    unittest.main()
