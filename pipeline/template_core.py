@@ -3686,7 +3686,14 @@ def _complex_modal(surface: Format2Surface,
     standing zone is the instance's geometry, and a finite
     modal standing in a verb-final clause's middle field
     is its clause's operator whatever zone the template
-    assigns it. A returned token (§3.3, amended) is no
+    assigns it. The scan reads the station condition
+    `_segment_heads_own_complex` reads: a token standing
+    inside a nominal constituent of its segment
+    (``_nominal_constituent_positions``) is that
+    constituent's material, not a finite member of the
+    segment's predicate complex — the nominalised modal
+    inside a determiner-led constituent modalises
+    nothing. A returned token (§3.3, amended) is no
     member of the level's complex and is not read. The
     membership is read within the occurrence's own
     comma-delimited run of the complex: the comma is the
@@ -3737,8 +3744,12 @@ def _complex_modal(surface: Format2Surface,
                 and members[run_hi + 1][0].text != ",":
             run_hi += 1
         run = members[run_lo:run_hi + 1]
+    inside_idx = {seg[p][0].index
+                  for seg in segments[lo:hi + 1]
+                  for p in _nominal_constituent_positions(
+                      surface, seg)}
     for tok, _zid in run:
-        if tok.index in inert:
+        if tok.index in inert or tok.index in inside_idx:
             continue
         modal = _modal_membership(surface, tok)
         if modal is not None:

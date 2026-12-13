@@ -7,7 +7,11 @@ What this file pins, per repair:
   constituent heads nothing; a bare noun-phrase
   constituent inside a segment leaves the segment's own
   verb heading it — and the audit-2658 pose, refused
-  environment:modal again.
+  environment:modal again. The membership scan reads
+  the same station condition: the nominalised modal
+  inside the dass-complex's constituent converts
+  nothing, and its candidate falls to the ordinary
+  path.
 - D-B (the copula negator): the ko negpop idx-3505 pose,
   refused negated:copula:neg-anida on the full population
   sentence; the in-instance firing signature (the copula
@@ -142,6 +146,48 @@ class TestDAStation(_Surface):
                          TEXT_AUDIT_2658)
         self.assertEqual(v.status, tc.REFUSED)
         self.assertIn("environment:modal", v.effects)
+
+    def test_nominalised_modal_converts_nothing(self):
+        # The membership-station pose: the nominalised
+        # modal Können stands inside the determiner-led
+        # constituent "das Können des Antragstellers"
+        # inside the dass-complex, so it is that
+        # constituent's material, not a finite member of
+        # the complex — the modal conversion does not
+        # fire, and the candidate is judged by the
+        # ordinary path (and held by the headship gate).
+        v = self.verdict(
+            "Ausfuhr", "wird", "Ware",
+            "Der Ausschuss stellt fest, dass die Ausfuhr "
+            "der Ware durch das Können des Antragstellers "
+            "geregelt wird.")
+        self.assertEqual(v.status, tc.UNATTESTED)
+        self.assertIn("object:not_head", v.effects)
+        self.assertNotIn("environment:modal", v.effects)
+
+    def test_membership_controls_in_the_same_slot(self):
+        # The controls in the same slot: a plain agent
+        # phrase attests; the non-modal nominalisations
+        # are held on the ordinary path, as before, with
+        # no conversion anywhere.
+        v = self.verdict(
+            "Ausfuhr", "wird", "Ware",
+            "Der Ausschuss stellt fest, dass die Ausfuhr "
+            "der Ware durch den Antragsteller geregelt "
+            "wird.")
+        self.assertEqual(v.status, tc.ATTESTED)
+        for text in (
+                "Der Ausschuss stellt fest, dass die "
+                "Ausfuhr der Ware durch das Wissen des "
+                "Antragstellers geregelt wird.",
+                "Der Ausschuss stellt fest, dass die "
+                "Ausfuhr der Ware durch die Fähigkeit des "
+                "Antragstellers geregelt wird."):
+            v = self.verdict("Ausfuhr", "wird", "Ware",
+                             text)
+            self.assertEqual(v.status, tc.UNATTESTED)
+            self.assertNotIn("environment:modal",
+                             v.effects)
 
 
 class TestDBCopula(_Surface):
