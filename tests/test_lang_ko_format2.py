@@ -108,6 +108,16 @@ DISPOSITIONED = {
     # split shape with a parenthetical gloss — abstains
     # with the split forms.
     "ko2-mix_hanja_gloss",
+    # A denial whose clause subject is the
+    # self-referential 자사, coreferent with the matrix
+    # subject the candidate names: no coreference is
+    # modelled, so the denial does not identify the
+    # candidate's proposition. The veto reached the
+    # identification only while the quotative span's
+    # tail run stood unbounded and placed the matrix
+    # subject inside the span; with the run bounded to
+    # the clause the marker closes, the case abstains.
+    "ko2-denial_verb_banbak",
     # The one entry in the other direction — a legacy
     # keep the endpoint-headship premise refuses (keep
     # -> hold): the copula construction names a genitive

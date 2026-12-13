@@ -62,8 +62,10 @@ What this file pins:
   the guard restores the TRUE keeps the flat-field
   election refused (rows 27 and 65 of the gate-ko
   census) and leaves the named residues held: row
-  186, kor-p6 (the membership layer's row) and
-  kor-e2 (the coordination reading's row).
+  186 and kor-e2 (the coordination reading's row).
+  kor-p6, the membership layer's row, stands
+  restored under the tail-run bound and the 도록
+  declaration (test_kor_p6_attests).
 """
 import unittest
 from dataclasses import replace
@@ -1242,22 +1244,23 @@ class TestDelimitationGuard(unittest.TestCase):
             "담은 LOI 등 5건의 예상 협력규모는 1조 1500억 원이다.")
         self.assertNotEqual(v.status, tc.ATTESTED)
 
-    def test_kor_p6_stays_held(self):
-        # The endpoint's own constituent is a glue run
-        # the anchoring claims for the subject; the walk
-        # elects the 도록 clause's object phrase, which
-        # is delimited (its head closes with the
-        # accusative), so the refusal stands on that
-        # phrase. Restoration belongs to the membership
-        # layer (the withheld 도록 declaration), not to
-        # the election.
+    def test_kor_p6_attests(self):
+        # The membership layer's row, restored: with
+        # the 도록 declaration in force and the span's
+        # tail run bounded to the clause the marker
+        # closes, the span no longer swallows the
+        # matrix object — 주민등록번호가 stands in the
+        # level as the embedded clause's subject, and
+        # the candidate attests. (The pin this replaces
+        # held the row unattested on object:not_head
+        # while the declaration stood withheld and the
+        # run unbounded.)
         v = _verdict(
             "ko", "개인정보처리자", "보관한다", "주민등록번호",
             "개인정보처리자는 제24조제3항에도 불구하고 주민등록번호가 "
             "분실·도난·유출·위조·변조 또는 훼손되지 아니하도록 암호화 "
             "조치를 통하여 안전하게 보관하여야 한다.")
-        self.assertEqual(v.status, tc.UNATTESTED)
-        self.assertIn("object:not_head", v.effects)
+        self.assertEqual(v.status, tc.ATTESTED)
 
     def test_kor_e2_stays_held(self):
         # The defeating constituent 확산방지 is a lone
