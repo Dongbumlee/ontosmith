@@ -633,7 +633,7 @@ def _head_chain(
                 open_conjuncts.append(k)
         elif head_tok(k).readings:
             if open_conjuncts is not None:
-                coordinations.append(open_conjuncts + [k])
+                coordinations.append([*open_conjuncts, k])
                 open_conjuncts = None
     chain = {tokens[p].index for p in phrases[home][0]}
     for coordination in coordinations:
