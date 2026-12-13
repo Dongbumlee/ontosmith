@@ -368485,18 +368485,6 @@
    }
   },
   {
-   "id": "dorok-purpose",
-   "kind": "adverbial",
-   "surface": "도록",
-   "match": "suffix",
-   "effect": "excluded",
-   "span": "precedes",
-   "marker_membership": "inside",
-   "requires": {
-    "VerbForm": "Fin"
-   }
-  },
-  {
    "id": "eoseo-causal",
    "kind": "adverbial",
    "surface": "어서",
