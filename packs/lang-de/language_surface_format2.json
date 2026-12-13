@@ -5009,6 +5009,10 @@
     {
      "form": "von",
      "features": {}
+    },
+    {
+     "form": "vom",
+     "features": {}
     }
    ]
   },
@@ -11517,6 +11521,392 @@
      }
     }
    ]
+  },
+  {
+   "lemma": "gläubiger",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "gläubiger",
+     "features": {
+      "Gender": "Masc",
+      "Number": "Sing",
+      "Case": "Nom"
+     }
+    },
+    {
+     "form": "gläubiger",
+     "features": {
+      "Gender": "Masc",
+      "Number": "Sing",
+      "Case": "Dat"
+     }
+    },
+    {
+     "form": "gläubiger",
+     "features": {
+      "Gender": "Masc",
+      "Number": "Pl",
+      "Case": "Nom"
+     }
+    },
+    {
+     "form": "gläubiger",
+     "features": {
+      "Gender": "Masc",
+      "Number": "Pl",
+      "Case": "Acc"
+     }
+    },
+    {
+     "form": "gläubigers",
+     "features": {
+      "Gender": "Masc",
+      "Number": "Sing",
+      "Case": "Gen"
+     }
+    },
+    {
+     "form": "gläubigern",
+     "features": {
+      "Gender": "Masc",
+      "Number": "Pl",
+      "Case": "Dat"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "verschulden",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "verschulden",
+     "features": {
+      "Gender": "Neut",
+      "Number": "Sing",
+      "Case": "Nom"
+     }
+    },
+    {
+     "form": "verschulden",
+     "features": {
+      "Gender": "Neut",
+      "Number": "Sing",
+      "Case": "Acc"
+     }
+    },
+    {
+     "form": "verschulden",
+     "features": {
+      "Gender": "Neut",
+      "Number": "Sing",
+      "Case": "Dat"
+     }
+    },
+    {
+     "form": "verschuldens",
+     "features": {
+      "Gender": "Neut",
+      "Number": "Sing",
+      "Case": "Gen"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "monat",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "monat",
+     "features": {
+      "Gender": "Masc",
+      "Number": "Sing",
+      "Case": "Nom"
+     }
+    },
+    {
+     "form": "monat",
+     "features": {
+      "Gender": "Masc",
+      "Number": "Sing",
+      "Case": "Acc"
+     }
+    },
+    {
+     "form": "monat",
+     "features": {
+      "Gender": "Masc",
+      "Number": "Sing",
+      "Case": "Dat"
+     }
+    },
+    {
+     "form": "monats",
+     "features": {
+      "Gender": "Masc",
+      "Number": "Sing",
+      "Case": "Gen"
+     }
+    },
+    {
+     "form": "monate",
+     "features": {
+      "Gender": "Masc",
+      "Number": "Pl",
+      "Case": "Nom"
+     }
+    },
+    {
+     "form": "monate",
+     "features": {
+      "Gender": "Masc",
+      "Number": "Pl",
+      "Case": "Acc"
+     }
+    },
+    {
+     "form": "monate",
+     "features": {
+      "Gender": "Masc",
+      "Number": "Pl",
+      "Case": "Gen"
+     }
+    },
+    {
+     "form": "monaten",
+     "features": {
+      "Gender": "Masc",
+      "Number": "Pl",
+      "Case": "Dat"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "sein",
+   "category": "DET",
+   "forms": [
+    {
+     "form": "sein",
+     "features": {
+      "Case": "Nom",
+      "Number": "Sing",
+      "Gender": "Masc"
+     }
+    },
+    {
+     "form": "sein",
+     "features": {
+      "Case": "Nom",
+      "Number": "Sing",
+      "Gender": "Neut"
+     }
+    },
+    {
+     "form": "sein",
+     "features": {
+      "Case": "Acc",
+      "Number": "Sing",
+      "Gender": "Neut"
+     }
+    },
+    {
+     "form": "seine",
+     "features": {
+      "Case": "Nom",
+      "Number": "Sing",
+      "Gender": "Fem"
+     }
+    },
+    {
+     "form": "seine",
+     "features": {
+      "Case": "Acc",
+      "Number": "Sing",
+      "Gender": "Fem"
+     }
+    },
+    {
+     "form": "seinen",
+     "features": {
+      "Case": "Acc",
+      "Number": "Sing",
+      "Gender": "Masc"
+     }
+    },
+    {
+     "form": "seinem",
+     "features": {
+      "Case": "Dat",
+      "Number": "Sing",
+      "Gender": "Masc"
+     }
+    },
+    {
+     "form": "seinem",
+     "features": {
+      "Case": "Dat",
+      "Number": "Sing",
+      "Gender": "Neut"
+     }
+    },
+    {
+     "form": "seiner",
+     "features": {
+      "Case": "Dat",
+      "Number": "Sing",
+      "Gender": "Fem"
+     }
+    },
+    {
+     "form": "seiner",
+     "features": {
+      "Case": "Gen",
+      "Number": "Sing",
+      "Gender": "Fem"
+     }
+    },
+    {
+     "form": "seines",
+     "features": {
+      "Case": "Gen",
+      "Number": "Sing",
+      "Gender": "Masc"
+     }
+    },
+    {
+     "form": "seines",
+     "features": {
+      "Case": "Gen",
+      "Number": "Sing",
+      "Gender": "Neut"
+     }
+    }
+   ]
+  },
+  {
+   "lemma": "jeder",
+   "category": "DET",
+   "forms": [
+    {
+     "form": "jeder",
+     "features": {
+      "Case": "Nom",
+      "Number": "Sing",
+      "Gender": "Masc"
+     }
+    },
+    {
+     "form": "jede",
+     "features": {
+      "Case": "Nom",
+      "Number": "Sing",
+      "Gender": "Fem"
+     }
+    },
+    {
+     "form": "jede",
+     "features": {
+      "Case": "Acc",
+      "Number": "Sing",
+      "Gender": "Fem"
+     }
+    },
+    {
+     "form": "jede",
+     "features": {
+      "Case": "Nom",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "jede",
+     "features": {
+      "Case": "Acc",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "jedes",
+     "features": {
+      "Case": "Nom",
+      "Number": "Sing",
+      "Gender": "Neut"
+     }
+    },
+    {
+     "form": "jedes",
+     "features": {
+      "Case": "Acc",
+      "Number": "Sing",
+      "Gender": "Neut"
+     }
+    },
+    {
+     "form": "jeden",
+     "features": {
+      "Case": "Acc",
+      "Number": "Sing",
+      "Gender": "Masc"
+     }
+    },
+    {
+     "form": "jeden",
+     "features": {
+      "Case": "Dat",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "jedem",
+     "features": {
+      "Case": "Dat",
+      "Number": "Sing",
+      "Gender": "Masc"
+     }
+    },
+    {
+     "form": "jedem",
+     "features": {
+      "Case": "Dat",
+      "Number": "Sing",
+      "Gender": "Neut"
+     }
+    },
+    {
+     "form": "jeder",
+     "features": {
+      "Case": "Gen",
+      "Number": "Sing",
+      "Gender": "Fem"
+     }
+    },
+    {
+     "form": "jeder",
+     "features": {
+      "Case": "Gen",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "jedes",
+     "features": {
+      "Case": "Gen",
+      "Number": "Sing",
+      "Gender": "Masc"
+     }
+    },
+    {
+     "form": "jedes",
+     "features": {
+      "Case": "Gen",
+      "Number": "Sing",
+      "Gender": "Neut"
+     }
+    }
+   ]
   }
  ],
  "constraints": [
@@ -12310,6 +12700,16 @@
    ],
    "scope": "predicate_complex",
    "force": "interrogative"
+  },
+  {
+   "kind": "passive_frame",
+   "id": "passive-frame-werden",
+   "lemma": "werden",
+   "agent_governor": "von",
+   "zones": [
+    "finite",
+    "verbalklammer"
+   ]
   }
  ],
  "boundary_declarations": [

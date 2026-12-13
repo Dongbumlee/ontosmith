@@ -64946,6 +64946,16 @@
    "kind": "report",
    "id": "report-agregar",
    "lemma": "agregar"
+  },
+  {
+   "kind": "passive_frame",
+   "id": "passive-frame-ser",
+   "lemma": "ser",
+   "agent_governor": "por",
+   "zones": [
+    "finite",
+    "remainder"
+   ]
   }
  ],
  "boundary_declarations": [
