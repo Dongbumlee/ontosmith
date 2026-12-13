@@ -2213,11 +2213,727 @@ def _subject_available(frame: f2.Construction | None,
     return False
 
 
+# ------------------------------------------------------------------
+# Endpoint headship: an endpoint is the head of the argument
+# constituent its zone stands for (§3.4). Acceptance requires
+# that the token naming the endpoint head that constituent,
+# read by the nominal-phrase reading itself; a constituent
+# that opens inside an already-open constituent is a dependent
+# of it, not an argument of the clause, and its head names no
+# endpoint. The check is an attestation-only downgrade,
+# composed after the instance's own judgement — and, at a
+# block's composition site, after the block's conversions:
+# it removes attestations and never touches a refusal.
+# ------------------------------------------------------------------
+
+
+def _unread_head(cands):
+    """Election over material the pack does not read:
+    the head is the first full nominal form among the
+    phrase's capitalised candidates. An abbreviation
+    (an all-capitals candidate) is a naming form, not
+    a head over other material: where any other
+    candidate stands with it, it is that material's
+    modifier or apposition and is passed over, and
+    the head is elected from the remaining candidates
+    — the first full nominal form among them, or,
+    where they carry no capitalised full form, the
+    first of them. Uncapitalised material standing
+    after an elected capitalised head is the phrase's
+    tail and is never elected over it. A phrase whose
+    candidates are all abbreviations elects the first
+    of them; a phrase with no capitalised candidate
+    returns None and the caller keeps the closing-
+    token reading."""
+    caps = [t for t in cands if t.text[:1].isupper()]
+    if not caps:
+        return None
+    full = [t for t in caps if not t.text.isupper()]
+    if full:
+        return full[0]
+    rest = [t for t in cands if not t.text.isupper()]
+    return rest[0] if rest else caps[0]
+
+
+def _constituent_head(phrase, span=False):
+    """The head of one nominal phrase. A determiner-led
+    span's head is its last read candidate (the pack's
+    grammar is right-headed over the material it
+    reads; an unread candidate is not promoted over a
+    read one). A bare phrase's head is its closing
+    token (§3.4's chain reading) — except where the
+    pack reads no head in the phrase: then the head
+    is elected over the unread material by
+    _unread_head (the first full nominal form
+    among the capitalised candidates)."""
+    if not phrase:
+        return None
+    if _phrase_closing(phrase[-1].readings):
+        return phrase[-1]
+    cands = [t for t in phrase
+             if _is_head_candidate(t.readings)
+             and not (t.readings and all(
+                 r.category in ("NUM", "DET")
+                 for r in t.readings))]
+    if not cands:
+        return None
+    if span:
+        read = [t for t in cands if any(
+            r.category in _NP_HEAD for r in t.readings)]
+        if read:
+            return read[-1]
+        u = _unread_head(cands)
+        return u if u is not None else cands[-1]
+    if not any(any(r.category in _NP_HEAD
+                   for r in t.readings) for t in cands):
+        u = _unread_head(cands)
+        if u is not None:
+            return u
+    return phrase[-1] if _is_head_candidate(
+        phrase[-1].readings) and not (
+            phrase[-1].readings and all(
+                r.category in ("NUM", "DET")
+                for r in phrase[-1].readings)) else cands[-1]
+
+
+def _field_constituents(seq, inert=frozenset()):
+    """The nominal constituents over a field, as dicts
+    {tokens, head, dependent, zones, unread, chained,
+    det_led, head_unread}. seq is a list of (token,
+    zone_id) pairs in sentence order.
+    Constituency is §3.4's own reading
+    (_nominal_phrases), read per comma-delimited
+    stretch (the comma is a declared boundary signal,
+    never phrase material); the gate adds only what
+    the reading does not carry: whether a phrase is
+    governed into a phrase already open in its zone
+    (a dependent — the of-phrase inside the object
+    phrase, the zu-phrase inside a determiner-led
+    phrase whose head has not yet appeared), read off
+    the separators before it: an adposition among them
+    governs, and the phrase is a dependent when phrase
+    material of its zone precedes it with no
+    non-adposition separator of that zone between. A
+    governed phrase that opens its zone's first phrase
+    is the clause's own prepositional argument and is
+    no dependent (haften für, erfolgt auf). The open
+    state is also read over the whole field: a governed
+    phrase carrying no determiner of its own that the
+    field leaves open — phrase material precedes it in
+    the field with no closing token between — is a
+    dependent of that material whatever zone either
+    stands in (a name's governed tail the layout split
+    across zones is the name's own material, not a free
+    constituent). A phrase no token of which the pack
+    reads is marked unread: the layer draws no boundary
+    inside it. Two constituency clauses at the split's
+    own joints: a constituent of determiner material
+    only, with no head of its own, bounds no
+    constituent — in §3.4's reading a genitive form is
+    dependent-shaped, a dependent of what follows, and
+    the determiner that trails a phrase in that
+    reading determines the material that follows it;
+    such a fragment is dropped from the constituency,
+    and the constituent standing immediately after it
+    carries its case evidence (recorded as
+    lead_tokens). And a suspended coordination is read
+    over the whole comma-segmented span: a
+    determiner-led constituent whose head the pack
+    does not read — an unread head carries no closing
+    feature, so the phrase does not close — stays open
+    through comma-bound members that are themselves
+    lone unread nominal tokens, and closes at the
+    coordination-joined phrase, whose head heads the
+    whole span."""
+    zone_of = {t.index: z for t, z in seq}
+    toks = [t for t, _z in seq]
+    ptoks = [TokenItem(
+        t.text, t.index,
+        frozenset({Reading("", "VERB", ())})
+        if t.index in inert else t.readings)
+        for t in toks]
+    # per-position open state of the position's zone,
+    # scanned in field order (a comma is neutral); the
+    # same scan over the whole field, for the governed
+    # bare phrase the layout split across zones
+    open_state = {}
+    open_zone: dict = {}
+    field_open_state = {}
+    field_open = False
+    for i, tok in enumerate(toks):
+        open_state[i] = bool(open_zone.get(zone_of[tok.index]))
+        field_open_state[i] = field_open
+        if tok.text == ",":
+            continue
+        if _phrase_material(tok.readings) or any(
+                r.category == "PRON" for r in tok.readings):
+            open_zone[zone_of[tok.index]] = True
+            field_open = True
+        elif not any(r.category == "ADP"
+                     for r in tok.readings):
+            open_zone[zone_of[tok.index]] = False
+            field_open = False
+    # §3.4 phrases per comma-delimited stretch,
+    # positions into seq
+    raw = []
+    stretch: list = []
+
+    def flush():
+        if not stretch:
+            return
+        sub = [ptoks[p] for p in stretch]
+        for positions, _h in _nominal_phrases(sub):
+            raw.append([stretch[p] for p in positions])
+        stretch.clear()
+
+    for i, tok in enumerate(toks):
+        if tok.text == ",":
+            flush()
+        else:
+            stretch.append(i)
+    flush()
+    # a determiner token inside a phrase opens a new
+    # phrase (a determiner-led phrase never continues
+    # a bare one)
+    split = []
+    for positions in raw:
+        start = 0
+        for j in range(1, len(positions)):
+            if any(r.category == "DET"
+                   for r in toks[positions[j]].readings):
+                split.append(positions[start:j])
+                start = j
+        split.append(positions[start:])
+    raw = split
+    span_pos = {tuple(s) for s in _np_spans(ptoks)}
+    out = []
+    prev_end = -1
+    for positions in raw:
+        phrase = [toks[p] for p in positions]
+        between = toks[prev_end + 1:positions[0]]
+        governor = any(
+            any(r.category == "ADP" for r in t.readings)
+            for t in between)
+        joined = any(
+            any(r.category == "CCONJ" for r in t.readings)
+            for t in between) and not any(
+            _has_finite_reading(t.readings)
+            for t in between)
+        is_span = tuple(positions) in span_pos or (
+            positions and tuple(
+                p for p in positions) in span_pos)
+        head = _constituent_head(phrase, span=is_span)
+        det_led = bool(phrase) and any(
+            r.category == "DET" for r in phrase[0].readings)
+        head_unread = head is not None and not head.readings
+        if joined and out and not governor                 and ((out[-1]["det_led"]
+                      and out[-1]["head_unread"]
+                      and not det_led)
+                     or out[-1]["dependent"]):
+            # a determiner-led phrase whose head the pack
+            # does not read does not close where a
+            # coordination follows into a bare phrase:
+            # the determiner's constituent is read through
+            # the coordination, and the closing phrase's
+            # head is the constituent's head — the
+            # suspended-member reading (the Risiko- member
+            # of the class rows). A coordination that
+            # continues a dependent phrase is inside that
+            # phrase: the governor governs the whole
+            # coordination, and the closing phrase does
+            # not stand free of the dependence. Any other
+            # coordination joins two constituents, each
+            # its own: §3.4's chain is a graph of conjunct
+            # constituents, never one constituent headed
+            # by its closing conjunct.
+            prev = out[-1]
+            prev["tokens"] += phrase
+            prev["zones"] |= {zone_of[t.index]
+                              for t in phrase}
+            prev["head"] = head
+            prev["head_unread"] = head_unread
+            prev["joined"] = True
+            prev["susp_open"] = False
+            prev["unread"] = prev["unread"] and all(
+                not t.readings for t in phrase)
+            prev_end = positions[-1]
+            continue
+        if joined and out and not governor:
+            # an open conjunct: the phrase a coordination
+            # marker follows is read from its first
+            # candidate — its head stands before the
+            # marker
+            prev = out[-1]
+            cands = [t for t in prev["tokens"]
+                     if _is_head_candidate(t.readings)
+                     and not (t.readings and all(
+                         r.category in ("NUM", "DET")
+                         for r in t.readings))]
+            if cands:
+                prev["head"] = cands[0]
+                prev["head_unread"] = not cands[0].readings
+        if not joined and out and not governor \
+                and out[-1].get("susp_open") \
+                and any(t.text == "," for t in between) \
+                and not any(
+                    any(r.category == "CCONJ"
+                        for r in t.readings)
+                    for t in between) \
+                and len(phrase) == 1 \
+                and not phrase[0].readings \
+                and phrase[0].text[:1].isupper():
+            # a comma-bound suspended member: a
+            # determiner-led constituent whose head the
+            # pack does not read does not close at the
+            # comma the written form requires — the
+            # suspension is read over the whole
+            # comma-segmented coordination span, and a
+            # lone unread nominal token bound by the
+            # commas is a member of the open span, not
+            # a constituent of its own; the span closes
+            # at the coordination-joined phrase above,
+            # whose head heads the whole
+            prev = out[-1]
+            prev["tokens"] += phrase
+            prev["zones"] |= {zone_of[t.index]
+                              for t in phrase}
+            prev["head"] = head
+            prev["head_unread"] = head_unread
+            prev["unread"] = prev["unread"] and all(
+                not t.readings for t in phrase)
+            prev_end = positions[-1]
+            continue
+        out.append({
+            "tokens": phrase,
+            "head": head,
+            "zones": {zone_of[t.index] for t in phrase},
+            "dependent": governor
+            and (open_state[positions[0]]
+                 or (field_open_state[positions[0]]
+                     and not any(
+                         any(r.category == "DET"
+                             for r in t.readings)
+                         for t in phrase))),
+            "unread": all(not t.readings for t in phrase),
+            "joined": False,
+            "chained": bool(joined and out and not governor),
+            "det_led": det_led,
+            "head_unread": head_unread,
+        })
+        # a determiner-led constituent whose head the
+        # pack does not read does not close: it stands
+        # open for the suspended-coordination readings
+        # (the coordination-joined closing above, and
+        # the comma-bound members of the span)
+        out[-1]["susp_open"] = bool(
+            det_led and head_unread
+            and not out[-1]["dependent"])
+        prev_end = positions[-1]
+    # a determiner fragment — a constituent of
+    # determiner material only, with no head of its
+    # own — bounds no constituent: the determiner is
+    # dependent-shaped material, a dependent of what
+    # follows (§3.4's genitive reading), and the gate's
+    # mid-phrase split may not manufacture a free
+    # fragment out of it. The fragment is dropped; the
+    # constituent standing immediately after it — the
+    # material the determiner determines — carries its
+    # case evidence as lead_tokens. A fragment nothing
+    # follows bounds nothing and evidences nothing.
+    bounded = []
+    pending: list = []
+    for c in out:
+        if c["head"] is None and c["tokens"] and all(
+                t.readings and all(
+                    r.category == "DET"
+                    for r in t.readings)
+                for t in c["tokens"]):
+            pending.extend(c["tokens"])
+            continue
+        if pending:
+            if c["tokens"] and c["tokens"][0].index                     == pending[-1].index + 1:
+                c["lead_tokens"] = pending + c.get(
+                    "lead_tokens", [])
+            pending = []
+        bounded.append(c)
+    return bounded
+
+
+def _subject_headship(zt, tok, inert=frozenset()) -> bool:
+    """The token heads the nominal constituent it
+    stands in, read over the subject zone's tokens. A
+    pronoun heads itself. A phrase the pack does not
+    read at all draws no boundary the gate can judge:
+    the token is not refused on its account."""
+    if tok.readings and all(r.category == "PRON"
+                            for r in tok.readings):
+        return True
+    for c in _field_constituents([(t, None) for t in zt], inert):
+        if any(t is tok for t in c["tokens"]):
+            if c["unread"]:
+                return True
+            return c["head"] is tok
+    return False
+
+
+def _object_headship(inst, toks, home, obj_tok,
+                     subj_tokens, inert,
+                     complex_zone_ids,
+                     seg_ctx=None) -> bool:
+    """The object token heads the object argument
+    constituent of its segment. Constituency is read
+    over the whole instance (a coordination
+    constituent spans the segment split its marker
+    causes); the subject token anchors its own
+    constituent — a phrase containing it whose head
+    is not the object token is the subject's
+    constituent whole, however the anchoring cut
+    would fragment it; a phrase headed by the object
+    token closes at the subject token, and the
+    material after it is read as the phrases that
+    follow. The election: the first headed,
+    non-dependent constituent intersecting the home
+    segment that is none of the exclusions — not the
+    subject's, not an other-clause constituent
+    (clause membership reckoned from the anchor's
+    own segment), not a role-marked constituent (its
+    head or its determiner carrying a case that
+    marks a role other than the object's) — fills
+    the object role, and the endpoint must head it,
+    or head a chain-mate conjunct of it that is
+    itself none of the exclusions. A pronoun endpoint
+    names itself. An endpoint standing in no nominal
+    phrase (a bare adverbial the template itself
+    authored) is no headship question."""
+    if obj_tok.readings and all(
+            r.category == "PRON" for r in obj_tok.readings):
+        return True
+    seq = [(tok, zid) for tok, zid in toks]
+    consts = _field_constituents(seq, inert)
+    # anchor the subject's constituent at its token
+    anchored = []
+    for c in consts:
+        hits = [i for i, t in enumerate(c["tokens"])
+                for s in subj_tokens if t is s]
+        if hits and (c.get("joined") or any(
+                any(r.category == "CCONJ" for r in t.readings)
+                for t in c["tokens"])):
+            anchored.append({**c, "subject": True})
+            continue
+        if hits and c["unread"]:
+            # a constituent the pack does not read is
+            # not decomposed by the gate: the phrase
+            # containing the subject token is the
+            # subject's constituent whole
+            anchored.append({**c, "subject": True})
+            continue
+        if hits and c["head"] is not None                 and c["head"] is not obj_tok:
+            # the phrase's head is not the object
+            # token: the subject token the phrase
+            # holds is the subject's own material,
+            # and the phrase is the subject's
+            # constituent whole, its tail the
+            # subject's own material, however the
+            # anchoring cut would fragment it — a
+            # phrase headed by the object token
+            # itself is cut below, its non-subject
+            # part still the object's to attest
+            anchored.append({**c, "subject": True})
+            continue
+        if hits:
+            cut = max(hits) + 1
+            head_part = c["tokens"][:cut]
+            anchored.append({**c, "tokens": head_part,
+                             "head": _constituent_head(head_part),
+                             "subject": True})
+            rest = c["tokens"][cut:]
+            if rest:
+                for c2 in _field_constituents(
+                        [(t, next(z for u, z in seq
+                                  if u is t))
+                         for t in rest], inert):
+                    anchored.append({**c2, "subject": False})
+        else:
+            anchored.append({**c, "subject": False})
+    home_idx = {tok.index for tok, _z in home}
+    obj_const = next(
+        (c for c in anchored
+         if any(t is obj_tok for t in c["tokens"])), None)
+    if obj_const is None:
+        return True
+    subj_zone = None
+    subj_start = None
+    for t, z in seq:
+        if any(t is s for s in subj_tokens):
+            subj_zone = z
+            subj_start = t.index
+            break
+    comma_idx = {t.index for t, _z in seq
+                 if t.text == ","}
+    anchor_idx = next(
+        (t.index for t, z in seq
+         if z == inst.template.anchor_zone().id), None)
+    finite_seps = [
+        t.index for t, z in seq
+        if z not in complex_zone_ids
+        and t.index not in inert
+        and _has_finite_reading(t.readings)]
+    subj_ref = next((t for t, _z in seq
+                     if any(t is s for s in subj_tokens)),
+                    None)
+
+    if seg_ctx is not None:
+        seg_pos, anchor_seg, seg_heads, anchor_pos =             seg_ctx
+
+        def other_clause(c) -> bool:
+            # clause membership is reckoned from the
+            # anchor's own segment — the instance's own
+            # segmentation (§3.3), not the subject's raw
+            # position: a constituent no token of which
+            # the anchor reaches (every token standing
+            # in a segment at or before the anchor's
+            # that does not head its own complex, or in
+            # a segment beyond the anchor's) is another
+            # clause's; inside the anchor's segment, a
+            # finite token outside the anchor's complex
+            # standing between the anchor and the
+            # constituent separates, unless a comma
+            # seals it off on either side — a comma
+            # sealing the finite token into its own
+            # stretch (a relative or parenthetical
+            # clause) does not separate
+            if not any(
+                    seg_pos.get(t.index) is None
+                    or seg_pos.get(t.index) <= anchor_seg
+                    or not seg_heads[seg_pos[t.index]]
+                    for t in c["tokens"]):
+                return True
+            in_seg = [t for t in c["tokens"]
+                      if seg_pos.get(t.index)
+                      == anchor_seg]
+            if not in_seg:
+                return False
+            lo = min(anchor_pos, in_seg[0].index)
+            hi = max(anchor_pos, in_seg[-1].index)
+            for f in finite_seps:
+                if seg_pos.get(f) != anchor_seg:
+                    continue
+                if not (lo < f < hi):
+                    continue
+                if any(lo < cm < f for cm in comma_idx)                         or any(f < cm < hi
+                               for cm in comma_idx):
+                    continue
+                return True
+            return False
+    else:
+
+        def other_clause(c) -> bool:
+            if subj_ref is None:
+                return False
+            lo = min(c["tokens"][0].index, subj_ref.index)
+            hi = max(c["tokens"][-1].index, subj_ref.index)
+            for f in finite_seps:
+                if lo < f < hi and not any(
+                        lo < cm < f or f < cm < hi
+                        for cm in comma_idx
+                        if (cm < f) == (subj_ref.index < f)):
+                    if any(cm for cm in comma_idx
+                           if min(f, c["tokens"][0].index)
+                           < cm
+                           < max(f, c["tokens"][-1].index)):
+                        continue
+                    return True
+            return False
+
+    def case_vals(c) -> set:
+        # the case evidence of a constituent, read off
+        # its head and its determiner only — never off
+        # a modifier inside it (a constituent holding a
+        # locative-marked modifier is not thereby a
+        # locative constituent). A headless determiner
+        # fragment that trails into the constituent
+        # (lead_tokens — the genitive determiner the
+        # constituency drops as a fragment) is the
+        # constituent's own determiner material: its
+        # evidence is the constituent's evidence.
+        vals = set()
+        probe = [c["head"]] + [
+            t for t in c["tokens"]
+            if any(r.category == "DET" for r in t.readings)]
+        probe += c.get("lead_tokens", [])
+        for t in probe:
+            if t is None:
+                continue
+            for r in t.readings:
+                for k, v in r.features:
+                    if k == "Case":
+                        vals.add(v)
+        return vals
+
+    acc_rival = any(
+        "Acc" in case_vals(c) and not c.get("subject")
+        and not c["dependent"]
+        for c in anchored)
+
+    def hard_marked(c) -> bool:
+        # the case evidence admits only an adjunct's
+        # case (place, instrument, accompaniment,
+        # source, extent) — a constituent no clause
+        # assigns its object role
+        vals = case_vals(c)
+        return bool(vals) and "Acc" not in vals             and not (vals & {"Nom", "Dat", "Gen"})
+
+    _anchor_pos = seg_ctx[3] if seg_ctx is not None         else anchor_idx
+
+    def rival(c2) -> bool:
+        # a constituent standing as the clause's object
+        # candidate against a governed-case constituent:
+        # electable by the walk's other filters,
+        # intersecting the anchor's segment, and
+        # ungoverned — no adposition stands between the
+        # anchor and it in the field
+        if c2.get("subject") or c2["dependent"]:
+            return False
+        if c2["head"] is None and not c2["unread"]:
+            return False
+        if other_clause(c2) or hard_marked(c2):
+            return False
+        if len(c2["tokens"]) == 1 and c2["unread"] \
+                and c2["tokens"][0].text[:1].islower():
+            return False
+        if not any(t.index in home_idx
+                   for t in c2["tokens"]):
+            return False
+        if _anchor_pos is not None and any(
+                any(r.category == "ADP" for r in t.readings)
+                for t, _z in seq
+                if _anchor_pos < t.index
+                < c2["tokens"][0].index):
+            return False
+        return True
+
+    rivals = [c for c in anchored if rival(c)]
+
+    def role_marked(c) -> bool:
+        # a constituent whose case evidence marks a
+        # role other than the object's is not the
+        # object argument. An adjunct's case (place,
+        # instrument, accompaniment, source, extent)
+        # never fills the object role, and such a
+        # constituent is excluded outright. The
+        # subject's case and the governed cases
+        # (dative, genitive) are argument cases — a
+        # clause may assign its object role in a
+        # governed case, and an ascription's
+        # complement stands in the subject's case —
+        # and mark a constituent only where the
+        # clause's object role is filled by another
+        # constituent: an accusative constituent
+        # standing in the field, or an electable
+        # ungoverned constituent standing as the
+        # object candidate (a bare object the pack
+        # gives no case evidence). So read, the
+        # subject constituent of a clause the field
+        # reaches into is excluded exactly where its
+        # clause's own object stands beside it. A
+        # case set that still admits the object's
+        # own case does not mark.
+        vals = case_vals(c)
+        if not vals or "Acc" in vals:
+            return False
+        if hard_marked(c):
+            return True
+        return acc_rival or any(
+            c2 is not c for c2 in rivals)
+
+    chain_groups = []
+    _unit = []
+    for c in anchored:
+        if c.get("chained") and _unit:
+            _unit.append(c)
+        else:
+            _unit = [c]
+            chain_groups.append(_unit)
+    chain_of = {id(c): g for g in chain_groups for c in g}
+
+    def skips(c) -> bool:
+        if c["head"] is None or c["dependent"]:
+            return True
+        if c.get("subject"):
+            return True
+        if other_clause(c):
+            return True
+        if role_marked(c):
+            return True
+        if c is not obj_const \
+                and len(c["tokens"]) == 1 and c["unread"] \
+                and c["tokens"][0].text[:1].islower():
+            # a lone unread lowercase token is modifier
+            # material (an adverb the pack does not
+            # read), not an argument constituent
+            return True
+        if subj_zone is not None \
+                and c["zones"] == {subj_zone} \
+                and anchor_idx is not None \
+                and subj_start is not None \
+                and c["tokens"][0].index > subj_start \
+                and c["tokens"][-1].index < anchor_idx \
+                and any(subj_start < cm < c["tokens"][0].index
+                        for cm in comma_idx) \
+                and any(c["tokens"][-1].index < cm < anchor_idx
+                        for cm in comma_idx):
+            # an apposition to the subject, set off by
+            # commas on both sides in the subject's own
+            # zone before the anchor, is the subject's
+            # material, not an argument of the clause
+            return True
+        if subj_zone is not None \
+                and c["zones"] == {subj_zone} \
+                and c["tokens"][-1].index < subj_start:
+            # material of the subject's own zone standing
+            # before the subject's constituent (scene
+            # setting, list markers) is not an argument
+            return True
+        return False
+
+    for c in anchored:
+        if skips(c):
+            continue
+        if not any(t.index in home_idx
+                   for t in c["tokens"]):
+            continue
+        if c is obj_const and c["unread"]:
+            # a constituent no token of which the pack
+            # reads is not decomposed by the gate
+            return True
+        if c["head"] is obj_tok:
+            return True
+        # a chain-mate conjunct of the elected
+        # constituent, itself none of the exclusions
+        # and headed by the object token, attests
+        # through the election: the chain's conjuncts
+        # stand or fall together, so a correction's
+        # surviving conjunct is elected through the
+        # conjunct the election reaches first
+        if obj_const is not None \
+                and obj_const is not c \
+                and any(x is obj_const
+                        for x in chain_of.get(id(c), ())) \
+                and obj_const["head"] is obj_tok \
+                and not skips(obj_const):
+            return True
+        return False
+    if obj_const["unread"] and not obj_const["dependent"]:
+        return True
+    return False
+
+
 def _judge_instance(surface: Format2Surface,
                     candidate: Candidate, inst: Instance,
                     boundary_id: str | None,
                     bound_head: TokenItem | None = None,
-                    head_chain: frozenset[int] = frozenset()) \
+                    head_chain: frozenset[int] = frozenset(),
+                    headship_sink: list | None = None) \
         -> tuple[str, list[str]]:
     """Judge one candidate inside one instance. Returns
     (status, effects). The subject and object are named
@@ -2549,6 +3265,67 @@ def _judge_instance(surface: Format2Surface,
         if modal is not None \
                 and candidate.relation != modal.lemma:
             return REFUSED, [*effects, "environment:modal"]
+    # Endpoint headship (§3.4), composed last: a stated
+    # endpoint that does not head its constituent
+    # downgrades the attestation to unattested. The
+    # tokens that filled the subject role must each head
+    # the constituent they stand in, read over their
+    # zone's tokens in their segment, cut before the
+    # object token when both endpoints share one field;
+    # the object token must head the object argument
+    # constituent of its segment. A head the boundary's
+    # own declaration fills (bound_head) is not re-judged
+    # on either side, and an inherited predicate's
+    # instance does not re-judge its subject. The check
+    # removes attestations only — it never creates,
+    # removes, or re-grounds a refusal. At a block's
+    # composition site the downgrade is deferred through
+    # the headship sink, so the block's conversions judge
+    # the instance's stock attestation and the downgrade
+    # lands only on an attestation that survives them.
+    if status == ATTESTED:
+        _headship_ground = None
+        for tok in subj_tokens:
+            if tok is bound_head:
+                continue
+            if "predicate:inheritance" in effects:
+                continue
+            seg_of = next(seg for seg in segments
+                          if any(t is tok for t, _z in seg))
+            zid_of = next(z for t, z in seg_of if t is tok)
+            zt = [t for t, z in seg_of if z == zid_of]
+            if obj_tok is not None and any(
+                    t is obj_tok for t in zt):
+                zi = next(i for i, t in enumerate(zt)
+                          if t is tok)
+                oi = next(i for i, t in enumerate(zt)
+                          if t is obj_tok)
+                if oi > zi:
+                    zt = zt[:oi]
+            if not _subject_headship(zt, tok, inert):
+                _headship_ground = "subject:not_head"
+                break
+        if _headship_ground is None \
+                and obj_tok is not bound_head \
+                and not _object_headship(
+                    inst, toks, home, obj_tok, subj_tokens,
+                    inert, complex_zone_ids,
+                    (seg_pos, anchor_seg, seg_heads,
+                     anchor_tok.index)):
+            _headship_ground = "object:not_head"
+        if _headship_ground is not None:
+            if headship_sink is not None:
+                # the downgrade is deferred to the
+                # composition site: the block's
+                # conversions judge the instance's stock
+                # attestation first, and the downgrade
+                # lands only on an attestation that
+                # survives them — a refusal the
+                # conversions produce is never lost, and
+                # no refusal is created in its place
+                headship_sink.append(_headship_ground)
+            else:
+                return UNATTESTED, [*effects, _headship_ground]
     return status, effects
 
 
@@ -3336,7 +4113,11 @@ def template_verdict(surface: Format2Surface,
     holds — the copula negating an already-negated
     nominalisation does not compose into an attestation
     of the opposite. Composition: an attestation stands only
-    when no judging instance refuses."""
+    when no judging instance refuses. When no instance
+    attests or refuses, the first instance's verdict is
+    surfaced, with the headship ground of any instance whose
+    attestation the headship check downgraded recorded
+    alongside it — the movement carries its cause."""
     quote_folded = [_fold(t)
                     for t in _sentence_tokens(surface, quote)]
     if not quote_folded:
@@ -3457,10 +4238,11 @@ def template_verdict(surface: Format2Surface,
                     head_chain = _head_chain(
                         level_tokens, bound_head)
                 for inst in block.instances:
+                    _headship_sink: list = []
                     status, effects = _judge_instance(
                         surface, candidate, inst,
                         block.boundary.id, bound_head,
-                        head_chain)
+                        head_chain, headship_sink=_headship_sink)
                     if denial is not None \
                             and status == ATTESTED:
                         status = REFUSED
@@ -3499,6 +4281,15 @@ def template_verdict(surface: Format2Surface,
                         effects = [*effects,
                                    f"environment:"
                                    f"{block.boundary.kind}"]
+                    if status == ATTESTED and _headship_sink:
+                        # the deferred headship downgrade
+                        # composes after the block
+                        # conversions: a refusal the
+                        # conversions produced stands, and
+                        # the downgrade removes only an
+                        # attestation that survives them
+                        status = UNATTESTED
+                        effects = [*effects, *_headship_sink]
                     verdicts.append((status, inst.template.id,
                                      effects, inst.steps))
         for status, tid, effects, steps in verdicts:
@@ -3512,6 +4303,21 @@ def template_verdict(surface: Format2Surface,
                     REFUSED, tid, tuple(effects), steps)
         if verdicts:
             status, tid, effects, steps = verdicts[0]
+            # Attribution: the surfaced verdict is the
+            # first judging instance's, but a movement
+            # that produced it may be another instance's —
+            # an attestation the headship check downgraded
+            # in an instance whose own verdict is not the
+            # one surfaced. The gating instance's not_head
+            # effects are recorded alongside the surfaced
+            # verdict's, so the movement a re-audit reads
+            # here carries the ground that caused it.
+            effects = list(effects)
+            for _s, _t, other, _steps in verdicts[1:]:
+                for e in other:
+                    if e.endswith(":not_head") \
+                            and e not in effects:
+                        effects.append(e)
             return TemplateVerdict(
                 status, tid, tuple(effects), steps)
         return TemplateVerdict(UNATTESTED, None,

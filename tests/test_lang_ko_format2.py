@@ -18,7 +18,9 @@ What this file pins:
   explained in the gate record. The baseline is 124/124;
   the mismatches that remain are exactly the
   dispositioned set below — every one a legacy veto the
-  new mechanism abstains on (hold), none a wrong verdict;
+  new mechanism abstains on (hold), none a wrong verdict,
+  except the one headship re-disposition named at the
+  set's end (a legacy keep the premise refuses);
 - the probes: the negator-identity composition (안 is not
   못), the adnominal head binding, the bound nominal
   inside the prospective periphrastic, the locative
@@ -41,11 +43,12 @@ CASES_PATH = PACK_DIR / "conformance_cases.jsonl"
 
 # The cases whose gold expectation the new mechanism does
 # not meet, each dispositioned in the gate record with its
-# cause. Every one is a legacy veto the new mechanism
-# abstains on: the legacy composed polarity at sentence
-# level and vetoed aggressively; the mechanism judges
-# inside instances and abstains where no instance states
-# the proposition either way.
+# cause. Every one but the last is a legacy veto the new
+# mechanism abstains on: the legacy composed polarity at
+# sentence level and vetoed aggressively; the mechanism
+# judges inside instances and abstains where no instance
+# states the proposition either way. The last entry is
+# the headship re-disposition, in the other direction.
 DISPOSITIONED = {
     # A competing proposition stated by another verb or
     # with another object: the clause that states it does
@@ -98,6 +101,15 @@ DISPOSITIONED = {
     # split shape with a parenthetical gloss — abstains
     # with the split forms.
     "ko2-mix_hanja_gloss",
+    # The one entry in the other direction — a legacy
+    # keep the endpoint-headship premise refuses (keep
+    # -> hold): the copula construction names a genitive
+    # dependent inside an ascription constituent
+    # (대양화학의) as the object endpoint, and a
+    # dependent heads no endpoint. Re-dispositioned
+    # with the headship landing (the premise is senior,
+    # the M6 genus).
+    "ko2-copula_neg_faithful",
 }
 
 

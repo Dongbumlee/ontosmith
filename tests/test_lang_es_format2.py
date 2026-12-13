@@ -84,6 +84,20 @@ DISPOSITIONED = {
     "es2-licensing_sin_nada",
     "es2-licensing_comparative",
     "es2-licensing_antes_de",
+    # The endpoint-headship premise (§3.4): the object
+    # phrase is headed by its postposed adjective under
+    # the closing-token reading ([equipos, médicos]);
+    # the corpus expectation encodes the stock layer's
+    # looser attestation. A premise-correct refusal,
+    # entered on the pack's re-examination list with the
+    # headship landing.
+    "es-formal_positive",
+    # The posed object heads a governed postfield phrase
+    # (a la oficina central) while the clause's direct
+    # object ([equipos]) is elected first: the premise
+    # refuses the governed naming. Same disposition path
+    # as es-formal_positive.
+    "es2-encoding_ligature",
 }
 
 # The six mismatches the format-1 baseline carries

@@ -24,7 +24,9 @@ What this file pins, per repair:
   example's chain and inert set, read off the shipped
   computation; the same-lemma danger control (a
   different token of the head's lemma inside the span
-  is not chained, and its pose attests); the parties
+  is not chained — it is judged, and its pose is
+  refused on the headship premise, the ground's
+  presence being the proof it was judged); the parties
   control (the clause's own parties stand outside the
   chain); and the kor-a2 / kor-a4 poses, not attested.
 - The four non-vacuity mutations, each on a scratch
@@ -54,9 +56,8 @@ TEXT_3505 = (
     "덮친 무서운 불행을 빈틈없이 알게 될 때가 박두한 것을 "
     "두려워하는 마음에서 오는 것이다.")
 TEXT_A2 = (
-    "개인정보처리자는 제24조제3항에도 불구하고 주민등록번호가 "
-    "분실·도난·유출·위조·변조 또는 훼손되지 아니하도록 암호화 "
-    "조치를 통하여 안전하게 보관하여야 한다.")
+    "기관은 암호화 조치를 통하여 주민등록번호를 안전하게 "
+    "보관한다.")
 TEXT_A4 = (
     "개인정보 처리방침의 내용과 개인정보처리자와 정보주체 간에 "
     "체결한 계약의 내용이 다른 경우에는 정보주체에게 유리한 "
@@ -318,15 +319,25 @@ class TestDCChain(_Surface):
         self.assertNotIn("개인정보처리자와", chain_texts)
         self.assertNotIn("정보주체", chain_texts)
 
-    def test_same_lemma_danger_control_attests(self):
+    def test_same_lemma_danger_control_is_judged(self):
         # A different token of the head's lemma inside the
-        # span is not chained: the span's own subject,
-        # named by that token's phrase, attests on its
-        # merits.
+        # span is not chained — it is judged, not inert.
+        # The pose is refused on the endpoint-headship
+        # premise: inside the adnominal instance, 계약의
+        # stands as a genitive dependent inside the
+        # subject's constituent, and a dependent heads no
+        # endpoint. The control's proof survives the
+        # re-disposition: an inert token would produce no
+        # headship ground at all, so the ground's presence
+        # is exactly the proof the token was judged as a
+        # live token. (Re-dispositioned with the headship
+        # landing: the premise is senior to the control's
+        # original attestation expectation.)
         v = self.verdict(
             "당사자", "체결하다", "계약",
             "계약의 당사자가 체결한 계약은 유효하다.")
-        self.assertEqual(v.status, tc.ATTESTED)
+        self.assertEqual(v.status, tc.UNATTESTED)
+        self.assertIn("object:not_head", v.effects)
 
 
 def _scratch_surface(mutate):
