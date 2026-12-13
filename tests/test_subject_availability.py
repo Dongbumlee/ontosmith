@@ -143,13 +143,18 @@ class TestAdpositionGovernance(_Surface):
             "In the factory stood the machine.")
 
     def test_bare_run_limitation(self):
-        # Limitation, pinned: "large" carries no reading in
-        # the shipped pack, so the bare run of "warehouses"
-        # stops at it — an unread token is a head candidate,
-        # not this head's material — and the run never
-        # reaches "into". The pose attests until the pack
-        # declares the adjective.
-        self.assertAttested(
+        # Re-pinned: this was the limitation pin for
+        # dq3-ctl-16 — "large" carried no reading in the
+        # shipped pack, so the bare run of "warehouses"
+        # stopped at it — an unread token is a head
+        # candidate, not this head's material — and the
+        # run never reached "into", so the pose attested.
+        # The G-1 authoring (PR #135) declares the
+        # adjective, the precondition this pin named; the
+        # run now reaches "into", "warehouses" is
+        # governed, and the pose holds. The companion pose
+        # below still attests.
+        self.assertNotAttested(
             "warehouses", "delivered", "screws",
             "The company delivered screws into large "
             "warehouses.")
