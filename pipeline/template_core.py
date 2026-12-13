@@ -442,6 +442,18 @@ def _continues_np(readings: frozenset[Reading]) -> bool:
     return any(r.category in _NP_CONTINUATION for r in readings)
 
 
+def _is_head_candidate(readings: frozenset[Reading]) -> bool:
+    """Whether a token can head a phrase: it carries a
+    nominal reading, or it carries no readings at all.
+    The constituent question is structural, not about the
+    head's readings (the precedent of
+    ``_segment_own_subject``'s determiner-led fallback and
+    of ``_bare_run_start``): a phrase whose head the pack
+    leaves unread still stands as a constituent."""
+    return not readings or any(
+        r.category in _NP_HEAD for r in readings)
+
+
 def _np_spans(tokens: list[TokenItem]) -> list[list[int]]:
     """Noun-phrase spans over a token sequence: a span starts
     at a token carrying a DET reading and continues over
@@ -481,6 +493,155 @@ def _np_spans(tokens: list[TokenItem]) -> list[list[int]]:
         else:
             i += 1
     return spans
+
+
+def _phrase_material(readings: tuple[f2.Reading, ...]) -> bool:
+    """Whether a token can stand inside a bare nominal
+    phrase (§3.4's chain reading): it carries a nominal
+    reading, continues a noun phrase, or carries no
+    reading at all — a token the pack does not read can
+    head a phrase and so can stand in one."""
+    return not readings or any(
+        r.category in _NP_HEAD for r in readings) \
+        or _continues_np(readings)
+
+
+def _phrase_closing(readings: tuple[f2.Reading, ...]) -> bool:
+    """Whether a token closes the bare phrase it stands
+    in: it carries the phrase's own case or role on a
+    nominal reading — a feature other than the genitive,
+    the one nominal feature that makes its bearer a
+    dependent of what follows instead of the phrase's
+    head."""
+    return any(r.category in _NP_HEAD
+               and any(k == "Role"
+                       or (k == "Case" and v != "Gen")
+                       for k, v in r.features)
+               for r in readings)
+
+
+def _nominal_phrases(
+        tokens: list[TokenItem]) -> list[tuple[list[int], int]]:
+    """The nominal constituents of a token sequence, as
+    (positions, head position) pairs (§3.4's chain
+    reading): the determiner-led spans ``_np_spans``
+    reads — their head is the span's first head
+    candidate, as the headship station reads it — and
+    the bare phrases between them: a maximal run of
+    phrase material in which every token but the last
+    is dependent-shaped (a bare form, or a genitive
+    form: a possessor dependent of the phrase) and the
+    last closes the phrase, carrying the phrase's own
+    case or role, or stands as the run's last token
+    where the run closes unfeatured; a bare phrase's
+    head is its closing token."""
+    out: list[tuple[list[int], int]] = []
+    covered: set[int] = set()
+    for s in _np_spans(tokens):
+        head = next(p for p in s
+                    if _is_head_candidate(tokens[p].readings))
+        out.append((list(s), head))
+        covered.update(s)
+    n = len(tokens)
+    i = 0
+    while i < n:
+        if i in covered \
+                or not _phrase_material(tokens[i].readings):
+            i += 1
+            continue
+        j = i
+        while j < n and j not in covered \
+                and _phrase_material(tokens[j].readings):
+            closing = _phrase_closing(tokens[j].readings)
+            j += 1
+            if closing:
+                break
+        out.append((list(range(i, j)), j - 1))
+        i = j
+    return sorted(out)
+
+
+def _comitative_head(token: TokenItem) -> bool:
+    """Whether a phrase's head declares the phrase a
+    non-final conjunct: a nominal reading carrying the
+    coordination feature the packs declare for the
+    comitative (ko {Case: Com})."""
+    return any(r.category in _NP_HEAD
+               and ("Case", "Com") in r.features
+               for r in token.readings)
+
+
+def _head_chain(
+        tokens: list[TokenItem],
+        head: TokenItem) -> frozenset[int]:
+    """The head's own chain (§3.4, the recovery-scope
+    premise), read over a level's token sequence: the
+    nominal constituent containing the head — a
+    determiner-led span or a bare phrase, the possessor
+    phrase inside it included, as the genitive reading
+    is phrase-internal material — extended over the
+    head's coordination: the chain is the whole
+    coordination, every conjunct's constituent, each
+    conjunct read by the same constituent reading. A
+    coordination is read from the marks the packs
+    declare: a phrase whose head carries the comitative
+    feature (ko {Case: Com}), or that a coordination
+    marker joins to what follows, is a non-final
+    conjunct and opens (or continues) a coordination;
+    the coordination closes at the first following
+    phrase whose head the pack reads and which is not
+    itself a non-final conjunct. A phrase whose head
+    the pack does not read declares no mark and takes
+    no part — it neither opens, continues nor closes a
+    coordination — and a span's own argument phrases
+    take no part either: their heads close their own
+    phrases inside the span, and the coordination the
+    head stands in is read over the level's phrases,
+    the span's extent notwithstanding. The chain is a
+    token graph: a different token of the head's lemma
+    inside a span is not chained, and a clause-internal
+    possessor or subject belongs to no constituent of
+    the head's coordination and is untouched."""
+    phrases = _nominal_phrases(tokens)
+    home = next(
+        (k for k, (positions, _h) in enumerate(phrases)
+         if any(tokens[p] is head for p in positions)),
+        None)
+    if home is None:
+        return frozenset({head.index})
+
+    def head_tok(k: int) -> TokenItem:
+        return tokens[phrases[k][1]]
+
+    def non_final(k: int) -> bool:
+        positions = phrases[k][0]
+        following = phrases[k + 1][0][0] \
+            if k + 1 < len(phrases) else None
+        return _comitative_head(head_tok(k)) or (
+            following is not None and any(
+                any(r.category == "CCONJ"
+                    for r in tokens[p].readings)
+                for p in range(positions[-1] + 1, following)))
+
+    coordinations: list[list[int]] = []
+    open_conjuncts: list[int] | None = None
+    for k in range(len(phrases)):
+        if non_final(k):
+            if open_conjuncts is None:
+                open_conjuncts = [k]
+            else:
+                open_conjuncts.append(k)
+        elif head_tok(k).readings:
+            if open_conjuncts is not None:
+                coordinations.append([*open_conjuncts, k])
+                open_conjuncts = None
+    chain = {tokens[p].index for p in phrases[home][0]}
+    for coordination in coordinations:
+        if home in coordination:
+            for k in coordination:
+                chain.update(tokens[p].index
+                             for p in phrases[k][0])
+    return frozenset(chain)
 
 
 def _take_constituent(items: list[Item],
@@ -1589,11 +1750,15 @@ def _polarity(surface: Format2Surface, inst: Instance,
     # Sentence constructions and the concord collapse,
     # evaluated together over the segment: the collapse rule
     # decides how members and a governing negator compose
-    # into the complex's one polarity.
+    # into the complex's one polarity. A copula negator is
+    # a member of the sentence family for every in-instance
+    # purpose (§3.3): in its own instance it is the clause's
+    # sentence negation, exactly as a sentence negator's.
     sentence_fired = False
     partial_carrier = False
     for c in surface.constructions:
-        if c.kind != "negator" or c.construction != "sentence" \
+        if c.kind != "negator" \
+                or c.construction not in ("sentence", "copula") \
                 or not _in_configuration(c):
             continue
         carriers = []
@@ -2031,7 +2196,8 @@ def _subject_available(frame: f2.Construction | None,
 def _judge_instance(surface: Format2Surface,
                     candidate: Candidate, inst: Instance,
                     boundary_id: str | None,
-                    bound_head: TokenItem | None = None) \
+                    bound_head: TokenItem | None = None,
+                    head_chain: frozenset[int] = frozenset()) \
         -> tuple[str, list[str]]:
     """Judge one candidate inside one instance. Returns
     (status, effects). The subject and object are named
@@ -2044,7 +2210,11 @@ def _judge_instance(surface: Format2Surface,
     ``bound_head`` is that head token when this instance
     is an adnominal span's; it fills the subject role
     when the instance names no subject of its own, else
-    the object role when it names no object."""
+    the object role when it names no object.
+    ``head_chain`` is the bound head's own chain of token
+    indices (§3.4): material of the head's own
+    constituent and its coordination, role-inert inside
+    this judgement."""
     template = inst.template
     toks: ZoneTokens = sorted(
         ((tok, zid) for zid, items in inst.zones
@@ -2066,7 +2236,15 @@ def _judge_instance(surface: Format2Surface,
               lemmas: frozenset[str]) -> bool:
         return token_names_endpoint(surface, tok, text, lemmas)
 
-    inert = inst.inert
+    # The judgement-local inert set (§3.4): the bound
+    # head's own chain material is role-inert inside the
+    # adnominal span's instances, and every judgement-side
+    # consumer below — headship, subject and object
+    # naming, occurrence — reads this set. The carve-time
+    # set on the instance itself is untouched: the chain
+    # is a fact of the judgement, not of the carve, and
+    # the span's admission never sees it.
+    inert = inst.inert | head_chain
     segments = _segments(template, toks)
     seg_pos = {tok.index: k
                for k, seg in enumerate(segments)
@@ -2487,19 +2665,92 @@ def _denial_anchor(surface: Format2Surface,
     return None
 
 
+def _nominal_constituent_positions(
+        surface: Format2Surface,
+        segment: ZoneTokens) -> set[int]:
+    """The positions of ``segment`` standing inside a
+    nominal constituent of the segment (§3.2, AMEND-2's
+    headship clause as amended): a token stands inside a
+    constituent when it stands in a determiner-led run
+    that reaches a head. The runs are read at every
+    determiner the segment carries — a determiner
+    standing as a preceding constituent's trailing
+    material opens its own run all the same (the
+    ``_constituent_start`` doctrine: within a span, a
+    determiner-led run begins at each token carrying a
+    determiner reading) — over the tokens' INITIAL
+    reading sets, the same sets the headship test reads,
+    so no instance's narrowing can dissolve a constituent
+    and resurrect a head. A run's head is its first head
+    candidate: a token carrying a nominal reading, or a
+    token carrying no readings at all. Between the
+    determiner and the head, material that cannot itself
+    head a phrase does not break the run — it is the
+    constituent's pre-head material, whatever its
+    readings. A run is bounded by the segment's boundary
+    signal, the comma: a run that reaches it has reached
+    a boundary, not a head. After the head, only
+    noun-phrase-continuing material continues the run,
+    and a second head candidate ends it."""
+    toks = [TokenItem(tok.text, tok.index,
+                      f2.readings_for_token(surface, tok.text))
+            for tok, _zid in segment]
+    inside: set[int] = set()
+    n = len(toks)
+    for a in range(n):
+        if not any(r.category == "DET"
+                   for r in toks[a].readings):
+            continue
+        head_seen = _is_head_candidate(toks[a].readings)
+        j = a + 1
+        while j < n:
+            tok = toks[j]
+            if tok.text == ",":
+                break
+            readings = tok.readings
+            if _is_head_candidate(readings):
+                if head_seen:
+                    break
+                head_seen = True
+                j += 1
+                continue
+            if _continues_np(readings) or not head_seen:
+                j += 1
+                continue
+            break
+        if head_seen:
+            inside.update(range(a, j))
+    return inside
+
+
 def _segment_heads_own_complex(surface: Format2Surface,
                                segment: ZoneTokens,
                                inert: frozenset[int]) -> bool:
     """Whether a coordination segment heads its own
     predicate complex (§3.2, amended): some token of the
-    segment carries a finite VERB/AUX reading whose lemma
+    segment standing as the segment's predicate material
+    carries a finite VERB/AUX reading whose lemma
     has no infinitive or participle reading on that token,
-    or a token carries a modal construction's lemma in a
-    finite anchor-category reading — a modal is an
-    operator, and an operator standing in a segment is
+    or a token standing as predicate material carries a
+    modal construction's lemma in a finite anchor-category
+    reading — a modal is an operator, and an operator
+    standing in a segment as its predicate material is
     that segment's own, so the plural modal forms whose
     finite and infinitive shapes coincide (de *können*)
-    head their segments as their clauses require. The
+    head their segments as their clauses require. A token
+    stands as the segment's predicate material when it
+    does not stand inside a nominal constituent of the
+    segment (``_nominal_constituent_positions``): a finite
+    form standing inside a determiner-led run — as
+    pre-head material, as an attributive modifier, as the
+    run's head carrying a verbal homograph reading — is
+    that constituent's material, and heads nothing; a
+    modal lemma carried inside a nominal constituent (the
+    nominalised modal, de *das Können*) is the
+    constituent's material and heads nothing. The station
+    is a fact of the token's constituent, not of its
+    form: the word-form test is then applied, as before,
+    to the tokens that stand as predicate material. The
     test reads the token's INITIAL reading set — the
     word-form's own ambiguity, prior to any instance's
     narrowing: the auxiliary's finite homograph (de
@@ -2514,8 +2765,9 @@ def _segment_heads_own_complex(surface: Format2Surface,
     nothing there."""
     modal_lemmas = {c.lemma for c in surface.constructions
                     if c.kind == "modal" and c.lemma is not None}
-    for tok, _zid in segment:
-        if tok.index in inert:
+    inside = _nominal_constituent_positions(surface, segment)
+    for pos, (tok, _zid) in enumerate(segment):
+        if tok.index in inert or pos in inside:
             continue
         readings = f2.readings_for_token(surface, tok.text)
         for r in readings:
@@ -2681,7 +2933,8 @@ def candidate_for_relation(surface: Format2Surface,
         for tok in tokens:
             for c in surface.constructions:
                 if c.kind == "negator" \
-                        and c.construction == "sentence" \
+                        and c.construction in ("sentence",
+                                               "copula") \
                         and c.lemma is not None and any(
                             r.lemma == c.lemma
                             for r in tok.readings):
@@ -2820,7 +3073,8 @@ def _firing_denials(
     folded = [t.folded for _i, t in direct]
     negator_lemmas = {
         c.lemma for c in surface.constructions
-        if c.kind == "negator" and c.construction == "sentence"
+        if c.kind == "negator"
+        and c.construction in ("sentence", "copula")
         and c.lemma is not None}
     for c in surface.constructions:
         if c.kind != "denial":
@@ -2924,6 +3178,53 @@ def _complement_report(
     return None
 
 
+def _copula_argument(
+        surface: Format2Surface, blocks: list[NestedSpan],
+        direct: list[tuple[int, TokenItem]],
+        block: NestedSpan,
+        bound_head: TokenItem | None) -> f2.Construction | None:
+    """The copula negator whose nominalised argument
+    ``block`` is, if any (§3.3, the copula shape, matrix
+    side): a direct token of the level carries the
+    copula's lemma in a finite reading — the construction
+    fires — and the block, an adnominal span, has as its
+    bound head the direct token immediately preceding the
+    carrier among the level's direct tokens, boundary
+    markers and boundary signals skipped, as the head
+    selection itself skips them. The copula's argument is
+    identified by the matrix construction and the slot —
+    the head's adjacency to the carrier — never by the
+    nominalisation's own content, and the rule keys on
+    the head's adjacency, not on the argument's
+    grammatical role: a subject nominalisation and a
+    predicate nominalisation alike present their head
+    immediately before the copula. No fallback branch is
+    declared: a firing shape whose argument's head does
+    not stand immediately before the carrier is not this
+    configuration."""
+    if block.boundary.kind != "adnominal" \
+            or bound_head is None:
+        return None
+    markers = {b.marker.index for b in blocks}
+    for c in surface.constructions:
+        if c.kind != "negator" or c.construction != "copula" \
+                or c.lemma is None:
+            continue
+        carrier = next(
+            (i for i, t in direct
+             if any(r.lemma == c.lemma
+                    and r.satisfies(_FINITE)
+                    for r in t.readings)), None)
+        if carrier is None:
+            continue
+        before = [t for i, t in direct
+                  if i < carrier and i not in markers
+                  and t.text != ","]
+        if before and before[-1] is bound_head:
+            return c
+    return None
+
+
 def _all_extents(items: list[Item],
                  level_extents: tuple[Extent, ...]) \
         -> list[Extent]:
@@ -3007,7 +3308,14 @@ def template_verdict(surface: Format2Surface,
     denial composed with a negated complement is not an
     attestation of the opposite. A nested instance standing
     in a report construction's complement slot is excluded
-    as reported. Composition: an attestation stands only
+    as reported. An adnominal instance whose span stands
+    as the nominalised argument of a firing copula
+    negator is judged under the copula's polarity
+    instead: an attestation is refused as negated by the
+    copula, and a refusal by negation inside the span
+    holds — the copula negating an already-negated
+    nominalisation does not compose into an attestation
+    of the opposite. Composition: an attestation stands only
     when no judging instance refuses."""
     quote_folded = [_fold(t)
                     for t in _sentence_tokens(surface, quote)]
@@ -3101,10 +3409,38 @@ def template_verdict(surface: Format2Surface,
                         # names no head for the span standing
                         # in this level.
                         bound_head = None
+                # The copula claim (§3.3): an adnominal span
+                # standing as the nominalised argument of a
+                # firing copula negator is judged under the
+                # copula's polarity. Claim precedence on a
+                # single block: denial, then report, then
+                # copula — the claims are disjoint by span
+                # kind in all measured material, and the
+                # order is the stated tie-break.
+                copula = _copula_argument(
+                    surface, level_blocks, direct, block,
+                    bound_head) \
+                    if denial is None and report is None \
+                    else None
+                # The head's own chain (§3.4), read over
+                # this level's token sequence for the
+                # span's instances to judge under.
+                head_chain: frozenset[int] = frozenset()
+                if block.boundary.kind == "adnominal" \
+                        and bound_head is not None:
+                    level_tokens = sorted(
+                        {t.index: t for t in
+                         [t for _i, t in direct]
+                         + [t for b in level_blocks
+                            for t in b.tokens]}.values(),
+                        key=lambda t: t.index)
+                    head_chain = _head_chain(
+                        level_tokens, bound_head)
                 for inst in block.instances:
                     status, effects = _judge_instance(
                         surface, candidate, inst,
-                        block.boundary.id, bound_head)
+                        block.boundary.id, bound_head,
+                        head_chain)
                     if denial is not None \
                             and status == ATTESTED:
                         status = REFUSED
@@ -3123,6 +3459,19 @@ def template_verdict(surface: Format2Surface,
                         effects = [*effects,
                                    f"environment:report:"
                                    f"{report.id}"]
+                    elif copula is not None \
+                            and status == ATTESTED:
+                        status = REFUSED
+                        effects = [*effects,
+                                   f"negated:copula:"
+                                   f"{copula.id}"]
+                    elif copula is not None \
+                            and status == REFUSED and any(
+                                e.startswith("negated:")
+                                for e in effects):
+                        effects = [*effects,
+                                   f"hold:copula_of_negative:"
+                                   f"{copula.id}"]
                     elif status == ATTESTED \
                             and block.boundary.effect \
                             == "excluded":
