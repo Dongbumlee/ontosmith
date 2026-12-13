@@ -1239,8 +1239,14 @@ def _carve_level(surface: Format2Surface,
     """Carve one level: replace boundary-marker spans with
     blocks, and record the level's extents. A marker
     whose span follows it opens a nested span running to
+    the end of the environment the marker identifies:
+    where the marker opens a quote pair the surface
+    declares, the span runs to the pair's close — the
+    token carrying the close is the span's last — and
+    where no close stands in the level the span runs to
     the next comma, the next marker, or the end of the
-    token list; a marker whose span precedes it closes a
+    token list, as before; a marker whose span precedes
+    it closes a
     span over the run of plain tokens carved immediately
     before it, back to the last block or comma — the
     embedded clause the ending terminates. The marker's
@@ -1329,13 +1335,27 @@ def _carve_level(surface: Format2Surface,
             continue
         j = i + 1
         span_tokens: list[TokenItem] = []
-        while j < len(tokens):
-            if tokens[j].text == ",":
-                break
-            if _boundary_at(surface, tokens[j]) is not None:
-                break
-            span_tokens.append(tokens[j])
-            j += 1
+        close = next(
+            (c for o, c in surface.quote_pairs
+             if tokens[i].folded == o), None)
+        if close is not None:
+            while j < len(tokens):
+                span_tokens.append(tokens[j])
+                j += 1
+                if span_tokens[-1].folded.endswith(close):
+                    break
+            else:
+                span_tokens = []
+                j = i + 1
+        if not span_tokens:
+            while j < len(tokens):
+                if tokens[j].text == ",":
+                    break
+                if _boundary_at(surface, tokens[j]) \
+                        is not None:
+                    break
+                span_tokens.append(tokens[j])
+                j += 1
         placed, _admitted, returned = _admit(
             _build_span(surface, decl, tokens[i],
                         span_tokens),

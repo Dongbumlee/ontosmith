@@ -393,6 +393,14 @@ class TestNonVacuityMutations(unittest.TestCase):
             data["affix_chains"] = [
                 c for c in data["affix_chains"]
                 if c.get("lemma") != "조치"]
+            # The clause-edge repair's purpose span over
+            # the same sentence's 아니하도록 clause is a
+            # second, independent bar to this candidate:
+            # hold that geometry constant so the mutation
+            # isolates the chain's own contribution.
+            data["boundary_declarations"] = [
+                d for d in data["boundary_declarations"]
+                if d.get("id") != "dorok-purpose"]
         surface = _scratch_surface(mutate)
         v = _verdict_on(surface, "조치", "보관한다",
                         "주민등록번호", TEXT_A2)
