@@ -367885,6 +367885,426 @@
      ]
     }
    ]
+  },
+  {
+   "lemma": "위하다",
+   "category": "VERB",
+   "stem": "위",
+   "slots": [
+    {
+     "id": "ending",
+     "members": [
+      {
+       "form": "하다",
+       "features": {
+        "VerbForm": "Inf"
+       }
+      },
+      {
+       "form": "한다",
+       "features": {
+        "VerbForm": "Fin",
+        "Tense": "Pres"
+       }
+      },
+      {
+       "form": "합니다",
+       "features": {
+        "VerbForm": "Fin",
+        "Tense": "Pres"
+       }
+      },
+      {
+       "form": "합니까",
+       "features": {
+        "VerbForm": "Fin",
+        "Tense": "Pres"
+       }
+      },
+      {
+       "form": "하였다",
+       "features": {
+        "VerbForm": "Fin",
+        "Tense": "Past"
+       }
+      },
+      {
+       "form": "했다",
+       "features": {
+        "VerbForm": "Fin",
+        "Tense": "Past"
+       }
+      },
+      {
+       "form": "하였습니다",
+       "features": {
+        "VerbForm": "Fin",
+        "Tense": "Past"
+       }
+      },
+      {
+       "form": "했습니다",
+       "features": {
+        "VerbForm": "Fin",
+        "Tense": "Past"
+       }
+      },
+      {
+       "form": "했어요",
+       "features": {
+        "VerbForm": "Fin",
+        "Tense": "Past"
+       }
+      },
+      {
+       "form": "해요",
+       "features": {
+        "VerbForm": "Fin",
+        "Tense": "Pres"
+       }
+      },
+      {
+       "form": "해",
+       "features": {
+        "VerbForm": "Fin",
+        "Tense": "Pres"
+       }
+      },
+      {
+       "form": "하는",
+       "features": {
+        "VerbForm": "Fin",
+        "Tense": "Pres"
+       }
+      },
+      {
+       "form": "한",
+       "features": {
+        "VerbForm": "Fin",
+        "Tense": "Past"
+       }
+      },
+      {
+       "form": "할",
+       "features": {
+        "VerbForm": "Part"
+       }
+      },
+      {
+       "form": "함",
+       "features": {
+        "VerbForm": "Fin"
+       }
+      },
+      {
+       "form": "하기",
+       "features": {
+        "VerbForm": "Vnoun"
+       }
+      },
+      {
+       "form": "하며",
+       "features": {
+        "VerbForm": "Inf"
+       }
+      },
+      {
+       "form": "하고",
+       "features": {
+        "VerbForm": "Inf"
+       }
+      },
+      {
+       "form": "하면",
+       "features": {
+        "VerbForm": "Fin",
+        "Tense": "Pres",
+        "Mood": "Cnd"
+       }
+      },
+      {
+       "form": "하는데",
+       "features": {
+        "VerbForm": "Inf"
+       }
+      },
+      {
+       "form": "하니",
+       "features": {
+        "VerbForm": "Inf"
+       }
+      },
+      {
+       "form": "해서",
+       "features": {
+        "VerbForm": "Inf"
+       }
+      },
+      {
+       "form": "하여야",
+       "features": {
+        "VerbForm": "Inf"
+       }
+      },
+      {
+       "form": "해야",
+       "features": {
+        "VerbForm": "Inf"
+       }
+      },
+      {
+       "form": "하였으며",
+       "features": {
+        "VerbForm": "Fin",
+        "Tense": "Past"
+       }
+      },
+      {
+       "form": "했으며",
+       "features": {
+        "VerbForm": "Fin",
+        "Tense": "Past"
+       }
+      },
+      {
+       "form": "하신다",
+       "features": {
+        "VerbForm": "Fin",
+        "Tense": "Pres"
+       }
+      },
+      {
+       "form": "하시는",
+       "features": {
+        "VerbForm": "Fin",
+        "Tense": "Pres"
+       }
+      },
+      {
+       "form": "하세요",
+       "features": {
+        "VerbForm": "Fin",
+        "Tense": "Pres"
+       }
+      },
+      {
+       "form": "하겠다",
+       "features": {
+        "VerbForm": "Fin",
+        "Tense": "Fut"
+       }
+      },
+      {
+       "form": "하겠습니다",
+       "features": {
+        "VerbForm": "Fin",
+        "Tense": "Fut"
+       }
+      },
+      {
+       "form": "하지",
+       "features": {
+        "VerbForm": "Inf"
+       }
+      },
+      {
+       "form": "하지만",
+       "features": {
+        "VerbForm": "Fin",
+        "Tense": "Pres"
+       }
+      },
+      {
+       "form": "한다는",
+       "features": {
+        "VerbForm": "Fin",
+        "Tense": "Pres"
+       }
+      },
+      {
+       "form": "했다고",
+       "features": {
+        "VerbForm": "Fin",
+        "Tense": "Past"
+       }
+      },
+      {
+       "form": "한다고",
+       "features": {
+        "VerbForm": "Fin",
+        "Tense": "Pres"
+       }
+      },
+      {
+       "form": "했다는",
+       "features": {
+        "VerbForm": "Fin",
+        "Tense": "Past"
+       }
+      },
+      {
+       "form": "하였다는",
+       "features": {
+        "VerbForm": "Fin",
+        "Tense": "Past"
+       }
+      },
+      {
+       "form": "하더라도",
+       "features": {
+        "VerbForm": "Fin",
+        "Tense": "Pres"
+       }
+      },
+      {
+       "form": "하여",
+       "features": {
+        "VerbForm": "Inf"
+       }
+      },
+      {
+       "form": "하도록",
+       "features": {
+        "VerbForm": "Fin",
+        "Tense": "Pres"
+       }
+      },
+      {
+       "form": "해서",
+       "features": {
+        "VerbForm": "Fin",
+        "Tense": "Pres"
+       }
+      },
+      {
+       "form": "하여서",
+       "features": {
+        "VerbForm": "Fin",
+        "Tense": "Pres"
+       }
+      },
+      {
+       "form": "하니까",
+       "features": {
+        "VerbForm": "Fin",
+        "Tense": "Pres"
+       }
+      },
+      {
+       "form": "하는데",
+       "features": {
+        "VerbForm": "Fin",
+        "Tense": "Pres"
+       }
+      },
+      {
+       "form": "하면서",
+       "features": {
+        "VerbForm": "Fin",
+        "Tense": "Pres"
+       }
+      },
+      {
+       "form": "하려고",
+       "features": {
+        "VerbForm": "Fin",
+        "Tense": "Pres"
+       }
+      },
+      {
+       "form": "하기로",
+       "features": {
+        "VerbForm": "Fin",
+        "Tense": "Pres"
+       }
+      },
+      {
+       "form": "하는지",
+       "features": {
+        "VerbForm": "Fin",
+        "Tense": "Pres"
+       }
+      },
+      {
+       "form": "하자마자",
+       "features": {
+        "VerbForm": "Fin",
+        "Tense": "Pres"
+       }
+      },
+      {
+       "form": "할수록",
+       "features": {
+        "VerbForm": "Fin",
+        "Tense": "Pres"
+       }
+      },
+      {
+       "form": "해도",
+       "features": {
+        "VerbForm": "Fin",
+        "Tense": "Pres"
+       }
+      },
+      {
+       "form": "하더니",
+       "features": {
+        "VerbForm": "Fin",
+        "Tense": "Pres"
+       }
+      },
+      {
+       "form": "하길래",
+       "features": {
+        "VerbForm": "Fin",
+        "Tense": "Pres"
+       }
+      },
+      {
+       "form": "하기에",
+       "features": {
+        "VerbForm": "Fin",
+        "Tense": "Pres"
+       }
+      },
+      {
+       "form": "하므로",
+       "features": {
+        "VerbForm": "Fin",
+        "Tense": "Pres"
+       }
+      },
+      {
+       "form": "하거든",
+       "features": {
+        "VerbForm": "Fin",
+        "Tense": "Pres"
+       }
+      },
+      {
+       "form": "하니",
+       "features": {
+        "VerbForm": "Fin",
+        "Tense": "Pres"
+       }
+      },
+      {
+       "form": "하였으나",
+       "features": {
+        "VerbForm": "Fin",
+        "Tense": "Past"
+       }
+      },
+      {
+       "form": "했으나",
+       "features": {
+        "VerbForm": "Fin",
+        "Tense": "Past"
+       }
+      }
+     ]
+    }
+   ]
   }
  ],
  "constraints": [
@@ -368731,6 +369151,39 @@
    "marker_membership": "inside",
    "requires": {
     "VerbForm": "Fin"
+   }
+  },
+  {
+   "id": "purpose-wihan",
+   "kind": "purpose",
+   "surface": "위한",
+   "match": "token",
+   "span": "precedes",
+   "marker_membership": "inside",
+   "requires": {
+    "VerbForm": "Fin"
+   }
+  },
+  {
+   "id": "purpose-wihae",
+   "kind": "purpose",
+   "surface": "위해",
+   "match": "token",
+   "span": "precedes",
+   "marker_membership": "inside",
+   "requires": {
+    "VerbForm": "Fin"
+   }
+  },
+  {
+   "id": "purpose-wihayeo",
+   "kind": "purpose",
+   "surface": "위하여",
+   "match": "token",
+   "span": "precedes",
+   "marker_membership": "inside",
+   "requires": {
+    "VerbForm": "Inf"
    }
   },
   {

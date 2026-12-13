@@ -1142,7 +1142,7 @@ def _admit(span: NestedSpan,
     if _span_admitted(span):
         return [BlockItem(span)], True, frozenset()
     extents.extend(span.extents)
-    if span.boundary.kind != "adnominal":
+    if span.boundary.kind not in ("adnominal", "purpose"):
         extents.append(Extent(
             boundary=span.boundary, marker=span.marker,
             tokens=_span_tokens_in_order(span)))
