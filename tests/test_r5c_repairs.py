@@ -24,9 +24,12 @@ What this file pins, per repair:
   example's chain and inert set, read off the shipped
   computation; the same-lemma danger control (a
   different token of the head's lemma inside the span
-  is not chained — it is judged, and its pose is
-  refused on the headship premise, the ground's
-  presence being the proof it was judged); the parties
+  is not chained — it is judged; its pose attests
+  since the gate's delimitation amendment, the
+  refusal's ground being a phrase the readings do not
+  delimit, so no refusal on this sentence can prove
+  the token judged — the chain computation does);
+  the parties
   control (the clause's own parties stand outside the
   chain); and the kor-a2 / kor-a4 poses, not attested.
 - The four non-vacuity mutations, each on a scratch
@@ -322,22 +325,30 @@ class TestDCChain(_Surface):
     def test_same_lemma_danger_control_is_judged(self):
         # A different token of the head's lemma inside the
         # span is not chained — it is judged, not inert.
-        # The pose is refused on the endpoint-headship
+        # The pose was refused on the endpoint-headship
         # premise: inside the adnominal instance, 계약의
         # stands as a genitive dependent inside the
         # subject's constituent, and a dependent heads no
-        # endpoint. The control's proof survives the
-        # re-disposition: an inert token would produce no
-        # headship ground at all, so the ground's presence
-        # is exactly the proof the token was judged as a
-        # live token. (Re-dispositioned with the headship
-        # landing: the premise is senior to the control's
-        # original attestation expectation.)
+        # endpoint. That refusal stood on the phrase
+        # [계약의, 당사자가] itself — a run the constituency
+        # reading does not delimit (no determiner of its
+        # own, no governor, no closing case or role) — so
+        # under the gate's delimitation amendment the
+        # refusal no longer stands, and the
+        # proof-by-refusal this control carried disappears
+        # with it: the token is still judged, but this
+        # sentence provides no drawn ground on which a
+        # refusal could prove it. The judged-not-inert
+        # fact now rests on the chain computation pinned
+        # above. (Re-dispositioned a second time, on this
+        # ground; first re-dispositioned with the headship
+        # landing, where the premise was senior to the
+        # control's original attestation expectation.)
         v = self.verdict(
             "당사자", "체결하다", "계약",
             "계약의 당사자가 체결한 계약은 유효하다.")
-        self.assertEqual(v.status, tc.UNATTESTED)
-        self.assertIn("object:not_head", v.effects)
+        self.assertEqual(v.status, tc.ATTESTED)
+        self.assertNotIn("object:not_head", v.effects)
 
 
 def _scratch_surface(mutate):
