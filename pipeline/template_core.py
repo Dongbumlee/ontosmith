@@ -495,6 +495,155 @@ def _np_spans(tokens: list[TokenItem]) -> list[list[int]]:
     return spans
 
 
+def _phrase_material(readings: tuple[f2.Reading, ...]) -> bool:
+    """Whether a token can stand inside a bare nominal
+    phrase (§3.4's chain reading): it carries a nominal
+    reading, continues a noun phrase, or carries no
+    reading at all — a token the pack does not read can
+    head a phrase and so can stand in one."""
+    return not readings or any(
+        r.category in _NP_HEAD for r in readings) \
+        or _continues_np(readings)
+
+
+def _phrase_closing(readings: tuple[f2.Reading, ...]) -> bool:
+    """Whether a token closes the bare phrase it stands
+    in: it carries the phrase's own case or role on a
+    nominal reading — a feature other than the genitive,
+    the one nominal feature that makes its bearer a
+    dependent of what follows instead of the phrase's
+    head."""
+    return any(r.category in _NP_HEAD
+               and any(k == "Role"
+                       or (k == "Case" and v != "Gen")
+                       for k, v in r.features)
+               for r in readings)
+
+
+def _nominal_phrases(
+        tokens: list[TokenItem]) -> list[tuple[list[int], int]]:
+    """The nominal constituents of a token sequence, as
+    (positions, head position) pairs (§3.4's chain
+    reading): the determiner-led spans ``_np_spans``
+    reads — their head is the span's first head
+    candidate, as the headship station reads it — and
+    the bare phrases between them: a maximal run of
+    phrase material in which every token but the last
+    is dependent-shaped (a bare form, or a genitive
+    form: a possessor dependent of the phrase) and the
+    last closes the phrase, carrying the phrase's own
+    case or role, or stands as the run's last token
+    where the run closes unfeatured; a bare phrase's
+    head is its closing token."""
+    out: list[tuple[list[int], int]] = []
+    covered: set[int] = set()
+    for s in _np_spans(tokens):
+        head = next(p for p in s
+                    if _is_head_candidate(tokens[p].readings))
+        out.append((list(s), head))
+        covered.update(s)
+    n = len(tokens)
+    i = 0
+    while i < n:
+        if i in covered \
+                or not _phrase_material(tokens[i].readings):
+            i += 1
+            continue
+        j = i
+        while j < n and j not in covered \
+                and _phrase_material(tokens[j].readings):
+            closing = _phrase_closing(tokens[j].readings)
+            j += 1
+            if closing:
+                break
+        out.append((list(range(i, j)), j - 1))
+        i = j
+    return sorted(out)
+
+
+def _comitative_head(token: TokenItem) -> bool:
+    """Whether a phrase's head declares the phrase a
+    non-final conjunct: a nominal reading carrying the
+    coordination feature the packs declare for the
+    comitative (ko {Case: Com})."""
+    return any(r.category in _NP_HEAD
+               and ("Case", "Com") in r.features
+               for r in token.readings)
+
+
+def _head_chain(
+        tokens: list[TokenItem],
+        head: TokenItem) -> frozenset[int]:
+    """The head's own chain (§3.4, the recovery-scope
+    premise), read over a level's token sequence: the
+    nominal constituent containing the head — a
+    determiner-led span or a bare phrase, the possessor
+    phrase inside it included, as the genitive reading
+    is phrase-internal material — extended over the
+    head's coordination: the chain is the whole
+    coordination, every conjunct's constituent, each
+    conjunct read by the same constituent reading. A
+    coordination is read from the marks the packs
+    declare: a phrase whose head carries the comitative
+    feature (ko {Case: Com}), or that a coordination
+    marker joins to what follows, is a non-final
+    conjunct and opens (or continues) a coordination;
+    the coordination closes at the first following
+    phrase whose head the pack reads and which is not
+    itself a non-final conjunct. A phrase whose head
+    the pack does not read declares no mark and takes
+    no part — it neither opens, continues nor closes a
+    coordination — and a span's own argument phrases
+    take no part either: their heads close their own
+    phrases inside the span, and the coordination the
+    head stands in is read over the level's phrases,
+    the span's extent notwithstanding. The chain is a
+    token graph: a different token of the head's lemma
+    inside a span is not chained, and a clause-internal
+    possessor or subject belongs to no constituent of
+    the head's coordination and is untouched."""
+    phrases = _nominal_phrases(tokens)
+    home = next(
+        (k for k, (positions, _h) in enumerate(phrases)
+         if any(tokens[p] is head for p in positions)),
+        None)
+    if home is None:
+        return frozenset({head.index})
+
+    def head_tok(k: int) -> TokenItem:
+        return tokens[phrases[k][1]]
+
+    def non_final(k: int) -> bool:
+        positions = phrases[k][0]
+        following = phrases[k + 1][0][0] \
+            if k + 1 < len(phrases) else None
+        return _comitative_head(head_tok(k)) or (
+            following is not None and any(
+                any(r.category == "CCONJ"
+                    for r in tokens[p].readings)
+                for p in range(positions[-1] + 1, following)))
+
+    coordinations: list[list[int]] = []
+    open_conjuncts: list[int] | None = None
+    for k in range(len(phrases)):
+        if non_final(k):
+            if open_conjuncts is None:
+                open_conjuncts = [k]
+            else:
+                open_conjuncts.append(k)
+        elif head_tok(k).readings:
+            if open_conjuncts is not None:
+                coordinations.append(open_conjuncts + [k])
+                open_conjuncts = None
+    chain = {tokens[p].index for p in phrases[home][0]}
+    for coordination in coordinations:
+        if home in coordination:
+            for k in coordination:
+                chain.update(tokens[p].index
+                             for p in phrases[k][0])
+    return frozenset(chain)
+
+
 def _take_constituent(items: list[Item],
                       np_shaped_only: bool) \
         -> tuple[tuple[Item, ...], list[Item]]:
@@ -2047,7 +2196,8 @@ def _subject_available(frame: f2.Construction | None,
 def _judge_instance(surface: Format2Surface,
                     candidate: Candidate, inst: Instance,
                     boundary_id: str | None,
-                    bound_head: TokenItem | None = None) \
+                    bound_head: TokenItem | None = None,
+                    head_chain: frozenset[int] = frozenset()) \
         -> tuple[str, list[str]]:
     """Judge one candidate inside one instance. Returns
     (status, effects). The subject and object are named
@@ -2060,7 +2210,11 @@ def _judge_instance(surface: Format2Surface,
     ``bound_head`` is that head token when this instance
     is an adnominal span's; it fills the subject role
     when the instance names no subject of its own, else
-    the object role when it names no object."""
+    the object role when it names no object.
+    ``head_chain`` is the bound head's own chain of token
+    indices (§3.4): material of the head's own
+    constituent and its coordination, role-inert inside
+    this judgement."""
     template = inst.template
     toks: ZoneTokens = sorted(
         ((tok, zid) for zid, items in inst.zones
@@ -2082,7 +2236,15 @@ def _judge_instance(surface: Format2Surface,
               lemmas: frozenset[str]) -> bool:
         return token_names_endpoint(surface, tok, text, lemmas)
 
-    inert = inst.inert
+    # The judgement-local inert set (§3.4): the bound
+    # head's own chain material is role-inert inside the
+    # adnominal span's instances, and every judgement-side
+    # consumer below — headship, subject and object
+    # naming, occurrence — reads this set. The carve-time
+    # set on the instance itself is untouched: the chain
+    # is a fact of the judgement, not of the carve, and
+    # the span's admission never sees it.
+    inert = inst.inert | head_chain
     segments = _segments(template, toks)
     seg_pos = {tok.index: k
                for k, seg in enumerate(segments)
@@ -3260,10 +3422,25 @@ def template_verdict(surface: Format2Surface,
                     bound_head) \
                     if denial is None and report is None \
                     else None
+                # The head's own chain (§3.4), read over
+                # this level's token sequence for the
+                # span's instances to judge under.
+                head_chain: frozenset[int] = frozenset()
+                if block.boundary.kind == "adnominal" \
+                        and bound_head is not None:
+                    level_tokens = sorted(
+                        {t.index: t for t in
+                         [t for _i, t in direct]
+                         + [t for b in level_blocks
+                            for t in b.tokens]}.values(),
+                        key=lambda t: t.index)
+                    head_chain = _head_chain(
+                        level_tokens, bound_head)
                 for inst in block.instances:
                     status, effects = _judge_instance(
                         surface, candidate, inst,
-                        block.boundary.id, bound_head)
+                        block.boundary.id, bound_head,
+                        head_chain)
                     if denial is not None \
                             and status == ATTESTED:
                         status = REFUSED
