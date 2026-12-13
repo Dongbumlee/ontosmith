@@ -272095,7 +272095,7 @@
   {
    "id": "neg-anida",
    "kind": "negator",
-   "construction": "sentence",
+   "construction": "copula",
    "lemma": "아니다",
    "zones": [
     "predicate"

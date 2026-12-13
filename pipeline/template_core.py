@@ -1601,11 +1601,15 @@ def _polarity(surface: Format2Surface, inst: Instance,
     # Sentence constructions and the concord collapse,
     # evaluated together over the segment: the collapse rule
     # decides how members and a governing negator compose
-    # into the complex's one polarity.
+    # into the complex's one polarity. A copula negator is
+    # a member of the sentence family for every in-instance
+    # purpose (§3.3): in its own instance it is the clause's
+    # sentence negation, exactly as a sentence negator's.
     sentence_fired = False
     partial_carrier = False
     for c in surface.constructions:
-        if c.kind != "negator" or c.construction != "sentence" \
+        if c.kind != "negator" \
+                or c.construction not in ("sentence", "copula") \
                 or not _in_configuration(c):
             continue
         carriers = []
@@ -2767,7 +2771,8 @@ def candidate_for_relation(surface: Format2Surface,
         for tok in tokens:
             for c in surface.constructions:
                 if c.kind == "negator" \
-                        and c.construction == "sentence" \
+                        and c.construction in ("sentence",
+                                               "copula") \
                         and c.lemma is not None and any(
                             r.lemma == c.lemma
                             for r in tok.readings):
@@ -2906,7 +2911,8 @@ def _firing_denials(
     folded = [t.folded for _i, t in direct]
     negator_lemmas = {
         c.lemma for c in surface.constructions
-        if c.kind == "negator" and c.construction == "sentence"
+        if c.kind == "negator"
+        and c.construction in ("sentence", "copula")
         and c.lemma is not None}
     for c in surface.constructions:
         if c.kind != "denial":
@@ -3010,6 +3016,53 @@ def _complement_report(
     return None
 
 
+def _copula_argument(
+        surface: Format2Surface, blocks: list[NestedSpan],
+        direct: list[tuple[int, TokenItem]],
+        block: NestedSpan,
+        bound_head: TokenItem | None) -> f2.Construction | None:
+    """The copula negator whose nominalised argument
+    ``block`` is, if any (§3.3, the copula shape, matrix
+    side): a direct token of the level carries the
+    copula's lemma in a finite reading — the construction
+    fires — and the block, an adnominal span, has as its
+    bound head the direct token immediately preceding the
+    carrier among the level's direct tokens, boundary
+    markers and boundary signals skipped, as the head
+    selection itself skips them. The copula's argument is
+    identified by the matrix construction and the slot —
+    the head's adjacency to the carrier — never by the
+    nominalisation's own content, and the rule keys on
+    the head's adjacency, not on the argument's
+    grammatical role: a subject nominalisation and a
+    predicate nominalisation alike present their head
+    immediately before the copula. No fallback branch is
+    declared: a firing shape whose argument's head does
+    not stand immediately before the carrier is not this
+    configuration."""
+    if block.boundary.kind != "adnominal" \
+            or bound_head is None:
+        return None
+    markers = {b.marker.index for b in blocks}
+    for c in surface.constructions:
+        if c.kind != "negator" or c.construction != "copula" \
+                or c.lemma is None:
+            continue
+        carrier = next(
+            (i for i, t in direct
+             if any(r.lemma == c.lemma
+                    and r.satisfies(_FINITE)
+                    for r in t.readings)), None)
+        if carrier is None:
+            continue
+        before = [t for i, t in direct
+                  if i < carrier and i not in markers
+                  and t.text != ","]
+        if before and before[-1] is bound_head:
+            return c
+    return None
+
+
 def _all_extents(items: list[Item],
                  level_extents: tuple[Extent, ...]) \
         -> list[Extent]:
@@ -3093,7 +3146,14 @@ def template_verdict(surface: Format2Surface,
     denial composed with a negated complement is not an
     attestation of the opposite. A nested instance standing
     in a report construction's complement slot is excluded
-    as reported. Composition: an attestation stands only
+    as reported. An adnominal instance whose span stands
+    as the nominalised argument of a firing copula
+    negator is judged under the copula's polarity
+    instead: an attestation is refused as negated by the
+    copula, and a refusal by negation inside the span
+    holds — the copula negating an already-negated
+    nominalisation does not compose into an attestation
+    of the opposite. Composition: an attestation stands only
     when no judging instance refuses."""
     quote_folded = [_fold(t)
                     for t in _sentence_tokens(surface, quote)]
@@ -3187,6 +3247,19 @@ def template_verdict(surface: Format2Surface,
                         # names no head for the span standing
                         # in this level.
                         bound_head = None
+                # The copula claim (§3.3): an adnominal span
+                # standing as the nominalised argument of a
+                # firing copula negator is judged under the
+                # copula's polarity. Claim precedence on a
+                # single block: denial, then report, then
+                # copula — the claims are disjoint by span
+                # kind in all measured material, and the
+                # order is the stated tie-break.
+                copula = _copula_argument(
+                    surface, level_blocks, direct, block,
+                    bound_head) \
+                    if denial is None and report is None \
+                    else None
                 for inst in block.instances:
                     status, effects = _judge_instance(
                         surface, candidate, inst,
@@ -3209,6 +3282,19 @@ def template_verdict(surface: Format2Surface,
                         effects = [*effects,
                                    f"environment:report:"
                                    f"{report.id}"]
+                    elif copula is not None \
+                            and status == ATTESTED:
+                        status = REFUSED
+                        effects = [*effects,
+                                   f"negated:copula:"
+                                   f"{copula.id}"]
+                    elif copula is not None \
+                            and status == REFUSED and any(
+                                e.startswith("negated:")
+                                for e in effects):
+                        effects = [*effects,
+                                   f"hold:copula_of_negative:"
+                                   f"{copula.id}"]
                     elif status == ATTESTED \
                             and block.boundary.effect \
                             == "excluded":

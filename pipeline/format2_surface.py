@@ -317,7 +317,7 @@ _REQUIRED_FIELDS = {
 _ROUTING_VALUES = ("evidence", "excluded")
 _CONSTRUCTION_TYPES = (
     "sentence", "constituent", "determiner", "affixal",
-    "concord-member")
+    "concord-member", "copula")
 _CONSTRUCTION_SCOPES = ("predicate_complex", "constituent",
                         "head")
 _CONSTRUCTION_FORCES = ("declarative", "interrogative")
