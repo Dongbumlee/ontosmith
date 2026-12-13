@@ -50,6 +50,20 @@ What this file pins:
   role-mark controls around it, and the suspension
   read over the whole comma-segmented span (the
   three-member written form).
+- The delimitation guard: a refusal stands only on a
+  constituency the readings bound — determiner-led,
+  governed, closed by its head's own case or role,
+  drawn in full, or a lone token — or on the object
+  constituent's own role-mark. A bare phrase drawn in
+  full is bounded by its head even where the
+  language's nominal readings carry no case or role
+  (the audit-reports probe; es-formal_positive's
+  refusal stands on the same limb). On ko material
+  the guard restores the TRUE keeps the flat-field
+  election refused (rows 27 and 65 of the gate-ko
+  census) and leaves the named residues held: row
+  186, kor-p6 (the membership layer's row) and
+  kor-e2 (the coordination reading's row).
 """
 import unittest
 from dataclasses import replace
@@ -1108,6 +1122,117 @@ class TestPreservedR5b(unittest.TestCase):
     def test_ko3_e7_does_not_move(self):
         self.assertEqual(
             _three_valued("ko", R5B_KO3_E7), "attest")
+
+
+class TestDelimitationGuard(unittest.TestCase):
+    """The gate refuses only on a constituency the
+    readings draw over the instance's
+    membership-delimited population: the constituent a
+    refusal stands on is bounded by the readings, or
+    the refusal's ground is the object constituent's
+    own role-mark. Where the defeating constituency is
+    not so bounded, the naming stands on the
+    judgement's own role-filling."""
+
+    def test_drawn_in_full_bare_phrase_refuses(self):
+        # [audit reports] is one constituent, drawn in
+        # full; its head is reports. English nominal
+        # readings carry no case or role, so no closing
+        # feature bounds the phrase — the drawn head
+        # itself does. The modifier naming is refused;
+        # the head naming attests.
+        s = "GAO provided audit reports to the committee."
+        v = _verdict("en", "GAO", "provided", "audit", s)
+        self.assertEqual(v.status, tc.UNATTESTED)
+        self.assertIn("object:not_head", v.effects)
+        self.assertEqual(
+            _verdict("en", "GAO", "provided", "reports",
+                     s).status, tc.ATTESTED)
+
+    def test_es_formal_positive_refusal_stands(self):
+        # [equipos, médicos] is drawn in full and
+        # headed by médicos under the closing-token
+        # reading; the refusal is premise-correct and
+        # the row's accepted disposition (the es
+        # re-examination list) stands on it.
+        v = _verdict("es", "Logística Ibérica", "entrega",
+                     "equipos médicos",
+                     "Logística Ibérica entrega equipos "
+                     "médicos.", "logística", "equipo")
+        self.assertEqual(v.status, tc.UNATTESTED)
+        self.assertIn("object:not_head", v.effects)
+
+    def test_ko_true_keep_restored_glue_s(self):
+        # Census row 27: the subject check read the
+        # whole pre-anchor field, gluing the subject to
+        # the object NP's adnominal modifiers; the
+        # slice is no delimited constituent, so the
+        # refusal does not stand.
+        v = _verdict(
+            "ko", "총리는", "구축해", "협조체계를",
+            "한 총리는 또 관계부처간 긴밀한 협조체계를 구축해, "
+            "임박한 국가시험에 철저히 대비해줄 것을 당부했다.")
+        self.assertEqual(v.status, tc.ATTESTED)
+
+    def test_ko_true_keep_restored_swallow(self):
+        # Census row 65: an unread run holding both
+        # endpoints was assigned wholesale to the
+        # subject; the object constituent inside it is
+        # not decomposed for either endpoint, and the
+        # naming stands.
+        v = _verdict(
+            "ko", "복지부·경찰청·소방청", "신설해",
+            "국가자살대응실'을",
+            "복지부·경찰청·소방청 합동 '국가자살대응실'을 신설해 "
+            "지역에서 자살 사건을 신속하게 인지하고 출동·대응할 "
+            "수 있도록 지원한다.")
+        self.assertEqual(v.status, tc.ATTESTED)
+
+    def test_ko_row_186_residue_stays_held(self):
+        # Row 186: the subject phrase's head is a read
+        # closing nominal, so the phrase is delimited
+        # and the refusal stands (on the current pack
+        # the row also carries the occurrence layer's
+        # refusal). The intra-phrase clause boundary is
+        # another layer's question; the guard does not
+        # release the row.
+        v = _verdict(
+            "ko", "대부분이", "하며", "협력을",
+            "13건 대부분이 양국 원전산업 공급망 강화에 기여할 "
+            "것이 유망한 협력을 내용으로 하며 구체적인 협력내용을 "
+            "담은 LOI 등 5건의 예상 협력규모는 1조 1500억 원이다.")
+        self.assertNotEqual(v.status, tc.ATTESTED)
+
+    def test_kor_p6_stays_held(self):
+        # The endpoint's own constituent is a glue run
+        # the anchoring claims for the subject; the walk
+        # elects the 도록 clause's object phrase, which
+        # is delimited (its head closes with the
+        # accusative), so the refusal stands on that
+        # phrase. Restoration belongs to the membership
+        # layer (the withheld 도록 declaration), not to
+        # the election.
+        v = _verdict(
+            "ko", "개인정보처리자", "보관한다", "주민등록번호",
+            "개인정보처리자는 제24조제3항에도 불구하고 주민등록번호가 "
+            "분실·도난·유출·위조·변조 또는 훼손되지 아니하도록 암호화 "
+            "조치를 통하여 안전하게 보관하여야 한다.")
+        self.assertEqual(v.status, tc.UNATTESTED)
+        self.assertIn("object:not_head", v.effects)
+
+    def test_kor_e2_stays_held(self):
+        # The defeating constituent 확산방지 is a lone
+        # token standing as its own phrase — exactly
+        # bounded — so the refusal stands. Its wrongness
+        # is the coordination reading's (the comma-split
+        # conjuncts were not chained), a named gap
+        # outside the election.
+        v = _verdict(
+            "ko", "전문기관", "지원한다", "기술",
+            "이 경우 행정자치부장관 또는 대통령령으로 정하는 전문기관은 "
+            "피해 확산방지, 피해 복구 등을 위한 기술을 지원할 수 있다.")
+        self.assertEqual(v.status, tc.UNATTESTED)
+        self.assertIn("object:not_head", v.effects)
 
 
 if __name__ == "__main__":

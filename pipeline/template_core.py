@@ -2559,6 +2559,64 @@ def _field_constituents(seq, inert=frozenset()):
     return bounded
 
 
+def _gk_delimited(c) -> bool:
+    """The constituent is bounded by the readings:
+    determiner-led (its own determiner, or the
+    determiner material the reader folds into it as
+    lead_tokens), or governed (a dependent — its
+    boundary drawn by the governor that governs it),
+    or closed by its head's own case or role, or a
+    lone token standing as its own phrase, or drawn
+    in full by the readings (see _gk_drawn_in_full).
+    """
+    if c.get("det_led") or c.get("lead_tokens"):
+        return True
+    if c["dependent"]:
+        return True
+    if len(c["tokens"]) == 1:
+        return True
+    head = c["head"]
+    if head is not None \
+            and _phrase_closing(head.readings):
+        return True
+    return _gk_drawn_in_full(c)
+
+
+def _gk_drawn_in_full(c) -> bool:
+    """The phrase is drawn in full by the readings:
+    every token of it is read, and its closing head
+    — the phrase's last token, the head §3.4's
+    bare-phrase reading elects — carries a nominal
+    reading. Such a phrase is bounded by its head
+    whether or not the head carries the phrase's
+    case or role: where a language's nominal
+    readings carry no case or role there is no
+    closing feature for the head to carry, and the
+    bound the readings draw is the head itself,
+    elected exactly as §3.4 elects it. A phrase
+    over material the readings do not read in full
+    is not drawn in full, however its head reads."""
+    head = c["head"]
+    return bool(head is not None
+                and head is c["tokens"][-1]
+                and any(r.category in _NP_HEAD
+                        for r in head.readings)
+                and all(t.readings for t in c["tokens"]))
+
+
+def _gk_swallowed(obj_const, obj_tok, subj_tokens=()) -> bool:
+    """The object constituent is unread, the object
+    token is its own head, and the subject token
+    stands inside it — the constituent the anchoring
+    assigned wholesale to the subject. It is not
+    decomposed for either endpoint."""
+    return bool(obj_const is not None
+                and obj_const["unread"]
+                and obj_const["head"] is obj_tok
+                and any(t is s for t in obj_const["tokens"]
+                        for s in subj_tokens))
+
+
 def _subject_headship(zt, tok, inert=frozenset()) -> bool:
     """The token heads the nominal constituent it
     stands in, read over the subject zone's tokens. A
@@ -2571,6 +2629,8 @@ def _subject_headship(zt, tok, inert=frozenset()) -> bool:
     for c in _field_constituents([(t, None) for t in zt], inert):
         if any(t is tok for t in c["tokens"]):
             if c["unread"]:
+                return True
+            if not _gk_delimited(c):
                 return True
             return c["head"] is tok
     return False
@@ -2922,8 +2982,19 @@ def _object_headship(inst, toks, home, obj_tok,
                 and obj_const["head"] is obj_tok \
                 and not skips(obj_const):
             return True
+        if _gk_swallowed(obj_const, obj_tok, subj_tokens):
+            return True
+        if not _gk_delimited(c) \
+                and not (obj_const is not None
+                         and role_marked(obj_const)):
+            return True
         return False
     if obj_const["unread"] and not obj_const["dependent"]:
+        return True
+    if _gk_swallowed(obj_const, obj_tok, subj_tokens):
+        return True
+    if not _gk_delimited(obj_const) \
+            and not role_marked(obj_const):
         return True
     return False
 
