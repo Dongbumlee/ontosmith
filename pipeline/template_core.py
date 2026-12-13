@@ -1598,11 +1598,38 @@ def _constituent_start(zt: list[TokenItem],
                        spans: list[list[int]],
                        pos: int) -> int:
     """The first position of the constituent the token at
-    ``pos`` stands in: the noun-phrase span containing
-    it, or — standing bare — the bare run it terminates."""
+    ``pos`` stands in, for governance reading: the
+    determiner-led run of the noun-phrase span containing
+    it that the token itself stands in, or — standing
+    bare — the bare run it terminates.
+
+    A span is not necessarily its head's own noun phrase:
+    the span construction continues over any
+    determiner-shaped material standing before the head,
+    so a foreign determiner-led constituent — a relative
+    pronoun's phrase, fronted inside the clause the head
+    belongs to — can be merged into the head's span. That
+    material is not the head's noun phrase, and its
+    governor does not govern the head (§3.2, as amended):
+    within a span, a determiner-led run begins at each
+    token carrying a determiner reading, and the
+    constituent a token is read through is the run
+    containing it — for the head, the last determiner-led
+    run within the span, the one terminating at the head.
+    The span construction itself is unchanged:
+    protection, narrowing and binding act on the merged
+    span; only the availability rule's constituent
+    reading is amended."""
     for span in spans:
         if span and span[0] <= pos <= span[-1]:
-            return span[0]
+            start = span[0]
+            for p in span:
+                if p > pos:
+                    break
+                if any(r.category == "DET"
+                       for r in zt[p].readings):
+                    start = p
+            return start
     return _bare_run_start(zt, pos)
 
 
@@ -1655,10 +1682,11 @@ def _subject_available(frame: f2.Construction | None,
       themselves — the postposition a Korean noun chain
       writes onto its head's readings);
     - adposition governance: the token's constituent —
-      the span it stands in, or the bare run it
-      terminates — is immediately preceded in the
-      instance by a token carrying an adposition reading,
-      whatever the head's own features say.
+      the determiner-led run of the span it stands in,
+      or the bare run it terminates — is immediately
+      preceded in the instance by a token carrying an
+      adposition reading, whatever the head's own
+      features say.
 
     A governed naming still names the endpoint for every
     other purpose: availability constrains role filling,

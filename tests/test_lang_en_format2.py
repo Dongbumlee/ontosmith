@@ -605,9 +605,12 @@ class TestNamedShapes(_EnSurface):
         self.assertNotEqual(v.status, tc.ATTESTED)
 
     def test_get_passive_attests_by_shape(self):
-        # No get-passive rule exists: "got supplied" has
-        # the periphrastic shape (finite anchor + participle
-        # remainder) and judges through it.
+        # "got supplied" has the periphrastic shape
+        # (finite anchor + participle remainder); its
+        # agent attests under the declared get/by passive
+        # frame, which the shape satisfies exactly
+        # (auxiliary lemma + participle + the by agent
+        # governor).
         v = self.verdict(
             "The company", "supplies", "screws",
             "The screws got supplied by the company.")

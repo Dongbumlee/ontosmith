@@ -184,6 +184,26 @@ class TestPassiveFrameEn(_Surface):
             "The screws were supplied to the factory by "
             "the company.")
 
+    def test_get_passive_agent_attests(self):
+        # The get-passive meets the frame criteria
+        # (auxiliary + participle + the by agent governor),
+        # so en declares a second frame for it: the agent
+        # is available under the declared frame, not by
+        # the periphrastic shape alone.
+        self.assertAttested(
+            "The company", "supplies", "screws",
+            "The screws got supplied by the company.")
+
+    def test_get_passive_agent_beside_a_second_phrase(self):
+        self.assertAttested(
+            "The company", "supplies", "screws",
+            "The screws got supplied to the factory by "
+            "the company.")
+        self.assertNotAttested(
+            "The factory", "supplies", "screws",
+            "The screws got supplied to the factory by "
+            "the company.")
+
 
 class TestPassiveFrameEs(_Surface):
     LANG = "es"
@@ -232,6 +252,24 @@ class TestSaturationIsNotASite(_Surface):
             "임치물은 그 보관한 장소에서 반환하여야 한다.")
 
 
+class TestConstituentReadingDe(_Surface):
+    LANG = "de"
+
+    def test_governed_relative_pronoun_does_not_govern(self):
+        # The span construction merges the relative
+        # pronoun "der" — governed by "nach" — into the
+        # subject's span. For governance reading the
+        # head's constituent is its own determiner-led
+        # material, "die Zahlung", which "nach" does not
+        # govern: the attestation stands. (The merged
+        # span itself is unchanged; protection, narrowing
+        # and binding still act on it.)
+        self.assertAttested(
+            "Zahlung", "erfolgen", "später",
+            "Eine Vereinbarung, nach der die Zahlung des "
+            "Gehalts später erfolgen soll, ist nichtig.")
+
+
 class TestNeighbourUnchanged(_Surface):
     LANG = "en"
 
@@ -255,9 +293,15 @@ class TestFrameDeclarations(unittest.TestCase):
                 if c.kind == "passive_frame"]
 
     def test_declared_frames(self):
+        # en declares two frames — be and get, both with
+        # the by agent governor; es and de declare one
+        # each.
+        self.assertEqual(
+            {(f.lemma, f.agent_governor)
+             for f in self.frames("en")},
+            {("be", "by"), ("get", "by")})
         for lang, lemma, governor in (
-                ("en", "be", "by"), ("es", "ser", "por"),
-                ("de", "werden", "von")):
+                ("es", "ser", "por"), ("de", "werden", "von")):
             frames = self.frames(lang)
             self.assertEqual(len(frames), 1, lang)
             self.assertEqual(frames[0].lemma, lemma, lang)
