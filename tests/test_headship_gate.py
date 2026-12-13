@@ -32,13 +32,24 @@ What this file pins:
   silence (United Airlines — both elements attest).
 - Movement attribution: where the gating instance is not
   the surfaced one, its not_head ground is recorded
-  alongside the surfaced verdict's effects
-  (contracts:32).
+  alongside the surfaced verdict's effects (news:85;
+  the original contracts:32 witness no longer moves
+  under the amended gate).
 - The preserved-set movements the landing carries,
   classified: de3-e2 (attest -> hold, a same-premise
-  false keep inside the R5-b set), de3-n4 (the refusal
-  ground substitutes: hold -> veto), es3-p2 (attest ->
-  hold), and ko3-e7, which does not move.
+  false keep inside the R5-b set), es3-p2 (attest ->
+  hold), and de3-n4 and ko3-e7, which do not move —
+  de3-n4 because the deferred placement lets the
+  boundary-effect conversion judge the stock
+  attestation first, so its refusal stands on the
+  stock ground with no substitution.
+- The amendment's two joints, pinned as amended: the
+  determiner fragment (a headless determiner-only
+  constituent bounds no constituent; the following
+  constituent carries its case evidence) with the
+  role-mark controls around it, and the suspension
+  read over the whole comma-segmented span (the
+  three-member written form).
 """
 import unittest
 from dataclasses import replace
@@ -117,16 +128,17 @@ ADMIN_215 = {'sentence_idx': 2150,
  'relation_lemma': 'report',
  'object_lemma': None}
 
-CONTRACTS_32 = {'sentence_idx': 136,
- 'sentence': 'All such taxes and assessments shall be paid by COMPANY, '
-             'and receipt showing their payment shall be delivered to '
-             'IAMSA by COMPANY before such taxes and assessments '
-             'become delinquent.',
- 'subject': 'taxes',
- 'relation_text': 'shall',
- 'object': 'receipt',
+NEWS_85 = {'sentence_idx': 277,
+ 'sentence': 'During his speech, Trump promised "historic reforms" '
+             'at the agencies and said, "Under the Trump '
+             'administration, the DOJ and the FBI will once again '
+             'become the premier crime fighting agencies on the '
+             'face of the Earth."',
+ 'subject': 'agencies',
+ 'relation_text': 'said',
+ 'object': 'administration',
  'subject_lemma': None,
- 'relation_lemma': 'shall',
+ 'relation_lemma': 'say',
  'object_lemma': None}
 
 R5B_DE3_E2 = {'id': 'de3-e2',
@@ -921,6 +933,100 @@ class TestPricedShapes(unittest.TestCase):
         self.assertIn("subject:not_head", v.effects)
 
 
+class TestDeterminerFragment(unittest.TestCase):
+    """A constituent of determiner material only, with
+    no head of its own, bounds no constituent (§3.4's
+    genitive reading: the determiner is a dependent of
+    what follows); the constituent standing immediately
+    after it carries its case evidence as its own. An
+    unread genitive head therefore cannot strand a free
+    fragment the election takes for the object."""
+
+    FA = ("Die Firma liefert dem Händler des "
+          "Handelsmaklers das Mehl.")
+    FA_DORF = ("Die Firma liefert dem Händler des "
+               "Dorfes das Mehl.")
+    FA_CTRL = ("Die Firma liefert dem Händler des "
+               "Monats das Mehl.")
+
+    def test_unread_genitive_head_refuses(self):
+        for sent, obj in ((self.FA, "Handelsmaklers"),
+                          (self.FA_DORF, "Dorfes")):
+            v = _verdict("de", "Firma", "liefert", obj, sent)
+            self.assertEqual(v.status, tc.UNATTESTED)
+            self.assertIn("object:not_head", v.effects)
+            self.assertEqual(
+                _verdict("de", "Firma", "liefert", "Mehl",
+                         sent).status, tc.ATTESTED)
+
+    def test_read_genitive_head_control(self):
+        v = _verdict("de", "Firma", "liefert", "Monats",
+                     self.FA_CTRL)
+        self.assertEqual(v.status, tc.UNATTESTED)
+        self.assertIn("object:not_head", v.effects)
+        self.assertEqual(
+            _verdict("de", "Firma", "liefert", "Mehl",
+                     self.FA_CTRL).status, tc.ATTESTED)
+
+    def test_role_mark_controls(self):
+        # A bare dative object attests; a dative
+        # co-argument is excluded beside a standing
+        # accusative; a dass-clause does not carry the
+        # exclusion into the main clause.
+        self.assertEqual(
+            _verdict("de", "Vorstand", "berichtet", "Händler",
+                     "Der Vorstand berichtet dem Händler."
+                     ).status, tc.ATTESTED)
+        s = "Die Firma liefert dem Händler das Mehl."
+        v = _verdict("de", "Firma", "liefert", "Händler", s)
+        self.assertEqual(v.status, tc.UNATTESTED)
+        self.assertIn("object:not_head", v.effects)
+        self.assertEqual(
+            _verdict("de", "Firma", "liefert", "Mehl",
+                     s).status, tc.ATTESTED)
+        self.assertEqual(
+            _verdict("de", "Vorstand", "berichtet", "Händler",
+                     "Der Vorstand berichtet dem Händler, "
+                     "dass die Firma Mehl liefert.").status,
+            tc.ATTESTED)
+
+
+class TestCommaSegmentedSuspension(unittest.TestCase):
+    """The suspension is read over the whole
+    comma-segmented coordination span: a determiner-led
+    constituent whose head the pack does not read does
+    not close at the commas the written form requires,
+    and a lone unread member bound by the commas is a
+    member of the open span, not a constituent of its
+    own."""
+
+    FB = ("Der Vorstand berichtet dem Risiko-, Kredit- "
+          "und Prüfungsausschuss.")
+
+    def test_three_member_suspension(self):
+        for obj in ("Kredit", "Risiko"):
+            v = _verdict("de", "Vorstand", "berichtet", obj,
+                         self.FB)
+            self.assertEqual(v.status, tc.UNATTESTED)
+            self.assertIn("object:not_head", v.effects)
+        self.assertEqual(
+            _verdict("de", "Vorstand", "berichtet",
+                     "Prüfungsausschuss", self.FB).status,
+            tc.ATTESTED)
+
+    def test_two_member_suspension_unchanged(self):
+        s = ("Der Vorstand berichtet dem Risiko- und "
+             "Kreditausschuss regelmäßig.")
+        self.assertEqual(
+            _verdict("de", "Vorstand", "berichtet",
+                     "Kreditausschuss", s).status,
+            tc.ATTESTED)
+        v = _verdict("de", "Vorstand", "berichtet", "Risiko",
+                     s)
+        self.assertEqual(v.status, tc.UNATTESTED)
+        self.assertIn("object:not_head", v.effects)
+
+
 class TestUnreadAbstention(unittest.TestCase):
     """A wholly unread constituent is not decomposed:
     either element of it may fill the role."""
@@ -937,16 +1043,27 @@ class TestAttribution(unittest.TestCase):
     """The gating instance's ground surfaces alongside
     the surfaced verdict's own effects."""
 
-    def test_contracts_32(self):
-        v = _verdict("en", CONTRACTS_32["subject"],
-                     CONTRACTS_32["relation_text"],
-                     CONTRACTS_32["object"],
-                     CONTRACTS_32["sentence"],
-                     CONTRACTS_32["subject_lemma"],
-                     CONTRACTS_32["object_lemma"])
+    def test_news_85(self):
+        # The surfaced instance's own ground is
+        # subject:not_named; the object:not_head ground
+        # belongs to another instance whose attestation
+        # the gate downgraded, and the aggregate records
+        # it alongside — the movement carries its cause.
+        # (The landing's original witness, contracts:32,
+        # no longer moves under the amended gate: the
+        # segment-reckoned clause membership of the M4
+        # amendment heals its cross-clause downgrade.
+        # The attribution requirement is unchanged; its
+        # witness is re-based on this row.)
+        v = _verdict("en", NEWS_85["subject"],
+                     NEWS_85["relation_text"],
+                     NEWS_85["object"],
+                     NEWS_85["sentence"],
+                     NEWS_85["subject_lemma"],
+                     NEWS_85["object_lemma"])
         self.assertEqual(v.status, tc.UNATTESTED)
         self.assertEqual(list(v.effects),
-                         ["object:not_named", "object:not_head"])
+                         ["subject:not_named", "object:not_head"])
 
 
 class TestPreservedR5b(unittest.TestCase):
@@ -961,9 +1078,28 @@ class TestPreservedR5b(unittest.TestCase):
         self.assertEqual(
             _three_valued("de", R5B_DE3_E2), "hold")
 
-    def test_de3_n4_ground_substitutes(self):
+    def test_de3_n4_does_not_move(self):
+        # The boundary-effect conversion judges the
+        # nested instance's stock attestation first
+        # under the deferred placement, and refuses on
+        # the stock conditional ground: no movement,
+        # and no ground substitution — the substitution
+        # the in-instance placement produced was the
+        # pre-emption's own artefact.
         self.assertEqual(
-            _three_valued("de", R5B_DE3_N4), "veto")
+            _three_valued("de", R5B_DE3_N4), "hold")
+        surf = _surface("de")
+        cand = tc.candidate_for_relation(
+            surf, R5B_DE3_N4["subject"],
+            R5B_DE3_N4["relation"], R5B_DE3_N4["object"])
+        cand = replace(cand, subject_lemma=None,
+                       object_lemma=None)
+        v = tc.template_verdict(
+            surf, cand, R5B_DE3_N4["quote"],
+            R5B_DE3_N4["quote"])
+        self.assertEqual(v.status, tc.REFUSED)
+        self.assertEqual(list(v.effects),
+                         ["environment:conditional"])
 
     def test_es3_p2_holds(self):
         self.assertEqual(
