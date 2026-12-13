@@ -243,7 +243,9 @@ class NestedSpan:
     the same level's recorded extents: the environments
     identified inside the span whose spans were not
     admitted there, promoted to the verdict through the
-    span that contains them."""
+    span that contains them. ``inert`` is the set of token
+    indices returned into the span's own level by spans
+    dissolved inside it (§3.3, amended)."""
 
     boundary: f2.BoundaryDeclaration
     marker: TokenItem
@@ -251,6 +253,7 @@ class NestedSpan:
     instances: tuple[Instance, ...]
     items: tuple[Item, ...] = ()
     extents: tuple[Extent, ...] = ()
+    inert: frozenset[int] = frozenset()
 
     @property
     def start(self) -> int:
@@ -282,11 +285,18 @@ class Instance:
     """One instantiated clause: a template, its zones (item
     tuples in template order — which is sentence order, as
     the zones partition the item sequence), and the
-    narrowing steps its derivation cites."""
+    narrowing steps its derivation cites. ``inert`` is the
+    set of token indices standing in this instance's level
+    that were returned to it by a dissolved span (§3.3,
+    amended): they stand in the level — their readings
+    narrow, spans carved inside them stand — but they are
+    role-inert there: they fill no role of this instance
+    and name no endpoint for it."""
 
     template: Template
     zones: tuple[tuple[str, tuple[Item, ...]], ...]
     steps: tuple[NarrowingStep, ...]
+    inert: frozenset[int] = frozenset()
 
     def zone_items(self, zone_id: str) -> tuple[Item, ...]:
         for zid, items in self.zones:
@@ -740,7 +750,9 @@ def _boundary_at(surface: Format2Surface,
 
 def _conditional_instances(
         surface: Format2Surface,
-        span_items: list[Item]) -> tuple[Instance, ...]:
+        span_items: list[Item],
+        inert: frozenset[int] = frozenset()) \
+        -> tuple[Instance, ...]:
     """A conditional span's instances, built per
     comma-separated run of the span's items — the comma
     being the tokeniser's one boundary signal: the
@@ -757,7 +769,7 @@ def _conditional_instances(
     def flush() -> None:
         for template in surface.templates:
             instances.extend(
-                _instantiate(surface, template, run))
+                _instantiate(surface, template, run, inert))
 
     for it in span_items:
         if isinstance(it, TokenItem) and it.text == ",":
@@ -790,7 +802,8 @@ def _build_span(surface: Format2Surface,
     judged in both attachments, exactly as at the root."""
     variants = _itemisations(surface, interior)
     full_variants: list[list[Item]] = []
-    for variant, _variant_extents in variants:
+    variant_inerts: list[frozenset[int]] = []
+    for variant, _variant_extents, variant_inert in variants:
         if decl.marker_membership == "inside" \
                 and decl.span == "precedes":
             full_variants.append([*variant, marker])
@@ -798,11 +811,14 @@ def _build_span(surface: Format2Surface,
             full_variants.append([marker, *variant])
         else:
             full_variants.append(variant)
+        variant_inerts.append(variant_inert)
     instances: list[Instance] = []
-    for full in full_variants:
+    for full, full_inert in zip(full_variants, variant_inerts,
+                                strict=True):
         for template in surface.templates:
             instances.extend(
-                _instantiate(surface, template, full))
+                _instantiate(surface, template, full,
+                             full_inert))
     if decl.marker_membership == "inside" \
             and decl.span == "precedes":
         span_tokens = (*interior, marker)
@@ -814,7 +830,8 @@ def _build_span(surface: Format2Surface,
         boundary=decl, marker=marker, tokens=span_tokens,
         instances=tuple(instances),
         items=tuple(full_variants[0]),
-        extents=variants[0][1])
+        extents=variants[0][1],
+        inert=variants[0][2])
 
 
 def _subject_filler(inst: Instance) -> TokenItem | None:
@@ -824,10 +841,12 @@ def _subject_filler(inst: Instance) -> TokenItem | None:
     heads an NP span there, or a bare nominal standing
     before the subject zone's first phrase — the head
     computation `_judge_instance` performs before it ever
-    asks what the token names."""
+    asks what the token names. A role-inert token (§3.3,
+    amended) fills no role, so it is not the filler."""
     template = inst.template
     for zid in template.subject_zone:
-        zt = list(inst.zone_tokens(zid))
+        zt = [tok for tok in inst.zone_tokens(zid)
+              if tok.index not in inst.inert]
         if not zt:
             continue
         spans = _np_spans(zt)
@@ -870,7 +889,8 @@ def _object_filler(inst: Instance,
         if zid in complex_ids:
             continue
         zt = [it for it in items
-              if isinstance(it, TokenItem)]
+              if isinstance(it, TokenItem)
+              and it.index not in inst.inert]
         for s in _np_spans(zt):
             head = next(
                 (zt[p] for p in s
@@ -929,7 +949,8 @@ def _span_tokens_in_order(span: NestedSpan) \
 
 
 def _admit(span: NestedSpan,
-           extents: list[Extent]) -> tuple[list[Item], bool]:
+           extents: list[Extent]) -> tuple[list[Item], bool,
+                                           frozenset[int]]:
     """Place a carved span in its level (§3.3): admitted,
     it stands as a block; not admitted, the span's own
     level stands in this level in its place — its items,
@@ -947,9 +968,18 @@ def _admit(span: NestedSpan,
     adnominal opening that does not stand leaves nothing
     behind but its interior's own extents: the kind has
     no environment, and where the unsaturated instance
-    does not exist the opening did not occur."""
+    does not exist the opening did not occur.
+
+    The third return is the set of token indices the
+    dissolution returns to this level: the placed items'
+    own tokens, and the marker where the membership
+    places it here. They stand in the level, but they
+    are role-inert in it (§3.3, amended): the level's
+    instances record them in their `inert` set, and no
+    role of those instances is filled from them. An
+    admitted span returns nothing."""
     if _span_admitted(span):
-        return [BlockItem(span)], True
+        return [BlockItem(span)], True, frozenset()
     extents.extend(span.extents)
     if span.boundary.kind != "adnominal":
         extents.append(Extent(
@@ -961,7 +991,10 @@ def _admit(span: NestedSpan,
             placed = [*placed, span.marker]
         else:
             placed = [span.marker, *placed]
-    return placed, False
+    returned = frozenset(
+        it.index for it in placed
+        if isinstance(it, TokenItem))
+    return placed, False, returned
 
 
 def _subject_shaped(token: TokenItem) -> bool:
@@ -979,7 +1012,8 @@ def _subject_shaped(token: TokenItem) -> bool:
 
 def _itemisations(surface: Format2Surface,
                   tokens: list[TokenItem]) \
-        -> list[tuple[list[Item], tuple[Extent, ...]]]:
+        -> list[tuple[list[Item], tuple[Extent, ...],
+                      frozenset[int]]]:
     """The itemisations of one token list: the carved items
     with the level's recorded extents, plus — for each span
     a precedes boundary opened whose first item is a single
@@ -1001,11 +1035,15 @@ def _itemisations(surface: Format2Surface,
     distinct computed spans and are admission-tested
     independently (§3.3): a variant span that is not
     admitted dissolves in that variant only — its remaining
-    tokens stand in the variant's level as ordinary items
-    and its extent is recorded there — and the base
-    itemisation's admission is unaffected."""
-    base, base_extents = _carve_level(surface, tokens)
-    out = [(base, base_extents)]
+    tokens stand in the variant's level, role-inert there
+    (§3.3, amended), and its extent is recorded there —
+    and the base itemisation's admission is unaffected.
+    Each itemisation also carries the level's inert set:
+    the indices of the tokens dissolutions returned to
+    it."""
+    base, base_extents, base_inert = _carve_level(
+        surface, tokens)
+    out = [(base, base_extents, base_inert)]
     for k, item in enumerate(base):
         if not isinstance(item, BlockItem):
             continue
@@ -1024,17 +1062,19 @@ def _itemisations(surface: Format2Surface,
         variant_span = _build_span(
             surface, span.boundary, span.marker, interior)
         variant_extents = list(base_extents)
-        placed, _admitted = _admit(variant_span,
-                                   variant_extents)
+        placed, _admitted, returned = _admit(
+            variant_span, variant_extents)
         out.append(([*base[:k], first, *placed,
                      *base[k + 1:]],
-                    tuple(variant_extents)))
+                    tuple(variant_extents),
+                    base_inert | returned))
     return out
 
 
 def _carve_level(surface: Format2Surface,
                  tokens: list[TokenItem]) \
-        -> tuple[list[Item], tuple[Extent, ...]]:
+        -> tuple[list[Item], tuple[Extent, ...],
+                 frozenset[int]]:
     """Carve one level: replace boundary-marker spans with
     blocks, and record the level's extents. A marker
     whose span follows it opens a nested span running to
@@ -1084,6 +1124,7 @@ def _carve_level(surface: Format2Surface,
     span, whose level they stand in."""
     items: list[Item] = []
     extents: list[Extent] = []
+    inert: set[int] = set()
     i = 0
     while i < len(tokens):
         decl = _boundary_at(surface, tokens[i])
@@ -1094,26 +1135,29 @@ def _carve_level(surface: Format2Surface,
         if decl.kind == "conditional":
             span_tokens = [t for k, t in enumerate(tokens)
                            if k != i]
-            post_items, post_extents = _carve_level(
-                surface, tokens[i + 1:])
+            post_items, post_extents, post_inert = \
+                _carve_level(surface, tokens[i + 1:])
             span_items = items + post_items
+            span_inert = frozenset(inert) | post_inert
             return [BlockItem(NestedSpan(
                 boundary=decl, marker=tokens[i],
                 tokens=tuple(span_tokens),
                 instances=_conditional_instances(
-                    surface, span_items),
+                    surface, span_items, span_inert),
                 items=tuple(span_items),
                 extents=tuple(extents)
-                + tuple(post_extents)))], []
+                + tuple(post_extents),
+                inert=span_inert))], [], frozenset()
         if decl.span == "precedes":
             tail: list[TokenItem] = []
             while items and isinstance(items[-1], TokenItem) \
                     and items[-1].text != ",":
                 tail.insert(0, items.pop())
-            placed, admitted = _admit(
+            placed, admitted, returned = _admit(
                 _build_span(surface, decl, tokens[i], tail),
                 extents)
             items.extend(placed)
+            inert |= returned
             if admitted \
                     and decl.marker_membership == "outside":
                 # The marker is no part of the span it
@@ -1131,13 +1175,14 @@ def _carve_level(surface: Format2Surface,
                 break
             span_tokens.append(tokens[j])
             j += 1
-        placed, _admitted = _admit(
+        placed, _admitted, returned = _admit(
             _build_span(surface, decl, tokens[i],
                         span_tokens),
             extents)
         items.extend(placed)
+        inert |= returned
         i = j
-    return items, tuple(extents)
+    return items, tuple(extents), frozenset(inert)
 
 
 def _carve(surface: Format2Surface,
@@ -1148,7 +1193,9 @@ def _carve(surface: Format2Surface,
 
 
 def _instantiate(surface: Format2Surface, template: Template,
-                 items: list[Item]) -> list[Instance]:
+                 items: list[Item],
+                 inert: frozenset[int] = frozenset()) \
+        -> list[Instance]:
     anchor_zone = template.anchor_zone()
     out: list[Instance] = []
     for at, item in enumerate(items):
@@ -1176,7 +1223,8 @@ def _instantiate(surface: Format2Surface, template: Template,
             template=template,
             zones=tuple((z.id, narrowed[z.id])
                         for z in template.zones),
-            steps=steps))
+            steps=steps,
+            inert=inert))
     return out
 
 
@@ -1194,10 +1242,10 @@ def _carve_and_build(
     returned are the base itemisation's."""
     variants = _itemisations(surface, tokens)
     out: list[Instance] = []
-    for variant, _variant_extents in variants:
+    for variant, _variant_extents, variant_inert in variants:
         for template in surface.templates:
             out.extend(_instantiate(surface, template,
-                                    variant))
+                                    variant, variant_inert))
     return variants[0][0], tuple(out), variants[0][1]
 
 
@@ -1644,7 +1692,9 @@ def _segment_own_subject(surface: Format2Surface,
                          template: Template,
                          segment: ZoneTokens,
                          anchor_tok: TokenItem,
-                         candidate: Candidate) -> bool:
+                         candidate: Candidate,
+                         inert: frozenset[int] = frozenset()) \
+        -> bool:
     """Whether a clause segment's own pre-anchor field
     holds a subject constituent of its own: a determiner-led
     span not governed by an adposition, or a bare nominal
@@ -1694,6 +1744,12 @@ def _segment_own_subject(surface: Format2Surface,
     else:
         pre = [tok for tok, _z in segment
                if tok.index < own_anchor.index]
+    # The field is the segment's own material: a token
+    # returned into this level by a dissolved span is
+    # role-inert (§3.3, amended) — it does not stand as
+    # the segment's own subject, so it is no part of the
+    # field the guard reads.
+    pre = [tok for tok in pre if tok.index not in inert]
     lead = _coordination_hit(
         template.coordination_markers, pre[0]) if pre else None
     if lead is not None and lead.position == "opens":
@@ -1810,6 +1866,28 @@ def _judge_instance(surface: Format2Surface,
               lemmas: frozenset[str]) -> bool:
         return token_names_endpoint(surface, tok, text, lemmas)
 
+    inert = inst.inert
+    segments = _segments(template, toks)
+    seg_pos = {tok.index: k
+               for k, seg in enumerate(segments)
+               for tok, _z in seg}
+    anchor_seg = seg_pos[anchor_tok.index]
+    seg_heads = [_segment_heads_own_complex(surface, seg,
+                                            inert)
+                 for seg in segments]
+
+    def reachable(tok: TokenItem) -> bool:
+        # Role reach across a segment edge (§3.3, amended):
+        # an instance fills its roles from its own segment,
+        # from earlier segments, and from later segments
+        # that do not head their own predicate complex;
+        # material in a later segment that heads its own
+        # complex is that segment's own instance's to
+        # judge. Standing in this instance's zones is not
+        # reach.
+        pos = seg_pos[tok.index]
+        return pos <= anchor_seg or not seg_heads[pos]
+
     # The subject is one constituent, named at its head.
     # In each subject zone, the naming tokens are the
     # determiner-led phrases' heads, plus bare tokens
@@ -1833,6 +1911,8 @@ def _judge_instance(surface: Format2Surface,
             heads.add(head if head is not None else s[-1])
         first_start = spans[0][0] if spans else None
         for pos, tok in enumerate(zt):
+            if tok.index in inert or not reachable(tok):
+                continue
             if not names(tok, candidate.subject, subj_lemmas):
                 continue
             if pos in heads or (
@@ -1841,7 +1921,9 @@ def _judge_instance(surface: Format2Surface,
                         or pos < first_start)):
                 subj_tokens.append(tok)
     obj_tokens = [tok for tok, _z in toks
-                  if names(tok, candidate.object_, obj_lemmas)]
+                  if tok.index not in inert
+                  and reachable(tok)
+                  and names(tok, candidate.object_, obj_lemmas)]
     if not obj_tokens and bound_head is not None \
             and names(bound_head, candidate.object_,
                       obj_lemmas):
@@ -1851,7 +1933,6 @@ def _judge_instance(surface: Format2Surface,
         obj_tokens = [bound_head]
     if not obj_tokens:
         return UNATTESTED, ["object:not_named"]
-    segments = _segments(template, toks)
 
     def segment_of(tok: TokenItem) -> ZoneTokens:
         for seg in segments:
@@ -1886,7 +1967,7 @@ def _judge_instance(surface: Format2Surface,
         # segment's own pre-anchor field names no subject
         # of its own.
         if _segment_own_subject(surface, template, home,
-                                anchor_tok, candidate):
+                                anchor_tok, candidate, inert):
             return REFUSED, ["subject:other_subject"]
     if not subj_tokens:
         recovery = template.subject_recovery
@@ -1912,12 +1993,13 @@ def _judge_instance(surface: Format2Surface,
             inherited = [tok for seg in segments[:home_at]
                          for tok, zid in seg
                          if zid in template.subject_zone
+                         and tok.index not in inert
                          and names(tok, candidate.subject,
                                    subj_lemmas)]
             if inherited:
                 if _segment_own_subject(
                         surface, template, home, anchor_tok,
-                        candidate):
+                        candidate, inert):
                     return REFUSED, ["subject:other_subject"]
                 effects.append("subject:inheritance")
             else:
@@ -1972,9 +2054,6 @@ def _judge_instance(surface: Format2Surface,
                           if zid in complex_zone_ids]
         scope = home
         effects.append("predicate:inheritance")
-    effective_zone = next(
-        (zid for tok, zid in home
-         if tok is effective_anchor), anchor_zone_id)
     occ_tok = next(
         (tok for tok in complex_tokens
          if any(r.lemma == candidate.relation
@@ -2017,20 +2096,25 @@ def _judge_instance(surface: Format2Surface,
             return REFUSED, [*effects,
                              f"hold:denial_of_negative:"
                              f"{denial.id}"]
-    # Modality (§3.3), the conversion: a modal construction
-    # whose lemma the home segment's own anchor carries
-    # modalises the segment's predicate complex — the
-    # proposition is the clause's own, stated under the
-    # operator — and a candidate attesting the unmodalised
-    # proposition is refused by conversion, in the position
-    # the environment conversion occupies for a nested
-    # instance. A candidate whose relation side itself
-    # requests the modal lemma is judged on the complex's
-    # polarity without the conversion: the modalised
-    # proposition is the one it asks for.
+    # Modality (§3.2, amended), the conversion: a modal
+    # construction whose lemma a finite member of the
+    # predicate complex carries modalises the complex —
+    # the proposition is the clause's own, stated under
+    # the operator — and a candidate attesting the
+    # unmodalised proposition is refused by conversion, in
+    # the position the environment conversion occupies for
+    # a nested instance. The test reads the complex's
+    # finite membership, not one token: the complex the
+    # candidate's home segment belongs to, whose head the
+    # home segment may share with a sibling segment (the
+    # shared-operator and finite-homograph shapes). A
+    # candidate whose relation side itself requests the
+    # modal lemma is judged on the complex's polarity
+    # without the conversion: the modalised proposition is
+    # the one it asks for.
     if status == ATTESTED:
-        modal = _modal_construction(
-            surface, effective_anchor, effective_zone)
+        modal = _complex_modal(surface, segments, home,
+                               inert, occ_tok)
         if modal is not None \
                 and candidate.relation != modal.lemma:
             return REFUSED, [*effects, "environment:modal"]
@@ -2170,27 +2254,149 @@ def _denial_anchor(surface: Format2Surface,
     return None
 
 
-def _modal_construction(surface: Format2Surface,
-                        anchor_tok: TokenItem,
-                        zone_id: str) \
-        -> f2.Construction | None:
-    """The modal construction modalising this anchor, if
-    any (§3.3): a construction of kind modal whose lemma
-    the anchor token's anchor reading carries — an anchor
-    reading is a finite VERB/AUX reading — in a zone the
-    construction names. Modality is a property of the
-    predicate complex, declared as a construction over
-    it, not a boundary kind: the modal auxiliary stands
-    in its clause's anchor zone and its lexical verb in
-    the remainder, one complex judged by the clause's own
-    instance."""
+def _segment_heads_own_complex(surface: Format2Surface,
+                               segment: ZoneTokens,
+                               inert: frozenset[int]) -> bool:
+    """Whether a coordination segment heads its own
+    predicate complex (§3.2, amended): some token of the
+    segment carries a finite VERB/AUX reading whose lemma
+    has no infinitive or participle reading on that token,
+    or a token carries a modal construction's lemma in a
+    finite anchor-category reading — a modal is an
+    operator, and an operator standing in a segment is
+    that segment's own, so the plural modal forms whose
+    finite and infinitive shapes coincide (de *können*)
+    head their segments as their clauses require. The
+    test reads the token's INITIAL reading set — the
+    word-form's own ambiguity, prior to any instance's
+    narrowing: the auxiliary's finite homograph (de
+    *werden*, finite and infinitive in one form), the bare
+    verb form that is also the infinitive (en *give*), and
+    the participle that is also a finite form (de
+    *verlängert*) leave their segment a member of another
+    segment's complex; an unambiguous finite form (de
+    *kann*, es *paga*) heads its own. The test reads the
+    segment's own material: a token returned into the
+    level by a dissolved span (§3.3, amended) heads
+    nothing there."""
+    modal_lemmas = {c.lemma for c in surface.constructions
+                    if c.kind == "modal" and c.lemma is not None}
+    for tok, _zid in segment:
+        if tok.index in inert:
+            continue
+        readings = f2.readings_for_token(surface, tok.text)
+        for r in readings:
+            if r.category not in _ANCHOR_CATEGORIES \
+                    or not r.satisfies(_FINITE):
+                continue
+            if r.lemma in modal_lemmas:
+                return True
+            if not any(r2.lemma == r.lemma
+                       and (r2.satisfies({"VerbForm": "Inf"})
+                            or r2.satisfies(
+                                {"VerbForm": "Part"}))
+                       for r2 in readings):
+                return True
+    return False
+
+
+def _complex_modal(surface: Format2Surface,
+                   segments: list[ZoneTokens],
+                   home: ZoneTokens,
+                   inert: frozenset[int],
+                   occ_tok: TokenItem) -> f2.Construction | None:
+    """The modal construction modalising the predicate
+    complex the candidate's home segment belongs to, if
+    any (§3.2, amended). The segments partition into
+    complexes: a complex is one heading segment (per
+    `_segment_heads_own_complex`) together with the member
+    segments adjoining it — the member run following a
+    head belongs to that head's complex, the member run
+    standing before the first head belongs to that head's
+    complex, and a level with no heading segment is one
+    complex of members only. The conversion reads the
+    whole complex's finite membership: a modal lemma
+    carried by any finite member of it, in a finite
+    anchor-category reading, modalises the complex. The
+    membership test is the theory's own — lemma, anchor
+    category, finite reading, read off the instance's
+    narrowed readings — with no zone condition: a member's
+    standing zone is the instance's geometry, and a finite
+    modal standing in a verb-final clause's middle field
+    is its clause's operator whatever zone the template
+    assigns it. A returned token (§3.3, amended) is no
+    member of the level's complex and is not read. The
+    membership is read within the occurrence's own
+    comma-delimited run of the complex: the comma is the
+    tokeniser's one boundary signal — the same signal the
+    conditional kind reads its antecedent and consequent
+    runs from — and a complex's membership does not span
+    it."""
+    head_idx = [k for k, seg in enumerate(segments)
+                if _segment_heads_own_complex(surface, seg,
+                                              inert)]
+    home_at = segments.index(home)
+    if not head_idx:
+        lo, hi = 0, len(segments) - 1
+    else:
+        # The complex's head: the nearest heading segment
+        # at or before the home segment — or, for a home
+        # standing in the member run before the first head
+        # (the verb-final shape), the first head itself.
+        head_at = max(
+            (h for h in head_idx if h <= home_at),
+            default=head_idx[0])
+        # The first head's complex reaches back over the
+        # member run before it; a later head's complex
+        # starts at the head — the member run between two
+        # heads belongs to the preceding head's complex.
+        lo = 0 if head_at == head_idx[0] else head_at
+        following = next(
+            (h for h in head_idx if h > head_at), None)
+        hi = following - 1 if following is not None \
+            else len(segments) - 1
+    members = [pair for seg in segments[lo:hi + 1]
+               for pair in seg]
+    occ_at = next((k for k, (tok, _zid) in enumerate(members)
+                   if tok is occ_tok), None)
+    if occ_at is None:
+        # The occurrence stands outside the complex the
+        # partition assigns to the home segment (a donor
+        # segment the partition bounds off): read the
+        # whole complex rather than none of it.
+        run = members
+    else:
+        run_lo = occ_at
+        while run_lo > 0 \
+                and members[run_lo - 1][0].text != ",":
+            run_lo -= 1
+        run_hi = occ_at
+        while run_hi < len(members) - 1 \
+                and members[run_hi + 1][0].text != ",":
+            run_hi += 1
+        run = members[run_lo:run_hi + 1]
+    for tok, _zid in run:
+        if tok.index in inert:
+            continue
+        modal = _modal_membership(surface, tok)
+        if modal is not None:
+            return modal
+    return None
+
+
+def _modal_membership(surface: Format2Surface,
+                      tok: TokenItem) -> f2.Construction | None:
+    """The modal construction a token is a finite member
+    of a predicate complex for, if any (§3.2, amended): a
+    construction of kind modal whose lemma the token
+    carries in a finite anchor-category reading, read off
+    the token's (instance-narrowed) readings."""
     for c in surface.constructions:
-        if c.kind == "modal" and c.lemma is not None \
-                and zone_id in c.zones and any(
-                    r.lemma == c.lemma
-                    and r.category in _ANCHOR_CATEGORIES
-                    and r.satisfies(_FINITE)
-                    for r in anchor_tok.readings):
+        if c.kind == "modal" and c.lemma is not None and any(
+                r.lemma == c.lemma
+                and r.category in _ANCHOR_CATEGORIES
+                and r.satisfies(_FINITE)
+                for r in tok.readings):
             return c
     return None
 
@@ -2325,13 +2531,19 @@ def _find_span(folded: list[str],
 
 def _blocks_with_context(
         items: list[Item], level_tokens: list[TokenItem],
+        level_inert: frozenset[int] = frozenset(),
 ) -> list[tuple[NestedSpan, list[NestedSpan],
-                list[tuple[int, TokenItem]]]]:
+                list[tuple[int, TokenItem]],
+                frozenset[int]]]:
     """Every nested span, with the context of the level it
-    stands in: the level's own spans (in order) and the
-    level's direct tokens — its tokens not inside any of its
-    spans (boundary markers included; a marker belongs to
-    the level, not to the instance it opens). Matrix-side
+    stands in: the level's own spans (in order), the
+    level's direct tokens — its tokens not inside any of
+    its spans (boundary markers included; a marker belongs
+    to the level, not to the instance it opens) — and the
+    level's inert set, the indices of the tokens returned
+    into it by dissolved spans (§3.3, amended): a head
+    named for a span standing in this level is one of the
+    level's own tokens, never a returned one. Matrix-side
     constructions (denial, §3.4) are read off this context:
     their carriers stand among the direct tokens, and their
     complement slot is one of the level's spans. A span's
@@ -2347,17 +2559,18 @@ def _blocks_with_context(
     direct = [(t.index, t) for t in level_tokens
               if t.index not in interior]
     out: list[tuple[NestedSpan, list[NestedSpan],
-                    list[tuple[int, TokenItem]]]] = []
+                    list[tuple[int, TokenItem]],
+                    frozenset[int]]] = []
     for b in blocks:
-        out.append((b, blocks, direct))
+        out.append((b, blocks, direct, level_inert))
     for b in blocks:
         out.extend(_blocks_with_context(
-            list(b.items), list(b.tokens)))
+            list(b.items), list(b.tokens), b.inert))
         for inst in b.instances:
             sub_items = [it for _zid, zone_items in inst.zones
                          for it in zone_items]
             out.extend(_blocks_with_context(
-                sub_items, list(b.tokens)))
+                sub_items, list(b.tokens), inst.inert))
     return out
 
 
@@ -2579,11 +2792,11 @@ def template_verdict(surface: Format2Surface,
             continue
         verdicts: list[tuple[str, str | None, list[str],
                              tuple[NarrowingStep, ...]]] = []
-        for items, level_extents in _itemisations(
-                surface, tokens):
+        for items, level_extents, level_inert in \
+                _itemisations(surface, tokens):
             for template in surface.templates:
                 for inst in _instantiate(surface, template,
-                                         items):
+                                         items, level_inert):
                     status, effects = _judge_instance(
                         surface, candidate, inst, None)
                     verdicts.append((status, template.id,
@@ -2600,8 +2813,9 @@ def template_verdict(surface: Format2Surface,
                         REFUSED, None,
                         [f"identification_failure:"
                          f"{extent.boundary.id}"], ()))
-            for block, level_blocks, direct in \
-                    _blocks_with_context(items, tokens):
+            for block, level_blocks, direct, block_inert in \
+                    _blocks_with_context(items, tokens,
+                                         level_inert):
                 extent = [block.start, block.end] + [
                     t.index for t in block.tokens]
                 if max(extent) < span[0] \
@@ -2647,6 +2861,13 @@ def template_verdict(surface: Format2Surface,
                                  and t.text != ","]
                         bound_head = after[0] if after \
                             else None
+                    if bound_head is not None \
+                            and bound_head.index in block_inert:
+                        # A returned token is not the level's
+                        # own material (§3.3, amended): it
+                        # names no head for the span standing
+                        # in this level.
+                        bound_head = None
                 for inst in block.instances:
                     status, effects = _judge_instance(
                         surface, candidate, inst,
