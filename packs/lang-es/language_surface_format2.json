@@ -6907,6 +6907,22 @@
      }
     },
     {
+     "form": "debería",
+     "features": {
+      "VerbForm": "Fin",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "deberían",
+     "features": {
+      "VerbForm": "Fin",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
      "form": "deber",
      "features": {
       "VerbForm": "Inf"
@@ -8234,6 +8250,22 @@
       "Number": "Pl",
       "VerbForm": "Fin",
       "Tense": "Fut"
+     }
+    },
+    {
+     "form": "podría",
+     "features": {
+      "VerbForm": "Fin",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "podrían",
+     "features": {
+      "VerbForm": "Fin",
+      "Person": "3",
+      "Number": "Pl"
      }
     },
     {
@@ -13758,6 +13790,30 @@
    "kind": "report",
    "id": "report-agregar",
    "lemma": "agregar"
+  },
+  {
+   "id": "modal-deber",
+   "kind": "modal",
+   "lemma": "deber",
+   "zones": [
+    "finite"
+   ]
+  },
+  {
+   "id": "modal-poder",
+   "kind": "modal",
+   "lemma": "poder",
+   "zones": [
+    "finite"
+   ]
+  },
+  {
+   "id": "modal-querer",
+   "kind": "modal",
+   "lemma": "querer",
+   "zones": [
+    "finite"
+   ]
   }
  ],
  "boundary_declarations": [
@@ -13779,76 +13835,6 @@
    "kind": "adverbial",
    "surface": "sin",
    "match": "token"
-  },
-  {
-   "id": "modal-puede",
-   "kind": "modal",
-   "surface": "puede",
-   "match": "token",
-   "effect": "excluded"
-  },
-  {
-   "id": "modal-pueden",
-   "kind": "modal",
-   "surface": "pueden",
-   "match": "token",
-   "effect": "excluded"
-  },
-  {
-   "id": "modal-podría",
-   "kind": "modal",
-   "surface": "podría",
-   "match": "token",
-   "effect": "excluded"
-  },
-  {
-   "id": "modal-podrían",
-   "kind": "modal",
-   "surface": "podrían",
-   "match": "token",
-   "effect": "excluded"
-  },
-  {
-   "id": "modal-debe",
-   "kind": "modal",
-   "surface": "debe",
-   "match": "token",
-   "effect": "excluded"
-  },
-  {
-   "id": "modal-deben",
-   "kind": "modal",
-   "surface": "deben",
-   "match": "token",
-   "effect": "excluded"
-  },
-  {
-   "id": "modal-debería",
-   "kind": "modal",
-   "surface": "debería",
-   "match": "token",
-   "effect": "excluded"
-  },
-  {
-   "id": "modal-deberían",
-   "kind": "modal",
-   "surface": "deberían",
-   "match": "token",
-   "effect": "excluded"
-  },
-  {
-   "id": "modal-quiere",
-   "kind": "modal",
-   "surface": "quiere",
-   "match": "token",
-   "effect": "excluded"
-  },
-  {
-   "id": "modal-quieren",
-   "kind": "modal",
-   "surface": "quieren",
-   "match": "token",
-   "effect": "excluded"
   }
  ],
  "templates": [

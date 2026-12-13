@@ -117,7 +117,7 @@ class RoutingDeclaration:
 @dataclass(frozen=True)
 class Construction:
     kind: str                      # "negator" | "paired" |
-    # "denial" | "report" | "cancellation"
+    # "denial" | "report" | "cancellation" | "modal"
     id: str
     construction: str | None = None  # negator entries
     zones: tuple[str, ...] = ()
@@ -322,7 +322,7 @@ _SUBJECT_RECOVERIES = ("agreement", "inheritance",
                        "discourse")
 _CONCORD_RULES = ("none", "strict", "non-strict", "doubling")
 _BOUNDARY_KINDS = (
-    "conditional", "modal", "report", "interrogative",
+    "conditional", "report", "interrogative",
     "complementiser", "quotative", "adnominal", "adverbial")
 _MARK_MODES = ("token", "suffix")
 _SPAN_DIRECTIONS = ("follows", "precedes")
@@ -837,6 +837,26 @@ def _validate_constructions(value, defects: list[str]) -> None:
                 continue
             _name(e["id"], f"{f}.id", defects)
             _name(e["lemma"], f"{f}.lemma", defects)
+        elif kind == "modal":
+            if not _ls._check_keys(
+                    e, {"kind", "id", "lemma", "zones"},
+                    {"kind", "id", "lemma", "zones"},
+                    f, defects):
+                continue
+            _name(e["id"], f"{f}.id", defects)
+            _name(e["lemma"], f"{f}.lemma", defects)
+            # A modal construction (§3.3) modalises the
+            # predicate complex whose anchor carries its
+            # lemma in one of its named zones: the zones
+            # are the anchor zones the construction reads,
+            # in the template vocabulary.
+            zones = e["zones"]
+            if not isinstance(zones, list) or not zones \
+                    or not all(isinstance(z, str) and z
+                               for z in zones):
+                defects.append(
+                    f"{f}.zones must be a non-empty list "
+                    f"of zone names")
         elif kind == "cancellation":
             if not _ls._check_keys(
                     e, {"kind", "id", "carriers"},
@@ -864,7 +884,7 @@ def _validate_constructions(value, defects: list[str]) -> None:
                 f"{f}.kind {kind!r} is not a construction "
                 f"kind the schema types "
                 f"['negator', 'paired', 'denial', 'report', "
-                f"'cancellation']")
+                f"'cancellation', 'modal']")
 
 
 def _validate_boundaries(value, defects: list[str],

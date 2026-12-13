@@ -4994,6 +4994,24 @@
    "category": "AUX",
    "forms": [
     {
+     "form": "can",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "can",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
      "form": "cannot",
      "features": {
       "VerbForm": "Fin",
@@ -5036,6 +5054,24 @@
    "category": "AUX",
    "forms": [
     {
+     "form": "may",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "may",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
      "form": "mayn't",
      "features": {
       "VerbForm": "Fin",
@@ -5059,6 +5095,24 @@
    "lemma": "might",
    "category": "AUX",
    "forms": [
+    {
+     "form": "might",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "might",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
     {
      "form": "mightn't",
      "features": {
@@ -5084,6 +5138,24 @@
    "category": "AUX",
    "forms": [
     {
+     "form": "would",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "would",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
      "form": "wouldn't",
      "features": {
       "VerbForm": "Fin",
@@ -5107,6 +5179,24 @@
    "lemma": "should",
    "category": "AUX",
    "forms": [
+    {
+     "form": "should",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "should",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
     {
      "form": "shouldn't",
      "features": {
@@ -5132,6 +5222,24 @@
    "category": "AUX",
    "forms": [
     {
+     "form": "could",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "could",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
      "form": "couldn't",
      "features": {
       "VerbForm": "Fin",
@@ -5155,6 +5263,24 @@
    "lemma": "must",
    "category": "AUX",
    "forms": [
+    {
+     "form": "must",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "must",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
     {
      "form": "mustn't",
      "features": {
@@ -6519,55 +6645,6 @@
    "effect": "excluded"
   },
   {
-   "id": "modal-may",
-   "kind": "modal",
-   "match": "token",
-   "surface": "may",
-   "effect": "excluded"
-  },
-  {
-   "id": "modal-might",
-   "kind": "modal",
-   "match": "token",
-   "surface": "might",
-   "effect": "excluded"
-  },
-  {
-   "id": "modal-can",
-   "kind": "modal",
-   "match": "token",
-   "surface": "can",
-   "effect": "excluded"
-  },
-  {
-   "id": "modal-could",
-   "kind": "modal",
-   "match": "token",
-   "surface": "could",
-   "effect": "excluded"
-  },
-  {
-   "id": "modal-would",
-   "kind": "modal",
-   "match": "token",
-   "surface": "would",
-   "effect": "excluded"
-  },
-  {
-   "id": "modal-should",
-   "kind": "modal",
-   "match": "token",
-   "surface": "should",
-   "effect": "excluded"
-  },
-  {
-   "id": "modal-must",
-   "kind": "modal",
-   "match": "token",
-   "surface": "must",
-   "effect": "excluded"
-  },
-  {
    "id": "because-adverbial",
    "kind": "adverbial",
    "match": "token",
@@ -6870,6 +6947,62 @@
    ],
    "scope": "predicate_complex",
    "force": "interrogative"
+  },
+  {
+   "id": "modal-can",
+   "kind": "modal",
+   "lemma": "can",
+   "zones": [
+    "finite"
+   ]
+  },
+  {
+   "id": "modal-could",
+   "kind": "modal",
+   "lemma": "could",
+   "zones": [
+    "finite"
+   ]
+  },
+  {
+   "id": "modal-may",
+   "kind": "modal",
+   "lemma": "may",
+   "zones": [
+    "finite"
+   ]
+  },
+  {
+   "id": "modal-might",
+   "kind": "modal",
+   "lemma": "might",
+   "zones": [
+    "finite"
+   ]
+  },
+  {
+   "id": "modal-must",
+   "kind": "modal",
+   "lemma": "must",
+   "zones": [
+    "finite"
+   ]
+  },
+  {
+   "id": "modal-should",
+   "kind": "modal",
+   "lemma": "should",
+   "zones": [
+    "finite"
+   ]
+  },
+  {
+   "id": "modal-would",
+   "kind": "modal",
+   "lemma": "would",
+   "zones": [
+    "finite"
+   ]
   }
  ],
  "templates": [

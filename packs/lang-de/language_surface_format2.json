@@ -6162,6 +6162,54 @@
    ],
    "scope": "predicate_complex",
    "force": "interrogative"
+  },
+  {
+   "id": "modal-dürfen",
+   "kind": "modal",
+   "lemma": "dürfen",
+   "zones": [
+    "finite"
+   ]
+  },
+  {
+   "id": "modal-können",
+   "kind": "modal",
+   "lemma": "können",
+   "zones": [
+    "finite"
+   ]
+  },
+  {
+   "id": "modal-mögen",
+   "kind": "modal",
+   "lemma": "mögen",
+   "zones": [
+    "finite"
+   ]
+  },
+  {
+   "id": "modal-müssen",
+   "kind": "modal",
+   "lemma": "müssen",
+   "zones": [
+    "finite"
+   ]
+  },
+  {
+   "id": "modal-sollen",
+   "kind": "modal",
+   "lemma": "sollen",
+   "zones": [
+    "finite"
+   ]
+  },
+  {
+   "id": "modal-wollen",
+   "kind": "modal",
+   "lemma": "wollen",
+   "zones": [
+    "finite"
+   ]
   }
  ],
  "boundary_declarations": [
@@ -6196,188 +6244,6 @@
    "id": "sofern-cond",
    "kind": "conditional",
    "surface": "sofern",
-   "match": "token",
-   "effect": "excluded"
-  },
-  {
-   "id": "modal-kann",
-   "kind": "modal",
-   "surface": "kann",
-   "match": "token",
-   "effect": "excluded"
-  },
-  {
-   "id": "modal-können",
-   "kind": "modal",
-   "surface": "können",
-   "match": "token",
-   "effect": "excluded"
-  },
-  {
-   "id": "modal-konnte",
-   "kind": "modal",
-   "surface": "konnte",
-   "match": "token",
-   "effect": "excluded"
-  },
-  {
-   "id": "modal-konnten",
-   "kind": "modal",
-   "surface": "konnten",
-   "match": "token",
-   "effect": "excluded"
-  },
-  {
-   "id": "modal-könnte",
-   "kind": "modal",
-   "surface": "könnte",
-   "match": "token",
-   "effect": "excluded"
-  },
-  {
-   "id": "modal-könnten",
-   "kind": "modal",
-   "surface": "könnten",
-   "match": "token",
-   "effect": "excluded"
-  },
-  {
-   "id": "modal-muss",
-   "kind": "modal",
-   "surface": "muss",
-   "match": "token",
-   "effect": "excluded"
-  },
-  {
-   "id": "modal-müssen",
-   "kind": "modal",
-   "surface": "müssen",
-   "match": "token",
-   "effect": "excluded"
-  },
-  {
-   "id": "modal-musste",
-   "kind": "modal",
-   "surface": "musste",
-   "match": "token",
-   "effect": "excluded"
-  },
-  {
-   "id": "modal-mussten",
-   "kind": "modal",
-   "surface": "mussten",
-   "match": "token",
-   "effect": "excluded"
-  },
-  {
-   "id": "modal-müsste",
-   "kind": "modal",
-   "surface": "müsste",
-   "match": "token",
-   "effect": "excluded"
-  },
-  {
-   "id": "modal-müssten",
-   "kind": "modal",
-   "surface": "müssten",
-   "match": "token",
-   "effect": "excluded"
-  },
-  {
-   "id": "modal-soll",
-   "kind": "modal",
-   "surface": "soll",
-   "match": "token",
-   "effect": "excluded"
-  },
-  {
-   "id": "modal-sollen",
-   "kind": "modal",
-   "surface": "sollen",
-   "match": "token",
-   "effect": "excluded"
-  },
-  {
-   "id": "modal-sollte",
-   "kind": "modal",
-   "surface": "sollte",
-   "match": "token",
-   "effect": "excluded"
-  },
-  {
-   "id": "modal-sollten",
-   "kind": "modal",
-   "surface": "sollten",
-   "match": "token",
-   "effect": "excluded"
-  },
-  {
-   "id": "modal-darf",
-   "kind": "modal",
-   "surface": "darf",
-   "match": "token",
-   "effect": "excluded"
-  },
-  {
-   "id": "modal-dürfen",
-   "kind": "modal",
-   "surface": "dürfen",
-   "match": "token",
-   "effect": "excluded"
-  },
-  {
-   "id": "modal-durfte",
-   "kind": "modal",
-   "surface": "durfte",
-   "match": "token",
-   "effect": "excluded"
-  },
-  {
-   "id": "modal-dürfte",
-   "kind": "modal",
-   "surface": "dürfte",
-   "match": "token",
-   "effect": "excluded"
-  },
-  {
-   "id": "modal-will",
-   "kind": "modal",
-   "surface": "will",
-   "match": "token",
-   "effect": "excluded"
-  },
-  {
-   "id": "modal-wollen",
-   "kind": "modal",
-   "surface": "wollen",
-   "match": "token",
-   "effect": "excluded"
-  },
-  {
-   "id": "modal-wollte",
-   "kind": "modal",
-   "surface": "wollte",
-   "match": "token",
-   "effect": "excluded"
-  },
-  {
-   "id": "modal-mag",
-   "kind": "modal",
-   "surface": "mag",
-   "match": "token",
-   "effect": "excluded"
-  },
-  {
-   "id": "modal-möchte",
-   "kind": "modal",
-   "surface": "möchte",
-   "match": "token",
-   "effect": "excluded"
-  },
-  {
-   "id": "modal-möchten",
-   "kind": "modal",
-   "surface": "möchten",
    "match": "token",
    "effect": "excluded"
   },

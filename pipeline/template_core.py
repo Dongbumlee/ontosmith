@@ -11,15 +11,31 @@ The instance unit is the sentence. A sentence instantiates
 as one root instance; its coordinated clauses are segments of
 that one instance, not sibling instances. A declared boundary
 marker (complementiser, quotative, report verb, conditional
-marker, adnominal ending) opens a *nested* instance inside a
-zone of its parent. What may cross an instance boundary is
-fixed by the kind of the boundary that opened the instance:
-scope — negation, subject inheritance and recovery, concord
+marker, adnominal ending) does two things the carve keeps
+separate (§3.1): it *identifies* an environment extent — a
+verdict-level fact, established by the marker's presence
+under its declaration's gate — and it opens a *nested*
+instance inside a zone of its parent, a geometry-level fact.
+A carved span stands as a block in its level only if it is
+admitted (§3.3): an embedding span where its interior
+instantiates at all, an adnominal span only where at least
+one of its instances is structurally unsaturated — the kind's
+whole being is the open role its head saturates. A span that
+does not stand leaves its level standing in its place; an
+embedding kind's extent is recorded regardless, and refuses
+at the verdict the candidate whose own material stands in it
+(§3.4). What may cross an instance boundary is fixed by the
+kind of the boundary that opened the instance: scope —
+negation, subject inheritance and recovery, concord
 government — crosses no boundary of any kind, and naming
 crosses only as the adnominal kind's saturation declares;
 an undeclared crossing is a defect. The environment that
 excludes an embedded proposition is a property of the nested
 instance, declared on the boundary marker that opened it.
+Modality is not a boundary kind: a modal construction over
+the predicate complex (§3.3) modalises the clause whose own
+anchor carries its lemma, and the unmodalised candidate is
+refused by conversion in that clause's own instance.
 
 Instantiation assigns a sentence's tokens to a template's
 zones left to right, per the zone sequence:
@@ -195,6 +211,25 @@ class TokenItem:
 
 
 @dataclass(frozen=True)
+class Extent:
+    """An embedding boundary's identified environment
+    extent (§3.1): the marker and the tokens its span
+    covers, in sentence order. Identification is a
+    verdict-level act over the extent, independent of
+    whether the span stands as a block in any itemisation:
+    an extent whose span yields no instance is unjudged,
+    and refuses the candidate whose own material stands
+    in it. Extents are recorded where a span is not
+    admitted, and promoted through every level that
+    contains them, so the verdict enumerates an extent
+    wherever its material stands."""
+
+    boundary: f2.BoundaryDeclaration
+    marker: TokenItem
+    tokens: tuple[TokenItem, ...]
+
+
+@dataclass(frozen=True)
 class NestedSpan:
     """A boundary marker's span inside a parent instance:
     the marker, the tokens it governs, and the span's own
@@ -204,13 +239,18 @@ class NestedSpan:
     from its tokens, retained beside the instances built
     from them — a block carved in the span that no instance
     absorbed still stands in this level, so the verdict can
-    enumerate it with the level's context."""
+    enumerate it with the level's context. ``extents`` is
+    the same level's recorded extents: the environments
+    identified inside the span whose spans were not
+    admitted there, promoted to the verdict through the
+    span that contains them."""
 
     boundary: f2.BoundaryDeclaration
     marker: TokenItem
     tokens: tuple[TokenItem, ...]
     instances: tuple[Instance, ...]
     items: tuple[Item, ...] = ()
+    extents: tuple[Extent, ...] = ()
 
     @property
     def start(self) -> int:
@@ -750,7 +790,7 @@ def _build_span(surface: Format2Surface,
     judged in both attachments, exactly as at the root."""
     variants = _itemisations(surface, interior)
     full_variants: list[list[Item]] = []
-    for variant in variants:
+    for variant, _variant_extents in variants:
         if decl.marker_membership == "inside" \
                 and decl.span == "precedes":
             full_variants.append([*variant, marker])
@@ -773,7 +813,155 @@ def _build_span(surface: Format2Surface,
     return NestedSpan(
         boundary=decl, marker=marker, tokens=span_tokens,
         instances=tuple(instances),
-        items=tuple(full_variants[0]))
+        items=tuple(full_variants[0]),
+        extents=variants[0][1])
+
+
+def _subject_filler(inst: Instance) -> TokenItem | None:
+    """The token filling an instance's subject role, in
+    the judgement layer's own skeleton, minus the
+    candidate: a token standing in a subject zone that
+    heads an NP span there, or a bare nominal standing
+    before the subject zone's first phrase — the head
+    computation `_judge_instance` performs before it ever
+    asks what the token names."""
+    template = inst.template
+    for zid in template.subject_zone:
+        zt = list(inst.zone_tokens(zid))
+        if not zt:
+            continue
+        spans = _np_spans(zt)
+        in_span = {p for s in spans for p in s}
+        heads: set[int] = set()
+        for s in spans:
+            head = next(
+                (p for p in s
+                 if any(r.category in _NP_HEAD
+                        for r in zt[p].readings)), None)
+            heads.add(head if head is not None else s[-1])
+        first_start = spans[0][0] if spans else None
+        for pos, tok in enumerate(zt):
+            if pos in heads:
+                return tok
+            if pos not in in_span and (
+                    first_start is None
+                    or pos < first_start) and any(
+                    r.category in _NP_HEAD
+                    for r in tok.readings):
+                return tok
+    return None
+
+
+def _object_filler(inst: Instance,
+                   subject_filler: TokenItem | None) \
+        -> TokenItem | None:
+    """The token filling an instance's object role: a
+    nominal-head token distinct from the subject's filler
+    (one token fills at most one role, as saturation
+    itself fills at most one), standing in the instance
+    outside the anchor and remainder zones — the
+    predicate complex is not an argument."""
+    template = inst.template
+    complex_ids = {template.anchor_zone().id}
+    remainder = template.remainder_zone()
+    if remainder is not None:
+        complex_ids.add(remainder.id)
+    for zid, items in inst.zones:
+        if zid in complex_ids:
+            continue
+        zt = [it for it in items
+              if isinstance(it, TokenItem)]
+        for s in _np_spans(zt):
+            head = next(
+                (zt[p] for p in s
+                 if any(r.category in _NP_HEAD
+                        for r in zt[p].readings)), None)
+            head = head if head is not None else zt[s[-1]]
+            if head is not subject_filler:
+                return head
+    return None
+
+
+def _instance_unsaturated(inst: Instance) -> bool:
+    """Whether an instance leaves a saturable role
+    structurally open (§3.3): the subject role unfilled,
+    or the object role unfilled. The test is a
+    candidate-independent predicate over the recorded
+    instance — its zones and their tokens; what a token
+    names is a judgement-level fact the test never
+    asks."""
+    filler = _subject_filler(inst)
+    if filler is None:
+        return True
+    return _object_filler(inst, filler) is None
+
+
+def _span_admitted(span: NestedSpan) -> bool:
+    """Whether a carved span stands as a block in its
+    level (§3.3). The requirement is the kind's own
+    semantics. The adnominal kind's whole being is the
+    unsaturated instance — a modifier clause that leaves
+    a role open for the head it modifies — so it stands
+    only where at least one of its instances is
+    unsaturated in that sense; an interior that
+    instantiates only saturated, or not at all, is not
+    shown to be one. An embedding kind stands where its
+    interior instantiates at all: at least one instance
+    over the interior's itemisations, under any template.
+    (The conditional kind is not tested here: its span
+    replaces its level rather than standing in it, and
+    the carve builds it on its own path.)"""
+    if span.boundary.kind == "adnominal":
+        return any(_instance_unsaturated(inst)
+                   for inst in span.instances)
+    return bool(span.instances)
+
+
+def _span_tokens_in_order(span: NestedSpan) \
+        -> tuple[TokenItem, ...]:
+    """The span's full material in sentence order: its
+    tokens and its marker, wherever the declaration's
+    membership places the marker."""
+    by_index = {span.marker.index: span.marker}
+    for t in span.tokens:
+        by_index[t.index] = t
+    return tuple(by_index[k] for k in sorted(by_index))
+
+
+def _admit(span: NestedSpan,
+           extents: list[Extent]) -> tuple[list[Item], bool]:
+    """Place a carved span in its level (§3.3): admitted,
+    it stands as a block; not admitted, the span's own
+    level stands in this level in its place — its items,
+    with their full initial reading sets, the blocks
+    carved inside it standing as the blocks they are —
+    and its marker placed by the declaration's
+    membership, as the level's own token where the
+    membership is outside. What persists of a span that
+    does not stand is decided by its kind: an embedding
+    kind's environment was identified by its marker and
+    is unaffected by admission, so its extent is recorded
+    for the verdict — and the extents recorded inside the
+    span are promoted to this level, since the level that
+    contained them no longer stands to carry them. An
+    adnominal opening that does not stand leaves nothing
+    behind but its interior's own extents: the kind has
+    no environment, and where the unsaturated instance
+    does not exist the opening did not occur."""
+    if _span_admitted(span):
+        return [BlockItem(span)], True
+    extents.extend(span.extents)
+    if span.boundary.kind != "adnominal":
+        extents.append(Extent(
+            boundary=span.boundary, marker=span.marker,
+            tokens=_span_tokens_in_order(span)))
+    placed: list[Item] = list(span.items)
+    if span.boundary.marker_membership == "outside":
+        if span.boundary.span == "precedes":
+            placed = [*placed, span.marker]
+        else:
+            placed = [span.marker, *placed]
+    return placed, False
 
 
 def _subject_shaped(token: TokenItem) -> bool:
@@ -790,27 +978,34 @@ def _subject_shaped(token: TokenItem) -> bool:
 
 
 def _itemisations(surface: Format2Surface,
-                  tokens: list[TokenItem]) -> list[list[Item]]:
-    """The itemisations of one token list: the carved items,
-    plus — for each span a precedes boundary opened whose
-    first item is a single subject-shaped token — the
-    variant in which that token stands in this level
-    instead of inside the span. A verb-final language's
-    embedded clause and its matrix clause contest one
-    subject position at the left edge: the maximal span
-    reads the token as the embedded clause's subject, the
-    variant as the matrix clause's, and the string alone
-    does not decide between them — so both are judged, and
-    the verdicts compose by the standing rule (an
-    attestation stands only when no judging instance
-    refuses). A follows boundary produces no variant: its
-    span begins after its marker, where no subject
-    constituent stands contested. One variant per contested
-    span, each derived from the base itemisation — the
-    cross-product of two contested spans in one level is
-    not generated."""
-    base = _carve(surface, tokens)
-    out = [base]
+                  tokens: list[TokenItem]) \
+        -> list[tuple[list[Item], tuple[Extent, ...]]]:
+    """The itemisations of one token list: the carved items
+    with the level's recorded extents, plus — for each span
+    a precedes boundary opened whose first item is a single
+    subject-shaped token — the variant in which that token
+    stands in this level instead of inside the span. A
+    verb-final language's embedded clause and its matrix
+    clause contest one subject position at the left edge:
+    the maximal span reads the token as the embedded
+    clause's subject, the variant as the matrix clause's,
+    and the string alone does not decide between them — so
+    both are judged, and the verdicts compose by the
+    standing rule (an attestation stands only when no
+    judging instance refuses). A follows boundary produces
+    no variant: its span begins after its marker, where no
+    subject constituent stands contested. One variant per
+    contested span, each derived from the base itemisation
+    — the cross-product of two contested spans in one level
+    is not generated. A variant span and its base span are
+    distinct computed spans and are admission-tested
+    independently (§3.3): a variant span that is not
+    admitted dissolves in that variant only — its remaining
+    tokens stand in the variant's level as ordinary items
+    and its extent is recorded there — and the base
+    itemisation's admission is unaffected."""
+    base, base_extents = _carve_level(surface, tokens)
+    out = [(base, base_extents)]
     for k, item in enumerate(base):
         if not isinstance(item, BlockItem):
             continue
@@ -828,14 +1023,20 @@ def _itemisations(surface: Format2Surface,
                     and t is not span.marker]
         variant_span = _build_span(
             surface, span.boundary, span.marker, interior)
-        out.append([*base[:k], first,
-                    BlockItem(variant_span), *base[k + 1:]])
+        variant_extents = list(base_extents)
+        placed, _admitted = _admit(variant_span,
+                                   variant_extents)
+        out.append(([*base[:k], first, *placed,
+                     *base[k + 1:]],
+                    tuple(variant_extents)))
     return out
 
 
-def _carve(surface: Format2Surface,
-           tokens: list[TokenItem]) -> list[Item]:
-    """Replace boundary-marker spans with blocks. A marker
+def _carve_level(surface: Format2Surface,
+                 tokens: list[TokenItem]) \
+        -> tuple[list[Item], tuple[Extent, ...]]:
+    """Carve one level: replace boundary-marker spans with
+    blocks, and record the level's extents. A marker
     whose span follows it opens a nested span running to
     the next comma, the next marker, or the end of the
     token list; a marker whose span precedes it closes a
@@ -851,6 +1052,19 @@ def _carve(surface: Format2Surface,
     never discarded because a sibling construction did
     not absorb it.
 
+    A carved span stands in the level only if it is
+    admitted (§3.3, `_admit`): a span that is not
+    admitted dissolves into its tokens, and what persists
+    of it — an embedding kind's extent, the extents
+    recorded inside it — is recorded in the level's
+    extents. The order is well-founded: a span's
+    instances are computed from its interior's own
+    itemisations before the span is placed, nesting is
+    strict token containment, and parent-level
+    instantiation — which consumes the admission-filtered
+    itemisation — never feeds back into any span's
+    interior.
+
     A conditional marker follows the semantics its kind
     declares (the amendment-1 ruling): a conditional
     asserts neither the antecedent nor the consequent,
@@ -863,8 +1077,13 @@ def _carve(surface: Format2Surface,
     items carved from the tokens after it — a governed
     complement standing anywhere in the level keeps the
     level context (its governor among the direct tokens)
-    that its conversion is read from."""
+    that its conversion is read from. The conditional
+    span is not admission-tested: it does not stand in
+    its level, it replaces it, and the extents recorded
+    on either side of its marker are carried into the
+    span, whose level they stand in."""
     items: list[Item] = []
+    extents: list[Extent] = []
     i = 0
     while i < len(tokens):
         decl = _boundary_at(surface, tokens[i])
@@ -875,22 +1094,28 @@ def _carve(surface: Format2Surface,
         if decl.kind == "conditional":
             span_tokens = [t for k, t in enumerate(tokens)
                            if k != i]
-            span_items = items + _carve(surface,
-                                         tokens[i + 1:])
+            post_items, post_extents = _carve_level(
+                surface, tokens[i + 1:])
+            span_items = items + post_items
             return [BlockItem(NestedSpan(
                 boundary=decl, marker=tokens[i],
                 tokens=tuple(span_tokens),
                 instances=_conditional_instances(
                     surface, span_items),
-                items=tuple(span_items)))]
+                items=tuple(span_items),
+                extents=tuple(extents)
+                + tuple(post_extents)))], []
         if decl.span == "precedes":
             tail: list[TokenItem] = []
             while items and isinstance(items[-1], TokenItem) \
                     and items[-1].text != ",":
                 tail.insert(0, items.pop())
-            items.append(BlockItem(_build_span(
-                surface, decl, tokens[i], tail)))
-            if decl.marker_membership == "outside":
+            placed, admitted = _admit(
+                _build_span(surface, decl, tokens[i], tail),
+                extents)
+            items.extend(placed)
+            if admitted \
+                    and decl.marker_membership == "outside":
                 # The marker is no part of the span it
                 # closes: it stands in the level as its own
                 # token, after the block it terminates.
@@ -906,10 +1131,20 @@ def _carve(surface: Format2Surface,
                 break
             span_tokens.append(tokens[j])
             j += 1
-        items.append(BlockItem(_build_span(
-            surface, decl, tokens[i], span_tokens)))
+        placed, _admitted = _admit(
+            _build_span(surface, decl, tokens[i],
+                        span_tokens),
+            extents)
+        items.extend(placed)
         i = j
-    return items
+    return items, tuple(extents)
+
+
+def _carve(surface: Format2Surface,
+           tokens: list[TokenItem]) -> list[Item]:
+    """The carved items of one token list (the level's
+    extents are `_carve_level`'s second return)."""
+    return _carve_level(surface, tokens)[0]
 
 
 def _instantiate(surface: Format2Surface, template: Template,
@@ -948,21 +1183,22 @@ def _instantiate(surface: Format2Surface, template: Template,
 def _carve_and_build(
         surface: Format2Surface,
         tokens: list[TokenItem]) \
-        -> tuple[list[Item], tuple[Instance, ...]]:
+        -> tuple[list[Item], tuple[Instance, ...],
+                 tuple[Extent, ...]]:
     """Carve a token list and instantiate the carved items
     under every template: the items and the instances built
     from them, side by side — a span keeps both, because a
     carved block no instance absorbed still has to be
     enumerable as a block. The instances are the union over
-    the token list's itemisations; the items returned are
-    the base itemisation."""
+    the token list's itemisations; the items and extents
+    returned are the base itemisation's."""
     variants = _itemisations(surface, tokens)
     out: list[Instance] = []
-    for variant in variants:
+    for variant, _variant_extents in variants:
         for template in surface.templates:
             out.extend(_instantiate(surface, template,
                                     variant))
-    return variants[0], tuple(out)
+    return variants[0][0], tuple(out), variants[0][1]
 
 
 def _build_instances(surface: Format2Surface,
@@ -1736,6 +1972,9 @@ def _judge_instance(surface: Format2Surface,
                           if zid in complex_zone_ids]
         scope = home
         effects.append("predicate:inheritance")
+    effective_zone = next(
+        (zid for tok, zid in home
+         if tok is effective_anchor), anchor_zone_id)
     occ_tok = next(
         (tok for tok in complex_tokens
          if any(r.lemma == candidate.relation
@@ -1778,6 +2017,23 @@ def _judge_instance(surface: Format2Surface,
             return REFUSED, [*effects,
                              f"hold:denial_of_negative:"
                              f"{denial.id}"]
+    # Modality (§3.3), the conversion: a modal construction
+    # whose lemma the home segment's own anchor carries
+    # modalises the segment's predicate complex — the
+    # proposition is the clause's own, stated under the
+    # operator — and a candidate attesting the unmodalised
+    # proposition is refused by conversion, in the position
+    # the environment conversion occupies for a nested
+    # instance. A candidate whose relation side itself
+    # requests the modal lemma is judged on the complex's
+    # polarity without the conversion: the modalised
+    # proposition is the one it asks for.
+    if status == ATTESTED:
+        modal = _modal_construction(
+            surface, effective_anchor, effective_zone)
+        if modal is not None \
+                and candidate.relation != modal.lemma:
+            return REFUSED, [*effects, "environment:modal"]
     return status, effects
 
 
@@ -1910,6 +2166,31 @@ def _denial_anchor(surface: Format2Surface,
     for c in surface.constructions:
         if c.kind == "denial" and c.lemma is not None and any(
                 r.lemma == c.lemma for r in anchor_tok.readings):
+            return c
+    return None
+
+
+def _modal_construction(surface: Format2Surface,
+                        anchor_tok: TokenItem,
+                        zone_id: str) \
+        -> f2.Construction | None:
+    """The modal construction modalising this anchor, if
+    any (§3.3): a construction of kind modal whose lemma
+    the anchor token's anchor reading carries — an anchor
+    reading is a finite VERB/AUX reading — in a zone the
+    construction names. Modality is a property of the
+    predicate complex, declared as a construction over
+    it, not a boundary kind: the modal auxiliary stands
+    in its clause's anchor zone and its lexical verb in
+    the remainder, one complex judged by the clause's own
+    instance."""
+    for c in surface.constructions:
+        if c.kind == "modal" and c.lemma is not None \
+                and zone_id in c.zones and any(
+                    r.lemma == c.lemma
+                    and r.category in _ANCHOR_CATEGORIES
+                    and r.satisfies(_FINITE)
+                    for r in anchor_tok.readings):
             return c
     return None
 
@@ -2197,21 +2478,47 @@ def _complement_report(
     return None
 
 
+def _all_extents(items: list[Item],
+                 level_extents: tuple[Extent, ...]) \
+        -> list[Extent]:
+    """Every extent recorded in a level and in the spans
+    standing in it, at any depth: the level's own extents,
+    each standing block's extents, and — walking the same
+    two sources `_blocks_with_context` walks, the block's
+    own level and the zones of its instances — the extents
+    of the blocks standing inside them. Identification is
+    a verdict-level act over extents (§3.4): the verdict
+    enumerates an extent wherever its material stands,
+    whether or not any itemisation enumerates the block
+    that carried it."""
+    out = list(level_extents)
+    blocks = [it.span for it in items
+              if isinstance(it, BlockItem)]
+    for b in blocks:
+        out.extend(b.extents)
+        out.extend(_all_extents(list(b.items), ()))
+        for inst in b.instances:
+            sub_items = [it for _zid, zone_items in inst.zones
+                         for it in zone_items]
+            out.extend(_all_extents(sub_items, ()))
+    return out
+
+
 def _candidate_material(surface: Format2Surface,
                         candidate: Candidate,
-                        block: NestedSpan) -> bool:
+                        tokens: tuple[TokenItem, ...]) -> bool:
     """Whether the candidate's own material stands inside
-    a span: a token naming an endpoint, or a token carrying
-    the relation's lemma or its separable particle.
-    §3.4's identification-failure rule is scoped to the
-    affected span's candidate — a span the mechanism cannot
-    identify refuses the candidate judged from it, and no
-    other."""
+    a span or an extent: a token naming an endpoint, or a
+    token carrying the relation's lemma or its separable
+    particle. §3.4's identification-failure rule is scoped
+    to the affected span's candidate — a span the mechanism
+    cannot identify refuses the candidate judged from it,
+    and no other."""
     subj_lemmas = endpoint_lemmas(
         surface, candidate.subject, candidate.subject_lemma)
     obj_lemmas = endpoint_lemmas(
         surface, candidate.object_, candidate.object_lemma)
-    for tok in block.tokens:
+    for tok in tokens:
         if token_names_endpoint(
                 surface, tok, candidate.subject, subj_lemmas):
             return True
@@ -2243,9 +2550,11 @@ def template_verdict(surface: Format2Surface,
     proposer included the frame in the quote no longer
     matters: the frame's instance is identified from the
     boundary markers in the sentence, not from the quote's
-    extent. A marker whose span cannot be instantiated
-    refuses the candidate whose own material stands in the
-    span (identification failure never skips an exclusion).
+    extent. An embedding marker whose span yields no
+    instance leaves its extent unjudged: the extent refuses
+    the candidate whose own material stands in it, whether
+    or not any itemisation enumerates the span as a block
+    (identification failure never skips an exclusion).
     A nested instance standing in a denial construction's
     complement slot is denied instead: an attestation is
     refused as denied, and a refusal by negation holds —
@@ -2270,7 +2579,8 @@ def template_verdict(surface: Format2Surface,
             continue
         verdicts: list[tuple[str, str | None, list[str],
                              tuple[NarrowingStep, ...]]] = []
-        for items in _itemisations(surface, tokens):
+        for items, level_extents in _itemisations(
+                surface, tokens):
             for template in surface.templates:
                 for inst in _instantiate(surface, template,
                                          items):
@@ -2278,6 +2588,18 @@ def template_verdict(surface: Format2Surface,
                         surface, candidate, inst, None)
                     verdicts.append((status, template.id,
                                      effects, inst.steps))
+            for extent in _all_extents(items, level_extents):
+                extent_indices = [extent.marker.index] + [
+                    t.index for t in extent.tokens]
+                if max(extent_indices) < span[0] \
+                        or min(extent_indices) > span[1]:
+                    continue
+                if _candidate_material(
+                        surface, candidate, extent.tokens):
+                    verdicts.append((
+                        REFUSED, None,
+                        [f"identification_failure:"
+                         f"{extent.boundary.id}"], ()))
             for block, level_blocks, direct in \
                     _blocks_with_context(items, tokens):
                 extent = [block.start, block.end] + [
@@ -2287,7 +2609,7 @@ def template_verdict(surface: Format2Surface,
                     continue
                 if not block.instances:
                     if _candidate_material(
-                            surface, candidate, block):
+                            surface, candidate, block.tokens):
                         verdicts.append((
                             REFUSED, None,
                             [f"identification_failure:"
@@ -2306,19 +2628,23 @@ def template_verdict(surface: Format2Surface,
                     # span when the span precedes its
                     # marker, before it when it follows —
                     # skipping the level's own boundary
-                    # markers, which are not heads.
+                    # markers and boundary signals (the
+                    # comma the tokeniser emits as a token),
+                    # which are not heads (§3.4 as amended).
                     markers = {b.marker.index
                                for b in level_blocks}
                     if block.boundary.span == "follows":
                         before = [t for i, t in direct
                                   if i < block.start
-                                  and i not in markers]
+                                  and i not in markers
+                                  and t.text != ","]
                         bound_head = before[-1] if before \
                             else None
                     else:
                         after = [t for i, t in direct
                                  if i > block.end
-                                 and i not in markers]
+                                 and i not in markers
+                                 and t.text != ","]
                         bound_head = after[0] if after \
                             else None
                 for inst in block.instances:

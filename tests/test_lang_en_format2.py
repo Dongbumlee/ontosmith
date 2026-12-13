@@ -595,14 +595,18 @@ class TestNamedShapes(_EnSurface):
             "defective.")
         self.assertNotEqual(v.status, tc.ATTESTED)
 
-    def test_nonrestrictive_relative_holds(self):
-        # The head the saturation reads is the token
-        # immediately before the span; a comma stands
-        # there in the non-restrictive shape.
+    def test_nonrestrictive_relative_saturates(self):
+        # The head the saturation reads is the nearest
+        # direct token on the span's side, boundary
+        # markers and boundary signals skipped (§3.4 as
+        # amended): the comma of the non-restrictive shape
+        # is a boundary signal, not a head, and the head
+        # across it saturates the relative's open role.
         v = self.verdict(
             "The director", "supplies", "screws",
             "The director, who supplies screws, resigned.")
-        self.assertNotEqual(v.status, tc.ATTESTED)
+        self.assertEqual(v.status, tc.ATTESTED)
+        self.assertIn("subject:head_bound", v.effects)
 
     def test_get_passive_attests_by_shape(self):
         # No get-passive rule exists: "got supplied" has
