@@ -442,6 +442,18 @@ def _continues_np(readings: frozenset[Reading]) -> bool:
     return any(r.category in _NP_CONTINUATION for r in readings)
 
 
+def _is_head_candidate(readings: frozenset[Reading]) -> bool:
+    """Whether a token can head a phrase: it carries a
+    nominal reading, or it carries no readings at all.
+    The constituent question is structural, not about the
+    head's readings (the precedent of
+    ``_segment_own_subject``'s determiner-led fallback and
+    of ``_bare_run_start``): a phrase whose head the pack
+    leaves unread still stands as a constituent."""
+    return not readings or any(
+        r.category in _NP_HEAD for r in readings)
+
+
 def _np_spans(tokens: list[TokenItem]) -> list[list[int]]:
     """Noun-phrase spans over a token sequence: a span starts
     at a token carrying a DET reading and continues over
@@ -2487,19 +2499,92 @@ def _denial_anchor(surface: Format2Surface,
     return None
 
 
+def _nominal_constituent_positions(
+        surface: Format2Surface,
+        segment: ZoneTokens) -> set[int]:
+    """The positions of ``segment`` standing inside a
+    nominal constituent of the segment (§3.2, AMEND-2's
+    headship clause as amended): a token stands inside a
+    constituent when it stands in a determiner-led run
+    that reaches a head. The runs are read at every
+    determiner the segment carries — a determiner
+    standing as a preceding constituent's trailing
+    material opens its own run all the same (the
+    ``_constituent_start`` doctrine: within a span, a
+    determiner-led run begins at each token carrying a
+    determiner reading) — over the tokens' INITIAL
+    reading sets, the same sets the headship test reads,
+    so no instance's narrowing can dissolve a constituent
+    and resurrect a head. A run's head is its first head
+    candidate: a token carrying a nominal reading, or a
+    token carrying no readings at all. Between the
+    determiner and the head, material that cannot itself
+    head a phrase does not break the run — it is the
+    constituent's pre-head material, whatever its
+    readings. A run is bounded by the segment's boundary
+    signal, the comma: a run that reaches it has reached
+    a boundary, not a head. After the head, only
+    noun-phrase-continuing material continues the run,
+    and a second head candidate ends it."""
+    toks = [TokenItem(tok.text, tok.index,
+                      f2.readings_for_token(surface, tok.text))
+            for tok, _zid in segment]
+    inside: set[int] = set()
+    n = len(toks)
+    for a in range(n):
+        if not any(r.category == "DET"
+                   for r in toks[a].readings):
+            continue
+        head_seen = _is_head_candidate(toks[a].readings)
+        j = a + 1
+        while j < n:
+            tok = toks[j]
+            if tok.text == ",":
+                break
+            readings = tok.readings
+            if _is_head_candidate(readings):
+                if head_seen:
+                    break
+                head_seen = True
+                j += 1
+                continue
+            if _continues_np(readings) or not head_seen:
+                j += 1
+                continue
+            break
+        if head_seen:
+            inside.update(range(a, j))
+    return inside
+
+
 def _segment_heads_own_complex(surface: Format2Surface,
                                segment: ZoneTokens,
                                inert: frozenset[int]) -> bool:
     """Whether a coordination segment heads its own
     predicate complex (§3.2, amended): some token of the
-    segment carries a finite VERB/AUX reading whose lemma
+    segment standing as the segment's predicate material
+    carries a finite VERB/AUX reading whose lemma
     has no infinitive or participle reading on that token,
-    or a token carries a modal construction's lemma in a
-    finite anchor-category reading — a modal is an
-    operator, and an operator standing in a segment is
+    or a token standing as predicate material carries a
+    modal construction's lemma in a finite anchor-category
+    reading — a modal is an operator, and an operator
+    standing in a segment as its predicate material is
     that segment's own, so the plural modal forms whose
     finite and infinitive shapes coincide (de *können*)
-    head their segments as their clauses require. The
+    head their segments as their clauses require. A token
+    stands as the segment's predicate material when it
+    does not stand inside a nominal constituent of the
+    segment (``_nominal_constituent_positions``): a finite
+    form standing inside a determiner-led run — as
+    pre-head material, as an attributive modifier, as the
+    run's head carrying a verbal homograph reading — is
+    that constituent's material, and heads nothing; a
+    modal lemma carried inside a nominal constituent (the
+    nominalised modal, de *das Können*) is the
+    constituent's material and heads nothing. The station
+    is a fact of the token's constituent, not of its
+    form: the word-form test is then applied, as before,
+    to the tokens that stand as predicate material. The
     test reads the token's INITIAL reading set — the
     word-form's own ambiguity, prior to any instance's
     narrowing: the auxiliary's finite homograph (de
@@ -2514,8 +2599,9 @@ def _segment_heads_own_complex(surface: Format2Surface,
     nothing there."""
     modal_lemmas = {c.lemma for c in surface.constructions
                     if c.kind == "modal" and c.lemma is not None}
-    for tok, _zid in segment:
-        if tok.index in inert:
+    inside = _nominal_constituent_positions(surface, segment)
+    for pos, (tok, _zid) in enumerate(segment):
+        if tok.index in inert or pos in inside:
             continue
         readings = f2.readings_for_token(surface, tok.text)
         for r in readings:
