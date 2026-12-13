@@ -3211,7 +3211,12 @@ def _judge_instance(surface: Format2Surface,
         for seg in segments:
             if any(t is tok for t, _z in seg):
                 return seg
-        return toks  # pragma: no cover - tok is in toks
+        # Reached only for the bound head: every token of
+        # the instance stands in one of its segments, and
+        # the head the boundary names stands in the parent
+        # level, in none of them. The whole instance stands
+        # as the sentinel the home rule below reads.
+        return toks
 
     # The home segment: a clause segment states its
     # proposition with its own subject and object together,
@@ -3232,6 +3237,16 @@ def _judge_instance(surface: Format2Surface,
                 obj_tok = tok
                 break
     home = segment_of(obj_tok)
+    if home is toks and obj_tok is bound_head:
+        # The object role is saturated by the boundary's
+        # head, which stands in no segment of this
+        # instance: the saturated endpoint contributes no
+        # position of its own, and the proposition under
+        # judgement is the anchor's clause — the home
+        # segment is the anchor's segment. (Where no
+        # marker splits the instance the two coincide:
+        # the single segment is the anchor's.)
+        home = segments[anchor_seg]
     effects: list[str] = []
     if subj_tokens and not any(
             t is h for t in subj_tokens for h, _z in home):

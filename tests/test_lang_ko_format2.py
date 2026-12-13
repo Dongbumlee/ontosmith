@@ -33,8 +33,16 @@ What this file pins:
   saturation probe that separates the kind from the
   adnominal widening holds, and a purpose opening whose
   interior does not instantiate leaves nothing behind
-  (no extent, no identification failure).
+  (no extent, no identification failure);
+- the bound head's home segment: an adnominal instance
+  whose object role the head saturates from the parent
+  level is judged with the anchor's segment as its home,
+  so a coordination marker splitting the span yields the
+  verdict the judge owes instead of a ValueError — under
+  a 거나-declaring test surface and under the shipped
+  pack alike.
 """
+import hashlib
 import json
 import unittest
 from dataclasses import replace
@@ -497,6 +505,120 @@ class TestPurposeKind(_KoSurface):
         self.assertFalse(any(
             e.startswith("identification_failure")
             for e in v.effects), v.effects)
+
+
+def _geona_surface() -> f2.Format2Surface:
+    """The shipped ko surface with 거나 declared as a
+    coordination marker, in the shipped markers' own shape
+    ({form, match: suffix, position: closes}). 거나's
+    admission is the pack's own decision; this surface
+    exists so the judge's behaviour under the declaration
+    is pinned whether or not the pack admits it."""
+    artefact = json.loads(
+        (PACK_DIR / "language_surface_format2.json")
+        .read_text(encoding="utf-8"))
+    for template in artefact["templates"]:
+        if template["id"] == "ko-main":
+            template["coordination"]["markers"].append(
+                {"form": "거나", "match": "suffix",
+                 "position": "closes"})
+    blob = json.dumps(
+        artefact, ensure_ascii=False,
+        sort_keys=True).encode("utf-8")
+    return f2.format2_surface_from_artefact(
+        artefact, pack_id="lang-ko",
+        pack_version="test-geona",
+        artefact_sha256=hashlib.sha256(blob).hexdigest())
+
+
+# The sentence of negpop-ko idx 1973: two adnominal spans
+# (법과대학을 졸업하거나 / 로스쿨을 졸업한) whose head is
+# 법률가; under a 거나-declaring surface the marker splits
+# the first span, and the head saturates the object role
+# of both spans from the parent level.
+_SENT_1973 = ("일반적으로 lawyer라고 하면 법과대학을 "
+              "졸업하거나 로스쿨을 졸업한 법률가를 "
+              "일컫는다.")
+
+# The PIPA 제2조 definition sentence (wave-ko control
+# idx 5): the 알아볼 수 있는 adnominal span's head is 것,
+# its object saturated by that head, and the shipped
+# 더라도 marker splits the span.
+_SENT_CTRL5 = (
+    "\"개인정보\"란 살아 있는 개인에 관한 정보로서 성명, "
+    "주민등록번호 및 영상 등을 통하여 개인을 알아볼 수 "
+    "있는 정보(해당 정보만으로는 특정 개인을 알아볼 수 "
+    "없더라도 다른 정보와 쉽게 결합하여 알아볼 수 있는 "
+    "것을 포함한다)를 말한다.")
+
+
+class TestBoundHeadHomeSegment(_KoSurface):
+    """The home segment of an instance whose object role
+    is saturated by the bound head. The head stands in no
+    segment of the span's instance, so the home segment is
+    the anchor's segment: the saturated endpoint
+    contributes no position of its own, and the proposition
+    under judgement is the anchor's clause. Before this
+    was defined, a coordination marker splitting such an
+    instance made the judge raise ValueError from the
+    segments.index sites instead of judging."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.geona = _geona_surface()
+
+    def geona_verdict(self, subject, relation, object_,
+                      text):
+        cand = tc.candidate_for_relation(
+            self.geona, subject, relation, object_)
+        cand = replace(
+            cand,
+            subject_lemma=_head_lemma(self.geona, subject),
+            object_lemma=_head_lemma(self.geona, object_))
+        return tc.template_verdict(
+            self.geona, cand, text, text)
+
+    def test_split_span_with_bound_head_object_abstains(self):
+        # The inheritance site: the 졸업한 spans name no
+        # subject and inherit none, so the pair abstains
+        # as subject:unrecovered — the verdict the judge
+        # owed, where it previously raised.
+        v = self.geona_verdict(
+            "lawyer", "일컫다", "법률가", _SENT_1973)
+        self.assertEqual(v.status, tc.UNATTESTED)
+        self.assertIn("subject:unrecovered", v.effects)
+
+    def test_subject_named_inside_the_split_span_attests(self):
+        # The complex-modal site: the subject is named
+        # inside the span and the span instance attests
+        # through polarity, so the modal partition reads
+        # the home segment — previously a raise, now the
+        # attestation the span states.
+        for subject in ("법과대학", "로스쿨"):
+            v = self.geona_verdict(
+                subject, "졸업하다", "법률가", _SENT_1973)
+            self.assertEqual(v.status, tc.ATTESTED,
+                             (subject, v.effects))
+
+    def test_shipped_pack_split_span_judges(self):
+        # Control idx 5 under the shipped pack: the nested
+        # span abstains (subject:unrecovered) and the root
+        # instance attests 포함한다, so the composed
+        # verdict is the attestation — previously a raise.
+        v = self.verdict(
+            "관한", "포함한다", "것을", _SENT_CTRL5)
+        self.assertEqual(v.status, tc.ATTESTED)
+
+    def test_unsplit_bound_head_object_is_unchanged(self):
+        # No-marker control: under the shipped pack no
+        # marker splits the 졸업한 span, the home segment
+        # is the single segment under either definition,
+        # and the pair abstains exactly as it always has.
+        v = self.verdict(
+            "lawyer", "일컫다", "법률가", _SENT_1973)
+        self.assertEqual(v.status, tc.UNATTESTED)
+        self.assertIn("subject:unrecovered", v.effects)
 
 
 if __name__ == "__main__":
