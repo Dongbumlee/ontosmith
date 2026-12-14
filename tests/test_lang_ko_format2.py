@@ -10,7 +10,8 @@ What this file pins:
   format-2 surface, the payload version following;
   0.5.1 adds the equative declaration to 같다's chain;
   0.5.2 declares the prohibition form 아니 in the 안
-  paradigm), and the pack's routing declaration
+  paradigm; 0.5.3 declares the four prospective
+  adnominal boundaries), and the pack's routing declaration
   (capitalized_tokens: excluded — inert for a caseless
   script, declared as format 2 requires);
 - the routing check: with de, es and ko all format-2 and
@@ -223,7 +224,7 @@ class TestPackLoading(_KoSurface):
         self.assertIsNotNone(self.surface)
         self.assertEqual(self.surface.lang, "ko")
         self.assertEqual(self.surface.pack_id, "lang-ko")
-        self.assertEqual(self.surface.pack_version, "0.5.2")
+        self.assertEqual(self.surface.pack_version, "0.5.3")
         self.assertEqual(
             self.surface.routing.capitalized_tokens,
             "excluded")
@@ -572,15 +573,27 @@ def _bound_surface() -> f2.Format2Surface:
         artefact_sha256=hashlib.sha256(blob).hexdigest())
 
 
+_PROSPECTIVE_IDS = {
+    "adnominal-prospective-hal", "adnominal-prospective-il",
+    "adnominal-prospective-doel", "adnominal-prospective-eul"}
+
+
 def _silent_surface() -> f2.Format2Surface:
     """The shipped ko surface with the ``bound_nominals``
-    declaration removed: it declares none, so the naming
-    rule is silent on its surface — the contrast arm for
-    the shipped pack, which declares 수, 데, 뿐 and 바."""
+    declaration removed and the prospective adnominal
+    boundary declarations stripped: it declares neither,
+    so the naming rule is silent on its surface and no
+    prospective span carves at the periphrastic's marker
+    — the contrast arm for the shipped pack, which
+    declares 수, 데, 뿐 and 바 bound and the four
+    prospective boundaries."""
     artefact = json.loads(
         (PACK_DIR / "language_surface_format2.json")
         .read_text(encoding="utf-8"))
     artefact.pop("bound_nominals", None)
+    artefact["boundary_declarations"] = [
+        d for d in artefact["boundary_declarations"]
+        if d["id"] not in _PROSPECTIVE_IDS]
     blob = json.dumps(
         artefact, ensure_ascii=False,
         sort_keys=True).encode("utf-8")
@@ -904,6 +917,53 @@ class TestShippedProhibitionForm(_KoSurface):
             "아니 된다”고 규정하고")
         self.assertEqual(v.status, tc.REFUSED)
         self.assertIn("negated:sentence:neg-an", v.effects)
+
+
+class TestShippedProspectiveDeclarations(_KoSurface):
+    """The shipped pack's prospective adnominal
+    boundaries. The format-2 surface declares the four
+    prospective forms (할, 일, 될, 을) as adnominal
+    boundaries gated {VerbForm: Part}: the span precedes
+    the marker and the marker stands inside it, as with
+    the finite adnominal declarations, and no effect is
+    declared — the span is a plain nested instance. A
+    prospective form that heads the following anchor's
+    own complex is no boundary, so the periphrastic
+    pairs judge flat under the shipped pack."""
+
+    EXPECTED = (
+        ("adnominal-prospective-hal", "할"),
+        ("adnominal-prospective-il", "일"),
+        ("adnominal-prospective-doel", "될"),
+        ("adnominal-prospective-eul", "을"),
+    )
+
+    def test_the_four_declarations_are_shipped(self):
+        decls = [d for d in self.surface.boundary_declarations
+                 if d.id in _PROSPECTIVE_IDS]
+        self.assertEqual(
+            [(d.id, d.surface) for d in decls],
+            list(self.EXPECTED))
+        for d in decls:
+            self.assertEqual(d.kind, "adnominal")
+            self.assertEqual(d.match, "suffix")
+            self.assertEqual(d.span, "precedes")
+            self.assertEqual(d.marker_membership, "inside")
+            self.assertEqual(
+                d.requires, (("VerbForm", "Part"),))
+            self.assertIsNone(d.effect)
+
+    def test_the_modal_complex_judges_flat(self):
+        v = self.verdict(
+            "푸른소재", "공급하다", "양극재",
+            "푸른소재는 양극재를 공급할 수 있다.")
+        self.assertEqual(v.status, tc.ATTESTED)
+
+    def test_the_gosida_complex_judges_flat(self):
+        v = self.verdict(
+            "푸른소재", "공급하다", "양극재",
+            "푸른소재는 양극재를 공급할 것이다.")
+        self.assertEqual(v.status, tc.ATTESTED)
 
 
 class TestNegatorAnchorEnumeration(_KoSurface):

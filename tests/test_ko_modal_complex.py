@@ -10,12 +10,14 @@ What this file pins:
   the bracket the next finite anchor reads as its own
   (``_in_own_complex``) — the token stays in the level
   as the complex's lexical material;
-- the fixture surface: the shipped lang-ko artefact
-  plus the four prospective boundary declarations
+- the fixture surface: the shipped lang-ko surface
+  alone, whose four prospective boundary declarations
   (``adnominal-prospective-hal/-il/-doel/-eul``, gated
-  ``{VerbForm: Part}``). The declarations are a pack
-  decision exercised here as fixture data; the shipped
-  pack declares none of them;
+  ``{VerbForm: Part}``) the mechanism pins in this file
+  are now exercised against — the shipped declarations
+  themselves, not fixture copies; the shape pin for
+  the shipped declarations is carried by
+  ``TestShippedProspectiveDeclarations``;
 - the six ``-ㄹ 수 있다`` control sentences: under the
   fixture declarations their candidates attest — the
   prospective token is the matrix anchor's own complex
@@ -46,34 +48,13 @@ from pipeline.reading_model import Reading
 ROOT = Path(__file__).resolve().parent.parent
 PACK_DIR = ROOT / "packs" / "lang-ko"
 
-_PROSPECTIVE = [
-    {"id": "adnominal-prospective-hal", "kind": "adnominal",
-     "surface": "할", "match": "suffix", "span": "precedes",
-     "marker_membership": "inside",
-     "requires": {"VerbForm": "Part"}},
-    {"id": "adnominal-prospective-il", "kind": "adnominal",
-     "surface": "일", "match": "suffix", "span": "precedes",
-     "marker_membership": "inside",
-     "requires": {"VerbForm": "Part"}},
-    {"id": "adnominal-prospective-doel", "kind": "adnominal",
-     "surface": "될", "match": "suffix", "span": "precedes",
-     "marker_membership": "inside",
-     "requires": {"VerbForm": "Part"}},
-    {"id": "adnominal-prospective-eul", "kind": "adnominal",
-     "surface": "을", "match": "suffix", "span": "precedes",
-     "marker_membership": "inside",
-     "requires": {"VerbForm": "Part"}},
-]
-
 
 def _fixture_surface() -> f2.Format2Surface:
-    """The shipped ko surface plus the four prospective
-    boundary declarations, as fixture data."""
+    """The shipped ko surface alone — its boundary
+    declarations are the shipped artefact's own."""
     artefact = json.loads(
         (PACK_DIR / "language_surface_format2.json")
         .read_text(encoding="utf-8"))
-    artefact["boundary_declarations"] = (
-        artefact["boundary_declarations"] + _PROSPECTIVE)
     blob = json.dumps(
         artefact, ensure_ascii=False,
         sort_keys=True).encode("utf-8")
