@@ -7,8 +7,9 @@ What this file pins:
   pack_version 0.5.0 (0.4.0 was the de/es-precedent bump
   when the format-2 artefact landed; 0.5.0 declares the
   closed-class paradigms and the bound nominals in the
-  format-2 surface, the payload version following), and
-  the pack's routing declaration
+  format-2 surface, the payload version following;
+  0.5.1 adds the equative declaration to 같다's chain),
+  and the pack's routing declaration
   (capitalized_tokens: excluded — inert for a caseless
   script, declared as format 2 requires);
 - the routing check: with de, es and ko all format-2 and
@@ -48,7 +49,18 @@ What this file pins:
   so a coordination marker splitting the span yields the
   verdict the judge owes instead of a ValueError — under
   a 거나-declaring test surface and under the shipped
-  pack alike.
+  pack alike;
+- the negator as its own operand, the chain-final
+  auxiliary as anchor, and the enumeration member as
+  complement: a candidate whose relation is the negator
+  itself is not satisfied by that negator's firing; an
+  occurrence token closing a predicate complex whose
+  lexical head stands before it does not head the
+  stated predicate; and under an identity predication —
+  이다, and 같다 by the equative declaration (a
+  ``copula`` slot) on its chain — an endpoint standing
+  in one member of an enumeration names no complement,
+  while a role verb's object may be a member.
 """
 import hashlib
 import json
@@ -210,7 +222,7 @@ class TestPackLoading(_KoSurface):
         self.assertIsNotNone(self.surface)
         self.assertEqual(self.surface.lang, "ko")
         self.assertEqual(self.surface.pack_id, "lang-ko")
-        self.assertEqual(self.surface.pack_version, "0.5.0")
+        self.assertEqual(self.surface.pack_version, "0.5.1")
         self.assertEqual(
             self.surface.routing.capitalized_tokens,
             "excluded")
@@ -850,6 +862,98 @@ class TestShippedClosedClassData(_KoSurface):
             text="것", index=0, readings=readings)
         self.assertFalse(
             tc._bound_nominal_at_naming(self.surface, item))
+
+
+class TestNegatorAnchorEnumeration(_KoSurface):
+    """The negator as its own operand, the chain-final
+    auxiliary as anchor, and the enumeration member as
+    an identity predication's complement."""
+
+    def test_the_negator_is_not_its_own_operand(self):
+        # The candidate's relation is the negator itself:
+        # the clause states its lexical proposition under
+        # that negator, and the negator's firing is the
+        # operator at work, not a proposition the pair can
+        # request. The pair is not attested by the firing
+        # (the shipped judge attested both of these).
+        v = self.verdict("비자가", "않는다", "플랫폼을",
+                         "비자가 플랫폼을 이용하지는 않는다.")
+        self.assertEqual(v.status, tc.REFUSED)
+        self.assertIn("negation:other_negator", v.effects)
+        v = self.verdict(
+            "공정위는", "않았다", "이를",
+            "었다고 주장하였으나 공정위는 이를 인정하지 않았다.")
+        self.assertEqual(v.status, tc.REFUSED)
+        self.assertIn("negation:other_negator", v.effects)
+
+    def test_the_chain_final_auxiliary_does_not_head(self):
+        # 있었다 closes the complex 가지고 있었다; the
+        # clause's proposition is the head's (가지다), and
+        # the auxiliary's own attestation is downgraded.
+        v = self.verdict(
+            "정량분석은", "있었다", "한계를",
+            "정량분석은 전문가 중심의 논의에 대한 보조적인 "
+            "수단이라는 한계를 가지고 있었다.")
+        self.assertEqual(v.status, tc.UNATTESTED)
+        self.assertIn("anchor:not_head", v.effects)
+
+    def test_an_enumeration_member_names_no_complement(
+            self):
+        # 같다 is an identity predication by the pack's
+        # declaration; 플랫폼개발관리반 is one member of
+        # the colon enumeration that is the complement,
+        # and no member names it.
+        v = self.verdict(
+            "명칭은", "같음", "플랫폼개발관리반",
+            "주: \uf000반을 제외한 7개 겸임부서의 임시조직 내 "
+            "명칭은 다음과 같음: 플랫폼개발관리반(\uf000본부), "
+            "사회보장관리반(사")
+        self.assertEqual(v.status, tc.UNATTESTED)
+        self.assertIn("object:enumeration_member",
+                      v.effects)
+        # 이다 likewise: 범죄피해자 heads the first member
+        # of the budget enumeration closed by 등이다.
+        v = self.verdict(
+            "내용은", "등이다", "범죄피해자",
+            "주요 증액 내용은 범죄피해자 구조금·치료비·생계비 "
+            "지원 확대 37억 2000만 원, 스마일센터 주말·야간 "
+            "심리상담 확대 5억 6000만 원, 피해자 국선전담변호사 "
+            "및 상근 진술조력인 증원 등 15억 5000만 원, "
+            "형사절차 정보제공 시스템 구축을 위한 "
+            "정보화전략계획 수립 3억 원 등이다.")
+        self.assertEqual(v.status, tc.UNATTESTED)
+        self.assertIn("object:enumeration_member",
+                      v.effects)
+
+    def test_the_equative_declaration_is_the_packs(self):
+        # The identity predications are read off the
+        # chains' copula slots: 이다's own declaration and
+        # 같다's equative one, nothing else.
+        copular = {ch.lemma for ch in
+                   self.surface.affix_chains
+                   if any(s.id == "copula"
+                          for s in ch.slots)}
+        self.assertEqual(copular, {"이다", "같다"})
+        # The declaration is a slot, not a reading: 같다's
+        # forms read exactly as before.
+        for form in ("같다", "같았다", "같고", "같으면"):
+            readings = f2.readings_for_token(
+                self.surface, form)
+            self.assertTrue(readings)
+            self.assertTrue(all(
+                r.lemma == "같다" for r in readings))
+
+    def test_a_role_verb_object_may_be_a_member(self):
+        # The premise is identity predications': under a
+        # role verb a member of an enumeration can
+        # saturate the role, and attests.
+        text = "위원회는 보고서, 개선안을 발표했다."
+        v = self.verdict("위원회는", "발표했다", "개선안을",
+                         text)
+        self.assertEqual(v.status, tc.ATTESTED)
+        v = self.verdict("위원회는", "발표했다", "보고서",
+                         text)
+        self.assertEqual(v.status, tc.ATTESTED)
 
 
 if __name__ == "__main__":
