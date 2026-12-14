@@ -590,6 +590,12 @@
      "features": {
       "Polarity": "Neg"
      }
+    },
+    {
+     "form": "아니",
+     "features": {
+      "Polarity": "Neg"
+     }
     }
    ]
   },

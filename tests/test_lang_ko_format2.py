@@ -8,8 +8,9 @@ What this file pins:
   when the format-2 artefact landed; 0.5.0 declares the
   closed-class paradigms and the bound nominals in the
   format-2 surface, the payload version following;
-  0.5.1 adds the equative declaration to 같다's chain),
-  and the pack's routing declaration
+  0.5.1 adds the equative declaration to 같다's chain;
+  0.5.2 declares the prohibition form 아니 in the 안
+  paradigm), and the pack's routing declaration
   (capitalized_tokens: excluded — inert for a caseless
   script, declared as format 2 requires);
 - the routing check: with de, es and ko all format-2 and
@@ -222,7 +223,7 @@ class TestPackLoading(_KoSurface):
         self.assertIsNotNone(self.surface)
         self.assertEqual(self.surface.lang, "ko")
         self.assertEqual(self.surface.pack_id, "lang-ko")
-        self.assertEqual(self.surface.pack_version, "0.5.1")
+        self.assertEqual(self.surface.pack_version, "0.5.2")
         self.assertEqual(
             self.surface.routing.capitalized_tokens,
             "excluded")
@@ -862,6 +863,47 @@ class TestShippedClosedClassData(_KoSurface):
             text="것", index=0, readings=readings)
         self.assertFalse(
             tc._bound_nominal_at_naming(self.surface, item))
+
+
+class TestShippedProhibitionForm(_KoSurface):
+    """The shipped pack's prohibition negator form.
+    The 안 paradigm declares the form 아니 beside 안:
+    아니 is the negator's pre-auxiliary form, the one
+    the -어서는 아니 되다 frame carries. The form match
+    is token-exact, so the neighbouring tokens (아니라,
+    아니요, 아니다) gain no reading from it."""
+
+    def test_the_prohibition_form_reads_as_the_negator(
+            self):
+        readings = f2.readings_for_token(self.surface, "아니")
+        self.assertEqual(len(readings), 1)
+        reading = next(iter(readings))
+        self.assertEqual(reading.lemma, "안")
+        self.assertEqual(reading.category, "ADV")
+        self.assertEqual(
+            dict(reading.features)["Polarity"], "Neg")
+
+    def test_neighbouring_tokens_gain_no_negator_reading(
+            self):
+        for token in ("아니라", "아니요", "아니다", "아니한다"):
+            readings = f2.readings_for_token(
+                self.surface, token)
+            self.assertFalse(
+                any(r.lemma == "안" and r.category == "ADV"
+                    for r in readings), token)
+
+    def test_the_prohibition_frame_refuses_on_its_ground(
+            self):
+        # The clause states a prohibition (the ratio must
+        # not exceed 50); the affirmative triple over it
+        # is refused on the negator's own ground, where
+        # the undeclared form left it attested.
+        v = self.verdict(
+            "분담비율은", "된다", "50을",
+            "진비용 분담비율은 100분의 50을 초과하여서는 "
+            "아니 된다”고 규정하고")
+        self.assertEqual(v.status, tc.REFUSED)
+        self.assertIn("negated:sentence:neg-an", v.effects)
 
 
 class TestNegatorAnchorEnumeration(_KoSurface):
