@@ -2292,28 +2292,35 @@ def _reading_governed(reading: Reading) -> bool:
 
 
 def _bare_run_start(zt: list[TokenItem], pos: int) -> int:
-    """The first position of the bare run the token at
-    ``pos`` terminates: the maximal sequence of
-    noun-phrase material ending at that token, extended
-    leftwards over every consecutive token that continues
-    a noun phrase without heading one (pre-head material:
-    a determiner, adjective or numeral reading, and no
-    nominal reading), stopping at the first token that
-    does not continue a noun phrase, at a token that is
-    itself a head candidate (a nominal reading, or no
-    readings at all — either is another phrase's head,
-    not this head's material), or at the zone's left
-    edge. This is the run construction
-    ``_segment_own_subject`` builds forwards over the
-    same continuation test, read from its head end."""
+    """The first position of the bare phrase the token at
+    ``pos`` heads, for governance reading (§3.2): the
+    maximal phrase the chain reading (§3.4) draws for
+    that head, read from its head end. The phrase extends
+    leftwards over every token that stands inside a
+    nominal phrase without closing one — continuation
+    material (a determiner, adjective or numeral
+    reading), dependent-shaped nominal material (a bare
+    form, or a genitive form: a possessor or modifier
+    dependent of the head), and material the pack does
+    not read, whose closing evidence, where its form
+    carries it, is read as the readings are read — and
+    it stops at a token that closes a phrase of its own
+    (a nominal carrying the phrase's own case or role,
+    by reading or by declared form bundle), at material
+    that is no phrase material at all, at the comma (the
+    boundary signal the constituency reading honours),
+    or at the zone's left edge. A phrase's own pre-head
+    material is nominal-shaped by nature; a run that
+    stopped at it would start inside the phrase, and the
+    token read as the phrase's governor would be the
+    phrase's own material."""
     start = pos
     j = pos - 1
     while j >= 0:
-        readings = zt[j].readings
-        if not readings \
-                or any(r.category in _NP_HEAD
-                       for r in readings) \
-                or not _continues_np(readings):
+        tok = zt[j]
+        if tok.text == "," \
+                or not _phrase_material(tok.readings) \
+                or _token_closing_ev(tok):
             break
         start = j
         j -= 1

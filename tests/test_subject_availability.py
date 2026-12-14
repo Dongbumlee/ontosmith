@@ -37,6 +37,18 @@ These tests pin the rule's decided shapes:
   adposition and the pose still attests. The rule reads
   declared data; where the pack declares nothing, there
   is no governance to read.
+
+The bare phrase a naming heads is the maximal phrase the
+chain reading draws for that head, not a run truncated at
+the phrase's own pre-head material: a governed phrase's
+dependent-shaped material (a bare form, a genitive form,
+an unread form) stands inside the phrase, so the token
+before the phrase — the governor candidate — is the
+phrase's own governor, and a head inside such a phrase
+does not present as a subject. The classes below pin
+that reading: the truncation sub-shapes it closes, the
+two priced TRUE keeps it costs (the as-family), and the
+fronted-phrase limit it names.
 """
 import unittest
 from dataclasses import replace
@@ -300,6 +312,165 @@ class TestNeighbourUnchanged(_Surface):
             "certainly find no friend on the wide ocean, "
             "nor even here in Archangel, among merchants "
             "and seamen.")
+
+
+class TestBarePhraseGovernance(_Surface):
+    LANG = "en"
+
+    def test_bare_governed_heads_stay_refused(self):
+        # The already-standing refusals: no pre-head
+        # material stands between the governor and the
+        # head, and the run already reached the governor.
+        self.assertNotAttested(
+            "shores", "brought", "boulders",
+            "icebergs formerly brought boulders to shores")
+        self.assertNotAttested(
+            "wolves", "meet", "eye",
+            "as the bloodshot eyes of wolves meet the eye "
+            "of their")
+        self.assertNotAttested(
+            "wolves", "meet", "eye",
+            "as the bloodshot eyes of the wolves meet the "
+            "eye of their")
+
+    def test_unread_pre_head_material_does_not_truncate(self):
+        # "western" carries no reading in the pack; the
+        # old run stopped at it, inside the phrase, and
+        # read the governor as the phrase's own material.
+        # The phrase extends over it and the governor is
+        # "to".
+        self.assertNotAttested(
+            "shores", "brought", "boulders",
+            "icebergs formerly brought boulders to western "
+            "shores")
+
+    def test_genitive_dependent_does_not_truncate(self):
+        # Technical 13673, one of the class's two members:
+        # "its" is a genitive dependent of "shores"; the
+        # phrase extends over it and over "western", and
+        # the governor is "to".
+        self.assertNotAttested(
+            "shores", "brought", "boulders",
+            "icebergs formerly brought boulders to its "
+            "western shores, and they may")
+
+    def test_read_dependent_does_not_truncate(self):
+        # Fiction 7969 (wolves), the class's other member:
+        # "prairie" carries a reading, but it is
+        # dependent-shaped material of the phrase "eyes
+        # of the prairie wolves"; the phrase extends over
+        # it and the governor of "wolves" is "of".
+        self.assertNotAttested(
+            "wolves", "meet", "eye",
+            "as the bloodshot eyes of the prairie wolves "
+            "meet the eye of their")
+
+    def test_genuine_subject_beside_the_phrase_attests(self):
+        self.assertAttested(
+            "goats", "meet", "eye",
+            "the mountain goats meet the eye of the storm")
+
+    def test_read_adjective_form_stays_refused(self):
+        # With the adjective read ("large"), the baseline
+        # already refused the eyes pose; the corrected
+        # walk keeps that refusal.
+        self.assertNotAttested(
+            "eyes", "meet", "eye",
+            "as the large eyes of the prairie wolves meet "
+            "the eye of their")
+
+
+class TestAsFamilyPrice(_Surface):
+    LANG = "en"
+
+    def test_fiction_7969_eyes(self):
+        # fiction:7969 — a genuine subject of an
+        # as-clause, priced as this repair's cost. The
+        # baseline attested it only because the unread
+        # adjective "bloodshot" truncated the run before
+        # the clause's adposition; substituting the read
+        # adjective "large" makes the baseline refuse it
+        # too (governor "as"), so the attestation rested
+        # on the truncation accident, not on a reading of
+        # the clause. The repair applies the standing
+        # any-adposition refusal uniformly, and the row
+        # falls with it — a re-disposition under the
+        # administrative:215 precedent, named and priced,
+        # not silent.
+        v = self.verdict(
+            "eyes", "meet", "eye",
+            "as the bloodshot eyes of the prairie wolves "
+            "meet the eye of their")
+        self.assertNotEqual(v.status, tc.ATTESTED)
+        self.assertIn("subject:not_named", v.effects)
+        self.assertNotAttested(
+            "eyes", "meet", "eye",
+            "as the large eyes of the prairie wolves meet "
+            "the eye of their")
+
+    def test_fiction_8666_tree(self):
+        # fiction:8666 — the same family and the same
+        # ground: a genuine subject of an as-clause,
+        # attested at baseline only through the unread
+        # "smitten" truncating the run; with "large"
+        # substituted, the baseline refuses it too.
+        # Priced with 7969 as this repair's TRUE cost of
+        # two.
+        v = self.verdict(
+            "tree", "gives", "birth",
+            "terrible events,\u2014as the smitten tree "
+            "gives birth to its fungi; but, in")
+        self.assertNotEqual(v.status, tc.ATTESTED)
+        self.assertIn("subject:not_named", v.effects)
+        self.assertNotAttested(
+            "tree", "gives", "birth",
+            "terrible events,\u2014as the large tree gives "
+            "birth to its fungi; but, in")
+
+
+class TestFrontedPhraseSwallow(_Surface):
+    LANG = "en"
+
+    def test_fronted_phrase_without_comma_swallows(self):
+        # The restatement's named evidence limit: where a
+        # fronted phrase's head carries no closing
+        # evidence and no comma follows it, the walk
+        # cannot distinguish the phrase's unclosed bare
+        # head from the following bare subject's own
+        # phrase — the chain reading merges the same
+        # material — and the genuine subject is refused
+        # as governed. Pinned as the limit it is; the
+        # comma variant below is the boundary.
+        self.assertNotAttested(
+            "wolves", "meet", "hunters",
+            "In the valley wolves meet hunters")
+        self.assertNotAttested(
+            "wolves", "meet", "hunters",
+            "On the hill wolves meet hunters")
+
+    def test_fronted_phrase_with_comma_attests(self):
+        self.assertAttested(
+            "wolves", "meet", "hunters",
+            "In the valley, wolves meet hunters")
+
+
+class TestGenitiveDependentDe(_Surface):
+    LANG = "de"
+
+    def test_genitive_dependent_in_a_fronted_phrase(self):
+        # "Jahresabschlusses" is a genitive dependent
+        # inside the fronted phrase "Über die Feststellung
+        # des Jahresabschlusses"; posed as the subject of
+        # "entscheiden" it attested under the truncated
+        # run. The phrase extends over the genitive
+        # dependent, the governor is "Über", and the pose
+        # holds. The genuine subject is "Gesellschafter".
+        self.assertNotAttested(
+            "Jahresabschlusses", "entscheiden",
+            "Gesellschafter",
+            "Über die Feststellung des "
+            "Jahresabschlusses entscheiden die "
+            "Gesellschafter durch Beschluss.")
 
 
 class TestFrameDeclarations(unittest.TestCase):
