@@ -62,7 +62,14 @@ What this file pins:
   이다, and 같다 by the equative declaration (a
   ``copula`` slot) on its chain — an endpoint standing
   in one member of an enumeration names no complement,
-  while a role verb's object may be a member.
+  while a role verb's object may be a member;
+- the determiner-led fallback's head: a head candidate
+  the genitive makes a dependent of what follows is
+  the following head's material, not a head — read off
+  the candidate's nominal readings where the paradigm
+  reads it, and off the declared affix chains where
+  it does not — and a run whose candidates are all
+  genitive dependents is headed by its last candidate.
 """
 import hashlib
 import json
@@ -74,6 +81,7 @@ from typing import ClassVar
 from pipeline import format2_surface as f2
 from pipeline import profile_config as pc
 from pipeline import template_core as tc
+from pipeline.reading_model import Reading
 
 ROOT = Path(__file__).resolve().parent.parent
 PACK_DIR = ROOT / "packs" / "lang-ko"
@@ -1056,6 +1064,137 @@ class TestNegatorAnchorEnumeration(_KoSurface):
         v = self.verdict("위원회는", "발표했다", "보고서",
                          text)
         self.assertEqual(v.status, tc.ATTESTED)
+
+
+class TestDeterminerLedFallbackHead(_KoSurface):
+    """The own-subject guard's determiner-led fallback:
+    a run _np_spans does not return (its head carries
+    no nominal reading) is headed by its first head
+    candidate that is not a genitive dependent. The
+    genitive is the one nominal feature that makes
+    its bearer a dependent of what follows instead of
+    the phrase's head, so a genitive-formed candidate
+    standing in a run is the following head's
+    material; promoting it manufactures a constituent
+    whose head is really another constituent's
+    dependent. Where every candidate is a genitive
+    dependent, the head is the run's last candidate.
+    The fields below are judged by the guard's field
+    question directly (_segment_own_subject)."""
+
+    def _own_subject(self, field, subject, relation,
+                     object_):
+        toks = [tc.TokenItem(
+            text, i,
+            f2.readings_for_token(self.surface, text))
+            for i, text in enumerate(field)]
+        anchor = tc.TokenItem(
+            "가진다", len(field),
+            f2.readings_for_token(self.surface, "가진다"))
+        segment = [(t, "arguments") for t in toks]
+        segment.append((anchor, "anchor"))
+        return tc._segment_own_subject(
+            self.surface, self.surface.templates[0],
+            segment, anchor,
+            self.candidate(subject, relation, object_),
+            frozenset())
+
+    def test_genitive_formed_candidate_is_passed_over(
+            self):
+        # 호의 is unread; its form closes with the
+        # declared genitive affix, so it is the
+        # following head's material — the run's head
+        # is 권리를, which names the candidate's
+        # object, and the field names no subject of
+        # its own. Promoting 호의 instead made the
+        # object phrase look like another subject's
+        # constituent.
+        self.assertFalse(self._own_subject(
+            ["다음", "각", "호의", "권리를"],
+            "정보주체는", "가지다", "권리를"))
+
+    def test_all_genitive_run_takes_its_last_candidate(
+            self):
+        # No non-genitive candidate follows: the head
+        # is the run's last candidate, and a head
+        # naming neither endpoint is still another
+        # subject's constituent.
+        self.assertTrue(self._own_subject(
+            ["각", "호의"],
+            "정보주체는", "가지다", "권리를"))
+
+    def test_non_genitive_candidate_heads_as_shipped(
+            self):
+        # The repair differs from the shipped rule
+        # only where the first head candidate is a
+        # genitive dependent: 결과를 carries no
+        # genitive marking, heads the run at once,
+        # and the endpoint comparison proceeds as
+        # before — no veto when it names the object,
+        # a veto when it names neither endpoint.
+        self.assertFalse(self._own_subject(
+            ["다음", "각", "결과를"],
+            "정보주체는", "가지다", "결과를"))
+        self.assertTrue(self._own_subject(
+            ["다음", "각", "결과를"],
+            "정보주체는", "가지다", "권리를"))
+
+    def test_stem_final_genitive_coincidence(self):
+        # The named residual of the form channel: a
+        # form closing with the genitive affix can be
+        # a stem-final syllable — 회의 ("meeting") is
+        # unread and its form closes with 의 — and
+        # the channel cannot tell the two apart, so
+        # an unread endpoint-naming candidate of that
+        # shape is passed over like a dependent and
+        # the field reads as another subject's. The
+        # configuration is priced at zero in every
+        # measured population; the pin keeps its shape
+        # visible so a change to it is a decision, not
+        # a drift.
+        self.assertTrue(self._own_subject(
+            ["각", "회의", "결과를"],
+            "회의", "가지다", "권리를"))
+
+    def test_genitive_dependent_readings(self):
+        def tok(text, readings=()):
+            return tc.TokenItem(text, 0, frozenset(readings))
+
+        surface = self.surface
+        # Unread, closing with the declared genitive
+        # affix and no non-genitive case or role
+        # affix: a dependent.
+        self.assertTrue(tc._genitive_dependent(
+            surface, tok("호의")))
+        # Unread, closing with a declared accusative
+        # affix: a closing token, not a dependent.
+        self.assertFalse(tc._genitive_dependent(
+            surface, tok("권리를")))
+        # A determiner reading is no nominal reading:
+        # not a dependent.
+        self.assertFalse(tc._genitive_dependent(
+            surface, tok("다음",
+                         f2.readings_for_token(surface,
+                                               "다음"))))
+        # Read side: every nominal reading genitive
+        # and none carrying another case or a role.
+        self.assertTrue(tc._genitive_dependent(
+            surface, tok("호의", (
+                Reading("호", "NOUN", (("Case", "Gen"),)),))))
+        self.assertFalse(tc._genitive_dependent(
+            surface, tok("호의", (
+                Reading("호", "NOUN",
+                        (("Case", "Gen"),
+                         ("Role", "Topic"))),))))
+        self.assertFalse(tc._genitive_dependent(
+            surface, tok("호의", (
+                Reading("호", "NOUN", (("Case", "Gen"),)),
+                Reading("호", "NOUN", (("Case", "Nom"),)),))))
+        # No nominal reading at all: not a dependent.
+        self.assertFalse(tc._genitive_dependent(
+            surface, tok("가진다", (
+                Reading("가지다", "VERB",
+                        (("VerbForm", "Fin"),)),))))
 
 
 if __name__ == "__main__":
