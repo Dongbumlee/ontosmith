@@ -4,9 +4,11 @@ What this file pins:
 
 - the pack machinery: the format-2 artefact loads through
   profile_config, pinned beside the format-1 artefact at
-  pack_version 0.4.0 (the de/es precedent: a version bump
-  when the format-2 artefact lands, the payload version
-  following), and the pack's routing declaration
+  pack_version 0.5.0 (0.4.0 was the de/es-precedent bump
+  when the format-2 artefact landed; 0.5.0 declares the
+  closed-class paradigms and the bound nominals in the
+  format-2 surface, the payload version following), and
+  the pack's routing declaration
   (capitalized_tokens: excluded — inert for a caseless
   script, declared as format 2 requires);
 - the routing check: with de, es and ko all format-2 and
@@ -53,6 +55,7 @@ import json
 import unittest
 from dataclasses import replace
 from pathlib import Path
+from typing import ClassVar
 
 from pipeline import format2_surface as f2
 from pipeline import profile_config as pc
@@ -207,7 +210,7 @@ class TestPackLoading(_KoSurface):
         self.assertIsNotNone(self.surface)
         self.assertEqual(self.surface.lang, "ko")
         self.assertEqual(self.surface.pack_id, "lang-ko")
-        self.assertEqual(self.surface.pack_version, "0.4.0")
+        self.assertEqual(self.surface.pack_version, "0.5.0")
         self.assertEqual(
             self.surface.routing.capitalized_tokens,
             "excluded")
@@ -556,6 +559,24 @@ def _bound_surface() -> f2.Format2Surface:
         artefact_sha256=hashlib.sha256(blob).hexdigest())
 
 
+def _silent_surface() -> f2.Format2Surface:
+    """The shipped ko surface with the ``bound_nominals``
+    declaration removed: it declares none, so the naming
+    rule is silent on its surface — the contrast arm for
+    the shipped pack, which declares 수, 데, 뿐 and 바."""
+    artefact = json.loads(
+        (PACK_DIR / "language_surface_format2.json")
+        .read_text(encoding="utf-8"))
+    artefact.pop("bound_nominals", None)
+    blob = json.dumps(
+        artefact, ensure_ascii=False,
+        sort_keys=True).encode("utf-8")
+    return f2.format2_surface_from_artefact(
+        artefact, pack_id="lang-ko",
+        pack_version="test-silent",
+        artefact_sha256=hashlib.sha256(blob).hexdigest())
+
+
 # The sentence of negpop-ko idx 1973: two adnominal spans
 # (법과대학을 졸업하거나 / 로스쿨을 졸업한) whose head is
 # 법률가; under a 거나-declaring surface the marker splits
@@ -664,13 +685,17 @@ class TestDeclaredBoundNominals(_KoSurface):
     role as a bound head: it stands only inside a
     predicate complex and heads no argument. The
     declaration is the surface's lexical fact; a surface
-    declaring none is silent, and the shipped pack
-    declares none."""
+    declaring none is silent. The shipped pack declares
+    수, 데, 뿐 and 바; the fixture surface below narrows
+    the declaration to 수 alone so the naming rule's
+    behaviour under a declaration is pinned independently
+    of the pack's full list."""
 
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
         cls.bound = _bound_surface()
+        cls.silent = _silent_surface()
 
     def bound_verdict(self, subject, relation, object_,
                       text):
@@ -683,12 +708,25 @@ class TestDeclaredBoundNominals(_KoSurface):
         return tc.template_verdict(
             self.bound, cand, text, text)
 
+    def silent_verdict(self, subject, relation, object_,
+                       text):
+        cand = tc.candidate_for_relation(
+            self.silent, subject, relation, object_)
+        cand = replace(
+            cand,
+            subject_lemma=_head_lemma(self.silent, subject),
+            object_lemma=_head_lemma(self.silent, object_))
+        return tc.template_verdict(
+            self.silent, cand, text, text)
+
     def test_the_field_parses(self):
-        # The shipped pack declares no bound nominals;
-        # the fixture surface carries the declaration
-        # through the artefact machinery onto the
-        # resolved surface.
-        self.assertEqual(self.surface.bound_nominals, ())
+        # The shipped pack declares 수, 데, 뿐 and 바;
+        # the fixture surface carries its narrowed
+        # declaration through the artefact machinery onto
+        # the resolved surface.
+        self.assertEqual(
+            self.surface.bound_nominals,
+            ("수", "데", "뿐", "바"))
         self.assertEqual(self.bound.bound_nominals, ("수",))
 
     def test_the_field_validates_fail_closed(self):
@@ -715,6 +753,8 @@ class TestDeclaredBoundNominals(_KoSurface):
                 self.surface, "수"))
         self.assertTrue(tok.readings)
         self.assertFalse(tc._bound_nominal_at_naming(
+            self.silent, tok))
+        self.assertTrue(tc._bound_nominal_at_naming(
             self.surface, tok))
         self.assertTrue(tc._bound_nominal_at_naming(
             self.bound, tok))
@@ -723,28 +763,93 @@ class TestDeclaredBoundNominals(_KoSurface):
             self):
         # 수 is the bound nominal of the periphrastic
         # 비교할 수 없을 만큼; posed as 많다's object it
-        # attests under the shipped pack. Under the
-        # declaring surface it names no endpoint, and
-        # the pair abstains for want of an object.
+        # attests under a surface that declares nothing.
+        # Under the shipped pack, which declares 수
+        # bound, it names no endpoint, and the pair
+        # abstains for want of an object.
         text = ("다소 덜할지 모르나, 사건 발생 건수 자체가 "
                 "비교할 수 없을 만큼 많다.")
-        v = self.verdict("자체가", "많다", "수", text)
+        v = self.silent_verdict("자체가", "많다", "수", text)
         self.assertEqual(v.status, tc.ATTESTED)
+        v = self.verdict("자체가", "많다", "수", text)
+        self.assertEqual(v.status, tc.UNATTESTED)
+        self.assertIn("object:not_named", v.effects)
         v = self.bound_verdict("자체가", "많다", "수", text)
         self.assertEqual(v.status, tc.UNATTESTED)
         self.assertIn("object:not_named", v.effects)
 
     def test_the_declared_bound_subject_names_no_endpoint(
             self):
-        # The same nominal posed as a subject: under the
+        # The same nominal posed as a subject: under a
         # declaring surface no token names it, no
         # recovery fills the role, and the pair abstains.
         text = "을 얻을 수 있기 때문이다."
-        v = self.verdict("수", "때문이다", "있기", text)
+        v = self.silent_verdict("수", "때문이다", "있기", text)
         self.assertEqual(v.status, tc.ATTESTED)
+        v = self.verdict("수", "때문이다", "있기", text)
+        self.assertEqual(v.status, tc.UNATTESTED)
         v = self.bound_verdict("수", "때문이다", "있기",
                                text)
         self.assertEqual(v.status, tc.UNATTESTED)
+
+
+class TestShippedClosedClassData(_KoSurface):
+    """The shipped pack's closed-class declarations.
+    The closed classes are finite, listable lexical
+    classes of Korean; declaring them gives their tokens
+    non-nominal readings, so their strings are not
+    nominal citations and name no endpoint. 데, 뿐 and
+    바 are authored as bound nominals beside 수: a NOUN
+    paradigm for the bare form, and the declaration."""
+
+    CLOSED: ClassVar[dict[str, str]] = {
+        "아울러": "ADV", "한편": "ADV", "더욱": "ADV",
+        "매우": "ADV", "훨씬": "ADV", "더": "ADV",
+        "다소": "ADV", "먼저": "ADV", "충분히": "ADV",
+        "급격히": "ADV", "수없이": "ADV",
+        "및": "CCONJ",
+        "등": "PART", "고": "PART",
+        "다음": "DET", "각": "DET", "위": "DET",
+        "몇": "DET",
+    }
+
+    def test_closed_class_tokens_read_as_declared(self):
+        for token, category in self.CLOSED.items():
+            readings = f2.readings_for_token(
+                self.surface, token)
+            self.assertTrue(readings, token)
+            self.assertEqual(
+                {r.category for r in readings},
+                {category}, token)
+            self.assertEqual(
+                {r.lemma for r in readings},
+                {token}, token)
+
+    def test_bound_nominals_read_nominal_and_are_refused(
+            self):
+        for token in ("수", "데", "뿐", "바"):
+            readings = f2.readings_for_token(
+                self.surface, token)
+            self.assertTrue(readings, token)
+            self.assertEqual(
+                {r.category for r in readings},
+                {"NOUN"}, token)
+            item = tc.TokenItem(
+                text=token, index=0, readings=readings)
+            self.assertTrue(
+                tc._bound_nominal_at_naming(
+                    self.surface, item), token)
+
+    def test_an_undeclared_nominal_is_not_refused(self):
+        # 것 has genuine argument uses and is not in the
+        # declared class: it reads nominal and the naming
+        # rule leaves it alone.
+        readings = f2.readings_for_token(self.surface, "것")
+        self.assertTrue(readings)
+        item = tc.TokenItem(
+            text="것", index=0, readings=readings)
+        self.assertFalse(
+            tc._bound_nominal_at_naming(self.surface, item))
 
 
 if __name__ == "__main__":
