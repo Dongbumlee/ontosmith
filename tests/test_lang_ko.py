@@ -56,19 +56,21 @@ class TestKoreanPack(unittest.TestCase):
         # schema amendment's embedding classes declared,
         # the ㄹ class and the past-tense triggers added,
         # 밖에 moved to its own field. 0.4.0 pins the
-        # format-2 artefact beside the format-1 surface;
-        # the format-1 surface and its in-force status
-        # are unchanged.
+        # format-2 artefact beside the format-1 surface.
+        # 0.5.0 declares the closed-class paradigms and
+        # the bound nominals in the format-2 surface; the
+        # format-1 surface and its in-force status are
+        # unchanged.
         manifest = profile_config.load_pack_manifest(PACK_DIR)
         self.assertEqual(manifest["status"], "in_force")
-        self.assertEqual(manifest["pack_version"], "0.4.0")
+        self.assertEqual(manifest["pack_version"], "0.5.0")
 
     def test_payload_is_the_minimal_metadata(self):
         cfg = profile_config.pack_setup_config(PACK_DIR)
         self.assertEqual(cfg, {"family": "lang-ko",
                                "language": "ko",
                                "pack_id": "lang-ko",
-                               "pack_version": "0.4.0",
+                               "pack_version": "0.5.0",
                                "profile_version": 1})
 
     def test_surface_resolves_through_the_pack_machinery(self):

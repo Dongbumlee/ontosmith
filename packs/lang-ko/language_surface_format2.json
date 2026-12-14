@@ -684,6 +684,216 @@
      "features": {}
     }
    ]
+  },
+  {
+   "lemma": "아울러",
+   "category": "ADV",
+   "forms": [
+    {
+     "form": "아울러",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "한편",
+   "category": "ADV",
+   "forms": [
+    {
+     "form": "한편",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "더욱",
+   "category": "ADV",
+   "forms": [
+    {
+     "form": "더욱",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "매우",
+   "category": "ADV",
+   "forms": [
+    {
+     "form": "매우",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "훨씬",
+   "category": "ADV",
+   "forms": [
+    {
+     "form": "훨씬",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "더",
+   "category": "ADV",
+   "forms": [
+    {
+     "form": "더",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "다소",
+   "category": "ADV",
+   "forms": [
+    {
+     "form": "다소",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "먼저",
+   "category": "ADV",
+   "forms": [
+    {
+     "form": "먼저",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "충분히",
+   "category": "ADV",
+   "forms": [
+    {
+     "form": "충분히",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "급격히",
+   "category": "ADV",
+   "forms": [
+    {
+     "form": "급격히",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "수없이",
+   "category": "ADV",
+   "forms": [
+    {
+     "form": "수없이",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "및",
+   "category": "CCONJ",
+   "forms": [
+    {
+     "form": "및",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "등",
+   "category": "PART",
+   "forms": [
+    {
+     "form": "등",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "고",
+   "category": "PART",
+   "forms": [
+    {
+     "form": "고",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "다음",
+   "category": "DET",
+   "forms": [
+    {
+     "form": "다음",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "각",
+   "category": "DET",
+   "forms": [
+    {
+     "form": "각",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "위",
+   "category": "DET",
+   "forms": [
+    {
+     "form": "위",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "몇",
+   "category": "DET",
+   "forms": [
+    {
+     "form": "몇",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "데",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "데",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "뿐",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "뿐",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "바",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "바",
+     "features": {}
+    }
+   ]
   }
  ],
  "affix_chains": [
@@ -370614,5 +370824,11 @@
    "open": "\"",
    "close": "\""
   }
+ ],
+ "bound_nominals": [
+  "수",
+  "데",
+  "뿐",
+  "바"
  ]
 }
