@@ -3295,6 +3295,82 @@ def _object_headship(inst, toks, home, obj_tok,
     return False
 
 
+def _enumeration_member(surface, candidate, toks, obj_tok,
+                        subj_tokens, inert) -> bool:
+    """Whether the object token stands in one member of an
+    enumeration, under a relation the surface declares an
+    identity predication. The identity predications are
+    the lemmas whose affix chain carries a ``copula``
+    slot — the declaration the copula makes for its own
+    chain, and the one an equative predication's pack
+    entry makes the same way. An enumeration is two or
+    more headed, non-dependent constituents, none of them
+    the subject's, joined by comma/· gaps only. Under an
+    identity predication the complement is the
+    enumeration whole: an endpoint standing in one member
+    of it names the member, not the complement the
+    predication states."""
+    copular = {ch.lemma for ch in surface.affix_chains
+               if any(s.id == "copula" for s in ch.slots)}
+    if candidate.relation not in copular:
+        return False
+    seq = [(tok, zid) for tok, zid in toks]
+    consts = _field_constituents(seq, inert)
+    pos = {t.index: i for i, (t, _z) in enumerate(seq)}
+    elected = None
+    for c in consts:
+        if any(t is obj_tok for t in c["tokens"]):
+            if c["head"] is obj_tok:
+                elected = c
+                break
+            if elected is None:
+                elected = c
+    if elected is None:
+        return False
+
+    def member(c):
+        return (c["head"] is not None
+                and not c["dependent"]
+                and not any(t is s for t in c["tokens"]
+                            for s in subj_tokens))
+
+    if not member(elected):
+        return False
+    ordered = sorted(
+        consts,
+        key=lambda c: min(pos[t.index] for t in c["tokens"]))
+    member_idx = {t.index for c in ordered if member(c)
+                  for t in c["tokens"]}
+
+    def gap_ok(c1, c2):
+        lo = max(pos[t.index] for t in c1["tokens"])
+        hi = min(pos[t.index] for t in c2["tokens"])
+        if hi <= lo:
+            return False
+        for t, _z in seq:
+            if lo < pos[t.index] < hi:
+                if t.index in member_idx:
+                    continue
+                if t.text in (",", "·"):
+                    continue
+                return False
+        return True
+
+    ei = ordered.index(elected)
+    count = 1
+    j = ei
+    while j + 1 < len(ordered) and member(ordered[j + 1]) \
+            and gap_ok(ordered[j], ordered[j + 1]):
+        count += 1
+        j += 1
+    j = ei
+    while j - 1 >= 0 and member(ordered[j - 1]) \
+            and gap_ok(ordered[j - 1], ordered[j]):
+        count += 1
+        j -= 1
+    return count >= 2
+
+
 def _judge_instance(surface: Format2Surface,
                     candidate: Candidate, inst: Instance,
                     boundary_id: str | None,
@@ -3709,6 +3785,32 @@ def _judge_instance(surface: Format2Surface,
                     (seg_pos, anchor_seg, seg_heads,
                      anchor_tok.index)):
             _headship_ground = "object:not_head"
+        if _headship_ground is None \
+                and "predicate:inheritance" not in effects \
+                and any(
+                    tok is not occ_tok
+                    and tok.index < occ_tok.index
+                    and any(
+                        r.category == "VERB"
+                        and r.satisfies({"VerbForm": "Inf"})
+                        for r in tok.readings)
+                    for tok in complex_tokens):
+            # The occurrence token is the chain-final
+            # auxiliary of a complex whose lexical head
+            # — a token carrying an infinitive verb
+            # reading — stands before it in the same
+            # complex: the anchor does not head the
+            # predicate the clause states, and the
+            # attestation belongs to the head's
+            # proposition, not the auxiliary's.
+            _headship_ground = "anchor:not_head"
+        if _headship_ground is None \
+                and obj_tok is not None \
+                and obj_tok is not bound_head \
+                and _enumeration_member(
+                    surface, candidate, toks, obj_tok,
+                    subj_tokens, inert):
+            _headship_ground = "object:enumeration_member"
         if _headship_ground is not None:
             if headship_sink is not None:
                 # the downgrade is deferred to the
@@ -3826,8 +3928,26 @@ def _compose_requested(surface: Format2Surface,
                or e.startswith("negated:paired:")
                for e in negated):
             fired.append(("sentence", None))
+    # A fired negator that is itself the candidate's
+    # relation satisfies the request only when the
+    # relation names a predicate the negator operates on.
+    # When no token passed here reads the relation lemma
+    # under any category but the auxiliary, the relation
+    # is the polarity operator itself: a clause's polarity
+    # operator cannot be its own operand, and the pair
+    # states no satisfaction. A relation carrying a
+    # lexical reading of its own — the negative copula, a
+    # verb — is a predicate lexeme the negator operates
+    # on, and composes normally.
+    operator_only = bool(candidate.relation_negator) and not any(
+        r.lemma == candidate.relation and r.category != "AUX"
+        for tok, _z in toks for r in tok.readings)
     for kind, negator in fired:
         if kind != candidate.relation_negation:
+            continue
+        if negator is not None \
+                and negator == candidate.relation \
+                and operator_only:
             continue
         if negator is None \
                 or candidate.relation_negator is None \
