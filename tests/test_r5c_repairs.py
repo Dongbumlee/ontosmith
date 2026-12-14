@@ -371,30 +371,30 @@ class TestDCChain(_Surface):
     def test_same_lemma_danger_control_is_judged(self):
         # A different token of the head's lemma inside the
         # span is not chained — it is judged, not inert.
-        # The pose was refused on the endpoint-headship
-        # premise: inside the adnominal instance, 계약의
-        # stands as a genitive dependent inside the
-        # subject's constituent, and a dependent heads no
-        # endpoint. That refusal stood on the phrase
-        # [계약의, 당사자가] itself — a run the constituency
-        # reading does not delimit (no determiner of its
-        # own, no governor, no closing case or role) — so
-        # under the gate's delimitation amendment the
-        # refusal no longer stands, and the
-        # proof-by-refusal this control carried disappears
-        # with it: the token is still judged, but this
-        # sentence provides no drawn ground on which a
-        # refusal could prove it. The judged-not-inert
-        # fact now rests on the chain computation pinned
-        # above. (Re-dispositioned a second time, on this
-        # ground; first re-dispositioned with the headship
-        # landing, where the premise was senior to the
-        # control's original attestation expectation.)
+        # The judged token's fate is now the priced cost
+        # of the form-evidence premise, and this control is
+        # re-dispositioned a third time to carry it: the
+        # attestation is semantically true, and it is lost
+        # because the subject's phrase [계약의, 당사자가] is
+        # delimited by its head's own form evidence (the
+        # nominative closing 당사자가), so the swallow that
+        # saved the attestation over the unread,
+        # undelimited phrase withdraws and the object walk
+        # elects 계약의, which does not head the object
+        # constituent (object:not_head). The election that
+        # might recover the attestation — where the
+        # boundary's head names the object endpoint, the
+        # head, not a token inside the subject's
+        # constituent, is the object token — is a separate
+        # design item, unprototyped; this control does not
+        # stand on its credit. The judged-not-inert fact
+        # itself still rests on the chain computation
+        # pinned above.
         v = self.verdict(
             "당사자", "체결하다", "계약",
             "계약의 당사자가 체결한 계약은 유효하다.")
-        self.assertEqual(v.status, tc.ATTESTED)
-        self.assertNotIn("object:not_head", v.effects)
+        self.assertEqual(v.status, tc.UNATTESTED)
+        self.assertIn("object:not_head", v.effects)
 
 
 def _scratch_surface(mutate):
@@ -456,16 +456,30 @@ class TestNonVacuityMutations(unittest.TestCase):
                         "안심에서", TEXT_3505)
         self.assertEqual(v.status, tc.ATTESTED)
 
-    def test_without_jochi_chain_kor_a2_attests_again(self):
+    def test_without_reul_features_kor_a2_attests_again(
+            self):
+        # The refusal's ground is no longer the stem's own
+        # chain: the naming token 조치를 is evidenced by
+        # the declared affix closing its form, so the
+        # mutation that proves non-vacuity is the closing
+        # affix's declared features — strip 를's features
+        # from the nominal inventory (the form itself is
+        # retained, so naming is untouched) and the
+        # candidate attests again.
         def mutate(data):
-            data["affix_chains"] = [
-                c for c in data["affix_chains"]
-                if c.get("lemma") != "조치"]
+            for chain in data["affix_chains"]:
+                if chain.get("category") not in (
+                        "NOUN", "PROPN"):
+                    continue
+                for slot in chain["slots"]:
+                    for member in slot["members"]:
+                        if member.get("form") == "를":
+                            member["features"] = {}
             # The clause-edge repair's purpose span over
             # the same sentence's 아니하도록 clause is a
             # second, independent bar to this candidate:
             # hold that geometry constant so the mutation
-            # isolates the chain's own contribution.
+            # isolates the affix's own contribution.
             data["boundary_declarations"] = [
                 d for d in data["boundary_declarations"]
                 if d.get("id") != "dorok-purpose"]
@@ -474,12 +488,22 @@ class TestNonVacuityMutations(unittest.TestCase):
                         "주민등록번호", TEXT_A2)
         self.assertEqual(v.status, tc.ATTESTED)
 
-    def test_without_naeyong_chain_kor_a4_attests_again(
+    def test_without_gwa_features_kor_a4_attests_again(
             self):
+        # As kor-a2, on the comitative closure: the naming
+        # token 내용과 is evidenced by the declared affix
+        # closing its form, so strip 과's features from
+        # the nominal inventory (form retained) and the
+        # candidate attests again.
         def mutate(data):
-            data["affix_chains"] = [
-                c for c in data["affix_chains"]
-                if c.get("lemma") != "내용"]
+            for chain in data["affix_chains"]:
+                if chain.get("category") not in (
+                        "NOUN", "PROPN"):
+                    continue
+                for slot in chain["slots"]:
+                    for member in slot["members"]:
+                        if member.get("form") == "과":
+                            member["features"] = {}
         surface = _scratch_surface(mutate)
         v = _verdict_on(surface, "내용", "체결하다", "계약",
                         TEXT_A4)

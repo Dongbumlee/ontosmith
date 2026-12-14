@@ -204,6 +204,16 @@ class TokenItem:
     text: str
     index: int                     # position in the sentence
     readings: frozenset[Reading]
+    form_bundle: frozenset | None = None
+    # The feature bundle the pack's declared data assigns
+    # to the affixes closing this token's form (see
+    # _form_bundle): the token's Case/Role evidence where
+    # the pack draws no reading for it.
+    affix_bundle: frozenset | None = None
+    # The feature bundle the pack's declared data assigns
+    # to this token's own form as a declared affix form,
+    # where the form is one: a postposition standing as
+    # its own token carries its declared features itself.
 
     @property
     def folded(self) -> str:
@@ -350,6 +360,142 @@ def _declared_affixes(surface: Format2Surface) -> frozenset[str]:
         for chain in surface.affix_chains
         for slot in chain.slots
         for member in slot.members if member.form)
+
+
+_AFFIX_INVENTORY: dict[int, tuple[Format2Surface,
+                                  dict[str, frozenset],
+                                  tuple[str, ...]]] = {}
+
+
+def _affix_inventory(surface: Format2Surface) \
+        -> tuple[dict[str, frozenset], tuple[str, ...]]:
+    """The pack's declared nominal-affix evidence: every
+    form the nominal chains declare, with the union of the
+    features the chain data assigns it, and the forms
+    longest first. The inventory is the nominal paradigm's
+    — a verb chain's endings are not a nominal token's
+    closing affixes."""
+    key = id(surface)
+    hit = _AFFIX_INVENTORY.get(key)
+    if hit is not None and hit[0] is surface:
+        return hit[1], hit[2]
+    bundles: dict[str, set] = {}
+    for chain in surface.affix_chains:
+        if chain.category not in _NP_HEAD:
+            continue
+        for slot in chain.slots:
+            for member in slot.members:
+                if member.form:
+                    bundles.setdefault(
+                        _fold(member.form), set()).update(
+                        member.features)
+    out = {form: frozenset(feats)
+           for form, feats in bundles.items()}
+    forms = tuple(sorted(out, key=len, reverse=True))
+    _AFFIX_INVENTORY[key] = (surface, out, forms)
+    return out, forms
+
+
+def _form_bundle(surface: Format2Surface,
+                 folded: str) -> frozenset | None:
+    """The feature bundle the pack's declared data assigns
+    to the affixes closing a token's form: the maximal
+    decomposition of the form's tail into declared nominal
+    affixes, outermost first, carrying the features the
+    chain data assigns them — the same inventory the
+    citation-form path's remainder test trusts.
+
+    The decomposition is admitted only where it is
+    generation-independent. Every reading the pack draws
+    carries at most one Case value, so a decomposition
+    composing two Case values is extra-generative: it has
+    either eaten into the stem (a stem-final syllable that
+    spells a particle) or composed a genuine stack the
+    pack's generation does not draw. In either case only
+    the outermost affix — the form's surface closure — is
+    evidence, and the bundle falls back to it alone."""
+    bundles, forms = _affix_inventory(surface)
+    if not bundles:
+        return None
+    rest = folded
+    feats: set = set()
+    first: str | None = None
+    while True:
+        hit = next((f for f in forms
+                    if len(rest) > len(f)
+                    and rest.endswith(f)), None)
+        if hit is None:
+            break
+        if first is None:
+            first = hit
+        feats.update(bundles[hit])
+        rest = rest[: -len(hit)]
+    if first is None:
+        return None
+    cases = {v for k, v in feats if k == "Case"}
+    return frozenset(feats) if len(cases) <= 1 \
+        else bundles[first]
+
+
+def _token_item(surface: Format2Surface, text: str,
+                index: int,
+                readings: frozenset[Reading]) -> TokenItem:
+    """A token item with its form evidence resolved at
+    tokenisation: the bundle of the declared affixes
+    closing its form, and the features its own form
+    carries as a declared affix form."""
+    bundles, _forms = _affix_inventory(surface)
+    folded = _fold(text)
+    return TokenItem(text, index, readings,
+                     _form_bundle(surface, folded),
+                     bundles.get(folded))
+
+
+def _token_form_bundle(tok: TokenItem) -> frozenset | None:
+    """The token's form evidence. A token carrying readings
+    is evidenced by its readings; the bundle of the
+    declared affixes closing its form is the evidence
+    only of a token the pack does not read."""
+    if tok.readings:
+        return None
+    return tok.form_bundle
+
+
+def _bundle_governed(bundle: frozenset) -> bool:
+    """The _reading_governed predicate over a form bundle:
+    an oblique case or a governed role among the bundle's
+    features."""
+    return any((k == "Case" and v != "Nom")
+               or (k == "Role" and v != "Topic")
+               for k, v in bundle)
+
+
+def _bundle_closing(bundle: frozenset) -> bool:
+    """The _phrase_closing predicate over a form bundle:
+    a case other than the genitive, or any role."""
+    return any(k == "Role" or (k == "Case" and v != "Gen")
+               for k, v in bundle)
+
+
+def _token_closing_ev(tok: TokenItem) -> bool:
+    """Whether the token closes the bare phrase it stands
+    in, read off its drawn evidence: a closing reading, or
+    a closing declared affix on its form."""
+    if _phrase_closing(tok.readings):
+        return True
+    bundle = _token_form_bundle(tok)
+    return bundle is not None and _bundle_closing(bundle)
+
+
+def _bare_affix_governed(tok: TokenItem) -> bool:
+    """Whether the token is a bare declared affix form
+    whose declared features govern — a postposition
+    standing as its own token, as tokenisation leaves it
+    after punctuation."""
+    if tok.readings:
+        return False
+    return tok.affix_bundle is not None \
+        and _bundle_governed(tok.affix_bundle)
 
 
 def token_names_endpoint(surface: Format2Surface,
@@ -907,7 +1053,8 @@ def _narrow_instance(
                 & result.zones[key][pos_in_span]
     narrowed = {
         zid: tuple(
-            TokenItem(it.text, it.index, final[it.index])
+            TokenItem(it.text, it.index, final[it.index],
+                      it.form_bundle, it.affix_bundle)
             if isinstance(it, TokenItem) else it
             for it in items)
         for zid, items in spans.items()}
@@ -1534,8 +1681,8 @@ def instantiate_sentence(surface: Format2Surface,
     surface's templates (root instances; nested spans ride in
     their blocks). An empty tuple means the sentence is
     uninstantiated — it does not attest."""
-    tokens = [TokenItem(text, i,
-                        f2.readings_for_token(surface, text))
+    tokens = [_token_item(surface, text, i,
+                          f2.readings_for_token(surface, text))
               for i, text in enumerate(
                   _sentence_tokens(surface, sentence))]
     return _build_instances(surface, tokens)
@@ -2259,13 +2406,23 @@ def _subject_available(frame: f2.Construction | None,
       token names the endpoint is governed (an oblique
       case or a governed role on the naming readings
       themselves — the postposition a Korean noun chain
-      writes onto its head's readings);
+      writes onto its head's readings). A naming by form
+      — the citation-form path, under which the token
+      carries no naming readings — is governed by the
+      declared affixes closing the token's form, carrying
+      the features the pack's chain data assigns them:
+      the same datum the naming rule itself reads;
     - adposition governance: the token's constituent —
       the determiner-led run of the span it stands in,
       or the bare run it terminates — is immediately
       preceded in the instance by a token carrying an
       adposition reading, whatever the head's own
-      features say.
+      features say. For a postpositional pack the
+      governor also stands after the constituent, and
+      tokenisation sometimes leaves it as its own token
+      (after punctuation): a bare declared-affix token
+      standing immediately after the naming token, whose
+      declared features govern, governs the naming.
 
     A governed naming still names the endpoint for every
     other purpose: availability constrains role filling,
@@ -2281,12 +2438,15 @@ def _subject_available(frame: f2.Construction | None,
         # The citation-form path names by form, not by a
         # reading: the token's readings as a whole are
         # what governance can read. A token carrying no
-        # readings carries no governance data, and a
-        # governance claim over an empty reading set is
-        # not made.
+        # readings is evidenced by its form instead —
+        # the declared affixes closing it, read below.
         naming = list(tok.readings)
     feature_governed = bool(naming) and all(
         _reading_governed(r) for r in naming)
+    if not feature_governed and not naming:
+        bundle = _token_form_bundle(tok)
+        if bundle is not None and _bundle_governed(bundle):
+            feature_governed = True
     first = zt[_constituent_start(zt, spans, pos)]
     governor: TokenItem | None = None
     for other, _zid in toks:
@@ -2296,7 +2456,13 @@ def _subject_available(frame: f2.Construction | None,
     adp_governor = governor if governor is not None and any(
         r.category == "ADP" for r in governor.readings) \
         else None
-    if not feature_governed and adp_governor is None:
+    follow_governor = None
+    after = min((o for o, _z in toks if o.index > tok.index),
+                key=lambda o: o.index, default=None)
+    if after is not None and _bare_affix_governed(after):
+        follow_governor = after
+    if not feature_governed and adp_governor is None \
+            and follow_governor is None:
         return True
     if frame is None:
         return False
@@ -2452,7 +2618,8 @@ def _field_constituents(seq, inert=frozenset()):
     ptoks = [TokenItem(
         t.text, t.index,
         frozenset({Reading("", "VERB", ())})
-        if t.index in inert else t.readings)
+        if t.index in inert else t.readings,
+        t.form_bundle, t.affix_bundle)
         for t in toks]
     # per-position open state of the position's zone,
     # scanned in field order (a comma is neutral); the
@@ -2670,6 +2837,11 @@ def _gk_delimited(c) -> bool:
     or closed by its head's own case or role, or a
     lone token standing as its own phrase, or drawn
     in full by the readings (see _gk_drawn_in_full).
+    The head's closing case or role is read off its
+    drawn evidence: its readings, or — where the pack
+    does not read the head — the declared affixes
+    closing its form, under the discipline stated at
+    the clause itself.
     """
     if c.get("det_led") or c.get("lead_tokens"):
         return True
@@ -2680,6 +2852,20 @@ def _gk_delimited(c) -> bool:
     head = c["head"]
     if head is not None \
             and _phrase_closing(head.readings):
+        return True
+    if head is not None and _token_closing_ev(head) \
+            and any(k == "Case" for k, _v
+                    in (_token_form_bundle(head) or ())) \
+            and all(not _token_closing_ev(t)
+                    for t in c["tokens"] if t is not head):
+        # A head's form-evidence closure delimits the
+        # constituent only when the closure carries a
+        # case — a bare role strip (the quotative
+        # adnominal's topic-shaped tail) delimits
+        # nothing — and is the constituent's sole
+        # closure: a run closed twice is two phrases
+        # the reading did not separate, and no boundary
+        # inside it is drawn by the head's evidence.
         return True
     return _gk_drawn_in_full(c)
 
@@ -2711,9 +2897,13 @@ def _gk_swallowed(obj_const, obj_tok, subj_tokens=()) -> bool:
     token is its own head, and the subject token
     stands inside it — the constituent the anchoring
     assigned wholesale to the subject. It is not
-    decomposed for either endpoint."""
+    decomposed for either endpoint. The swallow holds
+    only where the layer delimits nothing in the
+    constituent: a case-closed unread phrase is
+    delimited, and the gate may judge inside it."""
     return bool(obj_const is not None
                 and obj_const["unread"]
+                and not _gk_delimited(obj_const)
                 and obj_const["head"] is obj_tok
                 and any(t is s for t in obj_const["tokens"]
                         for s in subj_tokens))
@@ -2722,16 +2912,19 @@ def _gk_swallowed(obj_const, obj_tok, subj_tokens=()) -> bool:
 def _subject_headship(zt, tok, inert=frozenset()) -> bool:
     """The token heads the nominal constituent it
     stands in, read over the subject zone's tokens. A
-    pronoun heads itself. A phrase the pack does not
-    read at all draws no boundary the gate can judge:
-    the token is not refused on its account."""
+    pronoun heads itself. The gate's abstention is
+    bounded by delimitation, not readability: it
+    refuses an endpoint that is not the head of a
+    delimited constituent, read or unread, and
+    abstains only where the layer delimits nothing —
+    a phrase in which no boundary is drawn, by the
+    readings or by the head's own form evidence, is
+    not judged on its account."""
     if tok.readings and all(r.category == "PRON"
                             for r in tok.readings):
         return True
     for c in _field_constituents([(t, None) for t in zt], inert):
         if any(t is tok for t in c["tokens"]):
-            if c["unread"]:
-                return True
             if not _gk_delimited(c):
                 return True
             return c["head"] is tok
@@ -2782,9 +2975,10 @@ def _object_headship(inst, toks, home, obj_tok,
                 for t in c["tokens"])):
             anchored.append({**c, "subject": True})
             continue
-        if hits and c["unread"]:
-            # a constituent the pack does not read is
-            # not decomposed by the gate: the phrase
+        if hits and c["unread"] and not _gk_delimited(c):
+            # a constituent the pack does not read and
+            # the layer does not delimit is not
+            # decomposed by the gate: the phrase
             # containing the subject token is the
             # subject's constituent whole
             anchored.append({**c, "subject": True})
@@ -3691,8 +3885,8 @@ def _nominal_constituent_positions(
     a boundary, not a head. After the head, only
     noun-phrase-continuing material continues the run,
     and a second head candidate ends it."""
-    toks = [TokenItem(tok.text, tok.index,
-                      f2.readings_for_token(surface, tok.text))
+    toks = [_token_item(surface, tok.text, tok.index,
+                        f2.readings_for_token(surface, tok.text))
             for tok, _zid in segment]
     inside: set[int] = set()
     n = len(toks)
@@ -3923,8 +4117,8 @@ def candidate_for_relation(surface: Format2Surface,
             f"relation text {relation_text!r} is one of the "
             f"surface's declared garbled relations; it names "
             f"no proposition")
-    tokens = [TokenItem(text, i,
-                        f2.readings_for_token(surface, text))
+    tokens = [_token_item(surface, text, i,
+                          f2.readings_for_token(surface, text))
               for i, text in enumerate(
                   _sentence_tokens(surface, relation_text))]
     negation: str | None = None
@@ -4337,8 +4531,8 @@ def template_verdict(surface: Format2Surface,
         return TemplateVerdict(UNATTESTED, None,
                                ("quote:empty",), ())
     for sentence in _sentences(excerpt):
-        tokens = [TokenItem(text, i,
-                            f2.readings_for_token(surface, text))
+        tokens = [_token_item(surface, text, i,
+                              f2.readings_for_token(surface, text))
                   for i, text in enumerate(
                       _sentence_tokens(surface, sentence))]
         span = _find_span([t.folded for t in tokens],

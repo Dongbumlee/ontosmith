@@ -614,17 +614,27 @@ class TestBoundHeadHomeSegment(_KoSurface):
         self.assertEqual(v.status, tc.UNATTESTED)
         self.assertIn("subject:unrecovered", v.effects)
 
-    def test_subject_named_inside_the_split_span_attests(self):
-        # The complex-modal site: the subject is named
-        # inside the span and the span instance attests
-        # through polarity, so the modal partition reads
-        # the home segment — previously a raise, now the
-        # attestation the span states.
+    def test_subject_named_inside_the_split_span_does_not_attest(
+            self):
+        # The complex-modal site, re-dispositioned: the
+        # pose this test pinned was semantically inverted
+        # — 법과대학을 and 로스쿨을 are 졸업하다's accusative
+        # objects, and 법률가, the bound head, is its
+        # subject — and the attestation stood only because
+        # availability read nothing on the accusative-
+        # closed naming token. The naming's own form
+        # evidence now governs it (the declared affix
+        # closing the token carries the accusative), the
+        # span instance does not attest, and the pair
+        # abstains as subject:unrecovered, like the
+        # inheritance site above. The battery's purpose —
+        # crash-freedom at the modal site — is untouched.
         for subject in ("법과대학", "로스쿨"):
             v = self.geona_verdict(
                 subject, "졸업하다", "법률가", _SENT_1973)
-            self.assertEqual(v.status, tc.ATTESTED,
+            self.assertEqual(v.status, tc.UNATTESTED,
                              (subject, v.effects))
+            self.assertIn("subject:unrecovered", v.effects)
 
     def test_shipped_pack_split_span_judges(self):
         # Control idx 5 under the shipped pack: the nested
