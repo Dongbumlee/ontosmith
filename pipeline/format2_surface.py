@@ -267,6 +267,13 @@ class Format2Surface:
     closed_expansions: tuple[tuple[str, str], ...] = ()
     garbled_relations: tuple[str, ...] = ()
     token_material: tuple[str, ...] = ()
+    bound_nominals: tuple[str, ...] = ()
+    # Lemmas the pack declares bound nominals: nominals
+    # that stand only inside a predicate complex and head
+    # no argument. Whether a nominal is bound is a
+    # lexical fact of the language, declared like every
+    # other; a pack that declares none has no bound
+    # nominals at naming.
     # Non-word segments the tokeniser keeps as tokens for
     # this pack (a question mark, where the pack declares
     # it: the carrier of interrogative force). Undeclared
@@ -306,6 +313,7 @@ _ARTEFACT_FIELDS = {
     "detection", "quote_pairs", "constructions",
     "boundary_declarations", "templates", "concord",
     "closed_expansions", "garbled_relations", "token_material",
+    "bound_nominals",
     "compat_jamo_map",
 }
 
@@ -1218,6 +1226,12 @@ def validate_format2_surface(data) -> list[str]:
                        for g in data["garbled_relations"])):
         defects.append(
             "garbled_relations is not a list of forms")
+    if "bound_nominals" in data and (
+            not isinstance(data["bound_nominals"], list)
+            or not all(isinstance(m, str) and m
+                       for m in data["bound_nominals"])):
+        defects.append(
+            "bound_nominals is not a list of lemmas")
     if "token_material" in data and (
             not isinstance(data["token_material"], list)
             or not all(isinstance(m, str) and m
@@ -1439,6 +1453,8 @@ def format2_surface_from_artefact(
             data.get("garbled_relations") or ()),
         token_material=tuple(
             data.get("token_material") or ()),
+        bound_nominals=tuple(
+            data.get("bound_nominals") or ()),
         compat_jamo_map=tuple(
             _ls.JamoForms(source=e["source"],
                           choseong=e["choseong"],

@@ -34,6 +34,12 @@ What this file pins:
   adnominal widening holds, and a purpose opening whose
   interior does not instantiate leaves nothing behind
   (no extent, no identification failure);
+- the declared bound nominals: the ``bound_nominals``
+  artefact field validates fail-closed, and under a
+  surface declaring 수 the naming stations refuse it —
+  it names no endpoint and saturates no role — while
+  the shipped pack, declaring none, judges the same
+  pairs exactly as before;
 - the bound head's home segment: an adnominal instance
   whose object role the head saturates from the parent
   level is judged with the anchor's segment as its home,
@@ -531,6 +537,25 @@ def _geona_surface() -> f2.Format2Surface:
         artefact_sha256=hashlib.sha256(blob).hexdigest())
 
 
+def _bound_surface() -> f2.Format2Surface:
+    """The shipped ko surface with 수 declared a bound
+    nominal (``bound_nominals``). The declaration is the
+    pack's own data decision; this surface exists so the
+    naming rule's behaviour under a declaration is pinned
+    whether or not the pack declares it."""
+    artefact = json.loads(
+        (PACK_DIR / "language_surface_format2.json")
+        .read_text(encoding="utf-8"))
+    artefact["bound_nominals"] = ["수"]
+    blob = json.dumps(
+        artefact, ensure_ascii=False,
+        sort_keys=True).encode("utf-8")
+    return f2.format2_surface_from_artefact(
+        artefact, pack_id="lang-ko",
+        pack_version="test-bound",
+        artefact_sha256=hashlib.sha256(blob).hexdigest())
+
+
 # The sentence of negpop-ko idx 1973: two adnominal spans
 # (법과대학을 졸업하거나 / 로스쿨을 졸업한) whose head is
 # 법률가; under a 거나-declaring surface the marker splits
@@ -619,6 +644,97 @@ class TestBoundHeadHomeSegment(_KoSurface):
             "lawyer", "일컫다", "법률가", _SENT_1973)
         self.assertEqual(v.status, tc.UNATTESTED)
         self.assertIn("subject:unrecovered", v.effects)
+
+
+class TestDeclaredBoundNominals(_KoSurface):
+    """The declared bound nominal at naming. A token
+    every reading of which is nominal and whose lemma
+    the surface declares bound (``bound_nominals``)
+    names no endpoint of an instance and saturates no
+    role as a bound head: it stands only inside a
+    predicate complex and heads no argument. The
+    declaration is the surface's lexical fact; a surface
+    declaring none is silent, and the shipped pack
+    declares none."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.bound = _bound_surface()
+
+    def bound_verdict(self, subject, relation, object_,
+                      text):
+        cand = tc.candidate_for_relation(
+            self.bound, subject, relation, object_)
+        cand = replace(
+            cand,
+            subject_lemma=_head_lemma(self.bound, subject),
+            object_lemma=_head_lemma(self.bound, object_))
+        return tc.template_verdict(
+            self.bound, cand, text, text)
+
+    def test_the_field_parses(self):
+        # The shipped pack declares no bound nominals;
+        # the fixture surface carries the declaration
+        # through the artefact machinery onto the
+        # resolved surface.
+        self.assertEqual(self.surface.bound_nominals, ())
+        self.assertEqual(self.bound.bound_nominals, ("수",))
+
+    def test_the_field_validates_fail_closed(self):
+        artefact = json.loads(
+            (PACK_DIR / "language_surface_format2.json")
+            .read_text(encoding="utf-8"))
+        for bad in ("수", ["수", ""], [3]):
+            artefact["bound_nominals"] = bad
+            defects = f2.validate_format2_surface(artefact)
+            self.assertTrue(any(
+                "bound_nominals" in d for d in defects),
+                (bad, defects))
+            with self.assertRaises(ValueError):
+                f2.format2_surface_from_artefact(
+                    artefact, pack_id="lang-ko",
+                    pack_version="test-bound",
+                    artefact_sha256="0" * 64)
+
+    def test_the_naming_helper_reads_the_declaration(
+            self):
+        tok = tc.TokenItem(
+            text="수", index=0,
+            readings=f2.readings_for_token(
+                self.surface, "수"))
+        self.assertTrue(tok.readings)
+        self.assertFalse(tc._bound_nominal_at_naming(
+            self.surface, tok))
+        self.assertTrue(tc._bound_nominal_at_naming(
+            self.bound, tok))
+
+    def test_the_declared_bound_object_names_no_endpoint(
+            self):
+        # 수 is the bound nominal of the periphrastic
+        # 비교할 수 없을 만큼; posed as 많다's object it
+        # attests under the shipped pack. Under the
+        # declaring surface it names no endpoint, and
+        # the pair abstains for want of an object.
+        text = ("다소 덜할지 모르나, 사건 발생 건수 자체가 "
+                "비교할 수 없을 만큼 많다.")
+        v = self.verdict("자체가", "많다", "수", text)
+        self.assertEqual(v.status, tc.ATTESTED)
+        v = self.bound_verdict("자체가", "많다", "수", text)
+        self.assertEqual(v.status, tc.UNATTESTED)
+        self.assertIn("object:not_named", v.effects)
+
+    def test_the_declared_bound_subject_names_no_endpoint(
+            self):
+        # The same nominal posed as a subject: under the
+        # declaring surface no token names it, no
+        # recovery fills the role, and the pair abstains.
+        text = "을 얻을 수 있기 때문이다."
+        v = self.verdict("수", "때문이다", "있기", text)
+        self.assertEqual(v.status, tc.ATTESTED)
+        v = self.bound_verdict("수", "때문이다", "있기",
+                               text)
+        self.assertEqual(v.status, tc.UNATTESTED)
 
 
 if __name__ == "__main__":
