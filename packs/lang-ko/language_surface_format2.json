@@ -369485,6 +369485,50 @@
    "surface": "라고",
    "span": "precedes",
    "marker_membership": "outside"
+  },
+  {
+   "id": "adnominal-prospective-hal",
+   "kind": "adnominal",
+   "match": "suffix",
+   "surface": "할",
+   "span": "precedes",
+   "marker_membership": "inside",
+   "requires": {
+    "VerbForm": "Part"
+   }
+  },
+  {
+   "id": "adnominal-prospective-il",
+   "kind": "adnominal",
+   "match": "suffix",
+   "surface": "일",
+   "span": "precedes",
+   "marker_membership": "inside",
+   "requires": {
+    "VerbForm": "Part"
+   }
+  },
+  {
+   "id": "adnominal-prospective-doel",
+   "kind": "adnominal",
+   "match": "suffix",
+   "surface": "될",
+   "span": "precedes",
+   "marker_membership": "inside",
+   "requires": {
+    "VerbForm": "Part"
+   }
+  },
+  {
+   "id": "adnominal-prospective-eul",
+   "kind": "adnominal",
+   "match": "suffix",
+   "surface": "을",
+   "span": "precedes",
+   "marker_membership": "inside",
+   "requires": {
+    "VerbForm": "Part"
+   }
   }
  ],
  "templates": [
