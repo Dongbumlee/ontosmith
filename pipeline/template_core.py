@@ -407,6 +407,31 @@ def _is_predicate_material(readings: frozenset[Reading]) -> bool:
         for r in readings)
 
 
+def _bound_nominal_at_naming(surface: Format2Surface,
+                             tok: TokenItem) -> bool:
+    """Whether a token is a bound nominal at the naming
+    stations: every reading of it is nominal and every
+    reading's lemma is one the surface declares bound
+    (``bound_nominals``). A declared bound nominal names
+    no endpoint of an instance and saturates no role as
+    a bound head: it stands only inside a predicate
+    complex and heads no argument. Whether a nominal is
+    bound is a lexical fact the surface declares; no
+    feature geometry derives it — a zero-marked
+    nominative and a minimally declared paradigm are
+    legitimate modelling of argument nouns, and a
+    derivation misreads both. This is not the carve's
+    geometric test (``_is_bound_nominal``), which
+    classifies bracket material inside the anchor's
+    bracket and refuses no endpoint. A surface that
+    declares none is silent here."""
+    if not tok.readings or not surface.bound_nominals:
+        return False
+    bound = set(surface.bound_nominals)
+    return all(r.category in _NP_HEAD and r.lemma in bound
+               for r in tok.readings)
+
+
 def _is_bound_nominal(surface: Format2Surface,
                       readings: frozenset[Reading]) -> bool:
     """A bound nominal: every reading of the token is
@@ -3183,6 +3208,12 @@ def _judge_instance(surface: Format2Surface,
         for pos, tok in enumerate(zt):
             if tok.index in inert or not reachable(tok):
                 continue
+            if _bound_nominal_at_naming(surface, tok):
+                # A declared bound nominal names no
+                # endpoint: it fills no role here, at the
+                # object naming below, or as the bound
+                # head saturating a role.
+                continue
             if not names(tok, candidate.subject, subj_lemmas):
                 continue
             if pos in heads or (
@@ -3196,8 +3227,12 @@ def _judge_instance(surface: Format2Surface,
     obj_tokens = [tok for tok, _z in toks
                   if tok.index not in inert
                   and reachable(tok)
+                  and not _bound_nominal_at_naming(
+                      surface, tok)
                   and names(tok, candidate.object_, obj_lemmas)]
     if not obj_tokens and bound_head is not None \
+            and not _bound_nominal_at_naming(
+                surface, bound_head) \
             and names(bound_head, candidate.object_,
                       obj_lemmas):
         # The adnominal head fills the object gap: the
@@ -3259,8 +3294,12 @@ def _judge_instance(surface: Format2Surface,
             return REFUSED, ["subject:other_subject"]
     if not subj_tokens:
         recovery = template.subject_recovery
-        if bound_head is not None and names(
-                bound_head, candidate.subject, subj_lemmas):
+        if bound_head is not None \
+                and not _bound_nominal_at_naming(
+                    surface, bound_head) \
+                and names(
+                    bound_head, candidate.subject,
+                    subj_lemmas):
             # The adnominal head fills the subject gap:
             # the span's clause leaves its subject open
             # and the head noun is that subject.
