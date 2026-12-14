@@ -796,19 +796,27 @@ class TestDeclaredBoundNominals(_KoSurface):
     def test_the_declared_bound_object_names_no_endpoint(
             self):
         # 수 is the bound nominal of the periphrastic
-        # 비교할 수 없을 만큼; posed as 많다's object it
+        # 해결할 수 없었다, standing inside the anchor's
+        # own complex; posed as 없었다's object it
         # attests under a surface that declares nothing.
         # Under the shipped pack, which declares 수
         # bound, it names no endpoint, and the pair
-        # abstains for want of an object.
-        text = ("다소 덜할지 모르나, 사건 발생 건수 자체가 "
-                "비교할 수 없을 만큼 많다.")
-        v = self.silent_verdict("자체가", "많다", "수", text)
+        # abstains for want of an object. (The census
+        # sentence this pin first used — academic 202,
+        # 자체가 / 많다 / 수 over "…비교할 수 없을 만큼
+        # 많다" — is an adjudicated cross-clause lift:
+        # the clause seam downgrades it on any surface,
+        # so it cannot isolate the declaration. The
+        # replacement keeps the periphrastic and the
+        # endpoints, with no clause boundary between the
+        # object and the anchor.)
+        text = "그는 문제를 해결할 수 없었다."
+        v = self.silent_verdict("그", "없었다", "수", text)
         self.assertEqual(v.status, tc.ATTESTED)
-        v = self.verdict("자체가", "많다", "수", text)
+        v = self.verdict("그", "없었다", "수", text)
         self.assertEqual(v.status, tc.UNATTESTED)
         self.assertIn("object:not_named", v.effects)
-        v = self.bound_verdict("자체가", "많다", "수", text)
+        v = self.bound_verdict("그", "없었다", "수", text)
         self.assertEqual(v.status, tc.UNATTESTED)
         self.assertIn("object:not_named", v.effects)
 

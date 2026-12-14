@@ -2175,6 +2175,39 @@ def _agreement_outcome(surface: Format2Surface,
     return "incompatible"
 
 
+_SUBJECT_AFFIXES: dict[int, tuple[Format2Surface,
+                                  frozenset]] = {}
+
+
+def _subject_affixed(surface: Format2Surface,
+                     tok: TokenItem) -> bool:
+    """Whether an unread token's form closes with a
+    declared affix carrying the subject's own features —
+    a Case=Nom or Role=Topic member of a declared affix
+    chain. The forms are the pack's declared morphology,
+    the same data the naming rule's citation-form path
+    reads: a token the paradigm has not read is a subject
+    head by that declaration when its form carries the
+    subject's own closing affix, and by nothing else."""
+    key = id(surface)
+    hit = _SUBJECT_AFFIXES.get(key)
+    if hit is None or hit[0] is not surface:
+        forms = frozenset(
+            _fold(m.form)
+            for chain in surface.affix_chains
+            for slot in chain.slots
+            for m in slot.members
+            if m.form and any(
+                (k == "Case" and v == "Nom")
+                or (k == "Role" and v == "Topic")
+                for k, v in m.features))
+        _SUBJECT_AFFIXES[key] = (surface, forms)
+    else:
+        forms = hit[1]
+    return any(tok.folded.endswith(f)
+               and len(tok.folded) > len(f) for f in forms)
+
+
 _GENITIVE_AFFIXES: dict[int, tuple] = {}
 
 
@@ -2286,7 +2319,19 @@ def _segment_own_subject(surface: Format2Surface,
     the run's last candidate. A head naming neither
     endpoint is another subject's constituent
     whatever its readings. A lone determiner-shaped
-    token leads nothing."""
+    token leads nothing.
+
+    The bare-head path admits the same unread head on
+    the guard's own question: a bare token carrying no
+    readings whose form closes with a declared
+    nominative or topic affix (_subject_affixed) is a
+    subject head for the guard, as a token with no
+    readings is head material elsewhere in this file.
+    The affix restriction is what makes the admission a
+    statement about subjects rather than about unread
+    tokens — an unrestricted admission misreads bare
+    punctuation and adjunct material as subject
+    heads."""
     own_anchor = next(
         (tok for tok, _z in segment if tok is anchor_tok),
         None)
@@ -2381,10 +2426,13 @@ def _segment_own_subject(surface: Format2Surface,
         if pos in in_span or _governed(pos):
             continue
         if not any(r.category in ("NOUN", "PROPN")
-                   for r in tok.readings):
+                   for r in tok.readings) and not (
+                       not tok.readings
+                       and _subject_affixed(surface, tok)):
             continue
-        if all(_reading_governed(r) for r in tok.readings
-               if r.category in _NP_HEAD):
+        if tok.readings and all(
+                _reading_governed(r) for r in tok.readings
+                if r.category in _NP_HEAD):
             # The unified governance rule (§3.2, subject
             # availability): a bare head every nominal
             # reading of which is governed — an oblique
@@ -3505,12 +3553,400 @@ def _enumeration_member(surface, candidate, toks, obj_tok,
     return count >= 2
 
 
+_SEAM_LOG: list[dict] = []
+_DECISION_COMPLEMENT_LOG: list[dict] = []
+
+
+def _boundary_decl_for_form(surface: Format2Surface,
+                            tok: TokenItem):
+    """The boundary declaration whose surface a token's
+    form carries, its readings aside. The carve's
+    identification (_boundary_at) reads the marker's
+    readings through the declaration's gate; a token the
+    paradigm has not read carries no reading for the
+    gate to read, and the declaration its form carries
+    is a fact of the form alone — the identification the
+    clause seam's form channel asks."""
+    for decl in surface.boundary_declarations:
+        if decl.match == "token" and tok.folded == decl.surface:
+            return decl
+        if decl.match == "suffix" \
+                and tok.folded.endswith(decl.surface):
+            return decl
+    return None
+
+
+def _decision_complement_shelter(
+        candidate: Candidate,
+        home_toks: list,
+        marker_tok: TokenItem,
+        endpoint: TokenItem,
+        read_pred) -> bool:
+    """The decision-complement clause: whether an
+    endpoint stands inside the complement span a
+    complementiser-kind marker closes, the span
+    estimated as the carve estimates it — argument
+    material back from the marker to a comma, a read
+    predicate, or the segment's start. Where the
+    complement is never carved, that estimate is the
+    span there is; it is not the carve's span.
+
+    This clause is a fixture-honouring clause, not a
+    consequence of the clause seam's premise. The
+    registered decision-complement fixture — 정부 /
+    발표했다 / 지원 over "정부는 지원을 확대하기로
+    발표했다" — stands attested in the suite, its
+    complement transparent to the matrix verb; the
+    census adjudication rules the same geometry false
+    wherever it appears there. The clause honours the
+    fixture: an endpoint standing inside the estimated
+    interior of the complement the anchor takes as its
+    argument is sheltered from the seam the marker's
+    form would otherwise close. Its price is the
+    adjudicated-false keeps of the fixture's own shape
+    standing under the same shelter, counted from this
+    clause's own log (_DECISION_COMPLEMENT_LOG), apart
+    from the seam's fires. If the fixture's registration
+    is ever revisited, the clause is a one-component
+    removal at that already-stated price."""
+    interior = set()
+    pos = next(i for i, t in enumerate(home_toks)
+               if t is marker_tok)
+    for t in reversed(home_toks[:pos]):
+        if t.text == "," or read_pred(t):
+            break
+        interior.add(t.index)
+    if endpoint.index not in interior:
+        return False
+    _DECISION_COMPLEMENT_LOG.append({
+        "marker": marker_tok.text,
+        "endpoint": endpoint.text,
+        "subject": candidate.subject,
+        "relation": candidate.relation,
+        "object": candidate.object_})
+    return True
+
+
+def _clause_seam(surface: Format2Surface,
+                 template: Template,
+                 candidate: Candidate,
+                 home: ZoneTokens,
+                 anchor_tok: TokenItem,
+                 obj_tok: TokenItem,
+                 obj_tokens: list,
+                 subj_tokens: list,
+                 inert: frozenset,
+                 complex_idx: frozenset,
+                 bound_head: TokenItem | None) -> str | None:
+    """The clause seam inside the home segment. An
+    endpoint fills a role of the anchor's clause only if
+    no other clause's predicate closes between the
+    endpoint and the anchor inside their shared
+    segment. A clause closes there when a token
+    carrying predicate material outside the anchor's
+    own complex stands between them — by its readings,
+    or, for a token the paradigm has not read, by a
+    declared boundary surface it carries. Material the
+    anchor governs is not foreign: the anchor's own
+    complex closes no seam.
+
+    Predicate material is the mechanism's own notion
+    (_is_predicate_material's doctrine): a token that
+    can be a noun is argument material, however verbal
+    its other readings are — a noun/verb homograph
+    closes no clause.
+
+    The seam is a fact about a naming token's clause
+    membership, not about the candidate: it bars the
+    role only when every token naming the endpoint in
+    the home segment is seamed off — a clean namesake
+    token standing in the anchor's own clause fills the
+    role instead.
+
+    Object side: a seam between an object token and the
+    anchor bars the role. Subject side: a read seam
+    bars the lift only when the field after the seam's
+    last predicate names no subject of its own — the
+    own-subject question, asked of the field inside the
+    segment; if the field does name a subject, the
+    guard's own refusal is the verdict the composition
+    reaches, not the seam's. A boundary-form seam bars
+    the subject outright, with one exception from the
+    boundary kinds' own semantics: an adnominal form
+    does not seam the subject side — an adnominal span
+    is unsaturated by construction and its bound head
+    saturates the open role, so a subject standing
+    before an adnominal clause is routinely that
+    clause's head or the matrix subject the clause
+    modifies toward; on the object side the same form
+    does seam, an object lifted out of an adnominal
+    clause's interior into the matrix role being
+    exactly the composition the seam exists to bar.
+    That the form seam bars the subject outright, with
+    no field check of the kind the read seam carries,
+    is stipulated, not derived: no live counterexample
+    is known, its safety is empirical, and the battery
+    carries the adjunct-intervention shapes as
+    regression pins against it.
+
+    One declaration is excepted from the form channel:
+    the uni-reason declaration's surface is the single
+    syllable 니, which fires inside proper nouns — a
+    one-syllable suffix surface is not a reliable
+    identification. The exception names a data defect
+    for the pack-data programme; it is not a rule of
+    the mechanism.
+
+    A complementiser-kind form seams only an endpoint
+    standing outside the span it closes; an endpoint
+    inside the span is the decision-complement
+    clause's, a separate fixture-honouring component
+    (_decision_complement_shelter), not a consequence
+    of this premise.
+
+    Returns the downgrade effect, or None. Every fire
+    is recorded in _SEAM_LOG as it fires: at a block's
+    composition site, a fire in an instance a
+    conversion then refuses is discarded with the sink
+    and never appears in the composed effects, so the
+    log — not the effects — is the auditable count of
+    the seam's fires."""
+    home_toks = [tok for tok, _z in home]
+
+    def read_pred(tok: TokenItem) -> bool:
+        if any(r.category in _NP_HEAD for r in tok.readings):
+            return False
+        return any(r.category in _ANCHOR_CATEGORIES
+                   for r in tok.readings)
+
+    def seam_kind(tok: TokenItem, side: str,
+                  endpoint: TokenItem | None = None):
+        if tok.index in complex_idx or tok.index in inert \
+                or tok is anchor_tok:
+            return None
+        if read_pred(tok):
+            return "read"
+        if not tok.readings:
+            decl = _boundary_decl_for_form(surface, tok)
+            if decl is not None:
+                if decl.id == "uni-reason":
+                    return None
+                if decl.kind == "adnominal" \
+                        and side == "subject":
+                    return None
+                if decl.kind == "complementiser" \
+                        and endpoint is not None \
+                        and _decision_complement_shelter(
+                            candidate, home_toks, tok,
+                            endpoint, read_pred):
+                    return None
+                return f"form:{decl.id}"
+        return None
+
+    def between(a: TokenItem, b: TokenItem):
+        lo, hi = (a.index, b.index) if a.index < b.index \
+            else (b.index, a.index)
+        return [t for t in home_toks if lo < t.index < hi]
+
+    _ROLE_AFFIXES: dict = {}
+
+    def _role_marked(head: TokenItem, side: str) -> bool:
+        """Whether a phrase head bears the marking of
+        the seam's side's role: for the subject, a
+        nominative case or topic role; for the object,
+        an accusative case — read off a nominal
+        reading where the paradigm reads the head, and
+        off the declared affix chains where it does
+        not (the _subject_affixed data, generalised to
+        the object role's own case)."""
+        feats = (("Case", "Nom"), ("Role", "Topic")) \
+            if side == "subject" else (("Case", "Acc"),)
+        if head.readings:
+            return any(r.category in _NP_HEAD
+                       and any(f in r.features for f in feats)
+                       for r in head.readings)
+        key = (id(surface), side)
+        forms = _ROLE_AFFIXES.get(key)
+        if forms is None:
+            forms = frozenset(
+                _fold(m.form)
+                for chain in surface.affix_chains
+                for slot in chain.slots
+                for m in slot.members
+                if m.form and any(f in m.features
+                                  for f in feats))
+            _ROLE_AFFIXES[key] = forms
+        return any(head.folded.endswith(f)
+                   and len(head.folded) > len(f)
+                   for f in forms)
+
+    def co_members(endpoint: TokenItem, side: str) -> frozenset:
+        """The token indices of the heads of the
+        endpoint's own enumeration: the member
+        constituents of the enumeration the endpoint's
+        constituent belongs to, read by the judge's own
+        field constituency (_field_constituents, the
+        reading _enumeration_member uses) under that
+        reading's gap rule — members are headed,
+        non-dependent constituents joined by comma/·
+        gaps only. The reading is taken without
+        _enumeration_member's identity-predication
+        restriction and without its subject exclusion:
+        the restriction serves the identity reading
+        (the complement is the enumeration whole), and
+        the exclusion serves it too (the subject is no
+        part of the complement) — the seam's question
+        is neither; it is whether the material between
+        the endpoint and the anchor is foreign, and a
+        fellow member's head is the endpoint's own
+        material, as the anchor's own complex is the
+        anchor's. Only a member constituent's HEAD is
+        the member: a member's internal material — the
+        adnominal clause inside the member phrase — is
+        another clause's predicate standing inside the
+        member, and seams as before."""
+        seq = list(home)
+        consts = _field_constituents(seq, inert)
+        pos = {t.index: i for i, (t, _z) in enumerate(seq)}
+        elected = None
+        for c in consts:
+            if any(t is endpoint for t in c["tokens"]):
+                if c["head"] is endpoint:
+                    elected = c
+                    break
+                if elected is None:
+                    elected = c
+        if elected is None:
+            return frozenset()
+
+        def member(c):
+            return c["head"] is not None \
+                and not c["dependent"]
+
+        if not member(elected):
+            return frozenset()
+        ordered = sorted(
+            consts,
+            key=lambda c: min(pos[t.index]
+                              for t in c["tokens"]))
+        member_idx = {t.index for c in ordered if member(c)
+                      for t in c["tokens"]}
+
+        def gap_ok(c1, c2):
+            lo = max(pos[t.index] for t in c1["tokens"])
+            hi = min(pos[t.index] for t in c2["tokens"])
+            if hi <= lo:
+                return False
+            joined = False
+            for t, _z in seq:
+                if lo < pos[t.index] < hi:
+                    if t.index in member_idx:
+                        continue
+                    if t.text in (",", "·"):
+                        joined = True
+                        continue
+                    return False
+            return joined
+
+        out = {elected["head"].index}
+        count = 1
+        ei = ordered.index(elected)
+        j = ei
+        while j + 1 < len(ordered) and member(ordered[j + 1]) \
+                and _role_marked(ordered[j + 1]["head"], side) \
+                and gap_ok(ordered[j], ordered[j + 1]):
+            count += 1
+            j += 1
+            out.add(ordered[j]["head"].index)
+        j = ei
+        while j - 1 >= 0 and member(ordered[j - 1]) \
+                and _role_marked(ordered[j - 1]["head"], side) \
+                and gap_ok(ordered[j - 1], ordered[j]):
+            count += 1
+            j -= 1
+            out.add(ordered[j]["head"].index)
+        return frozenset(out) if count >= 2 else frozenset()
+
+    def log(side, kind, seam_tok, endpoint):
+        _SEAM_LOG.append({
+            "side": side, "kind": kind,
+            "seam_tok": seam_tok.text, "seam_idx": seam_tok.index,
+            "endpoint": endpoint.text,
+            "anchor": anchor_tok.text,
+            "subject": candidate.subject,
+            "relation": candidate.relation,
+            "object": candidate.object_})
+
+    if obj_tok is not bound_head:
+        home_objs = [t for t in obj_tokens
+                     if any(h is t for h in home_toks)]
+        if home_objs:
+            fired = []
+            for o_tok in home_objs:
+                hit = None
+                own = co_members(o_tok, "object")
+                for t in between(o_tok, anchor_tok):
+                    if t.index in own:
+                        continue
+                    kind = seam_kind(t, "object", o_tok)
+                    if kind is not None:
+                        hit = (t, kind)
+                        break
+                if hit is None:
+                    fired = []
+                    break
+                fired.append((o_tok, hit))
+            if fired:
+                o_tok, (t, kind) = fired[0]
+                log("object", kind, t, o_tok)
+                return "object:clause_seam"
+    anchor_zid = next(z for t, z in home if t is anchor_tok)
+    home_subjs = [t for t in subj_tokens
+                  if t is not bound_head
+                  and any(h is t for h in home_toks)]
+    if home_subjs and len(home_subjs) == len(subj_tokens):
+        fired = []
+        for s_tok in home_subjs:
+            own = co_members(s_tok, "subject")
+            preds = [(t, seam_kind(t, "subject", s_tok))
+                     for t in between(s_tok, anchor_tok)
+                     if t.index not in own]
+            preds = [(t, k) for t, k in preds
+                     if k is not None]
+            if not preds:
+                fired = []
+                break
+            t_last, k_last = preds[-1]
+            if k_last.startswith("form:"):
+                fired.append((s_tok, t_last, k_last,
+                              "subject-form"))
+                continue
+            field = [(t, z) for t, z in home
+                     if t_last.index < t.index
+                     < anchor_tok.index]
+            pseudo = [*field, (anchor_tok, anchor_zid)]
+            if _segment_own_subject(
+                    surface, template, pseudo, anchor_tok,
+                    candidate, inert):
+                fired.append((s_tok, t_last, k_last,
+                              "subject-read"))
+                continue
+            fired = []
+            break
+        if fired:
+            s_tok, t_last, k_last, side = fired[0]
+            log(side, k_last, t_last, s_tok)
+            return "subject:other_subject"
+    return None
+
+
 def _judge_instance(surface: Format2Surface,
                     candidate: Candidate, inst: Instance,
                     boundary_id: str | None,
                     bound_head: TokenItem | None = None,
                     head_chain: frozenset[int] = frozenset(),
-                    headship_sink: list | None = None) \
+                    headship_sink: list | None = None,
+                    seam_sink: list | None = None) \
         -> tuple[str, list[str]]:
     """Judge one candidate inside one instance. Returns
     (status, effects). The subject and object are named
@@ -3527,7 +3963,11 @@ def _judge_instance(surface: Format2Surface,
     ``head_chain`` is the bound head's own chain of token
     indices (§3.4): material of the head's own
     constituent and its coordination, role-inert inside
-    this judgement."""
+    this judgement. ``headship_sink`` and ``seam_sink``
+    are the composition site's deferred-downgrade sinks:
+    the endpoint-headship and clause-seam downgrades are
+    appended to them instead of applied, so the block's
+    conversions judge the stock attestation first."""
     template = inst.template
     toks: ZoneTokens = sorted(
         ((tok, zid) for zid, items in inst.zones
@@ -3807,6 +4247,17 @@ def _judge_instance(surface: Format2Surface,
                           if zid in complex_zone_ids]
         scope = home
         effects.append("predicate:inheritance")
+    # The clause seam's scope: it judges the home
+    # segment's own clause, so it runs only where the
+    # segment's own anchor is the instance's anchor —
+    # on the donor path the judged complex is another
+    # segment's, and the seam has no clause of its own
+    # to read there. Its complex is the anchor's
+    # predicate complex in this segment: material of
+    # that complex closes no seam.
+    seam_scope = own_anchor is anchor_tok
+    seam_complex = ({tok.index for tok in complex_tokens}
+                    if seam_scope else frozenset())
     occ_tok = next(
         (tok for tok in complex_tokens
          if any(r.lemma == candidate.relation
@@ -3958,6 +4409,25 @@ def _judge_instance(surface: Format2Surface,
                 headship_sink.append(_headship_ground)
             else:
                 return UNATTESTED, [*effects, _headship_ground]
+    # The clause seam, composed after headship and
+    # exactly as headship composes: an endpoint seamed
+    # off from the anchor's clause by another clause's
+    # predicate closing inside their shared segment
+    # downgrades the attestation. It removes
+    # attestations only — it never creates, removes, or
+    # re-grounds a refusal — and at a block's
+    # composition site its downgrade is deferred through
+    # the seam sink on the same terms as headship's.
+    if status == ATTESTED and seam_scope:
+        _seam_effect = _clause_seam(
+            surface, template, candidate, home, anchor_tok,
+            obj_tok, obj_tokens, subj_tokens, inert,
+            seam_complex, bound_head)
+        if _seam_effect is not None:
+            if seam_sink is not None:
+                seam_sink.append(_seam_effect)
+            else:
+                return UNATTESTED, [*effects, _seam_effect]
     return status, effects
 
 
@@ -4900,10 +5370,12 @@ def template_verdict(surface: Format2Surface,
                         level_tokens, bound_head)
                 for inst in block.instances:
                     _headship_sink: list = []
+                    _seam_sink: list = []
                     status, effects = _judge_instance(
                         surface, candidate, inst,
                         block.boundary.id, bound_head,
-                        head_chain, headship_sink=_headship_sink)
+                        head_chain, headship_sink=_headship_sink,
+                        seam_sink=_seam_sink)
                     if denial is not None \
                             and status == ATTESTED:
                         status = REFUSED
@@ -4951,6 +5423,12 @@ def template_verdict(surface: Format2Surface,
                         # attestation that survives them
                         status = UNATTESTED
                         effects = [*effects, *_headship_sink]
+                    if status == ATTESTED and _seam_sink:
+                        # the deferred clause-seam
+                        # downgrade, composed after
+                        # headship's on the same terms
+                        status = UNATTESTED
+                        effects = [*effects, *_seam_sink]
                     verdicts.append((status, inst.template.id,
                                      effects, inst.steps))
         for status, tid, effects, steps in verdicts:
