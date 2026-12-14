@@ -102,6 +102,7 @@ UNATTESTED = "unattested"
 REFUSED = "refused"
 
 _FINITE = {"VerbForm": "Fin"}
+_PART = {"VerbForm": "Part"}
 _NONFINITE = ({"VerbForm": "Inf"}, {"VerbForm": "Part"})
 _ANCHOR_CATEGORIES = ("VERB", "AUX")
 _NP_CONTINUATION = ("DET", "ADJ", "NOUN", "PROPN", "NUM")
@@ -1061,6 +1062,29 @@ def _narrow_instance(
     return narrowed, result.steps
 
 
+def _in_own_complex(surface: Format2Surface,
+                    tokens: list[TokenItem], i: int) -> bool:
+    """Whether the token at ``i`` stands inside the
+    predicate complex it begins: the material that
+    follows it in its level is that complex's own
+    continuation — predicate material and bound
+    nominals, the bracket's members, the same classes
+    the remainder-zone run in ``_fill_side`` reads —
+    up to the finite anchor that completes the
+    complex. A comma, a nominal argument or an unread
+    token breaks the run: the complex spans none of
+    them, and no bracket is read across them."""
+    j = i + 1
+    while j < len(tokens):
+        tok = tokens[j]
+        if _is_predicate_material(tok.readings) \
+                or _is_bound_nominal(surface, tok.readings):
+            j += 1
+            continue
+        return _has_finite_reading(tok.readings)
+    return False
+
+
 def _boundary_at(surface: Format2Surface,
                  token: TokenItem) -> f2.BoundaryDeclaration | None:
     for decl in surface.boundary_declarations:
@@ -1490,6 +1514,18 @@ def _carve_level(surface: Format2Surface,
     never discarded because a sibling construction did
     not absorb it.
 
+    One identification the level declines: a precedes
+    marker, its membership inside, that is the following
+    finite anchor's own complex material. A prospective
+    form — a Part reading, and no finite reading among
+    the token's readings — heading the periphrastic
+    complex the next anchor completes stands inside
+    that anchor's bracket (`_in_own_complex`); the
+    complex is read from its anchor, so the declaration
+    that names the form's ending a boundary does not
+    fire there, and the token stays in the level as the
+    anchor's lexical material, not a clause edge.
+
     A carved span stands in the level only if it is
     admitted (§3.3, `_admit`): a span that is not
     admitted dissolves into its tokens, and what persists
@@ -1526,6 +1562,23 @@ def _carve_level(surface: Format2Surface,
     i = 0
     while i < len(tokens):
         decl = _boundary_at(surface, tokens[i])
+        if decl is not None and decl.span == "precedes" \
+                and decl.marker_membership == "inside" \
+                and not _has_finite_reading(
+                    tokens[i].readings) \
+                and any(r.satisfies(_PART)
+                        for r in tokens[i].readings) \
+                and _in_own_complex(surface, tokens, i):
+            # A form that is the following anchor's own
+            # complex material is not a boundary: the
+            # marker anchors no clause of its own — a
+            # prospective form carries no finite reading
+            # — and stands inside the bracket the next
+            # finite anchor reads as its own, so the
+            # declaration identifies no boundary here and
+            # the token stays in the level as the
+            # complex's lexical material.
+            decl = None
         if decl is None:
             items.append(tokens[i])
             i += 1
