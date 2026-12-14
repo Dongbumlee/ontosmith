@@ -369313,6 +369313,11 @@
       "form": "며",
       "match": "suffix",
       "position": "closes"
+     },
+     {
+      "form": "거나",
+      "match": "suffix",
+      "position": "closes"
      }
     ]
    }
