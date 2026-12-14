@@ -60,18 +60,20 @@ class TestKoreanPack(unittest.TestCase):
         # 0.5.0 declares the closed-class paradigms and
         # the bound nominals in the format-2 surface;
         # 0.5.1 adds the equative declaration to 같다's
-        # chain in that artefact. The format-1 surface
-        # and its in-force status are unchanged.
+        # chain in that artefact; 0.5.2 declares the
+        # prohibition form 아니 in the 안 paradigm.
+        # The format-1 surface and its in-force status
+        # are unchanged.
         manifest = profile_config.load_pack_manifest(PACK_DIR)
         self.assertEqual(manifest["status"], "in_force")
-        self.assertEqual(manifest["pack_version"], "0.5.1")
+        self.assertEqual(manifest["pack_version"], "0.5.2")
 
     def test_payload_is_the_minimal_metadata(self):
         cfg = profile_config.pack_setup_config(PACK_DIR)
         self.assertEqual(cfg, {"family": "lang-ko",
                                "language": "ko",
                                "pack_id": "lang-ko",
-                               "pack_version": "0.5.1",
+                               "pack_version": "0.5.2",
                                "profile_version": 1})
 
     def test_surface_resolves_through_the_pack_machinery(self):

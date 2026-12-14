@@ -10,7 +10,7 @@
     {
       "kind": "language_surface_format2",
       "path": "packs/lang-ko/language_surface_format2.json",
-      "sha256": "d14260297bb1be27a1b048725d00560ac2e947793044c48a9c6de18dbb42701c",
+      "sha256": "1183389c900abb3066f851df1df24f25d8aadf4c1492e376d6a6d9471e4a110f",
       "status": "in_force"
     },
     {
@@ -32,13 +32,13 @@
   "display_name": "Korean (language pack)",
   "pack_format": 1,
   "pack_id": "lang-ko",
-  "pack_version": "0.5.1",
+  "pack_version": "0.5.2",
   "payload": {
     "kind": "setup_config",
     "note": "Metadata-only payload: the pack's own identity declaration. Never merged into a run's config — language is orthogonal to the domain a run binds, and this pack's surface rides as the language_surface artefact below.",
     "path": "packs/lang-ko/profile/setup_config.json",
     "profile_version": 1,
-    "sha256": "8a3b19479ee073df7a9137c22f1dd492cd787fc52e83052781441f64c64d3cbf"
+    "sha256": "a08f70613fb9b7757c616670840371afc4286879970c1fd5031e360ed4c15b32"
   },
   "profile_family": "lang-ko",
   "status": "in_force"
