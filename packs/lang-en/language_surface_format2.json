@@ -465,7 +465,10 @@
  ],
  "token_strategy": "ascii_apostrophe_runs",
  "token_material": [
-  "?"
+  "\"",
+  "?",
+  "“",
+  "”"
  ],
  "paradigms": [
   {
@@ -6737,6 +6740,18 @@
    "kind": "adverbial",
    "match": "token",
    "surface": "without"
+  },
+  {
+   "id": "quote-straight",
+   "kind": "quotative",
+   "surface": "\"",
+   "match": "token"
+  },
+  {
+   "id": "quote-curly",
+   "kind": "quotative",
+   "surface": "“",
+   "match": "token"
   }
  ],
  "constructions": [
@@ -7119,5 +7134,15 @@
    ]
   }
  ],
- "concord": "none"
+ "concord": "none",
+ "quote_pairs": [
+  {
+   "open": "\"",
+   "close": "\""
+  },
+  {
+   "open": "“",
+   "close": "”"
+  }
+ ]
 }

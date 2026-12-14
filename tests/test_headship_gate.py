@@ -32,9 +32,10 @@ What this file pins:
   silence (United Airlines — both elements attest).
 - Movement attribution: where the gating instance is not
   the surfaced one, its not_head ground is recorded
-  alongside the surfaced verdict's effects (news:85;
-  the original contracts:32 witness no longer moves
-  under the amended gate).
+  alongside the surfaced verdict's effects (the original
+  contracts:32 witness no longer moves under the amended
+  gate; the news:85 witness was re-based when the
+  report-scope carve changed its movement's cause).
 - The preserved-set movements the landing carries,
   classified: de3-e2 (attest -> hold, a same-premise
   false keep inside the R5-b set), es3-p2 (attest ->
@@ -797,11 +798,11 @@ class TestClassInstances(unittest.TestCase):
 
     def test_class_instances_refuse(self):
         for row in CLASS_INSTANCES:
-            if (row["lang"], row["cell"], row["idx"]) == \
-                    ("en", "legislation", 313):
-                # Re-based by the D-6 repair and pinned
-                # separately below (a named landing
-                # delta of that programme).
+            if (row["lang"], row["cell"], row["idx"]) in (
+                    ("en", "legislation", 313),
+                    ("en", "legislation", 417)):
+                # Re-based and pinned separately below
+                # (each a named landing delta).
                 continue
             with self.subTest(lang=row["lang"],
                               cell=row["cell"], idx=row["idx"]):
@@ -846,6 +847,32 @@ class TestClassInstances(unittest.TestCase):
             row["subject_lemma"], row["object_lemma"])
         self.assertEqual(v.status, tc.REFUSED)
         self.assertIn("negated:sentence:not-sentence",
+                      v.effects)
+
+    def test_idx417_repinned_by_report_scope(self):
+        # NAMED LANDING DELTA (report scope): en
+        # legislation idx 417, candidate (label, must,
+        # food). This pin stood at UNATTESTED on the
+        # gate's object:not_head ground. The sentence's
+        # quoted example ("50 percent less fat than
+        # (reference food)") stands under the report
+        # carrier "must state": with the quotative span
+        # claimed as the carrier's complement, the
+        # candidate's identification fails on the quoted
+        # material itself, and the row is now REFUSED on
+        # identification_failure:quote-curly. The row
+        # stays non-attesting; only its ground moves,
+        # and no other row of this class changes
+        # expectation.
+        row = next(r for r in CLASS_INSTANCES
+                   if (r["lang"], r["cell"], r["idx"])
+                   == ("en", "legislation", 417))
+        v = _verdict(
+            row["lang"], row["subject"], row["relation"],
+            row["object"], row["sentence"],
+            row["subject_lemma"], row["object_lemma"])
+        self.assertEqual(v.status, tc.REFUSED)
+        self.assertIn("identification_failure:quote-curly",
                       v.effects)
 
 
@@ -1099,26 +1126,29 @@ class TestAttribution(unittest.TestCase):
     the surfaced verdict's own effects."""
 
     def test_news_85(self):
-        # The surfaced instance's own ground is
-        # subject:not_named; the object:not_head ground
-        # belongs to another instance whose attestation
-        # the gate downgraded, and the aggregate records
-        # it alongside — the movement carries its cause.
-        # (The landing's original witness, contracts:32,
-        # no longer moves under the amended gate: the
-        # segment-reckoned clause membership of the M4
-        # amendment heals its cross-clause downgrade.
-        # The attribution requirement is unchanged; its
-        # witness is re-based on this row.)
+        # NAMED LANDING DELTA (report scope): this row
+        # stood at UNATTESTED with an attribution
+        # structure — the surfaced instance's own ground
+        # subject:not_named, and an object:not_head ground
+        # belonging to another instance whose attestation
+        # the gate downgraded, recorded alongside. The
+        # sentence's second half is a quotation claimed
+        # by the report carrier "said": with the quote
+        # carved and claimed, an instance now refuses the
+        # straddling candidate outright on
+        # subject:other_subject instead of downgrading
+        # it. The row stays non-attesting; the movement
+        # carries a different cause, and the pin is
+        # restated with it.
         v = _verdict("en", NEWS_85["subject"],
                      NEWS_85["relation_text"],
                      NEWS_85["object"],
                      NEWS_85["sentence"],
                      NEWS_85["subject_lemma"],
                      NEWS_85["object_lemma"])
-        self.assertEqual(v.status, tc.UNATTESTED)
+        self.assertEqual(v.status, tc.REFUSED)
         self.assertEqual(list(v.effects),
-                         ["subject:not_named", "object:not_head"])
+                         ["subject:other_subject"])
 
 
 class TestPreservedR5b(unittest.TestCase):

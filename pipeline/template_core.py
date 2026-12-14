@@ -1305,7 +1305,8 @@ def _span_tokens_in_order(span: NestedSpan) \
     return tuple(by_index[k] for k in sorted(by_index))
 
 
-def _admit(span: NestedSpan,
+def _admit(surface: Format2Surface,
+           span: NestedSpan,
            extents: list[Extent]) -> tuple[list[Item], bool,
                                            frozenset[int]]:
     """Place a carved span in its level (§3.3): admitted,
@@ -1337,6 +1338,22 @@ def _admit(span: NestedSpan,
     admitted span returns nothing."""
     if _span_admitted(span):
         return [BlockItem(span)], True, frozenset()
+    placed, returned = _dissolve(surface, span, extents)
+    return placed, False, returned
+
+
+def _dissolve(surface: Format2Surface,
+              span: NestedSpan,
+              extents: list[Extent]) \
+        -> tuple[list[Item], frozenset[int]]:
+    """Dissolve a span into its level (the second half
+    of `_admit`, and the carve's settle pass): the
+    span's own level stands in this level in its place,
+    its extent is recorded (but for the kinds that leave
+    none), its extents are promoted, and the returned
+    set is the placed tokens, role-inert — but for a
+    paired-mark quotative, whose words are not returned
+    material at all (below)."""
     extents.extend(span.extents)
     if span.boundary.kind not in ("adnominal", "purpose"):
         extents.append(Extent(
@@ -1351,7 +1368,111 @@ def _admit(span: NestedSpan,
     returned = frozenset(
         it.index for it in placed
         if isinstance(it, TokenItem))
-    return placed, False, returned
+    if span.boundary.kind == "quotative" \
+            and span.boundary.effect is None \
+            and span.boundary.match == "token":
+        # A quotation that presents no proposition in its
+        # level is the level's own wording (the premise of
+        # the report claim: the marks alone exclude
+        # nothing). Where the pack declares the boundary
+        # as paired-mark structure — a token-matched
+        # quotation with no effect of its own — the
+        # dissolved span's words are the level's own
+        # wording: a mentioned phrase standing in a matrix
+        # constituent, filling the level's roles as any
+        # wording does, not returned material. The pair's
+        # own tokens are not wording: the opening marker,
+        # and the closing token where the span closed on
+        # one, are the boundary signal, and they stand in
+        # the level as a dissolved span's boundary
+        # material stands — role-inert, in the returned
+        # set. Its extent is recorded above all the same:
+        # where a governor's frame claims the span, the
+        # verdict's identification reads the extent. The
+        # rule reaches paired marks only: a suffix-matched
+        # quotative is a grammatical complement marker
+        # (ko's -라고/-다고 family), whose spans keep the
+        # standing dissolution semantics, and a boundary
+        # carrying its own declared effect (ko's excluded
+        # quotatives) is the pack's own exclusion, which
+        # this rule does not reach either.
+        marks = {span.marker.index}
+        close = dict(surface.quote_pairs).get(
+            span.marker.folded)
+        if close is not None and span.tokens:
+            last = span.tokens[-1]
+            if last is not span.marker \
+                    and last.folded == close:
+                marks.add(last.index)
+        returned = frozenset(
+            i for i in returned if i in marks)
+    return placed, returned
+
+
+def _settle_quotatives(surface: Format2Surface,
+                       items: list[Item],
+                       extents: list[Extent]) \
+        -> tuple[list[Item], frozenset[int]]:
+    """Complete a carved level's paired-mark quotative
+    admissions: the wording rule's standing test, read in
+    the level where the span stands. A paired-mark
+    quotation stands in its level only where it presents
+    a proposition there — where a governor's claim takes
+    it as a complement (the claim geometry of
+    `_complement_report` / `_complement_denial`, read over
+    the carved level), or where it is the level's own
+    clause material: no direct token of the level carries
+    a finite reading, so the level has no matrix clause
+    of its own and the quotation is the clause the level
+    presents. A quotation standing in neither arrangement
+    stands inside a matrix constituent — the object of a
+    matrix predicate that does not govern it, a phrase
+    inside a matrix noun phrase — and its words are the
+    level's own wording: the span dissolves
+    (`_dissolve`), its extent recorded, so the verdict's
+    identification still reads a governor's claim over
+    the extent exactly as for a span that never stood.
+    Interior instantiation alone is not propositional
+    standing: a mentioned phrase whose interior happens
+    to instantiate — a subordinate clause standing inside
+    the phrase, a template artefact over phrase material
+    — is wording by the same rule as a phrase that
+    instantiates nothing, and a presented clause whose
+    interior instantiates nothing at all is governed
+    through its extent by the same rule's other side.
+    The test is the span's standing in its level, never
+    the shape of its interior."""
+    blocks = [it.span for it in items
+              if isinstance(it, BlockItem)]
+    paired = {id(b) for b in blocks
+              if b.boundary.kind == "quotative"
+              and b.boundary.effect is None
+              and b.boundary.match == "token"}
+    if not paired:
+        return items, frozenset()
+    direct = [(t.index, t) for t in items
+              if isinstance(t, TokenItem)]
+    matrix_clause = any(
+        _has_finite_reading(t.readings)
+        for _i, t in direct)
+    if not matrix_clause:
+        return items, frozenset()
+    out: list[Item] = []
+    inert: set[int] = set()
+    for it in items:
+        if isinstance(it, BlockItem) \
+                and id(it.span) in paired \
+                and _complement_denial(
+                    surface, blocks, direct, it.span) is None \
+                and _complement_report(
+                    surface, blocks, direct, it.span) is None:
+            placed, returned = _dissolve(
+                surface, it.span, extents)
+            out.extend(placed)
+            inert |= returned
+        else:
+            out.append(it)
+    return out, frozenset(inert)
 
 
 def _subject_shaped(token: TokenItem) -> bool:
@@ -1473,7 +1594,7 @@ def _itemisations(surface: Format2Surface,
             surface, span.boundary, span.marker, interior)
         variant_extents = list(base_extents)
         placed, _admitted, returned = _admit(
-            variant_span, variant_extents)
+            surface, variant_span, variant_extents)
         out.append(([*base[:k], first, *placed,
                      *base[k + 1:]],
                     tuple(variant_extents),
@@ -1537,7 +1658,14 @@ def _carve_level(surface: Format2Surface,
     strict token containment, and parent-level
     instantiation — which consumes the admission-filtered
     itemisation — never feeds back into any span's
-    interior.
+    interior. A paired-mark quotative's admission is
+    completed once the level is carved
+    (`_settle_quotatives`): the span stands only where
+    the level presents it as a proposition — claimed by
+    a governor, or the level's own clause material —
+    and a quotation standing inside a matrix constituent
+    dissolves there as the level's own wording, however
+    its interior instantiated.
 
     A conditional marker follows the semantics its kind
     declares (the amendment-1 ruling): a conditional
@@ -1590,6 +1718,10 @@ def _carve_level(surface: Format2Surface,
                 _carve_level(surface, tokens[i + 1:])
             span_items = items + post_items
             span_inert = frozenset(inert) | post_inert
+            settle_extents: list[Extent] = []
+            span_items, settle_inert = _settle_quotatives(
+                surface, span_items, settle_extents)
+            span_inert |= settle_inert
             return [BlockItem(NestedSpan(
                 boundary=decl, marker=tokens[i],
                 tokens=tuple(span_tokens),
@@ -1597,7 +1729,8 @@ def _carve_level(surface: Format2Surface,
                     surface, span_items, span_inert),
                 items=tuple(span_items),
                 extents=tuple(extents)
-                + tuple(post_extents),
+                + tuple(post_extents)
+                + tuple(settle_extents),
                 inert=span_inert))], [], frozenset()
         if decl.span == "precedes":
             tail: list[TokenItem] = []
@@ -1614,6 +1747,7 @@ def _carve_level(surface: Format2Surface,
                 items.extend(tail[:cut])
                 tail = tail[cut:]
             placed, admitted, returned = _admit(
+                surface,
                 _build_span(surface, decl, tokens[i], tail),
                 extents)
             items.extend(placed)
@@ -1650,13 +1784,17 @@ def _carve_level(surface: Format2Surface,
                 span_tokens.append(tokens[j])
                 j += 1
         placed, _admitted, returned = _admit(
+            surface,
             _build_span(surface, decl, tokens[i],
                         span_tokens),
             extents)
         items.extend(placed)
         inert |= returned
         i = j
-    return items, tuple(extents), frozenset(inert)
+    items, settle_inert = _settle_quotatives(
+        surface, items, extents)
+    return items, tuple(extents), \
+        frozenset(inert) | settle_inert
 
 
 def _carve(surface: Format2Surface,
@@ -5078,13 +5216,36 @@ def _complement_report(
         direct: list[tuple[int, TokenItem]],
         block: NestedSpan) -> f2.Construction | None:
     """The report construction whose complement slot
-    ``block`` fills, if any: a direct token carries the
-    report predicate's lemma before the block, and the
-    block is the first complementiser span after it — the
-    nearest such governor claims the slot. A reported
-    proposition is its source's, not the author's: the
-    report predicate, not the complementiser, is what
-    excludes it (the legacy mechanism's governor shape)."""
+    ``block`` fills, if any. A reported proposition is
+    its source's, not the author's: the report predicate,
+    not the complementiser, is what excludes it (the
+    legacy mechanism's governor shape). The slot is the
+    span the predicate governs in its level, in any of
+    the complement's structural forms: a complementiser
+    or quotative span standing after the carrier — the
+    first such span, together with every further such
+    span standing in the same uninterrupted run of spans
+    after it (a coordination of complements is one slot
+    under one governor; the run is broken by any direct
+    token but the comma, the boundary signal) — and the
+    complementiser or quotative span standing before the
+    carrier, with only the comma between the span and the
+    carrier, or only the comma and the reporting clause's
+    own subject: the quote-first order, in which the
+    governed span precedes its speech predicate, and the
+    reporting clause reads in either of its orders —
+    the carrier immediately after the comma (the inverted
+    order), or its subject standing between the comma and
+    the carrier (the subject-first order). The comma is
+    the boundary signal, and stands wherever the surface
+    places it — in the gap, or inside the span's closing
+    mark, where the gap holds the subject alone. The
+    subject is the one nominal constituent the gap
+    consists of, standing adjacent to the carrier. A
+    quotation split by its carrier stands on both sides
+    of it and is one complement in two parts; each part
+    standing in the arrangement is claimed. The nearest
+    such governor claims the slot."""
     claims: list[tuple[int, f2.Construction]] = []
     for c in surface.constructions:
         if c.kind != "report" or c.lemma is None:
@@ -5095,14 +5256,74 @@ def _complement_report(
             None)
         if hit is not None:
             claims.append((hit, c))
+
+    def _gap_is_signal(lo: int, hi: int) -> bool:
+        return all(t.text == ","
+                   for i, t in direct if lo < i < hi)
+
+    def _gap_is_subject(lo: int, hi: int) -> bool:
+        # The gap between the span and the carrier is the
+        # comma and the reporting clause's own subject.
+        # The comma — the boundary signal — may stand in
+        # the gap (the German order, after the closing
+        # mark) or inside the span's closing mark (the
+        # English order), where the gap holds the subject
+        # alone. The subject is the one nominal
+        # constituent the rest of the gap consists of, by
+        # the level's own constituency reading: a pronoun
+        # heads itself; any other subject is one headed
+        # constituent covering the run, and no token of
+        # the run carries a finite reading — the carrier
+        # is the reporting clause's only finite verb.
+        gap = [t for i, t in direct if lo < i < hi]
+        while gap and gap[0].text == ",":
+            gap = gap[1:]
+        if not gap or any(t.text == "," for t in gap):
+            return False
+        if any(_has_finite_reading(t.readings)
+               for t in gap):
+            return False
+        if len(gap) == 1 and gap[0].readings and all(
+                r.category == "PRON"
+                for r in gap[0].readings):
+            return True
+        spans = _field_constituents(
+            [(t, None) for t in gap])
+        if len(spans) != 1 \
+                or len(spans[0]["tokens"]) != len(gap):
+            return False
+        head = spans[0]["head"]
+        return head is not None and _is_head_candidate(
+            head.readings)
+
     for carrier_index, c in sorted(
             claims, key=lambda pair: pair[0], reverse=True):
-        complement = next(
+        following = sorted(
             (b for b in blocks
-             if b.boundary.kind == "complementiser"
-             and b.start > carrier_index), None)
-        if complement is block:
-            return c
+             if b.boundary.kind in ("complementiser",
+                                    "quotative")
+             and b.start > carrier_index),
+            key=lambda b: b.start)
+        if following:
+            run = [following[0]]
+            for b in following[1:]:
+                if _gap_is_signal(run[-1].end, b.start):
+                    run.append(b)
+                else:
+                    break
+            if any(b is block for b in run):
+                return c
+        before = [b for b in blocks
+                  if b.boundary.kind in ("complementiser",
+                                         "quotative")
+                  and b.end < carrier_index]
+        if before:
+            last = max(before, key=lambda b: b.end)
+            if last is block and (
+                    _gap_is_signal(last.end, carrier_index)
+                    or _gap_is_subject(
+                        last.end, carrier_index)):
+                return c
     return None
 
 
@@ -5274,11 +5495,59 @@ def template_verdict(surface: Format2Surface,
                         surface, candidate, inst, None)
                     verdicts.append((status, template.id,
                                      effects, inst.steps))
-            for extent in _all_extents(items, level_extents):
+            _extents_here = list(
+                _all_extents(items, level_extents))
+            governed_quote_extents: set[int] = set()
+            if any(e.boundary.kind == "quotative"
+                   and e.boundary.effect is None
+                   and e.boundary.match == "token"
+                   for e in _extents_here):
+                # A quotative extent refuses identification
+                # only where it stands in a governor's
+                # complement arrangement in this level (the
+                # claim geometry of _complement_report /
+                # _complement_denial, read over the level's
+                # spans and extents together). Ungoverned
+                # quotative material is wording, not speech:
+                # the marks alone present nothing, and its
+                # material stays identifiable.
+                from types import SimpleNamespace
+                _direct_root = [(t.index, t) for t in items
+                                if not isinstance(t, BlockItem)]
+                _spans: list = [it.span for it in items
+                                if isinstance(it, BlockItem)]
+                _shims = []
+                for e in _extents_here:
+                    _idxs = [e.marker.index] + [
+                        t.index for t in e.tokens]
+                    _shim = SimpleNamespace(
+                        boundary=e.boundary,
+                        start=min(_idxs), end=max(_idxs))
+                    _shims.append((e, _shim))
+                    _spans.append(_shim)
+                for e, _shim in _shims:
+                    if e.boundary.kind != "quotative" \
+                            or e.boundary.effect is not None \
+                            or e.boundary.match != "token":
+                        continue
+                    if _complement_denial(
+                            surface, _spans, _direct_root,
+                            _shim) is not None or \
+                            _complement_report(
+                                surface, _spans, _direct_root,
+                                _shim) is not None:
+                        governed_quote_extents.add(id(e))
+            for extent in _extents_here:
                 extent_indices = [extent.marker.index] + [
                     t.index for t in extent.tokens]
                 if max(extent_indices) < span[0] \
                         or min(extent_indices) > span[1]:
+                    continue
+                if extent.boundary.kind == "quotative" \
+                        and extent.boundary.effect is None \
+                        and extent.boundary.match == "token" \
+                        and id(extent) not in \
+                        governed_quote_extents:
                     continue
                 if _candidate_material(
                         surface, candidate, extent.tokens):
@@ -5294,19 +5563,28 @@ def template_verdict(surface: Format2Surface,
                 if max(extent) < span[0] \
                         or min(extent) > span[1]:
                     continue
-                if not block.instances:
-                    if _candidate_material(
-                            surface, candidate, block.tokens):
-                        verdicts.append((
-                            REFUSED, None,
-                            [f"identification_failure:"
-                             f"{block.boundary.id}"], ()))
-                    continue
                 denial = _complement_denial(
                     surface, level_blocks, direct, block)
                 report = _complement_report(
                     surface, level_blocks, direct, block) \
                     if denial is None else None
+                if not block.instances:
+                    if _candidate_material(
+                            surface, candidate, block.tokens) \
+                            and not (
+                                block.boundary.kind
+                                == "quotative"
+                                and block.boundary.effect
+                                is None
+                                and block.boundary.match
+                                == "token"
+                                and denial is None
+                                and report is None):
+                        verdicts.append((
+                            REFUSED, None,
+                            [f"identification_failure:"
+                             f"{block.boundary.id}"], ()))
+                    continue
                 bound_head: TokenItem | None = None
                 if block.boundary.kind == "adnominal":
                     # The head the span modifies: the
