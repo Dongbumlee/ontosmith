@@ -12842,6 +12842,30 @@
    "kind": "adverbial",
    "surface": "seitdem",
    "match": "token"
+  },
+  {
+   "id": "quote-low",
+   "kind": "quotative",
+   "surface": "„",
+   "match": "token"
+  },
+  {
+   "id": "quote-guillemet",
+   "kind": "quotative",
+   "surface": "»",
+   "match": "token"
+  },
+  {
+   "id": "quote-straight",
+   "kind": "quotative",
+   "surface": "\"",
+   "match": "token"
+  },
+  {
+   "id": "quote-curly",
+   "kind": "quotative",
+   "surface": "“",
+   "match": "token"
   }
  ],
  "templates": [
@@ -13001,6 +13025,30 @@
   "haben"
  ],
  "token_material": [
-  "?"
+  "\"",
+  "?",
+  "«",
+  "»",
+  "“",
+  "”",
+  "„"
+ ],
+ "quote_pairs": [
+  {
+   "open": "„",
+   "close": "“"
+  },
+  {
+   "open": "»",
+   "close": "«"
+  },
+  {
+   "open": "\"",
+   "close": "\""
+  },
+  {
+   "open": "“",
+   "close": "”"
+  }
  ]
 }
