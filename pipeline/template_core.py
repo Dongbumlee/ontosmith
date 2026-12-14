@@ -2175,6 +2175,68 @@ def _agreement_outcome(surface: Format2Surface,
     return "incompatible"
 
 
+_GENITIVE_AFFIXES: dict[int, tuple] = {}
+
+
+def _genitive_dependent(surface: Format2Surface,
+                        tok: TokenItem) -> bool:
+    """Whether a head candidate is a genitive dependent
+    of what follows rather than a phrase head. The
+    genitive is the one nominal feature that makes its
+    bearer a dependent of what follows instead of the
+    phrase's head (_phrase_closing's doctrine). Read
+    off the token's nominal readings where the paradigm
+    reads it: every nominal reading is
+    genitive-featured and none carries another case or
+    a role. For a token the paradigm has not read, off
+    the declared affix chains — the _subject_affixed
+    data read for the genitive: the form closes with a
+    declared genitive affix, and with no declared
+    non-genitive case or role affix (a form closing
+    with a real case affix is a closing token, not a
+    dependent)."""
+    if tok.readings:
+        nominal = [r for r in tok.readings
+                   if r.category in _NP_HEAD]
+        if not nominal:
+            return False
+        return all(
+            any(k == "Case" and v == "Gen"
+                for k, v in r.features)
+            and not any(
+                (k == "Case" and v != "Gen")
+                or k == "Role" for k, v in r.features)
+            for r in nominal)
+    key = id(surface)
+    hit = _GENITIVE_AFFIXES.get(key)
+    if hit is None or hit[0] is not surface:
+        gen = frozenset(
+            _fold(m.form)
+            for chain in surface.affix_chains
+            for slot in chain.slots
+            for m in slot.members
+            if m.form and any(
+                k == "Case" and v == "Gen"
+                for k, v in m.features))
+        other = frozenset(
+            _fold(m.form)
+            for chain in surface.affix_chains
+            for slot in chain.slots
+            for m in slot.members
+            if m.form and any(
+                (k == "Case" and v != "Gen")
+                or k == "Role"
+                for k, v in m.features))
+        _GENITIVE_AFFIXES[key] = (surface, gen, other)
+    else:
+        _s, gen, other = hit
+    if any(tok.folded.endswith(f)
+           and len(tok.folded) > len(f) for f in other):
+        return False
+    return any(tok.folded.endswith(f)
+               and len(tok.folded) > len(f) for f in gen)
+
+
 def _segment_own_subject(surface: Format2Surface,
                          template: Template,
                          segment: ZoneTokens,
@@ -2215,10 +2277,16 @@ def _segment_own_subject(surface: Format2Surface,
     be wrong. The field question is structural, not
     about the head's readings: a determiner standing
     ungoverned in the field leads a constituent whose
-    head is the run's first head candidate, read or
-    unread, and a head naming neither endpoint is
-    another subject's constituent whatever its readings.
-    A lone determiner-shaped token leads nothing."""
+    head is the run's first head candidate that is
+    not a genitive dependent — a candidate the
+    genitive makes a dependent of what follows
+    (_genitive_dependent) is the following head's
+    material, not a head; where every candidate is a
+    genitive dependent, or none follows, the head is
+    the run's last candidate. A head naming neither
+    endpoint is another subject's constituent
+    whatever its readings. A lone determiner-shaped
+    token leads nothing."""
     own_anchor = next(
         (tok for tok, _z in segment if tok is anchor_tok),
         None)
@@ -2273,9 +2341,10 @@ def _segment_own_subject(surface: Format2Surface,
             return True
     # Determiner-led runs _np_spans does not return (their
     # head carries no nominal reading): the run continues
-    # over noun-phrase material to its first head
-    # candidate — a token with a nominal reading, or a
-    # token with no readings at all.
+    # over noun-phrase material to its head — the first
+    # head candidate (a token with a nominal reading, or
+    # a token with no readings at all) that is not a
+    # genitive dependent of what follows it.
     pos = 0
     while pos < len(pre):
         if pos in in_span or _governed(pos) or not any(
@@ -2283,16 +2352,21 @@ def _segment_own_subject(surface: Format2Surface,
             pos += 1
             continue
         head_at = None
+        last_at = None
         j = pos + 1
         while j < len(pre):
             readings = pre[j].readings
             if any(r.category in _NP_HEAD
                    for r in readings) or not readings:
-                head_at = j
-                break
-            if not _continues_np(readings):
+                last_at = j
+                if not _genitive_dependent(surface, pre[j]):
+                    head_at = j
+                    break
+            elif not _continues_np(readings):
                 break
             j += 1
+        if head_at is None:
+            head_at = last_at
         if head_at is None:
             pos += 1
             continue
