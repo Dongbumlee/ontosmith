@@ -370,6 +370,28 @@ _AFFIX_INVENTORY: dict[int, tuple[Format2Surface,
                                   tuple[str, ...]]] = {}
 
 
+_ADP_CHANNEL: dict[int, tuple[Format2Surface, bool]] = {}
+
+
+def _surface_reads_adpositions(surface: Format2Surface) -> bool:
+    """Whether the surface declares any adposition
+    reading — whether §3.2's adposition half is a live
+    read for this pack at all. A pack that declares no
+    adposition reading has no adposition governance to
+    read, and none to fail to exclude: the half is
+    vacuous for it, and its namings are decided by the
+    halves that do read them (feature, follow)."""
+    key = id(surface)
+    hit = _ADP_CHANNEL.get(key)
+    if hit is not None and hit[0] is surface:
+        return hit[1]
+    out = any(r.category == "ADP"
+              for rs in surface.readings_by_form.values()
+              for r in rs)
+    _ADP_CHANNEL[key] = (surface, out)
+    return out
+
+
 def _affix_inventory(surface: Format2Surface) \
         -> tuple[dict[str, frozenset], tuple[str, ...]]:
     """The pack's declared nominal-affix evidence: every
@@ -2761,7 +2783,8 @@ def _subject_available(frame: f2.Construction | None,
                        zt: list[TokenItem],
                        spans: list[list[int]], pos: int,
                        tok: TokenItem,
-                       lemmas: frozenset[str]) -> bool:
+                       lemmas: frozenset[str],
+                       adp_channel: bool = True) -> bool:
     """Subject availability (§3.2): whether the naming of
     the candidate's subject by the token at ``pos`` of
     the zone token list ``zt`` may fill the subject
@@ -2796,7 +2819,40 @@ def _subject_available(frame: f2.Construction | None,
     passive frame: in a passive instance, a naming
     governed by the frame's declared agent governor —
     and by no other governor — is available, the agent
-    being the passive proposition's demoted subject."""
+    being the passive proposition's demoted subject.
+
+    The adposition read is completed at the constituent's
+    left boundary, at the one position this read consults:
+    the token standing immediately before the
+    constituent — the governor-candidate position. Where
+    that token is a word carrying no evidence the judge
+    reads — no readings, and no declared form bundle
+    closing its form — the read cannot be completed: an
+    evidence-free token in the governor's position is not
+    evidence of no governance. The naming is then not
+    subject-available — attestation requires the
+    attesting configuration forced (§1.2), and
+    "ungoverned" is not forced where the deciding token
+    carries no evidence. (The completion does not extend
+    to an undeciding token absorbed at the constituent's
+    own first token; that position is named and
+    unimplemented — the residual recorded with this
+    premise's pass.) (A token whose
+    evidence the pack writes in a form bundle — the
+    Korean chain channel — is decided by that bundle,
+    as everywhere else in the judge; the bundle is
+    read, not unread.) The passive-frame route back is
+    unaffected in shape: it rescues a naming governed
+    by the frame's declared, read agent governor, and
+    an evidence-free boundary token matches no
+    declaration. The completion is the adposition
+    half's own: it applies where the surface declares
+    the adposition channel the half reads
+    (``adp_channel``). Where no adposition reading is
+    declared, the half is vacuous — there is no
+    adposition governance to fail to exclude — and the
+    boundary tokens are decided by the halves that do
+    read them, as before."""
     if lemmas:
         naming = [r for r in tok.readings
                   if r.lemma in lemmas]
@@ -2813,7 +2869,8 @@ def _subject_available(frame: f2.Construction | None,
         bundle = _token_form_bundle(tok)
         if bundle is not None and _bundle_governed(bundle):
             feature_governed = True
-    first = zt[_constituent_start(zt, spans, pos)]
+    start = _constituent_start(zt, spans, pos)
+    first = zt[start]
     governor: TokenItem | None = None
     for other, _zid in toks:
         if other.index >= first.index:
@@ -2822,13 +2879,24 @@ def _subject_available(frame: f2.Construction | None,
     adp_governor = governor if governor is not None and any(
         r.category == "ADP" for r in governor.readings) \
         else None
+
+    def _boundary_undeciding(t: TokenItem | None) -> bool:
+        if t is None or t.readings:
+            return False
+        if not any(ch.isalnum() for ch in t.text):
+            return False
+        return not _token_form_bundle(t)
+
+    boundary_unread = adp_channel and _boundary_undeciding(
+        governor)
     follow_governor = None
     after = min((o for o, _z in toks if o.index > tok.index),
                 key=lambda o: o.index, default=None)
     if after is not None and _bare_affix_governed(after):
         follow_governor = after
     if not feature_governed and adp_governor is None \
-            and follow_governor is None:
+            and follow_governor is None \
+            and not boundary_unread:
         return True
     if frame is None:
         return False
@@ -4502,7 +4570,8 @@ def _judge_instance(surface: Format2Surface,
                         or pos < first_start)):
                 if _subject_available(
                         frame, toks, zt, spans, pos, tok,
-                        subj_lemmas):
+                        subj_lemmas,
+                        _surface_reads_adpositions(surface)):
                     subj_tokens.append(tok)
     obj_tokens = [tok for tok, _z in toks
                   if tok.index not in inert
@@ -4623,7 +4692,8 @@ def _judge_instance(surface: Format2Surface,
                                if t is tok)
                     if _subject_available(
                             frame, toks, zt, spans, pos, tok,
-                            subj_lemmas):
+                            subj_lemmas,
+                            _surface_reads_adpositions(surface)):
                         inherited.append(tok)
             if inherited:
                 if _segment_own_subject(
