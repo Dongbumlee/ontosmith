@@ -20,6 +20,13 @@ sweep:
    declaration, so it ships in the wheel (the
    omission class: a pack data file that never
    reaches wheel installs).
+5. Attribution — no shipped text names the assistant
+   that produced the work, as an author credit or
+   otherwise. Model names are product facts and stand
+   (``anthropic/claude-*`` ids, ``Claude Haiku`` /
+   ``Claude Sonnet`` as model names); quoted corpora
+   under benchmarks/ are source text, not authorship,
+   and are out of scope.
 
 Prose-claim consistency and stale numbers are judgment
 work; they stay with the per-feature doc-sync sweep.
@@ -232,3 +239,34 @@ def test_store_story_docs_tell_the_settled_story() -> None:
         "the settled store story (Neo4j is the store where "
         "the graph lives; the file store is the keyless "
         "read-back) is contradicted by: " + "; ".join(offenders))
+
+
+_NAME_RE = re.compile(r"\bCindy\b", re.IGNORECASE)
+_CLAUDE_RE = re.compile(r"\bClaude\b(?!\s+(?:Haiku|Sonnet|Opus)\b)")
+_TEXT_SUFFIXES = {".md", ".txt", ".py", ".json", ".jsonl",
+                  ".toml", ".html", ".js", ".css", ".yml",
+                  ".yaml", ".rst"}
+
+
+def test_no_assistant_attribution_in_shipped_text() -> None:
+    """Attribution guard: the assistant's names never appear
+    as an author credit or reference in shipped text. The
+    benchmark appendix is quoted source corpora and is
+    excluded; model names are product facts, excluded by
+    the pattern itself."""
+    offenders = []
+    for path in sorted(ROOT.rglob("*")):
+        if not path.is_file() or path.suffix not in _TEXT_SUFFIXES:
+            continue
+        rel = path.relative_to(ROOT)
+        if ".git" in rel.parts or "__pycache__" in rel.parts:
+            continue
+        if rel.parts[0] == "benchmarks":
+            continue
+        text = path.read_text(encoding="utf-8", errors="ignore")
+        for lineno, line in enumerate(text.splitlines(), 1):
+            if _NAME_RE.search(line) or _CLAUDE_RE.search(line):
+                offenders.append(f"{rel}:{lineno}: {line.strip()[:80]}")
+    assert not offenders, (
+        "assistant attribution in shipped text:\n"
+        + "\n".join(offenders))
