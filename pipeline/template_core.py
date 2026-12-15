@@ -5477,7 +5477,7 @@ def _bare_report_claim(
                    and r.satisfies(_FINITE)
                    for r in tok.readings):
                 claims.append((tok.index, tok, c))
-    for idx, carrier, c in sorted(
+    for idx, _carrier, c in sorted(
             claims, key=lambda p: p[0], reverse=True):
         if min(material) < idx:
             continue
