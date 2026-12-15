@@ -12866,6 +12866,12 @@
    "kind": "quotative",
    "surface": "“",
    "match": "token"
+  },
+  {
+   "id": "sobald-adv",
+   "kind": "adverbial",
+   "surface": "sobald",
+   "match": "token"
   }
  ],
  "templates": [
