@@ -55,14 +55,16 @@ class TestGermanPack(unittest.TestCase):
         self.assertEqual(pack_schema.validate_pack_dir(PACK_DIR),
                          [])
 
-    def test_pack_is_a_draft(self):
-        # Draft at 0.2.0: the pack is assembled and its data
-        # is live for resolution, but the in-force flip is
-        # the stage-6 verdict's, recorded at D-1. The 0.2.0
-        # bump is the format-2 surface landing beside the
-        # format-1 surface as a second pinned artefact.
+    def test_pack_is_in_force(self):
+        # In force at 0.2.0: the pack re-earned in_force at
+        # the redesign's re-verification (R5-c), conditional
+        # on the merge package, which executed; the 0.2.3
+        # freeze declares the composition en, de and ko
+        # in force. The 0.2.0 bump was the format-2 surface
+        # landing beside the format-1 surface as a second
+        # pinned artefact.
         manifest = profile_config.load_pack_manifest(PACK_DIR)
-        self.assertEqual(manifest["status"], "draft")
+        self.assertEqual(manifest["status"], "in_force")
         self.assertEqual(manifest["pack_version"], "0.2.0")
 
     def test_payload_is_the_minimal_metadata(self):
