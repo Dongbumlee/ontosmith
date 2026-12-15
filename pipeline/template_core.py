@@ -3303,13 +3303,23 @@ def _subject_headship(zt, tok, inert=frozenset()) -> bool:
     coordination gaps alone — the earlier of them
     non-final, its head carrying no closing evidence —
     form one group; and the subject constituent is the
-    first non-dependent group whose head carries the
-    subject's own evidence — a nominative case or a
-    topic role, the two values governance exempts as
-    the subject's own (§2.4), in field order: the
+    first non-dependent group whose head constituent
+    carries the subject's own evidence — a nominative
+    case or a topic role, the two values governance
+    exempts as the subject's own (§2.4), in field order: the
     evidence does not rank them, and a later group
     carrying either value is another constituent of
-    the field, not the subject's.
+    the field, not the subject's. The evidence is the
+    constituent's, read off the constituent as a whole:
+    its head, by reading or by the declared affixes
+    closing the head's form, and the determiner
+    material the constituent is led by — the bearers
+    the object gate's case evidence reads, and the
+    place a pack's grammar may write a phrase's case
+    (a fusional pack writes it on the determiner; an
+    agglutinative pack closes it on the head's form).
+    The governed exception in the no-evidence fallback
+    reads the same constituent evidence.
     The token saturates by heading that group, by
     heading one of its member constituents (a
     chain-mate conjunct), or by heading a comitative
@@ -3360,23 +3370,92 @@ def _subject_headship(zt, tok, inert=frozenset()) -> bool:
         else:
             groups.append([c])
 
-    def subject_evidence(head):
+    def constituent_pairs(c):
+        """The Case/Role evidence of a constituent,
+        read off its head and its own determiner
+        material — the bearers the object gate's case
+        evidence reads (case_vals): the head's readings
+        and the declared affixes closing its form, the
+        readings of the determiner tokens the
+        constituent is led by, and any lead tokens the
+        constituency dropped as a fragment of it. Never
+        off a modifier inside the constituent."""
+        pairs = set()
+        head = c["head"]
+        if head is not None:
+            for r in head.readings:
+                if r.category in _NP_HEAD:
+                    pairs.update(
+                        (k, v) for k, v in r.features
+                        if k in ("Case", "Role"))
+            bundle = _token_form_bundle(head)
+            if bundle:
+                pairs.update(
+                    (k, v) for k, v in bundle
+                    if k in ("Case", "Role"))
+        probe = [t for t in c["tokens"]
+                 if any(r.category == "DET"
+                        for r in t.readings)]
+        probe += c.get("lead_tokens", [])
+        head_readings = [r for r in head.readings
+                         if r.category in _NP_HEAD] \
+            if head is not None else []
+        for t in probe:
+            if t is None or t is head:
+                continue
+            for r in t.readings:
+                # A determiner reading is the phrase's
+                # evidence only under a reading
+                # bundle-compatible with the head's
+                # nominal readings — §3.3's head-selection
+                # discipline, the design's own narrowing
+                # (§1.3), tested as _determiner_binding
+                # tests it: "der"
+                # before a feminine head carries no
+                # masculine nominative evidence. An
+                # unread head carries no reading the
+                # determiner's could fail to match, so
+                # every determiner reading contributes.
+                if head_readings and not any(
+                        _compatible(hr, r)
+                        for hr in head_readings):
+                    continue
+                pairs.update(
+                    (k, v) for k, v in r.features
+                    if k in ("Case", "Role"))
+        return pairs
+
+    def group_pairs(g):
+        """The Case/Role evidence of a constituent
+        group: the union over its member constituents,
+        each read as constituent_pairs reads it. The
+        group is the constituent the election judges;
+        a chain's members carry the group's case
+        jointly, and a member the draw has joined to
+        the group does not silence the evidence of the
+        members before it."""
+        pairs = set()
+        for c in g:
+            pairs.update(constituent_pairs(c))
+        return pairs
+
+    def subject_evidence(g):
         """'nom' / 'topic' / None: the subject's own
-        closing evidence on the head — a nominative
-        case or a topic role, by reading or by the
-        declared affixes closing its form."""
-        if head is None:
+        evidence on the group — a nominative case or a
+        topic role, carried by a member constituent's
+        head (by reading or by the declared affixes
+        closing its form) or by a member constituent's
+        own determiner material, which is where a
+        pack's grammar may write a phrase's case. The
+        union is consulted only for a group whose last
+        member has a head: a headless-final group
+        returns None under either read."""
+        if g[-1]["head"] is None:
             return None
-        feats = set()
-        for r in head.readings:
-            if r.category in _NP_HEAD:
-                feats.update(r.features)
-        bundle = _token_form_bundle(head)
-        if bundle:
-            feats.update(bundle)
-        if ("Case", "Nom") in feats:
+        pairs = group_pairs(g)
+        if ("Case", "Nom") in pairs:
             return "nom"
-        if ("Role", "Topic") in feats:
+        if ("Role", "Topic") in pairs:
             return "topic"
         return None
 
@@ -3393,7 +3472,7 @@ def _subject_headship(zt, tok, inert=frozenset()) -> bool:
     for g in groups:
         if g[-1]["dependent"]:
             continue
-        if subject_evidence(g[-1]["head"]) is not None:
+        if subject_evidence(g) is not None:
             elected = g
             break
     if elected is None:
@@ -3409,29 +3488,32 @@ def _subject_headship(zt, tok, inert=frozenset()) -> bool:
                    for t in c["tokens"]):
                 head = g[-1]["head"]
                 if head is not None:
-                    nominal = [r for r in head.readings
-                               if r.category in _NP_HEAD]
-                    governing = set()
-                    for r in nominal:
-                        governing.update(
-                            (k, v) for k, v in r.features
-                            if (k == "Case" and v != "Nom")
-                            or (k == "Role"
-                                and v != "Topic"))
-                    bundle = _token_form_bundle(head)
-                    if not nominal and bundle is not None:
-                        governing.update(
-                            (k, v) for k, v in bundle
-                            if (k == "Case" and v != "Nom")
-                            or (k == "Role"
-                                and v != "Topic"))
+                    # The governed read is the same
+                    # constituent read as the election's:
+                    # the group's head constituent as a
+                    # whole — its head and its own
+                    # determiner material. Governance is
+                    # the forced direction (§3.2: a naming
+                    # is governed when every path is): the
+                    # constituent is governed when its
+                    # evidence admits no subject value and
+                    # carries governed values — a syncretic
+                    # bearer that still admits the
+                    # subject's own value does not govern.
+                    pairs = group_pairs(g)
+                    governing = {
+                        (k, v) for k, v in pairs
+                        if (k == "Case" and v != "Nom")
+                        or (k == "Role" and v != "Topic")}
                     # A group whose head is governed
                     # only comitatively is a coordination
                     # chain, and a member's saturation is
                     # the chain doctrine's question, not
                     # governance's.
                     if governing and governing != {
-                            ("Case", "Com")}:
+                            ("Case", "Com")} \
+                            and ("Case", "Nom") not in pairs \
+                            and ("Role", "Topic") not in pairs:
                         return False
                 break
         return _subject_headship_shipped(zt, tok, inert)
