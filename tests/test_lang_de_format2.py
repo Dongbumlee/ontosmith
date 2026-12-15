@@ -6,8 +6,8 @@ artefact beside the format-1 surface. These tests pin:
 
 - loading — the surface resolves through the pack
   machinery, and the installed format-2 candidate set is
-  the whole set the router consumes (today: de alone has
-  migrated, so the set is the singleton, presented whole);
+  the whole set the router consumes (all four packs have
+  migrated, so the set is the four, presented whole);
 - routing — against competing views of the other packs
   built from their shipped detection data and their audit
   sheets' routing declarations, a German quote routes to
