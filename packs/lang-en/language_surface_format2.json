@@ -6613,6 +6613,66 @@
      "features": {}
     }
    ]
+  },
+  {
+   "lemma": "ensure",
+   "category": "VERB",
+   "forms": [
+    {
+     "form": "ensure",
+     "features": {
+      "VerbForm": "Inf"
+     }
+    },
+    {
+     "form": "ensure",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "ensures",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Pres",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "ensured",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Sing"
+     }
+    },
+    {
+     "form": "ensured",
+     "features": {
+      "VerbForm": "Fin",
+      "Tense": "Past",
+      "Person": "3",
+      "Number": "Pl"
+     }
+    },
+    {
+     "form": "ensured",
+     "features": {
+      "VerbForm": "Part"
+     }
+    },
+    {
+     "form": "ensuring",
+     "features": {
+      "VerbForm": "Part"
+     }
+    }
+   ]
   }
  ],
  "feature_vocabulary": {
@@ -7078,6 +7138,17 @@
     "finite",
     "remainder"
    ]
+  },
+  {
+   "kind": "directive",
+   "id": "directive-require",
+   "lemma": "require"
+  },
+  {
+   "kind": "directive",
+   "id": "directive-ensure",
+   "lemma": "ensure",
+   "accomplishment_form": "finite_past"
   }
  ],
  "templates": [

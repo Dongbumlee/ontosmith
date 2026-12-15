@@ -4474,6 +4474,28 @@ def _judge_instance(surface: Format2Surface,
                                  effective_anchor):
             return REFUSED, [*effects,
                              "environment:subjunctive"]
+    # Report scope, the bare form (the complement-slot
+    # site for a complement no boundary marker opens):
+    # the judged clause stands in a firing report
+    # carrier's complement slot as the bare clause itself
+    # — no complementiser span, no quotative span, so no
+    # block conversion reads it — and the proposition is
+    # the source's, exactly as the span forms' is. The
+    # conversion occupies the position the environment
+    # conversion occupies for a nested instance.
+    if status == ATTESTED:
+        bare_report = _bare_report_claim(
+            surface, template, toks, segments, seg_pos,
+            occ_tok, complex_tokens,
+            [occ_tok.index, anchor_tok.index]
+            + [t.index for t in subj_tokens]
+            + ([obj_tok.index] if obj_tok is not None
+               else []),
+            inert)
+        if bare_report is not None:
+            return REFUSED, [*effects,
+                             f"environment:report:"
+                             f"{bare_report.id}"]
     # Endpoint headship (§3.4), composed last: a stated
     # endpoint that does not head its constituent
     # downgrades the attestation to unattested. The
@@ -5383,6 +5405,191 @@ def _complement_report(
     return None
 
 
+def _bare_report_claim(
+        surface: Format2Surface,
+        template: Template,
+        toks: list, segments: list,
+        seg_pos: dict[int, int],
+        occ_tok: TokenItem,
+        complex_tokens: list,
+        material: list[int],
+        inert: frozenset[int]) -> f2.Construction | None:
+    """The report construction whose bare complement the
+    judged clause stands in, if any. A report predicate's
+    complement stands in its slot in three structural
+    forms: a complementiser span and a quotative span —
+    both claimed as spans (`_complement_report`) — and
+    the bare clause, which no boundary marker opens, so
+    no span is carved for the claim to take: the clause
+    itself is the slot's filler. The bare form is read
+    off the judging instance's own structure: a finite
+    report carrier stands before the judged clause's own
+    material — its predicate complex and the candidate's
+    named endpoints — and between the carrier and that
+    material stands nothing that separates the clause
+    from the carrier's slot: no comma (the boundary
+    signal — a clause a comma separates from its carrier
+    stands as the level's next clause, attributed or
+    adjoined, not as the carrier's complement), no
+    boundary marker (a marked clause is a span, and the
+    span claim reads it), and no finite token (a finite
+    token between the carrier and the clause heads an
+    intervening clause, and the judged clause stands in
+    that clause's slot or beyond it, not in the
+    carrier's). The judged clause does not open with a
+    coordination marker: a clause a marker opens is a
+    conjunct, and a conjunct stands in no predicate's
+    complement slot on its own. The carrier is no part
+    of the judged clause's own predicate complex, and
+    does not stand inside a nominal constituent of its
+    segment (the station condition `_complex_modal`
+    reads: material inside a nominal constituent is that
+    constituent's, not the level's predicate), and heads
+    a clause of its own: the stretch of its segment that
+    ends at the carrier presents its subject, as a
+    headed nominal constituent or as a closing pronoun —
+    a token carrying the report lemma only as a
+    homograph inside the judged clause's own subject
+    phrase has no subject of its own, and governs
+    nothing. The nearest such carrier claims the
+    clause."""
+    occ_seg = seg_pos[occ_tok.index]
+    seg = segments[occ_seg]
+    if seg:
+        hit = _coordination_hit(
+            template.coordination_markers, seg[0][0])
+        if hit is not None and hit.position == "opens":
+            return None
+    run_start = min(
+        [t.index for t in complex_tokens] + list(material))
+    complex_idx = {t.index for t in complex_tokens}
+    claims: list[tuple[int, TokenItem, f2.Construction]] \
+        = []
+    for c in surface.constructions:
+        if c.kind != "report" or c.lemma is None:
+            continue
+        for tok, _z in toks:
+            if tok.index >= run_start \
+                    or tok.index in inert \
+                    or tok.index in complex_idx:
+                continue
+            if any(r.lemma == c.lemma
+                   and r.satisfies(_FINITE)
+                   for r in tok.readings):
+                claims.append((tok.index, tok, c))
+    for idx, _carrier, c in sorted(
+            claims, key=lambda p: p[0], reverse=True):
+        if min(material) < idx:
+            continue
+        gap = [t for t, _z in toks
+               if idx < t.index < run_start]
+        if any(t.text == "," for t in gap):
+            continue
+        if any(_boundary_at(surface, t) is not None
+               for t in gap):
+            continue
+        if any(_has_finite_reading(t.readings)
+               for t in gap):
+            continue
+        cseg = segments[seg_pos[idx]]
+        inside = {cseg[p][0].index
+                  for p in _nominal_constituent_positions(
+                      surface, cseg)}
+        if idx in inside:
+            continue
+        # The carrier heads a clause of its own, and a
+        # clause head has its subject: the stretch of the
+        # carrier's segment that ends at the carrier —
+        # back to the last comma, the boundary signal —
+        # presents it, as a headed nominal constituent or
+        # as the pronoun that closes the stretch. A token
+        # carrying the report lemma only as a homograph
+        # inside the judged clause's own subject phrase
+        # (the "State" of "State Department told …") has
+        # no subject of its own before it: the stretch
+        # that ends at it is empty, or is the judged
+        # subject's own determiner fragment, headless.
+        stretch: list[TokenItem] = []
+        for t, _z in reversed(
+                [p for p in cseg if p[0].index < idx]):
+            if t.text == ",":
+                break
+            stretch.insert(0, t)
+        if not stretch:
+            continue
+        if not any(
+                r.category == "PRON"
+                for r in stretch[-1].readings) and not any(
+                cn["head"] is not None
+                for cn in _field_constituents(
+                    [(t, None) for t in stretch])):
+            continue
+        return c
+    return None
+
+
+def _firing_directives(
+        surface: Format2Surface,
+        direct: list[tuple[int, TokenItem]],
+) -> list[tuple[f2.Construction, int]]:
+    """The directive constructions firing over one
+    level's direct tokens, as (construction, carrier
+    index) pairs: a directive fires on a direct token
+    carrying its lemma — except on the carrier form the
+    construction declares as its accomplishment form:
+    where the lemma stands in the finite past form, it
+    carries the accomplishment reading (the complement
+    stands as realised fact, and the author asserts it),
+    and the claim does not fire."""
+    out: list[tuple[f2.Construction, int]] = []
+    for c in surface.constructions:
+        if c.kind != "directive" or c.lemma is None:
+            continue
+        hit = next(
+            (i for i, t in direct
+             if any(r.lemma == c.lemma
+                    for r in t.readings)), None)
+        if hit is None:
+            continue
+        if c.accomplishment_form == "finite_past":
+            carrier = next(t for i, t in direct
+                           if i == hit)
+            if any(r.lemma == c.lemma
+                   and r.satisfies(_FINITE)
+                   and r.satisfies({"Tense": "Past"})
+                   for r in carrier.readings):
+                continue
+        out.append((c, hit))
+    return out
+
+
+def _complement_directive(
+        surface: Format2Surface, blocks: list[NestedSpan],
+        direct: list[tuple[int, TokenItem]],
+        block: NestedSpan) -> f2.Construction | None:
+    """The directive construction whose complement slot
+    ``block`` fills, if any: the block is the first
+    complementiser span standing after the directive's
+    carrier in the same level. A directive's complement
+    is presented as content to be realised — an
+    instruction's, a requirement's, a demand's matter —
+    not asserted by the author: the directive member of
+    the same premise family the report and denial claims
+    serve, identified, like theirs, by the matrix
+    construction and the slot, never by the complement's
+    own content."""
+    for c, carrier_index in sorted(
+            _firing_directives(surface, direct),
+            key=lambda pair: pair[1]):
+        complement = next(
+            (b for b in blocks
+             if b.boundary.kind == "complementiser"
+             and b.start > carrier_index), None)
+        if complement is block:
+            return c
+    return None
+
+
 def _copula_argument(
         surface: Format2Surface, blocks: list[NestedSpan],
         direct: list[tuple[int, TokenItem]],
@@ -5513,7 +5720,10 @@ def template_verdict(surface: Format2Surface,
     denial composed with a negated complement is not an
     attestation of the opposite. A nested instance standing
     in a report construction's complement slot is excluded
-    as reported. An adnominal instance whose span stands
+    as reported. A nested instance standing in a directive
+    construction's complement slot is excluded as directed:
+    its proposition is presented as content to be realised,
+    not asserted. An adnominal instance whose span stands
     as the nominalised argument of a firing copula
     negator is judged under the copula's polarity
     instead: an attestation is refused as negated by the
@@ -5624,6 +5834,10 @@ def template_verdict(surface: Format2Surface,
                 report = _complement_report(
                     surface, level_blocks, direct, block) \
                     if denial is None else None
+                directive = _complement_directive(
+                    surface, level_blocks, direct, block) \
+                    if denial is None and report is None \
+                    else None
                 if not block.instances:
                     if _candidate_material(
                             surface, candidate, block.tokens) \
@@ -5687,6 +5901,7 @@ def template_verdict(surface: Format2Surface,
                     surface, level_blocks, direct, block,
                     bound_head) \
                     if denial is None and report is None \
+                    and directive is None \
                     else None
                 # The head's own chain (§3.4), read over
                 # this level's token sequence for the
@@ -5728,6 +5943,19 @@ def template_verdict(surface: Format2Surface,
                         effects = [*effects,
                                    f"environment:report:"
                                    f"{report.id}"]
+                    elif directive is not None \
+                            and status == ATTESTED:
+                        status = REFUSED
+                        effects = [*effects,
+                                   f"environment:directive:"
+                                   f"{directive.id}"]
+                    elif directive is not None \
+                            and status == REFUSED and any(
+                                e.startswith("negated:")
+                                for e in effects):
+                        effects = [*effects,
+                                   f"hold:directive_of_negative:"
+                                   f"{directive.id}"]
                     elif copula is not None \
                             and status == ATTESTED:
                         status = REFUSED

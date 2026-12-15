@@ -41,9 +41,12 @@ artefact beside the format-1 surface. These tests pin:
   saturate from their head; that-relatives hold beside
   the complementiser, the es que separation), and the
   recorded non-closures, pinned as limitations rather
-  than silently inherited: that-omission report
-  complements, the mandative complement, the inverted
-  conditional, and the zero relative.
+  than silently inherited: the inverted conditional, and
+  the zero relative. (That-omission report complements
+  and the mandative complement stood in this list until
+  the bare report claim and the directive governor kind
+  closed them; their pins are restated with their new
+  grounds below.)
 """
 import unittest
 from dataclasses import replace
@@ -737,29 +740,44 @@ class TestNamedShapes(_EnSurface):
             "The screws got supplied by the company.")
         self.assertEqual(v.status, tc.ATTESTED)
 
-    def test_that_omission_report_attests_limitation(self):
-        # Limitation, pinned: a that-less report complement
-        # carries no boundary marker, so no span opens and
-        # the complement judges at the root. The markerless
-        # case is the cross-sentence attribution limit's
-        # sibling, recorded in the gate record.
+    def test_that_omission_report_refuses_as_reported(self):
+        # Re-pinned as ground: this pin stood as a
+        # limitation — a that-less report complement
+        # carries no boundary marker, so no span opened
+        # and the complement judged at the root. The bare
+        # report claim reads the clause itself as the
+        # carrier's complement: a finite report carrier
+        # with a subject of its own governs the clause
+        # that fills its complement slot, and the
+        # proposition is the source's, exactly as the
+        # complementiser and quotative forms' is. The row
+        # now refuses on the report ground.
         v = self.verdict(
             "The company", "supplies", "screws",
             "The director said the company supplies "
             "screws.")
-        self.assertEqual(v.status, tc.ATTESTED)
+        self.assertEqual(v.status, tc.REFUSED)
+        self.assertIn("environment:report:report-say",
+                      v.effects)
 
-    def test_mandative_complement_attests_limitation(self):
-        # Limitation, pinned: no governor typing separates
-        # the mandative complement from an asserted one, so
-        # "requires that the company supply screws" attests
-        # the supply proposition. Recorded as a design
-        # question in the gate record.
+    def test_mandative_complement_refuses_as_directed(self):
+        # Re-pinned as ground: this pin stood as a
+        # limitation — no governor typing separated the
+        # mandative complement from an asserted one, so
+        # "requires that the company supply screws"
+        # attested the supply proposition. The directive
+        # governor kind types the carrier: its
+        # complementiser complement is presented as
+        # content to be realised, not asserted, and the
+        # row now refuses on the directive ground.
         v = self.verdict(
             "The company", "supplies", "screws",
             "The contract requires that the company supply "
             "screws.")
-        self.assertEqual(v.status, tc.ATTESTED)
+        self.assertEqual(v.status, tc.REFUSED)
+        self.assertIn(
+            "environment:directive:directive-require",
+            v.effects)
 
     def test_inverted_conditional_attests_limitation(self):
         # Limitation, pinned: the inverted conditional

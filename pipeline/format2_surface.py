@@ -118,7 +118,7 @@ class RoutingDeclaration:
 class Construction:
     kind: str                      # "negator" | "paired" |
     # "denial" | "report" | "cancellation" | "modal" |
-    # "passive_frame"
+    # "passive_frame" | "directive"
     id: str
     construction: str | None = None  # negator entries
     zones: tuple[str, ...] = ()
@@ -151,6 +151,13 @@ class Construction:
     # (adposition realisation, a string) or the agent
     # case/role bundle (feature realisation, a feature
     # bundle in the artefact, resolved to sorted pairs)
+    accomplishment_form: str | None = None
+    # directive entries: the carrier form in which the
+    # lemma carries its accomplishment reading, on which
+    # the claim does not fire ("finite_past" — the finite
+    # past form asserts the complement was realised, so
+    # the complement is the author's assertion after all);
+    # absent, the claim fires on every carrier form
 
 
 @dataclass(frozen=True)
@@ -854,6 +861,31 @@ def _validate_constructions(value, defects: list[str],
                 continue
             _name(e["id"], f"{f}.id", defects)
             _name(e["lemma"], f"{f}.lemma", defects)
+        elif kind == "directive":
+            if not _ls._check_keys(
+                    e, {"kind", "id", "lemma",
+                        "accomplishment_form"},
+                    {"kind", "id", "lemma"}, f, defects):
+                continue
+            _name(e["id"], f"{f}.id", defects)
+            _name(e["lemma"], f"{f}.lemma", defects)
+            # A directive construction (the directive
+            # member of the §1.3 step-3 family) claims its
+            # complementiser complement as report and
+            # denial claims claim theirs: the complement is
+            # presented as content to be realised, not
+            # asserted. A lemma that also carries an
+            # accomplishment reading declares the form
+            # that carries it; on that form the claim does
+            # not fire, because there the complement stands
+            # as realised fact the author asserts.
+            if "accomplishment_form" in e and e[
+                    "accomplishment_form"] != "finite_past":
+                defects.append(
+                    f"{f}.accomplishment_form "
+                    f"{e['accomplishment_form']!r} is not a "
+                    f"form the template core reads "
+                    f"['finite_past']")
         elif kind == "modal":
             if not _ls._check_keys(
                     e, {"kind", "id", "lemma", "zones"},
@@ -1404,7 +1436,9 @@ def format2_surface_from_artefact(
                         e["agent_governor"].items()))
                     if isinstance(e.get("agent_governor"),
                                   dict)
-                    else e.get("agent_governor")))
+                    else e.get("agent_governor")),
+                accomplishment_form=e.get(
+                    "accomplishment_form"))
             for e in data.get("constructions") or ()),
         boundary_declarations=tuple(
             BoundaryDeclaration(
