@@ -2001,11 +2001,21 @@ def _determiner_binding(surface: Format2Surface,
                         obj_tok: TokenItem,
                         boundary_id: str | None = None) -> str | None:
     """Determiner negation over the object: a negated
-    determiner reading in the object's noun-phrase span binds
-    the span's head — forced only when exactly one
-    bundle-compatible head candidate survives in the span.
-    Returns an effect string, or None when no determiner
+    determiner reading binds the head of the nominal
+    phrase it opens. The phrase and its head are read
+    by the core's constituency reading (§3.4) over the
+    scope — the phrase is one constituent of the clause,
+    not the fragment of it that shares the carrier's
+    template zone, and a head the pack leaves unread
+    still heads it. The binding is forced only when
+    the phrase's head is the candidate's endpoint and
+    no second bundle-compatible head candidate survives
+    in the phrase (§3.3's head selection); a second
+    compatible candidate holds the clause. Returns an
+    effect string, or None when no determiner
     construction binds this candidate."""
+    scope_tokens = [tok for tok, _z in scope]
+    det_spans = _np_spans(scope_tokens)
     for c in surface.constructions:
         if c.kind != "negator" or c.construction != "determiner":
             continue
@@ -2019,28 +2029,59 @@ def _determiner_binding(surface: Format2Surface,
                         and r.satisfies({"Polarity": "Neg"})]
             if not readings:
                 continue
-            zone_id = next(zid for tok, zid in scope
-                           if tok is carrier)
-            zone_tokens = list(inst.zone_tokens(zone_id))
-            span = next(
-                (s for s in _np_spans(zone_tokens)
-                 if zone_tokens[s[0]] is carrier
-                 or carrier in [zone_tokens[p] for p in s]),
+            hit = next(
+                ((ps, h) for ps, h in
+                 _nominal_phrases(scope_tokens)
+                 if any(scope_tokens[p] is carrier
+                        for p in ps)),
                 None)
-            if span is None:
+            if hit is None:
                 continue
-            members = [zone_tokens[p] for p in span]
-            if obj_tok not in members:
+            positions, _head_pos = hit
+            members = [scope_tokens[p] for p in positions]
+            cpos = next(i for i, t in enumerate(members)
+                        if t is carrier)
+            # The carrier opens the phrase it negates:
+            # no head candidate of the phrase stands
+            # before it.
+            if any(_is_head_candidate(t.readings)
+                   for t in members[:cpos]):
                 continue
-            heads = [t for t in members if t is not carrier
-                     and any(r.category in _NP_HEAD
-                             and any(_compatible(r, cr)
-                                     for cr in readings)
-                             for r in t.readings)]
-            if len(heads) == 1 and heads[0] is obj_tok:
-                return f"negated:determiner:{c.lemma}"
-            if len(heads) > 1 and obj_tok in heads:
-                return "hold:head_selection"
+            head = _constituent_head(
+                members, span=positions in det_spans)
+            if head is None:
+                continue
+            compat = [t for t in members if t is not carrier
+                      and any(r.category in _NP_HEAD
+                              and any(_compatible(r, cr)
+                                      for cr in readings)
+                              for r in t.readings)]
+            if head.readings:
+                # A read head binds only under a reading
+                # bundle-compatible with the determiner's,
+                # and only as the phrase's one compatible
+                # head candidate (§3.3).
+                if head not in compat:
+                    continue
+                if len(compat) > 1:
+                    if obj_tok in compat:
+                        return "hold:head_selection"
+                    continue
+                if head is obj_tok:
+                    return f"negated:determiner:{c.lemma}"
+            else:
+                # An unread head carries no reading the
+                # determiner's could fail to match: it
+                # binds the endpoint it heads. A read
+                # compatible candidate standing in the
+                # phrase contests that headship — the
+                # binding is not forced over it.
+                if compat:
+                    if obj_tok in compat and len(compat) > 1:
+                        return "hold:head_selection"
+                    continue
+                if head is obj_tok:
+                    return f"negated:determiner:{c.lemma}"
     return None
 
 
