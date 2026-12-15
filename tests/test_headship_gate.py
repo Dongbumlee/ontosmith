@@ -816,28 +816,27 @@ class TestClassInstances(unittest.TestCase):
                         for e in v.effects),
                     f"no not_head ground: {v.effects}")
 
-    def test_idx313_rebased_by_d6(self):
-        # NAMED LANDING DELTA (D-6): en legislation
-        # idx 313, candidate (Menu, means, establishment).
-        # This pin stood at UNATTESTED on the gate's
-        # object:not_head ground. The sentence carries
-        # "including, but not limited to, …" — the
-        # rescue standing before the carrier. Under the
-        # D-6 pairing premise the carrier is not
-        # consumed by the constituent construction, the
-        # sentence construction fires over the segment,
-        # and the polarity refusal supersedes the
-        # headship hold: the row is now REFUSED on
-        # negated:sentence:not-sentence. The movement is
-        # fail-closed and of the G-a4 segment-scope
-        # genus (the negated constituent is "limited";
-        # the candidate's proposition is not negated),
-        # registered as the D-6 design's third expected
-        # movement. This re-basing is presented for
-        # Dongbum's explicit acceptance at the D-6
-        # landing (the de3-e2 / M6-control precedent);
-        # it is not the headship gate's own call, and no
-        # other row of this class changes expectation.
+    def test_idx313_repinned_by_sentence_definition(self):
+        # NAMED LANDING DELTA (sentence definition):
+        # en legislation idx 313, candidate (Menu,
+        # means, establishment). This pin stood at
+        # REFUSED on negated:sentence:not-sentence
+        # under the D-6 re-basing: the sentence-scope
+        # construction fired over the whole excerpt,
+        # a semicolon list definition ("including, but
+        # not limited to, breakfast, lunch, and dinner
+        # menus; dessert menus …"), and refused the
+        # candidate on the "not" of "not limited" —
+        # a named false refusal, since the candidate's
+        # proposition is not negated. Under the
+        # extended sentence definition a semicolon
+        # joins independent units, the excerpt no
+        # longer judges as one unit, and the refusal
+        # cannot fire: the row stands UNATTESTED, its
+        # pre-D-6 ground's family. The re-basing
+        # retires the false REFUSED; the row does not
+        # attest either way, and no other row of this
+        # class changes expectation.
         row = next(r for r in CLASS_INSTANCES
                    if (r["lang"], r["cell"], r["idx"])
                    == ("en", "legislation", 313))
@@ -845,9 +844,10 @@ class TestClassInstances(unittest.TestCase):
             row["lang"], row["subject"], row["relation"],
             row["object"], row["sentence"],
             row["subject_lemma"], row["object_lemma"])
-        self.assertEqual(v.status, tc.REFUSED)
-        self.assertIn("negated:sentence:not-sentence",
-                      v.effects)
+        self.assertEqual(v.status, tc.UNATTESTED)
+        self.assertIn("quote:not_in_excerpt", v.effects)
+        self.assertNotIn("negated:sentence:not-sentence",
+                         v.effects)
 
     def test_idx417_repinned_by_report_scope(self):
         # NAMED LANDING DELTA (report scope): en

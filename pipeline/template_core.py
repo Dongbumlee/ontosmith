@@ -111,7 +111,7 @@ _NP_CONTINUATION = ("DET", "ADJ", "NOUN", "PROPN", "NUM")
 _NP_HEAD = ("NOUN", "PROPN")
 _SUBJECT_FEATURES = ("Person", "Number")
 
-_SENTENCE_SPLIT = re.compile(r"(?<=[.?!])\s+")
+_SENTENCE_SPLIT = re.compile(r"(?<=[.?!])\s+|(?<=[.?!])(?=\()|;\s*")
 
 
 def _fold(text: str) -> str:
