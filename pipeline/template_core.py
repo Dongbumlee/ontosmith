@@ -4850,18 +4850,35 @@ def _judge_instance(surface: Format2Surface,
     # conversion occupies the position the environment
     # conversion occupies for a nested instance.
     if status == ATTESTED:
+        bare_material = [occ_tok.index, anchor_tok.index] \
+            + [t.index for t in subj_tokens] \
+            + ([obj_tok.index] if obj_tok is not None
+               else [])
+        bare_subj = [t.index for t in subj_tokens]
         bare_report = _bare_report_claim(
             surface, template, toks, segments, seg_pos,
-            occ_tok, complex_tokens,
-            [occ_tok.index, anchor_tok.index]
-            + [t.index for t in subj_tokens]
-            + ([obj_tok.index] if obj_tok is not None
-               else []),
-            inert)
+            occ_tok, complex_tokens, bare_material,
+            bare_subj, inert)
         if bare_report is not None:
             return REFUSED, [*effects,
                              f"environment:report:"
                              f"{bare_report.id}"]
+        # Directive scope, the bare form: the judged
+        # clause stands in a firing directive carrier's
+        # complement slot as the bare clause itself, and
+        # the proposition is the directive's content, not
+        # an assertion — the bare sibling of the span
+        # claim `_complement_directive`, in the report
+        # conversion's position, after it (the span
+        # family's precedence: report before directive).
+        bare_directive = _bare_directive_claim(
+            surface, template, toks, segments, seg_pos,
+            occ_tok, complex_tokens, bare_material,
+            bare_subj, inert)
+        if bare_directive is not None:
+            return REFUSED, [*effects,
+                             f"environment:directive:"
+                             f"{bare_directive.id}"]
     # Endpoint headship (§3.4), composed last: a stated
     # endpoint that does not head its constituent
     # downgrades the attestation to unattested. The
@@ -5771,6 +5788,250 @@ def _complement_report(
     return None
 
 
+def _infinitival_instance(
+        toks: list, occ_tok: TokenItem,
+        subj_idx: list[int]) -> bool:
+    """Whether the judged instance is an infinitival
+    embedding: the infinitive particle stands between the
+    judged clause's subject (or the instance's start,
+    where no subject token precedes) and the candidate's
+    occurrence, presenting the occurrence as an infinitive
+    — "the company to supply screws", against the
+    mandative's bare finite form, "the company supply
+    screws", whose verb the same particle does not
+    present. The particle is read by its category: a token
+    carrying a particle reading in that stretch."""
+    before = [i for i in subj_idx if i < occ_tok.index]
+    lo = max(before) if before else -1
+    return any(
+        lo < t.index < occ_tok.index
+        and any(r.category == "PART" for r in t.readings)
+        for t, _z in toks)
+
+
+def _bare_gap_clean(
+        surface: Format2Surface,
+        toks: list, idx: int, run_start: int) -> bool:
+    """Whether nothing separates a carrier at ``idx`` from
+    the clause whose run starts at ``run_start``: no comma
+    (the boundary signal), no boundary marker (a marked
+    clause is a span, and the span claims read it), and no
+    finite token (a finite token between the carrier and
+    the clause heads an intervening clause) stands between
+    them."""
+    gap = [t for t, _z in toks if idx < t.index < run_start]
+    return not (
+        any(t.text == "," for t in gap)
+        or any(_boundary_at(surface, t) is not None
+               for t in gap)
+        or any(_has_finite_reading(t.readings) for t in gap))
+
+
+def _subject_stretch(
+        segments: list, seg_pos: dict[int, int],
+        idx: int) -> list[TokenItem]:
+    """The stretch of the carrier's segment that ends at
+    the carrier at ``idx``: its tokens back to the last
+    comma, the boundary signal."""
+    cseg = segments[seg_pos[idx]]
+    stretch: list[TokenItem] = []
+    for t, _z in reversed(
+            [p for p in cseg if p[0].index < idx]):
+        if t.text == ",":
+            break
+        stretch.insert(0, t)
+    return stretch
+
+
+def _stretch_presented(
+        surface: Format2Surface,
+        stretch: list[TokenItem]) -> bool:
+    """Whether a stretch presents a subject: a headed
+    nominal constituent stands in it, or the pronoun that
+    closes it."""
+    if not stretch:
+        return False
+    return any(
+        r.category == "PRON"
+        for r in stretch[-1].readings) or any(
+        cn["head"] is not None
+        for cn in _field_constituents(
+            [(t, None) for t in stretch]))
+
+
+def _carrier_subject_presented(
+        surface: Format2Surface,
+        segments: list, seg_pos: dict[int, int],
+        idx: int) -> bool:
+    """Whether the carrier at ``idx`` heads a clause of its
+    own whose subject its clause presents: the stretch of
+    the carrier's segment that ends at the carrier — back
+    to the last comma, the boundary signal — presents it
+    (`_stretch_presented`). A token carrying the carrier's
+    lemma only as a homograph inside a noun phrase (the
+    "State" of "State Department told …") has no subject
+    of its own before it: the stretch that ends at it is
+    empty, or is the phrase's own determiner fragment,
+    headless."""
+    return _stretch_presented(
+        surface, _subject_stretch(segments, seg_pos, idx))
+
+
+def _conjunct_subject_presented(
+        surface: Format2Surface,
+        stretch: list[TokenItem]) -> bool:
+    """Whether a stretch standing in a coordination-opened
+    segment readably presents a subject: a determiner-led
+    constituent stands in it, or a pronoun stands in it.
+    Those are the presentations this pack's data makes
+    readable. A bare nominal head is not one: common
+    nouns and possessives carry no readings in the pack,
+    so their headedness is structural only, and a lone
+    structurally headed constituent is the same shape
+    for a subject, a bare name, and an adjunct (a
+    fronted adverb) — across a junction the claim does
+    not guess among them. The subject a conjunct's
+    claim rests on must be read, not supposed; the
+    configurations this leaves unclaimed are the named
+    unread-subject residual (P10-PASS §3)."""
+    if not stretch:
+        return False
+    if any(r.category == "PRON"
+           for t in stretch for r in t.readings):
+        # A pronoun standing in a pre-anchor stretch is
+        # the clause's subject (or its phrase's
+        # determiner): pronouns stand in no adjunct in
+        # that position.
+        return True
+    return any(
+        cn["det_led"]
+        for cn in _field_constituents(
+            [(t, None) for t in stretch]))
+
+
+def _segment_opens_coordination(
+        template: Template,
+        segments: list, seg_pos: dict[int, int],
+        idx: int) -> bool:
+    """Whether the segment containing ``idx`` opens with
+    a coordination marker — the segment is a conjunct."""
+    cseg = segments[seg_pos[idx]]
+    if not cseg:
+        return False
+    hit = _coordination_hit(
+        template.coordination_markers, cseg[0][0])
+    return hit is not None and hit.position == "opens"
+
+
+def _inherited_subject_presented(
+        surface: Format2Surface,
+        template: Template,
+        segments: list, seg_pos: dict[int, int],
+        idx: int, inert: frozenset[int]) -> bool:
+    """Whether the carrier at ``idx`` presents its subject
+    by inheritance: it heads a coordination-opened
+    segment's clause with nothing but the opening marker
+    before it, and the preceding segment's last finite
+    anchor heads a clause readably presenting its
+    subject (`_conjunct_subject_presented`) — the
+    coordination carries that subject over to the
+    carrier's clause, the template's own read of a
+    subjectless conjunct applied to the carrier's side.
+    A carrier presenting no subject of its own and
+    inheriting none heads no clause the claim can read."""
+    cpos = seg_pos[idx]
+    if cpos == 0:
+        return False
+    cseg = segments[cpos]
+    if not cseg:
+        return False
+    hit = _coordination_hit(
+        template.coordination_markers, cseg[0][0])
+    if hit is None or hit.position != "opens":
+        return False
+    stretch = _subject_stretch(segments, seg_pos, idx)
+    if [t.index for t in stretch] != [cseg[0][0].index]:
+        return False
+    prev = segments[cpos - 1]
+    anchors = [t.index for t, _z in prev
+               if _has_finite_reading(t.readings)
+               and t.index not in inert]
+    if not anchors:
+        return False
+    # The preceding segment's last finite anchor heads the
+    # clause the conjunct continues; that clause's subject
+    # presentation — read with the conjunct read, so an
+    # unread stretch (a fronted adverb on a subjectless
+    # clause) supplies nothing — is what the coordination
+    # carries over.
+    return _conjunct_subject_presented(
+        surface, _subject_stretch(
+            segments, seg_pos, anchors[-1]))
+
+
+def _carrier_stationed(
+        surface: Format2Surface,
+        segments: list, seg_pos: dict[int, int],
+        idx: int) -> bool:
+    """Whether the carrier at ``idx`` stands as its
+    segment's predicate material, not inside a nominal
+    constituent of the segment (the station condition
+    ``_complex_modal`` reads)."""
+    cseg = segments[seg_pos[idx]]
+    inside = {cseg[p][0].index
+              for p in _nominal_constituent_positions(
+                  surface, cseg)}
+    return idx not in inside
+
+
+def _continuation_claimed(
+        surface: Format2Surface,
+        segments: list,
+        occ_seg: int, idx: int,
+        subj_idx: list[int],
+        inert: frozenset[int],
+        toks: list) -> bool:
+    """Whether the coordination-opened segment at
+    ``occ_seg`` continues the clause the carrier at
+    ``idx`` claims as its bare complement in the segment
+    immediately before it: the junction carries no comma
+    (the preceding segment does not end with one, and no
+    comma follows the marker), the judged clause's subject
+    stands in the preceding segment — the inheritance the
+    template itself reads for a subjectless conjunct — the
+    preceding segment heads a clause of its own, and the
+    carrier stands before that clause's own material —
+    its inherited subject and its predicate anchor — with
+    nothing separating them (the direct test's geometry,
+    read over the preceding segment)."""
+    if occ_seg == 0:
+        return False
+    prev = segments[occ_seg - 1]
+    if not prev or prev[-1][0].text == ",":
+        return False
+    seg = segments[occ_seg]
+    if len(seg) > 1 and seg[1][0].text == ",":
+        return False
+    prev_idx = {t.index for t, _z in prev}
+    inherited = [i for i in subj_idx if i in prev_idx]
+    if not inherited:
+        return False
+    if not _segment_heads_own_complex(surface, prev, inert):
+        return False
+    anchors = [t.index for t, _z in prev
+               if _has_finite_reading(t.readings)
+               and t.index not in inert
+               and t.index != idx]
+    if not anchors:
+        return False
+    start = min(inherited + anchors)
+    if idx >= start:
+        return False
+    if not _bare_gap_clean(surface, toks, idx, start):
+        return False
+    return True
+
+
 def _bare_report_claim(
         surface: Format2Surface,
         template: Template,
@@ -5779,6 +6040,7 @@ def _bare_report_claim(
         occ_tok: TokenItem,
         complex_tokens: list,
         material: list[int],
+        subj_idx: list[int],
         inert: frozenset[int]) -> f2.Construction | None:
     """The report construction whose bare complement the
     judged clause stands in, if any. A report predicate's
@@ -5802,40 +6064,58 @@ def _bare_report_claim(
     token between the carrier and the clause heads an
     intervening clause, and the judged clause stands in
     that clause's slot or beyond it, not in the
-    carrier's). The judged clause does not open with a
-    coordination marker: a clause a marker opens is a
-    conjunct, and a conjunct stands in no predicate's
-    complement slot on its own. The carrier is no part
-    of the judged clause's own predicate complex, and
-    does not stand inside a nominal constituent of its
-    segment (the station condition `_complex_modal`
-    reads: material inside a nominal constituent is that
-    constituent's, not the level's predicate), and heads
-    a clause of its own: the stretch of its segment that
-    ends at the carrier presents its subject, as a
-    headed nominal constituent or as a closing pronoun —
-    a token carrying the report lemma only as a
-    homograph inside the judged clause's own subject
-    phrase has no subject of its own, and governs
-    nothing. The nearest such carrier claims the
-    clause."""
+    carrier's). The judged clause's own material is read
+    per carrier: an endpoint occurrence standing before
+    the carrier is the carrier's own clause's material —
+    the subject the carrier's clause presents, when the
+    same endpoint names it — not the framed clause's, and
+    the framed clause's run starts at its complex and at
+    the endpoint occurrences that stand after the
+    carrier. A coordination-opened segment is read two
+    ways: as the claimed clause's own continuation, when
+    its judged clause inherits the claimed clause's
+    subject across a comma-less junction
+    (`_continuation_claimed`) — the coordination then
+    stands inside the complement, and both conjuncts fill
+    the slot — and on its own material, when a carrier
+    the segment itself presents stands before the judged
+    clause in the direct geometry above: the marker opens
+    the segment, it does not exempt the clause the
+    segment presents. A conjunct presenting its own
+    subject under no carrier of its own is claimed by
+    neither read: an earlier segment's carrier reaches it
+    only through the continuation read, and the direct
+    read's gap — the earlier clause's own finite
+    predicate — bars the rest. The carrier is no part of
+    the judged clause's own predicate complex, and does not stand
+    inside a nominal constituent of its segment (the
+    station condition), and heads a clause of its own:
+    the stretch of its segment that ends at the carrier
+    presents its subject (`_carrier_subject_presented`).
+    The nearest such carrier claims the clause."""
+    if _infinitival_instance(toks, occ_tok, subj_idx):
+        # The bare form frames a finite clause: a judged
+        # instance whose occurrence the infinitive
+        # particle presents is an infinitival embedding,
+        # another form's material.
+        return None
     occ_seg = seg_pos[occ_tok.index]
     seg = segments[occ_seg]
+    continuation = False
     if seg:
         hit = _coordination_hit(
             template.coordination_markers, seg[0][0])
         if hit is not None and hit.position == "opens":
-            return None
-    run_start = min(
-        [t.index for t in complex_tokens] + list(material))
+            continuation = True
     complex_idx = {t.index for t in complex_tokens}
+    complex_start = min(t.index for t in complex_tokens)
     claims: list[tuple[int, TokenItem, f2.Construction]] \
         = []
     for c in surface.constructions:
         if c.kind != "report" or c.lemma is None:
             continue
         for tok, _z in toks:
-            if tok.index >= run_start \
+            if tok.index >= complex_start \
                     or tok.index in inert \
                     or tok.index in complex_idx:
                 continue
@@ -5845,50 +6125,176 @@ def _bare_report_claim(
                 claims.append((tok.index, tok, c))
     for idx, _carrier, c in sorted(
             claims, key=lambda p: p[0], reverse=True):
-        if min(material) < idx:
+        if not _carrier_stationed(surface, segments,
+                                  seg_pos, idx):
             continue
-        gap = [t for t, _z in toks
-               if idx < t.index < run_start]
-        if any(t.text == "," for t in gap):
+        presented = _carrier_subject_presented(
+            surface, segments, seg_pos, idx)
+        if presented and _segment_opens_coordination(
+                template, segments, seg_pos, idx):
+            # In a conjunct, the carrier's own subject
+            # presentation takes the conjunct read: an
+            # unread stretch presents nothing across a
+            # junction.
+            presented = _conjunct_subject_presented(
+                surface, _subject_stretch(
+                    segments, seg_pos, idx))
+        if not presented \
+                and not _inherited_subject_presented(
+                    surface, template, segments, seg_pos,
+                    idx, inert):
             continue
-        if any(_boundary_at(surface, t) is not None
-               for t in gap):
+        if continuation:
+            if _continuation_claimed(
+                    surface, segments, occ_seg, idx,
+                    subj_idx, inert, toks):
+                return c
+            if seg_pos[idx] != occ_seg:
+                # Across the junction, the continuation
+                # read is the only reach: the direct read
+                # is a within-stretch read, and the marker
+                # separates the earlier segment's material
+                # from the judged clause for it.
+                continue
+        after = [i for i in material if i > idx]
+        run_start = min(
+            [t.index for t in complex_tokens] + after) \
+            if after else complex_start
+        if not _bare_gap_clean(surface, toks, idx,
+                               run_start):
             continue
-        if any(_has_finite_reading(t.readings)
-               for t in gap):
+        return c
+    return None
+
+
+def _bare_directive_claim(
+        surface: Format2Surface,
+        template: Template,
+        toks: list, segments: list,
+        seg_pos: dict[int, int],
+        occ_tok: TokenItem,
+        complex_tokens: list,
+        material: list[int],
+        subj_idx: list[int],
+        inert: frozenset[int]) -> f2.Construction | None:
+    """The directive construction whose bare complement
+    the judged clause stands in, if any: the bare form of
+    the directive claim, the sibling of `_bare_report_claim`
+    for the governor family `_complement_directive` serves
+    in span form. A directive's complement is presented as
+    content to be realised, not asserted, in the bare form
+    exactly as in the complementiser form; the bare form
+    is read with the bare report claim's geometry — the
+    carrier before the framed clause's own material (read
+    per carrier, as there), nothing separating them, the
+    station condition, and the continuation read for a
+    coordination-opened segment. Two conditions are the
+    directive family's own. The accomplishment exception
+    is read as `_firing_directives` reads it: a carrier
+    standing in the construction's declared accomplishment
+    form (a finite past carrier) does not fire, in the
+    bare form as in the span form — the complement stands
+    as realised fact. And the carrier's subject condition
+    is the directive clause's own: a directive carrier
+    heads its clause in the forms the directive
+    presentation takes — finite, with its subject
+    presented as the report claim reads a subject; or
+    subjectless, the imperative and infinitive forms,
+    whose clause presents no subject to read. The
+    subject condition reads the stretch behind the
+    carrier's own presentation material: the infinitive
+    particle presenting an infinitive carrier is the
+    carrier's clause material, not a subject the clause
+    fails to present. The
+    homograph separation the subject condition performs
+    for report carriers is performed here by the station
+    condition and the carrier inventory itself: a
+    directive lemma's readings are verbal only, so no
+    token carrying one stands as a noun phrase's member
+    by reading, and a participial carrier — the one form
+    that stands inside other constituents — is no carrier
+    here, as it is none for report."""
+    if _infinitival_instance(toks, occ_tok, subj_idx):
+        # As the bare report claim: an infinitival judged
+        # instance is another embedding's material.
+        return None
+    occ_seg = seg_pos[occ_tok.index]
+    seg = segments[occ_seg]
+    continuation = False
+    if seg:
+        hit = _coordination_hit(
+            template.coordination_markers, seg[0][0])
+        if hit is not None and hit.position == "opens":
+            continuation = True
+    complex_idx = {t.index for t in complex_tokens}
+    complex_start = min(t.index for t in complex_tokens)
+    claims: list[tuple[int, TokenItem, f2.Construction]] \
+        = []
+    for c in surface.constructions:
+        if c.kind != "directive" or c.lemma is None:
             continue
-        cseg = segments[seg_pos[idx]]
-        inside = {cseg[p][0].index
-                  for p in _nominal_constituent_positions(
-                      surface, cseg)}
-        if idx in inside:
+        for tok, _z in toks:
+            if tok.index >= complex_start \
+                    or tok.index in inert \
+                    or tok.index in complex_idx:
+                continue
+            if not any(r.lemma == c.lemma
+                       and r.category in _ANCHOR_CATEGORIES
+                       and (r.satisfies(_FINITE)
+                            or r.satisfies({"VerbForm": "Inf"}))
+                       for r in tok.readings):
+                continue
+            if c.accomplishment_form == "finite_past" and any(
+                    r.lemma == c.lemma
+                    and r.satisfies(_FINITE)
+                    and r.satisfies({"Tense": "Past"})
+                    for r in tok.readings):
+                continue
+            claims.append((tok.index, tok, c))
+    for idx, _carrier, c in sorted(
+            claims, key=lambda p: p[0], reverse=True):
+        if not _carrier_stationed(surface, segments,
+                                  seg_pos, idx):
             continue
-        # The carrier heads a clause of its own, and a
-        # clause head has its subject: the stretch of the
-        # carrier's segment that ends at the carrier —
-        # back to the last comma, the boundary signal —
-        # presents it, as a headed nominal constituent or
-        # as the pronoun that closes the stretch. A token
-        # carrying the report lemma only as a homograph
-        # inside the judged clause's own subject phrase
-        # (the "State" of "State Department told …") has
-        # no subject of its own before it: the stretch
-        # that ends at it is empty, or is the judged
-        # subject's own determiner fragment, headless.
-        stretch: list[TokenItem] = []
-        for t, _z in reversed(
-                [p for p in cseg if p[0].index < idx]):
-            if t.text == ",":
-                break
-            stretch.insert(0, t)
-        if not stretch:
+        stretch = _subject_stretch(segments, seg_pos, idx)
+        while stretch and any(
+                r.category == "PART"
+                for r in stretch[-1].readings):
+            # The carrier's own presentation material —
+            # the infinitive particle presenting it — is
+            # not subject material; the subject condition
+            # reads the stretch behind it.
+            stretch.pop()
+        if stretch and not _stretch_presented(
+                surface, stretch) \
+                and not _inherited_subject_presented(
+                    surface, template, segments, seg_pos,
+                    idx, inert):
             continue
-        if not any(
-                r.category == "PRON"
-                for r in stretch[-1].readings) and not any(
-                cn["head"] is not None
-                for cn in _field_constituents(
-                    [(t, None) for t in stretch])):
+        if stretch and _segment_opens_coordination(
+                template, segments, seg_pos, idx) \
+                and not _conjunct_subject_presented(
+                    surface, stretch) \
+                and not _inherited_subject_presented(
+                    surface, template, segments, seg_pos,
+                    idx, inert):
+            # In a conjunct, an unread stretch presents
+            # no subject for the carrier's own read
+            # either; only the inheritance read remains.
+            continue
+        if continuation:
+            if _continuation_claimed(
+                    surface, segments, occ_seg, idx,
+                    subj_idx, inert, toks):
+                return c
+            if seg_pos[idx] != occ_seg:
+                continue
+        after = [i for i in material if i > idx]
+        run_start = min(
+            [t.index for t in complex_tokens] + after) \
+            if after else complex_start
+        if not _bare_gap_clean(surface, toks, idx,
+                               run_start):
             continue
         return c
     return None
