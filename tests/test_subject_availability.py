@@ -29,7 +29,10 @@ These tests pin the rule's decided shapes:
 - adnominal saturation, which is not an availability
   site, unchanged;
 - one neighbouring false keep of a distinct mechanism
-  (negative-determiner composition), unchanged;
+  (negative-determiner composition), which stood in this
+  list until the determiner binding's constituency
+  restatement closed it; its pin is restated with its
+  new ground below;
 - and one limitation, pinned as such: a bare head whose
   pre-head material carries no reading in the shipped
   pack (an undeclared adjective) terminates its bare run
@@ -299,19 +302,30 @@ class TestConstituentReadingDe(_Surface):
         self.assertIn("environment:modal", v.effects)
 
 
-class TestNeighbourUnchanged(_Surface):
+class TestNegativeDeterminerNeighbour(_Surface):
     LANG = "en"
 
-    def test_negative_determiner_neighbour(self):
-        # A false keep of the negative-determiner
-        # composition mechanism, not of subject naming:
-        # availability does not touch it.
-        self.assertAttested(
+    def test_negative_determiner_neighbour_refuses_as_negated(self):
+        # Re-pinned as ground: this pin stood as a
+        # neighbouring false keep of the negative-
+        # determiner composition mechanism, which subject
+        # availability did not touch. The determiner
+        # binding now reads the phrase the negator opens
+        # by the constituency reading over the clause —
+        # not by the fragment of it that shares the
+        # carrier's template zone — and the head it binds
+        # needs no reading of its own. "No friend" heads
+        # its phrase and the candidate's object is that
+        # head, so the row now refuses on the determiner-
+        # negation ground.
+        v = self.verdict(
             "I", "find", "friend",
             "Well, these are useless complaints; I shall "
             "certainly find no friend on the wide ocean, "
             "nor even here in Archangel, among merchants "
             "and seamen.")
+        self.assertEqual(v.status, tc.REFUSED)
+        self.assertIn("negated:determiner:no", v.effects)
 
 
 class TestBarePhraseGovernance(_Surface):
