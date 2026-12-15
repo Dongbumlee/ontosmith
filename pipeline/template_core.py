@@ -695,7 +695,8 @@ def _phrase_closing(readings: tuple[f2.Reading, ...]) -> bool:
 
 
 def _nominal_phrases(
-        tokens: list[TokenItem]) -> list[tuple[list[int], int]]:
+        tokens: list[TokenItem],
+        close_ev: bool = False) -> list[tuple[list[int], int]]:
     """The nominal constituents of a token sequence, as
     (positions, head position) pairs (§3.4's chain
     reading): the determiner-led spans ``_np_spans``
@@ -726,7 +727,9 @@ def _nominal_phrases(
         j = i
         while j < n and j not in covered \
                 and _phrase_material(tokens[j].readings):
-            closing = _phrase_closing(tokens[j].readings)
+            closing = _token_closing_ev(tokens[j]) \
+                if close_ev else _phrase_closing(
+                    tokens[j].readings)
             j += 1
             if closing:
                 break
@@ -2845,7 +2848,7 @@ def _unread_head(cands):
     return rest[0] if rest else caps[0]
 
 
-def _constituent_head(phrase, span=False):
+def _constituent_head(phrase, span=False, close_ev=False):
     """The head of one nominal phrase. A determiner-led
     span's head is its last read candidate (the pack's
     grammar is right-headed over the material it
@@ -2858,7 +2861,8 @@ def _constituent_head(phrase, span=False):
     among the capitalised candidates)."""
     if not phrase:
         return None
-    if _phrase_closing(phrase[-1].readings):
+    if (_token_closing_ev(phrase[-1]) if close_ev
+            else _phrase_closing(phrase[-1].readings)):
         return phrase[-1]
     cands = [t for t in phrase
              if _is_head_candidate(t.readings)
@@ -2886,7 +2890,7 @@ def _constituent_head(phrase, span=False):
                 for r in phrase[-1].readings)) else cands[-1]
 
 
-def _field_constituents(seq, inert=frozenset()):
+def _field_constituents(seq, inert=frozenset(), close_ev=False):
     """The nominal constituents over a field, as dicts
     {tokens, head, dependent, zones, unread, chained,
     det_led, head_unread}. seq is a list of (token,
@@ -2973,7 +2977,8 @@ def _field_constituents(seq, inert=frozenset()):
         if not stretch:
             return
         sub = [ptoks[p] for p in stretch]
-        for positions, _h in _nominal_phrases(sub):
+        for positions, _h in _nominal_phrases(
+                sub, close_ev=close_ev):
             raw.append([stretch[p] for p in positions])
         stretch.clear()
 
@@ -3013,7 +3018,8 @@ def _field_constituents(seq, inert=frozenset()):
         is_span = tuple(positions) in span_pos or (
             positions and tuple(
                 p for p in positions) in span_pos)
-        head = _constituent_head(phrase, span=is_span)
+        head = _constituent_head(phrase, span=is_span,
+                                 close_ev=close_ev)
         det_led = bool(phrase) and any(
             r.category == "DET" for r in phrase[0].readings)
         head_unread = head is not None and not head.readings
@@ -3231,17 +3237,10 @@ def _gk_swallowed(obj_const, obj_tok, subj_tokens=()) -> bool:
                         for s in subj_tokens))
 
 
-def _subject_headship(zt, tok, inert=frozenset()) -> bool:
-    """The token heads the nominal constituent it
-    stands in, read over the subject zone's tokens. A
-    pronoun heads itself. The gate's abstention is
-    bounded by delimitation, not readability: it
-    refuses an endpoint that is not the head of a
-    delimited constituent, read or unread, and
-    abstains only where the layer delimits nothing —
-    a phrase in which no boundary is drawn, by the
-    readings or by the head's own form evidence, is
-    not judged on its account."""
+def _subject_headship_shipped(zt, tok, inert=frozenset()) -> bool:
+    """The shipped gate (baseline eafab62), kept in the
+    SAT prototype as the fallback for fields in which no
+    constituent carries the subject's own evidence."""
     if tok.readings and all(r.category == "PRON"
                             for r in tok.readings):
         return True
@@ -3251,6 +3250,180 @@ def _subject_headship(zt, tok, inert=frozenset()) -> bool:
                 return True
             return c["head"] is tok
     return False
+
+
+def _subject_headship(zt, tok, inert=frozenset()) -> bool:
+    """The token saturates the subject role only by
+    heading the subject constituent of its field, read
+    over the subject zone's tokens (SAT prototype):
+    constituents are drawn with the judge's full
+    closing evidence (the evidence §3.2's governance
+    read closes on); constituents joined by comma or
+    coordination gaps alone — the earlier of them
+    non-final, its head carrying no closing evidence —
+    form one group; and the subject constituent is the
+    first non-dependent group whose head carries the
+    subject's own evidence — a nominative case or a
+    topic role, the two values governance exempts as
+    the subject's own (§2.4), in field order: the
+    evidence does not rank them, and a later group
+    carrying either value is another constituent of
+    the field, not the subject's.
+    The token saturates by heading that group, by
+    heading one of its member constituents (a
+    chain-mate conjunct), or by heading a comitative
+    or coordination-joined constituent standing
+    immediately before it. A pronoun heads itself.
+    The election is a refusal ground only: a token it
+    admits still answers to the shipped gate's verdict
+    on the field's other delimited constituents.
+    Where no group in the field carries the subject's
+    own evidence, the subject constituent is not
+    identified by the reading — except that a token
+    standing in a group whose head is governed stands
+    in another role's constituent, positively read,
+    and does not saturate; every other such field is
+    decided by the shipped gate's abstention."""
+    if tok.readings and all(r.category == "PRON"
+                            for r in tok.readings):
+        return True
+    consts = _field_constituents(
+        [(t, None) for t in zt], inert, close_ev=True)
+    if not consts:
+        return False
+    pos = {t.index: i for i, t in enumerate(zt)}
+
+    def gap(a, b):
+        lo = max(pos[t.index] for t in a["tokens"])
+        hi = min(pos[t.index] for t in b["tokens"])
+        return zt[lo + 1:hi]
+
+    def joinable(a, b):
+        if a["dependent"] or b["dependent"]:
+            return False
+        if a["head"] is not None \
+                and _token_closing_ev(a["head"]):
+            return False
+        g = gap(a, b)
+        if not g:
+            return False
+        commas = sum(1 for t in g if t.text == ",")
+        cconj = sum(1 for t in g if any(
+            r.category == "CCONJ" for r in t.readings))
+        return commas + cconj == len(g) and cconj <= 1
+
+    groups: list[list] = []
+    for c in consts:
+        if groups and joinable(groups[-1][-1], c):
+            groups[-1].append(c)
+        else:
+            groups.append([c])
+
+    def subject_evidence(head):
+        """'nom' / 'topic' / None: the subject's own
+        closing evidence on the head — a nominative
+        case or a topic role, by reading or by the
+        declared affixes closing its form."""
+        if head is None:
+            return None
+        feats = set()
+        for r in head.readings:
+            if r.category in _NP_HEAD:
+                feats.update(r.features)
+        bundle = _token_form_bundle(head)
+        if bundle:
+            feats.update(bundle)
+        if ("Case", "Nom") in feats:
+            return "nom"
+        if ("Role", "Topic") in feats:
+            return "topic"
+        return None
+
+    def comitative(head) -> bool:
+        if head is None:
+            return False
+        if _comitative_head(head):
+            return True
+        bundle = _token_form_bundle(head)
+        return bundle is not None \
+            and ("Case", "Com") in bundle
+
+    elected = None
+    for g in groups:
+        if g[-1]["dependent"]:
+            continue
+        if subject_evidence(g[-1]["head"]) is not None:
+            elected = g
+            break
+    if elected is None:
+        # No group carries the subject's own evidence.
+        # A token standing in a group whose head is
+        # governed stands in another role's constituent,
+        # positively read: it does not saturate. Any
+        # other field is one the reading does not
+        # identify a subject constituent in, and the
+        # shipped gate's abstention decides.
+        for g in groups:
+            if any(t is tok for c in g
+                   for t in c["tokens"]):
+                head = g[-1]["head"]
+                if head is not None:
+                    nominal = [r for r in head.readings
+                               if r.category in _NP_HEAD]
+                    governing = set()
+                    for r in nominal:
+                        governing.update(
+                            (k, v) for k, v in r.features
+                            if (k == "Case" and v != "Nom")
+                            or (k == "Role"
+                                and v != "Topic"))
+                    bundle = _token_form_bundle(head)
+                    if not nominal and bundle is not None:
+                        governing.update(
+                            (k, v) for k, v in bundle
+                            if (k == "Case" and v != "Nom")
+                            or (k == "Role"
+                                and v != "Topic"))
+                    # A group whose head is governed
+                    # only comitatively is a coordination
+                    # chain, and a member's saturation is
+                    # the chain doctrine's question, not
+                    # governance's.
+                    if governing and governing != {
+                            ("Case", "Com")}:
+                        return False
+                break
+        return _subject_headship_shipped(zt, tok, inert)
+    head = elected[-1]["head"]
+    admitted = tok is head \
+        or any(c["head"] is tok for c in elected)
+    ei = next(i for i, g in enumerate(groups)
+              if g is elected)
+    if not admitted and ei > 0:
+        prev = groups[ei - 1]
+        if comitative(prev[-1]["head"]) \
+                and prev[-1]["head"] is tok:
+            admitted = True
+        else:
+            g = gap(prev[-1], elected[0])
+            if g and all(
+                    t.text == "," or any(
+                        r.category == "CCONJ"
+                        for r in t.readings) for t in g) \
+                    and any(r.category == "CCONJ"
+                            for t in g for r in t.readings) \
+                    and any(c["head"] is tok for c in prev):
+                admitted = True
+    if not admitted:
+        # The subject constituent is identified and the
+        # token does not head it: it does not saturate.
+        return False
+    # The token heads the subject constituent. The
+    # election adds this refusal ground only; every
+    # refusal the shipped gate reaches on the field's
+    # other delimited constituents stands, so admission
+    # is the shipped gate's verdict.
+    return _subject_headship_shipped(zt, tok, inert)
 
 
 def _object_headship(inst, toks, home, obj_tok,
