@@ -39,8 +39,11 @@ What this file pins, per repair:
 - The four non-vacuity mutations, each on a scratch
   copy of the ko pack: remove the 아니요 form and
   idx 3505 attests again; re-type neg-anida back to
-  sentence and idx 3505 attests again; remove the 조치
-  chain and kor-a2 attests again; remove the 내용 chain
+  sentence and idx 3505 attests again; strip 를's
+  features and kor-a2's refusal moves to the subject
+  election's own ground (that control re-registered
+  when the election landed — the refusal no longer
+  rests on 를's evidence alone); remove the 내용 chain
   and kor-a4 attests again.
 """
 import hashlib
@@ -456,7 +459,7 @@ class TestNonVacuityMutations(unittest.TestCase):
                         "안심에서", TEXT_3505)
         self.assertEqual(v.status, tc.ATTESTED)
 
-    def test_without_reul_features_kor_a2_attests_again(
+    def test_without_reul_features_kor_a2_refused_on_the_election(
             self):
         # The refusal's ground is no longer the stem's own
         # chain: the naming token 조치를 is evidenced by
@@ -464,8 +467,29 @@ class TestNonVacuityMutations(unittest.TestCase):
         # mutation that proves non-vacuity is the closing
         # affix's declared features — strip 를's features
         # from the nominal inventory (the form itself is
-        # retained, so naming is untouched) and the
-        # candidate attests again.
+        # retained, so naming is untouched).
+        #
+        # Re-registered when the subject election landed.
+        # The control's original premise was that kor-a2's
+        # refusal rests solely on that evidence, read at
+        # §3.2 availability (the token's own Acc bundle) —
+        # and on the shipped pack it still does: the
+        # refusal below carries subject:unrecovered, so
+        # the 를 mechanism's non-vacuity stands. Under the
+        # mutated pack availability passes the token, and
+        # the election refuses it on a second, independent
+        # basis: the field's subject constituent is
+        # 기관은, and 조치 does not head it. The mutation
+        # no longer isolates a single basis, so the
+        # control now pins the change of ground — the
+        # shipped refusal's basis first, then the
+        # election's — instead of the attestation.
+        shipped = pc.pack_language_surface_format2(KO_PACK)
+        v = _verdict_on(shipped, "조치", "보관한다",
+                        "주민등록번호", TEXT_A2)
+        self.assertEqual(v.status, tc.UNATTESTED)
+        self.assertIn("subject:unrecovered", v.effects)
+
         def mutate(data):
             for chain in data["affix_chains"]:
                 if chain.get("category") not in (
@@ -486,7 +510,8 @@ class TestNonVacuityMutations(unittest.TestCase):
         surface = _scratch_surface(mutate)
         v = _verdict_on(surface, "조치", "보관한다",
                         "주민등록번호", TEXT_A2)
-        self.assertEqual(v.status, tc.ATTESTED)
+        self.assertEqual(v.status, tc.UNATTESTED)
+        self.assertIn("subject:not_head", v.effects)
 
     def test_without_gwa_features_kor_a4_attests_again(
             self):
