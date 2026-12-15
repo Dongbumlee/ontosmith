@@ -6,8 +6,8 @@ artefact beside the format-1 surface. These tests pin:
 
 - loading — the surface resolves through the pack
   machinery, and the installed format-2 candidate set is
-  the whole set the router consumes (today: de alone has
-  migrated, so the set is the singleton, presented whole);
+  the whole set the router consumes (all four packs have
+  migrated, so the set is the four, presented whole);
 - routing — against competing views of the other packs
   built from their shipped detection data and their audit
   sheets' routing declarations, a German quote routes to
@@ -17,10 +17,12 @@ artefact beside the format-1 surface. These tests pin:
   101 shipped cases judged by the template core, with the
   verdict changes against the legacy mechanism recorded
   in the migration's gate record. Agreement with the
-  corpus expectations is total except one named case,
-  whose expectation the redesign's compound ruling
-  supersedes (endpoint naming is lemma- or citation-based;
-  a compound-internal partial match is not attestation);
+  corpus expectations is total: the one case whose stage-5
+  expectation the redesign's compound ruling superseded
+  (endpoint naming is lemma- or citation-based; a
+  compound-internal partial match is not attestation) had
+  its expectation corrected in the release's corpus
+  record (F-2), on the format-2 side of the corpus;
 - the R1 probe families the census could not size:
   constituent negation without a rescue for the negated
   constituent, and the crossed separable complex;
@@ -56,15 +58,19 @@ ROOT = Path(__file__).resolve().parent.parent
 PACK_DIR = ROOT / "packs" / "lang-de"
 CASES_PATH = PACK_DIR / "conformance_cases.jsonl"
 
-# The one corpus case whose expectation the redesign
-# supersedes: the stage-5 record tolerated substring
-# endpoint naming inside compounds; the redesign's naming
-# rule (design §1.6, decided with the 0.2.3 freeze) is
-# token-boundary — a compound-internal partial match is
-# not attestation, so the case's object is not named and
-# the case vetoes. The expectation correction belongs to
-# the release's corpus record, not to this migration.
-DISPOSITIONED = {"de-compound_substring_keep"}
+# The corpus cases whose expectation the redesign
+# supersedes, with the verdict the new mechanism returns.
+# One case: de-compound_substring_keep — its stage-5
+# expectation records the legacy mechanism's tolerance
+# (substring endpoint naming inside compounds); the
+# redesign's naming rule (design §1.6) is token-boundary:
+# a compound-internal partial match is not attestation,
+# so the case's object is not named and the case vetoes.
+# The expectation correction belongs to the release's
+# corpus record (F-2) and stands here, on the format-2
+# side: the case is asserted against the corrected
+# expectation, not merely tolerated as a mismatch.
+DISPOSITIONED = {"de-compound_substring_keep": "veto"}
 
 
 def _load_cases() -> list[dict]:
@@ -187,11 +193,13 @@ class TestCorpusUnderTheNewMechanism(_DeSurface):
             return "keep"
         return "veto"
 
-    def test_corpus_agreement_modulo_the_disposition(self):
-        mismatches = {
-            case["id"] for case in _load_cases()
-            if self._new_verdict(case) != case["expected"]}
-        self.assertEqual(mismatches, DISPOSITIONED)
+    def test_corpus_agreement_is_total(self):
+        for case in _load_cases():
+            expected = DISPOSITIONED.get(
+                case["id"], case["expected"])
+            self.assertEqual(
+                self._new_verdict(case), expected,
+                f"{case['id']}: expected {expected}")
 
 
 class TestProbeFamilies(_DeSurface):
