@@ -12872,6 +12872,13 @@
    "kind": "adverbial",
    "surface": "sobald",
    "match": "token"
+  },
+  {
+   "id": "soweit-adv",
+   "kind": "adverbial",
+   "surface": "soweit",
+   "match": "token",
+   "effect": "excluded"
   }
  ],
  "templates": [
