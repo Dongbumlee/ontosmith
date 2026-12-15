@@ -102,6 +102,8 @@ UNATTESTED = "unattested"
 REFUSED = "refused"
 
 _FINITE = {"VerbForm": "Fin"}
+_SUBJ = {"Mood": "Subj"}
+_IND = {"Mood": "Ind"}
 _PART = {"VerbForm": "Part"}
 _NONFINITE = ({"VerbForm": "Inf"}, {"VerbForm": "Part"})
 _ANCHOR_CATEGORIES = ("VERB", "AUX")
@@ -4460,6 +4462,18 @@ def _judge_instance(surface: Format2Surface,
         if modal is not None \
                 and candidate.relation != modal.lemma:
             return REFUSED, [*effects, "environment:modal"]
+    # Mood (prototype — KONJ-DESIGN), the conversion: an
+    # instance whose finite anchor carries the subjunctive
+    # mark distinctively presents its proposition under
+    # the mood operator — reported, supposed, stipulated —
+    # rather than asserting it, and an attestation through
+    # the instance is refused by conversion, in the
+    # position the modal conversion occupies.
+    if status == ATTESTED:
+        if _instance_subjunctive(surface, anchor_tok,
+                                 effective_anchor):
+            return REFUSED, [*effects,
+                             "environment:subjunctive"]
     # Endpoint headship (§3.4), composed last: a stated
     # endpoint that does not head its constituent
     # downgrades the attestation to unattested. The
@@ -4950,6 +4964,48 @@ def _modal_membership(surface: Format2Surface,
                 for r in tok.readings):
             return c
     return None
+
+
+def _subjunctive_membership(surface: Format2Surface,
+                            tok: TokenItem) -> bool:
+    """Whether a token carries its clause's mood mark
+    distinctively (prototype — KONJ-DESIGN): a finite
+    anchor-category reading satisfying Mood=Subj, and no
+    finite anchor-category reading satisfying Mood=Ind —
+    the surface itself distinguishes the mood, so the
+    clause's proposition stands presented under the mood
+    operator rather than asserted. A form the surface
+    also reads as indicative carries no distinctive mark.
+    A modal carrier is not read here: the modal
+    conversion is a modal complex's disposition, and the
+    mood read does not override it."""
+    finite = [r for r in tok.readings
+              if r.category in _ANCHOR_CATEGORIES
+              and r.satisfies(_FINITE)]
+    if not finite:
+        return False
+    if not any(r.satisfies(_SUBJ) for r in finite):
+        return False
+    if any(r.satisfies(_IND) for r in finite):
+        return False
+    if _modal_membership(surface, tok) is not None:
+        return False
+    return True
+
+
+def _instance_subjunctive(surface: Format2Surface,
+                          anchor_tok: TokenItem,
+                          effective_anchor: TokenItem) -> bool:
+    """Whether the instance's own clause is mood-marked
+    (prototype — KONJ-DESIGN): the instance's finite
+    anchor — the token the instance composes through —
+    carries the mood mark distinctively. The mood is a
+    property of the clause, not of the occurrence's
+    comma-run: a candidate attesting through this
+    instance attests a proposition of this clause,
+    however far its occurrence stands from the anchor."""
+    return _subjunctive_membership(surface, anchor_tok) \
+        or _subjunctive_membership(surface, effective_anchor)
 
 
 # ------------------------------------------------------------------
