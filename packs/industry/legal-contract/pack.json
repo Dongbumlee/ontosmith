@@ -3,7 +3,7 @@
     {
       "kind": "role_words",
       "note": "The role-word guard vocabulary: the normalized role nouns the payload's role_word_rules_from_profile declaration prose names, carried as pack DATA — the set was previously a literal in core proposer code. Consumed through pipeline.profile_config.pack_role_words and frozen into resolved configs under the role_words key; guard behavior is byte-identical to the core-literal era (the golden tests). Not a prompt surface.",
-      "path": "packs/legal-contract/role_words.json",
+      "path": "packs/industry/legal-contract/role_words.json",
       "sha256": "349c03240b7a17da6b05fb570dddb99f21e63a675f88ae7403d7308c5e16eb4b",
       "status": "in_force"
     }
@@ -50,7 +50,7 @@
   "payload": {
     "kind": "setup_config",
     "note": "In force. The family's production setup_config: profile approved 2026-10-16 (all 16 decision points approved as recommended; the approval record itself stays in the lab as governance). The pinned bytes are the post-fix payload \u2014 the family's domain framing rides in the payload as data (framing_note, proposer_framing, slot_framing, slot_rules), reproducing the pre-fix CUAD prompts byte-for-byte (the domain-boundary test; conformance CC-4). The profile document's inline draft setup_config is NOT this payload: the standalone file is what the channel consumes, and it is the configuration the promoted p3b-v6 lineage ran under (profile_hash sha256:f46cd0efb7b4b85c, declared inside the payload). The 0.2.1 payload adds one declaration over 0.2.0: canonical_vocabularies for the Governing Law slot (recording-time normalisation \u2014 verbatim governing-law values resolve to canonical state keys at CANDIDATES; the 0.2.0 payload bytes are preserved as profile/setup_config_v1.json). The 0.2.2 payload adds two declarations over 0.2.1: adjudication_layer and full_verification_gate — the 0.2.1 two-pass layers, declared on for this family's builds; the 0.2.1 payload bytes are preserved as profile/setup_config_v2.json.",
-    "path": "packs/legal-contract/profile/setup_config.json",
+    "path": "packs/industry/legal-contract/profile/setup_config.json",
     "profile_version": 1,
     "sha256": "861f37b40a35e5af4112e2486ee07bbde3a45676e686288f808dd19224f02d8e"
   },

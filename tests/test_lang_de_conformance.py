@@ -1,6 +1,6 @@
 """The lang-de conformance corpus, scored by component.
 
-The corpus (packs/lang-de/conformance_cases.jsonl) carries,
+The corpus (packs/lang/lang-de/conformance_cases.jsonl) carries,
 per case, a keep/veto expectation plus three component
 labels: the cue (the polarity-bearing surface and its kind),
 its scope relative to the candidate, and the candidate
@@ -39,7 +39,7 @@ from pipeline import language_surface as ls
 from pipeline import profile_config as pc
 
 ROOT = Path(__file__).resolve().parent.parent
-CASES_PATH = ROOT / "packs" / "lang-de" / "conformance_cases.jsonl"
+CASES_PATH = ROOT / "packs" / "lang" / "lang-de" / "conformance_cases.jsonl"
 
 CUE_KINDS = {"plain_negator", "determiner_paradigm",
              "paired_frame", "denial_frame", "denial_verb",

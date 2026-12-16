@@ -30,14 +30,14 @@ class TestCmdCreateProfileWiring(unittest.TestCase):
         self.tmp = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.tmp, True)
         # mirror the pack layout: one pack (Bio Medical) + docs
-        pack_profile = self.tmp / "packs" / "bio-medical" / "profile"
+        pack_profile = self.tmp / "packs" / "industry" / "bio-medical" / "profile"
         pack_profile.mkdir(parents=True)
         for name in ("pack.json",):
-            shutil.copy(STAGING / "packs" / "bio-medical" / name,
-                        self.tmp / "packs" / "bio-medical" / name)
+            shutil.copy(STAGING / "packs" / "industry" / "bio-medical" / name,
+                        self.tmp / "packs" / "industry" / "bio-medical" / name)
         for name in ("profile.json", "setup_config.json",
                      "setup_config_v5.json"):
-            shutil.copy(STAGING / "packs" / "bio-medical" / "profile"
+            shutil.copy(STAGING / "packs" / "industry" / "bio-medical" / "profile"
                         / name, pack_profile / name)
         # the resolver's baseline pack must exist in the
         # mirrored root (resolution fails closed
@@ -78,7 +78,7 @@ class TestCmdCreateProfileWiring(unittest.TestCase):
         self.assertTrue(frozen.exists())
         resolved = json.loads(frozen.read_text())
         expected = resolve_setup_config(
-            self.tmp, self.tmp / "packs" / "bio-medical")
+            self.tmp, self.tmp / "packs" / "industry" / "bio-medical")
         # The language freeze rides in the same file: the
         # effective pin and the resolved surface artefacts,
         # written by creation over the resolver's output.
@@ -140,7 +140,7 @@ class TestCmdCreateProfileWiring(unittest.TestCase):
                 "er_threshold": 0.99})
         from pipeline.profile_config import resolve_setup_config
         expected = resolve_setup_config(
-            self.tmp, self.tmp / "packs" / "bio-medical")
+            self.tmp, self.tmp / "packs" / "industry" / "bio-medical")
         # the profile's framing governs…
         self.assertEqual(resolved["proposer_framing"], novel)
         # …and ONLY the framing crosses: the profile's
@@ -162,7 +162,7 @@ class TestCmdCreateProfileWiring(unittest.TestCase):
             "testframing2", {"family": "biored"})
         from pipeline.profile_config import resolve_setup_config
         expected = resolve_setup_config(
-            self.tmp, self.tmp / "packs" / "bio-medical")
+            self.tmp, self.tmp / "packs" / "industry" / "bio-medical")
         # no framing declared, no overlay: the frozen
         # resolution is the pack's, byte-identical apart from
         # the language freeze creation writes into it — the

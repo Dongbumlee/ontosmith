@@ -323,7 +323,7 @@ class TestEmission(unittest.TestCase):
         record = ob.approve_schema_draft(draft, approver="D")
         with tempfile.TemporaryDirectory() as td:
             manifest = ob.emit_pack(draft, record, td)
-            pack_dir = Path(td) / "packs" / "field-notes"
+            pack_dir = Path(td) / "packs" / "industry" / "field-notes"
             self.assertTrue((pack_dir / "pack.json").exists())
             self.assertTrue((pack_dir / "conformance.json")
                             .exists())
@@ -356,7 +356,7 @@ class TestBioRedRoundTrip(unittest.TestCase):
 
     def test_biored_schema_round_trip(self):
         bio_cfg = profile_config.pack_setup_config(
-            ROOT / "packs" / "bio-medical")
+            ROOT / "packs" / "industry" / "bio-medical")
         raw = {
             "schema_front": copy.deepcopy(bio_cfg["schema_front"]),
             "merge_prohibited_type_pairs": copy.deepcopy(
@@ -373,7 +373,7 @@ class TestBioRedRoundTrip(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             ob.emit_pack(draft, record, td)
             emitted = profile_config.pack_setup_config(
-                Path(td) / "packs" / "bio-medical-rt")
+                Path(td) / "packs" / "industry" / "bio-medical-rt")
         self.assertEqual(emitted["schema_front"],
                          bio_cfg["schema_front"])
         self.assertEqual(
@@ -452,7 +452,7 @@ class TestCli(unittest.TestCase):
                           "--approval", str(approval_path),
                           "--out-root", str(td)])
             self.assertEqual(rc, 0)
-            self.assertTrue((td / "packs" / "field-notes"
+            self.assertTrue((td / "packs" / "industry" / "field-notes"
                              / "pack.json").exists())
             # Unapproved emit through the CLI refuses.
             rc = ob.main(["emit", str(draft_path),

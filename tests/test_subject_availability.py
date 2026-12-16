@@ -78,7 +78,7 @@ class _Surface(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.surface = pc.pack_language_surface_format2(
-            ROOT / "packs" / f"lang-{cls.LANG}")
+            ROOT / "packs" / "lang" / f"lang-{cls.LANG}")
 
     def verdict(self, subject, relation, object_, text):
         cand = tc.candidate_for_relation(
@@ -490,7 +490,7 @@ class TestGenitiveDependentDe(_Surface):
 class TestFrameDeclarations(unittest.TestCase):
     def frames(self, lang):
         surface = pc.pack_language_surface_format2(
-            ROOT / "packs" / f"lang-{lang}")
+            ROOT / "packs" / "lang" / f"lang-{lang}")
         return [c for c in surface.constructions
                 if c.kind == "passive_frame"]
 

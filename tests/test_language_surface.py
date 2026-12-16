@@ -40,7 +40,7 @@ from pipeline import pack_schema, profile_config
 from pipeline.proposer import norm_ws
 
 ROOT = Path(__file__).resolve().parent.parent
-PACK_DIR = ROOT / "packs" / "lang-en"
+PACK_DIR = ROOT / "packs" / "lang" / "lang-en"
 
 TEXT = ("Acme Corp is headquartered in New York. "
         "The agreement is governed by the laws of the State of "

@@ -448,7 +448,7 @@ class TestFormat1Unchanged(unittest.TestCase):
     def test_the_shipped_surfaces_still_validate(self):
         for lang in ("en", "ko", "es", "de"):
             with self.subTest(lang=lang):
-                raw = (ROOT / "packs" / f"lang-{lang}"
+                raw = (ROOT / "packs" / "lang" / f"lang-{lang}"
                        / "language_surface.json").read_bytes()
                 self.assertEqual(
                     ls.validate_surface(
@@ -463,7 +463,7 @@ class TestFormat1Unchanged(unittest.TestCase):
         surfaces = {
             "en": ls.ENGLISH,
             "de": profile_config.pack_language_surface(
-                ROOT / "packs" / "lang-de"),
+                ROOT / "packs" / "lang" / "lang-de"),
         }
         surf = ls.surface_for_pair(
             "Acme GmbH, 12,000 units, 2024.", "de", surfaces)

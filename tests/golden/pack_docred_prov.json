@@ -1,1 +1,7 @@
-{"pack_id": "open-domain", "pack_payload_sha256": "36a331e4c8bbeda575b6115f394ab4c0c44e405ece8ef9afc4749e5c3352a839", "pack_version": "0.10.1", "profile_family": "redocred", "profile_version": 1}
+{
+ "pack_id": "open-domain",
+ "pack_payload_sha256": "326837ec6dc4199595916067222e9b5f446a7e31c7b11d4660a9d8840a93d93d",
+ "pack_version": "0.10.1",
+ "profile_family": "redocred",
+ "profile_version": 1
+}

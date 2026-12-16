@@ -66,15 +66,15 @@ class TestFindPackDirInstalled(InstalledLayoutCase):
     def test_by_directory_name(self):
         found = pc.find_pack_dir(self.root, "open-domain")
         self.assertEqual(found,
-                         self.installed / "open-domain")
+                         self.installed / "industry" / "open-domain")
 
     def test_by_pack_id_and_family(self):
         self.assertEqual(
             pc.find_pack_dir(self.root, "legal-contract"),
-            self.installed / "legal-contract")
+            self.installed / "industry" / "legal-contract")
         self.assertEqual(
             pc.find_pack_dir(self.root, "cuad"),
-            self.installed / "legal-contract")
+            self.installed / "industry" / "legal-contract")
 
     def test_unknown_reference_still_refuses(self):
         with self.assertRaises(ValueError):
@@ -85,21 +85,21 @@ class TestFamilyResolutionInstalled(InstalledLayoutCase):
     def test_pack_dir_for_family(self):
         self.assertEqual(
             pc.pack_dir_for_family(self.root, "redocred"),
-            self.installed / "open-domain")
+            self.installed / "industry" / "open-domain")
         self.assertEqual(
             pc.pack_dir_for_family(self.root, "biored"),
-            self.installed / "bio-medical")
+            self.installed / "industry" / "bio-medical")
         self.assertIsNone(
             pc.pack_dir_for_family(self.root, "no-family"))
 
     def test_profile_setup_config_path(self):
         path = pc.profile_setup_config_path(self.root, "redocred")
         self.assertEqual(
-            path, self.installed / "open-domain" /
+            path, self.installed / "industry" / "open-domain" /
             "profile" / "setup_config.json")
 
     def test_pack_for_setup_config(self):
-        payload = (self.installed / "open-domain" /
+        payload = (self.installed / "industry" / "open-domain" /
                    "profile" / "setup_config.json").read_bytes()
         prov = pc.pack_for_setup_config(
             self.root, "redocred", payload)
@@ -138,10 +138,10 @@ class TestResolveSetupConfigInstalled(InstalledLayoutCase):
 class TestLanguagePackInstalled(InstalledLayoutCase):
     def test_language_pack_dirs_from_installed_tree(self):
         self.assertEqual(pc.language_pack_dirs(self.root),
-                         [self.installed / "lang-de",
-                          self.installed / "lang-en",
-                          self.installed / "lang-es",
-                          self.installed / "lang-ko"])
+                         [self.installed / "lang" / "lang-de",
+                          self.installed / "lang" / "lang-en",
+                          self.installed / "lang" / "lang-es",
+                          self.installed / "lang" / "lang-ko"])
 
     def test_english_surface_resolves_installed(self):
         # The language seam's loader against a root with no
@@ -156,21 +156,21 @@ class TestLanguagePackInstalled(InstalledLayoutCase):
     def test_korean_surface_resolves_installed(self):
         surfaces = pc.resolved_language_surfaces(self.root)
         checkout = pc.pack_language_surface(
-            ROOT / "packs" / "lang-ko")
+            ROOT / "packs" / "lang" / "lang-ko")
         self.assertIsNotNone(checkout)
         self.assertEqual(surfaces["ko"], checkout)
 
     def test_spanish_surface_resolves_installed(self):
         surfaces = pc.resolved_language_surfaces(self.root)
         checkout = pc.pack_language_surface(
-            ROOT / "packs" / "lang-es")
+            ROOT / "packs" / "lang" / "lang-es")
         self.assertIsNotNone(checkout)
         self.assertEqual(surfaces["es"], checkout)
 
     def test_german_surface_resolves_installed(self):
         surfaces = pc.resolved_language_surfaces(self.root)
         checkout = pc.pack_language_surface(
-            ROOT / "packs" / "lang-de")
+            ROOT / "packs" / "lang" / "lang-de")
         self.assertIsNotNone(checkout)
         self.assertEqual(surfaces["de"], checkout)
 
@@ -189,10 +189,10 @@ class TestSourceTreePrecedence(unittest.TestCase):
                     return_value=installed):
                 self.assertEqual(
                     pc.find_pack_dir(ROOT, "open-domain"),
-                    ROOT / "packs" / "open-domain")
+                    ROOT / "packs" / "industry" / "open-domain")
                 self.assertEqual(
                     pc.pack_dir_for_family(ROOT, "redocred"),
-                    ROOT / "packs" / "open-domain")
+                    ROOT / "packs" / "industry" / "open-domain")
 
 
 if __name__ == "__main__":

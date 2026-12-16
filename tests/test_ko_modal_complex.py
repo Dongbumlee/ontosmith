@@ -46,7 +46,7 @@ from pipeline import template_core as tc
 from pipeline.reading_model import Reading
 
 ROOT = Path(__file__).resolve().parent.parent
-PACK_DIR = ROOT / "packs" / "lang-ko"
+PACK_DIR = ROOT / "packs" / "lang" / "lang-ko"
 
 
 def _fixture_surface() -> f2.Format2Surface:

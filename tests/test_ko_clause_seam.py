@@ -29,7 +29,7 @@ from pipeline import profile_config as pc
 from pipeline import template_core as tc
 
 KO_PACK = Path(__file__).resolve().parent.parent \
-    / "packs" / "lang-ko"
+    / "packs" / "lang" / "lang-ko"
 
 
 class TestKoClauseSeam(unittest.TestCase):

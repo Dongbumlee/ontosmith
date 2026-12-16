@@ -497,7 +497,7 @@ What it bought in content
 is the domain's schema: the type inventory,
 definitions, boundary examples, and fitted declarations
 the proposer and gates now run under — itemized in the
-pack's contents index (`packs/open-domain/pack.json`)
+pack's contents index (`packs/industry/open-domain/pack.json`)
 and priced in its conformance record.
 
 Run it and take the same finish line as Track 1 (build
@@ -775,7 +775,7 @@ The worked example is real, and its artifacts ship:
 **FIBO** (the Financial Industry Business Ontology,
 maintained by the EDM Council) imported over the
 **CUAD** contracts of Track 2. The pack is
-`packs/fibo-contracts`; the import's working papers —
+`packs/industry/fibo-contracts`; the import's working papers —
 extractor, inventories, scoping spec, scoping record,
 and the coverage account this track ends with — are
 in [`examples/fibo-import/`](../examples/fibo-import/).
@@ -917,20 +917,20 @@ approval recorded: drafts/approval_2026-10-26.json
 
 $ ontosmith ontology emit drafts/fibo-contracts.json \
     --approval drafts/approval_2026-10-26.json --out-root my-packs
-pack emitted: my-packs/packs/fibo-contracts
+pack emitted: my-packs/packs/industry/fibo-contracts
   payload pin sha256:0d77115fb79acf07…
 
-$ ontosmith ontology check packs/fibo-contracts
+$ ontosmith ontology check packs/industry/fibo-contracts
 pack check: clean — fibo-contracts 0.1.0 (manifest + conformance record satisfy the pack schemas; payload pin verifies)
 ```
 
 The emit lands in a fresh root (`my-packs/`) on
 purpose: emission never overwrites, and the clone
-already holds the shipped `packs/fibo-contracts` —
+already holds the shipped `packs/industry/fibo-contracts` —
 emitting into `.` refuses by name, exactly as Track
 3 describes. The `check` above runs against the
 shipped pack; run it against
-`my-packs/packs/fibo-contracts` and it verifies
+`my-packs/packs/industry/fibo-contracts` and it verifies
 yours, pin for pin identical.
 
 The approval brief is where the scoping decisions

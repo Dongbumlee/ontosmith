@@ -146,10 +146,10 @@ Two packs carry human-readable auxiliary documents
 (optional, non-normative — see the pack contract,
 [`docs/PACK_DESIGN.md`](../docs/PACK_DESIGN.md) §1.1):
 
-- [`packs/bio-medical/profile/CENSUS.md`](../packs/bio-medical/profile/CENSUS.md)
+- [`packs/industry/bio-medical/profile/CENSUS.md`](../packs/industry/bio-medical/profile/CENSUS.md)
   — the Bio Medical pack's corpus census: a direct-parse
   inventory of the BioRED corpus the pack was fitted on.
-- [`packs/legal-contract/profile/profile.md`](../packs/legal-contract/profile/profile.md)
+- [`packs/industry/legal-contract/profile/profile.md`](../packs/industry/legal-contract/profile/profile.md)
   — the Legal Contract pack's corpus profile: the
   stage-0 setup-service profile of the CUAD corpus.
 

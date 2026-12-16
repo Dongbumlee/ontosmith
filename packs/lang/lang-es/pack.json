@@ -2,19 +2,19 @@
   "artefacts": [
     {
       "kind": "language_surface",
-      "path": "packs/lang-es/language_surface.json",
+      "path": "packs/lang/lang-es/language_surface.json",
       "sha256": "3c6876ec0675c36560c7f65630630689c56bc5a517b0fd7a911006aa3332a10d",
       "status": "in_force"
     },
     {
       "kind": "language_surface_format2",
-      "path": "packs/lang-es/language_surface_format2.json",
+      "path": "packs/lang/lang-es/language_surface_format2.json",
       "sha256": "6b1c7057037554e64c35b1f89a159f2197960aae55fa090cf3827e79e5f9668e",
       "status": "in_force"
     },
     {
       "kind": "conformance_corpus",
-      "path": "packs/lang-es/conformance_cases.jsonl",
+      "path": "packs/lang/lang-es/conformance_cases.jsonl",
       "sha256": "6387c2db2936a2fe11f9da52725a06f5ff027dc0acef890082b8de90d11de073",
       "status": "in_force"
     }
@@ -33,7 +33,7 @@
   "pack_version": "0.2.0",
   "payload": {
     "kind": "setup_config",
-    "path": "packs/lang-es/profile/setup_config.json",
+    "path": "packs/lang/lang-es/profile/setup_config.json",
     "profile_version": 1,
     "sha256": "0549e5b814f769f7ba9b5450aaa7510986a3f965b53f478ebf44b5be6e6f9dd0"
   },

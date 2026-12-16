@@ -30,10 +30,16 @@ REPO = Path(__file__).parent.parent
 PACKS = ("core", "open-domain", "bio-medical", "legal-contract")
 
 
+def pack_dir(slug: str):
+    if slug == "core":
+        return REPO / "packs" / "core"
+    return REPO / "packs" / "industry" / slug
+
+
 def _copy_pack(slug: str, root: Path) -> Path:
     import shutil
     dst = root / "packs" / slug
-    shutil.copytree(REPO / "packs" / slug, dst)
+    shutil.copytree(pack_dir(slug), dst)
     return dst
 
 
@@ -52,25 +58,25 @@ class TestShippedPacksValidate(unittest.TestCase):
             with self.subTest(pack=slug):
                 self.assertEqual(
                     pack_schema.validate_pack_dir(
-                        REPO / "packs" / slug), [])
+                        pack_dir(slug)), [])
 
     def test_all_four_packs_load(self):
         for slug in PACKS:
             with self.subTest(pack=slug):
                 manifest = profile_config.load_pack_manifest(
-                    REPO / "packs" / slug)
+                    pack_dir(slug))
                 self.assertEqual(manifest["pack_id"], slug)
 
     def test_lab_provenance_fields_do_not_ship(self):
         for slug in PACKS:
             with self.subTest(pack=slug):
                 manifest = json.loads(
-                    (REPO / "packs" / slug
+                    (pack_dir(slug)
                      / "pack.json").read_text())
                 self.assertNotIn("issue", manifest)
                 self.assertNotIn("lab_codename", manifest)
                 record = json.loads(
-                    (REPO / "packs" / slug
+                    (pack_dir(slug)
                      / "conformance.json").read_text())
                 self.assertNotIn("lab_codename", record)
                 self.assertEqual(record["record_format"], 1)
@@ -178,7 +184,7 @@ class TestEmittedPackValidates(unittest.TestCase):
         record = ob.approve_schema_draft(draft, approver="T")
         with tempfile.TemporaryDirectory() as td:
             ob.emit_pack(draft, record, td)
-            pack_dir = Path(td) / "packs" / "field-notes"
+            pack_dir = Path(td) / "packs" / "industry" / "field-notes"
             self.assertEqual(
                 pack_schema.validate_pack_dir(pack_dir), [])
             proc = subprocess.run(

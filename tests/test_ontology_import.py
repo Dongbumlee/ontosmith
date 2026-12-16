@@ -305,7 +305,7 @@ class TestBuildImport(unittest.TestCase):
             manifest = ob.emit_pack(draft, approval, Path(td))
             self.assertEqual(manifest["pack_id"], "mini-contracts")
             defects = pack_schema.validate_pack_dir(
-                Path(td) / "packs" / "mini-contracts")
+                Path(td) / "packs" / "industry" / "mini-contracts")
             self.assertEqual(defects, [])
 
 

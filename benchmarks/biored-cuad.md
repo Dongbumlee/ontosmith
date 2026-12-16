@@ -52,9 +52,9 @@ CC BY 4.0. Terms for both: the [NOTICE](../NOTICE).
 
 - The fitting-line measurements behind both records are
   registered as **pack conformance entries**: BioRED as
-  CR-1…CR-7 in `packs/bio-medical/conformance.json`,
+  CR-1…CR-7 in `packs/industry/bio-medical/conformance.json`,
   CUAD as CC-1…CC-4 in
-  `packs/legal-contract/conformance.json` — gate,
+  `packs/industry/legal-contract/conformance.json` — gate,
   instrument, population, and delta per entry. The
   BioRED pilot's build, criteria, and Stage D audit
   figures (§5.7) are carried in the whitepaper record

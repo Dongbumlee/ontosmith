@@ -65,20 +65,24 @@ def _canon(obj):
 class TestArtefact(unittest.TestCase):
     def test_vocabulary_equals_former_core_set(self):
         vocab = profile_config.pack_role_words(
-            ROOT / "packs" / "legal-contract")
+            ROOT / "packs" / "industry" / "legal-contract")
         self.assertEqual(vocab, FORMER_CORE_SET)
 
     def test_other_packs_ship_no_artefact(self):
-        for slug in ("core", "open-domain", "bio-medical"):
+        for slug, cat in (("core", None),
+                          ("open-domain", "industry"),
+                          ("bio-medical", "industry")):
+            pdir = (ROOT / "packs" / slug if cat is None
+                    else ROOT / "packs" / cat / slug)
             self.assertIsNone(profile_config.pack_role_words(
-                ROOT / "packs" / slug), slug)
+                pdir), slug)
 
     def test_pin_drift_refuses(self):
         import tempfile
         with tempfile.TemporaryDirectory() as td:
-            dst = Path(td) / "packs" / "legal-contract"
+            dst = Path(td) / "packs" / "industry" / "legal-contract"
             dst.mkdir(parents=True)
-            src = ROOT / "packs" / "legal-contract"
+            src = ROOT / "packs" / "industry" / "legal-contract"
             shutil.copy(src / "pack.json", dst / "pack.json")
             drifted = (src / "role_words.json").read_text() \
                 .replace("affiliate", "affiliatex")
@@ -90,7 +94,7 @@ class TestArtefact(unittest.TestCase):
 class TestGuardEquivalence(unittest.TestCase):
     def test_guard_on_byte_identical(self):
         vocab = profile_config.pack_role_words(
-            ROOT / "packs" / "legal-contract")
+            ROOT / "packs" / "industry" / "legal-contract")
         kept, blocked = proposer.guard_triples(
             ITEMS, DOC, role_words=vocab)
         self.assertEqual(_canon({"kept": kept, "blocked": blocked}),
@@ -112,16 +116,16 @@ class TestGuardEquivalence(unittest.TestCase):
 class TestResolution(unittest.TestCase):
     def test_resolution_freezes_vocabulary(self):
         res = profile_config.resolve_setup_config(
-            ROOT, ROOT / "packs" / "legal-contract")
+            ROOT, ROOT / "packs" / "industry" / "legal-contract")
         self.assertEqual(res["role_words"], sorted(FORMER_CORE_SET))
         for slug in ("open-domain", "bio-medical"):
             res = profile_config.resolve_setup_config(
-                ROOT, ROOT / "packs" / slug)
+                ROOT, ROOT / "packs" / "industry" / slug)
             self.assertNotIn("role_words", res, slug)
 
     def test_effective_role_words_paths(self):
         payload = profile_config.pack_setup_config(
-            ROOT / "packs" / "legal-contract")
+            ROOT / "packs" / "industry" / "legal-contract")
         # family path (unfrozen payload, no role_words key)
         self.assertEqual(
             profile_config.effective_role_words(ROOT, payload),
@@ -133,7 +137,7 @@ class TestResolution(unittest.TestCase):
             FORMER_CORE_SET)
         # non-declaring config: guard off
         other = profile_config.pack_setup_config(
-            ROOT / "packs" / "bio-medical")
+            ROOT / "packs" / "industry" / "bio-medical")
         self.assertIsNone(
             profile_config.effective_role_words(ROOT, other))
         self.assertIsNone(

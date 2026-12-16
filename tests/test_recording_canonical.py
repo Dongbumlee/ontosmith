@@ -71,7 +71,7 @@ class TestApplyCanonical(unittest.TestCase):
 class TestLegalPackVocabulary(unittest.TestCase):
     def test_governing_law_keys_resolve(self):
         cfg = resolve_setup_config(
-            ROOT, ROOT / "packs" / "legal-contract")
+            ROOT, ROOT / "packs" / "industry" / "legal-contract")
         for surface, key in (
                 ("Commonwealth of Virginia", "virginia"),
                 ("Virginia", "virginia"),

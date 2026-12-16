@@ -3,21 +3,21 @@
   {
    "kind": "direction_declarations",
    "note": "The 96 types' direction / inverse_of declarations, mechanically extracted from the v2 payload's schema_front. Consumed as DATA by the batch path: the JF-F1 symmetric set is read from this artefact through the profile's pair_judge_symmetric_source key (stage 11, W-1/W-2). Not a prompt surface.",
-   "path": "packs/open-domain/direction_declarations.json",
+   "path": "packs/industry/open-domain/direction_declarations.json",
    "sha256": "33f46b54bef4ff895f6d013d00a6a033db63804868a51c00a18d356aee2599b8",
    "status": "in_force_emission_data_only"
   },
   {
    "kind": "normalization_table",
    "note": "The scoring instrument's TN declarations (table docred-tn, version 2): TN-1 symmetric types and TN-2 inverse pairs frozen at v1; TN-3 relation groups, TN-4 inverse expansions and TN-5 subsumptions adopted 2026-10-29 under registered evaluation RE-TN-1 (conformance DC-6) for the EXTENDED figure only — the frozen v1 figure is always reported beside it. Consumed as DATA by the verification path: harness.verification.verify_cli.load_table reads this file directly. Not a prompt surface; never emitted as relations.",
-   "path": "packs/open-domain/tn_table.json",
+   "path": "packs/industry/open-domain/tn_table.json",
    "sha256": "8cd5aa1c2691ca3894a00dbddc3269d6328409e8126726829ccd1fea5babfe6b",
    "status": "in_force"
   },
   {
    "kind": "relation_declarations",
    "note": "The pack's relation declarations (table open-domain-relation-declarations, version 1): per canonical relation, the emission surfaces that denote it and the orientation each is stated in — the base set declared before S4 scoring, plus 14 (name, orientation) pairs adopted 2026-11-01 from the density program's Test A (conformance entry DC-7), the declared emission vocabulary with no canonical counterpart (formed from / named after / teacher of / commander of), and the one WRITE canonicalization (parent of -> child of, flipped). Consumed as DATA: pipeline/relation_map.py loads it (load_relation_declarations) when the payload declares relation_declarations_source; its acceptance view is the coverage the recall yardstick scores against. Not a prompt surface.",
-   "path": "packs/open-domain/relation_declarations.json",
+   "path": "packs/industry/open-domain/relation_declarations.json",
    "sha256": "b47ddfaf0f023338b5a0a4b32d47c9936e1c530220d383a6dd0d54b86a1ccaef",
    "status": "in_force"
   }
@@ -27,7 +27,7 @@
   {
    "kind": "setup_config",
    "note": "Authored-definitions payload. Not adopted: the stage-4 pilot that priced it ran under configurations the fitting line later corrected, and its counted ceilings sit below the v1 payload's measured rates. Adoption only via a registered gate in a future pack version; the bytes stay in the repo. Its direction declarations ARE in force as emission data via direction_declarations.json (this manifest's artefacts list).",
-   "path": "packs/open-domain/profile/setup_config_v2.json",
+   "path": "packs/industry/open-domain/profile/setup_config_v2.json",
    "profile_version": 2,
    "sha256": "8ddf507b9ccbb5071a4abf501a11b37abdcb45bac9a4181ae726395431e14737",
    "status": "candidate_not_in_force"
@@ -78,9 +78,9 @@
  "payload": {
   "kind": "setup_config",
   "note": "In force. The fitted production configuration (stages 4c-12) runs on the v1 payload: the full v1 guidance is the extraction surface the fitting line adopted (J5s0/J3F/J3F2 all rejected; the v2 payload's cost ceilings sit below v1's, so v2 was never priced in the corrected configuration). Promotion binds the v1 bytes by this pin, per the main-run design (section 6). Pack 0.6.0 adds one key to the v1 bytes: relation_declarations_source, naming the pack's relation-declarations artefact (DC-7); no other payload content changes. Pack 0.9.0 raises proposer_max_per_chunk 25 -> 40 in both payloads: the 2026-11-02 cap measurement on general text (biography / novel / contract, three repeats at 25) found the CUAD-inherited 25 binding hard outside the contract genre (biography records +64% at 40), while 40 kept the non-duplicate gate-block share inside the baseline band on every genre and 60 breached it. Pack 0.10.0 declares proposer_complement_draw in both payloads: the 2026-11-02/03 draw measurement on general text (biography / novel / contract) found a residual pass — a second proposer pass shown the first pass's extractions, asked only for facts not yet covered — raises written records substantially at roughly double the proposer cost (biography 103 -> 234, novel 42 -> 75, contract 192 -> 369), recovering 31 of 73 never-proposed gold facts on the biography slice and covering 127 of 158 hand-extracted gold facts (single draw: 92). The fiction slice's ungrounded-block share rose (6.3% -> 16.7%) and stayed inside the guards; no genre regressed. Pack 0.10.1 declares adjudication_layer and full_verification_gate in both payloads: the 0.2.1 two-pass layers — the Pass D adjudication pass between candidates and gates, and the full-population ship gate between route and write — run for this family's builds from this version.",
-  "path": "packs/open-domain/profile/setup_config.json",
+  "path": "packs/industry/open-domain/profile/setup_config.json",
   "profile_version": 1,
-  "sha256": "36a331e4c8bbeda575b6115f394ab4c0c44e405ece8ef9afc4749e5c3352a839"
+  "sha256": "326837ec6dc4199595916067222e9b5f446a7e31c7b11d4660a9d8840a93d93d"
  },
  "profile_family": "redocred",
  "status": "in_force",

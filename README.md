@@ -391,7 +391,7 @@ referents, so every later "during the Term" attaches
 to the same node: definition and uses are one entity,
 not a scatter of string matches. (Corpus-profile
 example, Legal Contract pack,
-`packs/legal-contract/profile/profile.json`; CUAD,
+`packs/industry/legal-contract/profile/profile.json`; CUAD,
 CC BY 4.0.)
 
 The appendix items are machine-adjudicated

@@ -72,9 +72,9 @@ corpus profile narrative. They are documentation
 only: non-normative, never loaded, and no part of
 the contract above; a pack without them is complete.
 Two ship today: the Bio Medical pack's corpus census
-(`packs/bio-medical/profile/CENSUS.md`) and the Legal
+(`packs/industry/bio-medical/profile/CENSUS.md`) and the Legal
 Contract pack's corpus profile
-(`packs/legal-contract/profile/profile.md`).
+(`packs/industry/legal-contract/profile/profile.md`).
 
 ### 1.2 Identity, versioning, pinning
 
