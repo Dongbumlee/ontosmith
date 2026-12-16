@@ -1841,7 +1841,6 @@ def pack_dir_for_family(root, family: str) -> Path | None:
     """
     for packs_dir in packs_dir_candidates(root):
         for pdir in _iter_pack_dirs(packs_dir):
-            mpath = pdir / "pack.json"
             manifest = load_pack_manifest(pdir)
             if manifest.get("profile_family") == family:
                 return pdir
@@ -1870,7 +1869,6 @@ def find_pack_dir(root, pack_ref) -> Path:
         if (by_id / "pack.json").exists():
             return by_id
         for pdir in _iter_pack_dirs(packs_dir):
-            mpath = pdir / "pack.json"
             manifest = load_pack_manifest(pdir)
             if manifest.get("pack_id") == str(pack_ref) or \
                     manifest.get("profile_family") == str(pack_ref):
