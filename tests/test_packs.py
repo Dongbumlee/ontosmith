@@ -28,19 +28,28 @@ PACKS = {
 }
 
 
+
+def pack_dir(slug: str) -> Path:
+    """The staged directory of a public pack: profile
+    packs live under packs/industry/, the core pack at
+    packs/core."""
+    if slug == "core":
+        return ROOT / "packs" / "core"
+    return ROOT / "packs" / "industry" / slug
+
 class TestPublicLayout(unittest.TestCase):
     def test_public_dirs_exist_codenames_gone(self):
         packs = ROOT / "packs"
         for slug in ("open-domain", "bio-medical",
                      "legal-contract", "core"):
-            self.assertTrue((packs / slug).is_dir(), slug)
+            self.assertTrue(pack_dir(slug).is_dir(), slug)
         for codename in ("docred", "biored", "cuad"):
             self.assertFalse((packs / codename).exists(), codename)
 
     def test_manifest_identity_fields(self):
         for slug, (_codename, _family, dataset) in PACKS.items():
             m = json.loads(
-                (ROOT / "packs" / slug / "pack.json").read_text())
+                (pack_dir(slug) / "pack.json").read_text())
             self.assertEqual(m["pack_id"], slug)
             self.assertEqual(m["validated_on"], dataset)
             # Lab-provenance fields do not ship:
@@ -56,14 +65,14 @@ class TestPublicLayout(unittest.TestCase):
 class TestLoaderEquivalence(unittest.TestCase):
     def test_payload_dict_identical_to_lab(self):
         for slug, (codename, _family, _ds) in PACKS.items():
-            cfg = pack_setup_config(ROOT / "packs" / slug)
+            cfg = pack_setup_config(pack_dir(slug))
             canon = json.dumps(cfg, sort_keys=True)
             golden = (GOLD / f"pack_{codename}_cfg.json").read_text()
             self.assertEqual(canon, golden, slug)
 
     def test_provenance_binds_under_public_slug(self):
         for slug, (codename, family, _ds) in PACKS.items():
-            payload = (ROOT / "packs" / slug / "profile"
+            payload = (pack_dir(slug) / "profile"
                        / ("setup_config_v5.json"
                           if slug == "bio-medical"
                           else "setup_config.json")).read_bytes()
@@ -81,12 +90,12 @@ class TestLoaderEquivalence(unittest.TestCase):
 class TestFittedQualifiers(unittest.TestCase):
     def test_qualifiers_load_from_public_pack(self):
         # harness.canonicalization.QUALIFIERS is Bio Medical
-        # pack data, loaded at import from packs/bio-medical/
+        # pack data, loaded at import from packs/industry/bio-medical/
         # (fail-hard). The module is a harness measurement
         # instrument (placement decision).
         from harness import canonicalization
         data = json.loads(
-            (ROOT / "packs" / "bio-medical"
+            (ROOT / "packs" / "industry" / "bio-medical"
              / "fitted_qualifiers.json").read_text())
         self.assertEqual(canonicalization.QUALIFIERS,
                          frozenset(data["qualifiers"]))
@@ -103,7 +112,7 @@ class TestProfileLookup(unittest.TestCase):
         for family, slug in expect.items():
             p = profile_setup_config_path(ROOT, family)
             self.assertIsNotNone(p, family)
-            self.assertEqual(p, ROOT / "packs" / slug / "profile"
+            self.assertEqual(p, pack_dir(slug) / "profile"
                              / "setup_config.json")
 
     def test_unknown_family_returns_none(self):

@@ -57,7 +57,7 @@ from pipeline import profile_config as pc
 from pipeline import template_core as tc
 
 ROOT = Path(__file__).resolve().parent.parent
-PACK_DIR = ROOT / "packs" / "lang-en"
+PACK_DIR = ROOT / "packs" / "lang" / "lang-en"
 
 # The census cases whose verdict the new mechanism does
 # not reproduce, with the verdict it does produce. Each

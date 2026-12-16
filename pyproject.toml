@@ -108,7 +108,7 @@ packages = ["pipeline", "harness", "harness.verification", "api"]
 # pack's surface artefact ships inside the package as
 # the core's fallback copy (pipeline.language_surface),
 # and a test pins it byte-identical to the pack artefact
-# (packs/lang-en/language_surface.json).
+# (packs/lang/lang-en/language_surface.json).
 pipeline = ["bindings-template.env", "lang_en_surface.json"]
 
 [tool.setuptools.data-files]
@@ -144,12 +144,12 @@ pipeline = ["bindings-template.env", "lang_en_surface.json"]
     "packs/*.json",
     "packs/*.py",
 ]
-"share/ontosmith/packs/bio-medical" = [
-    "packs/bio-medical/*.json",
+"share/ontosmith/packs/industry/bio-medical" = [
+    "packs/industry/bio-medical/*.json",
 ]
-"share/ontosmith/packs/bio-medical/profile" = [
-    "packs/bio-medical/profile/*.json",
-    "packs/bio-medical/profile/*.md",
+"share/ontosmith/packs/industry/bio-medical/profile" = [
+    "packs/industry/bio-medical/profile/*.json",
+    "packs/industry/bio-medical/profile/*.md",
 ]
 "share/ontosmith/packs/core" = [
     "packs/core/*.json",
@@ -157,49 +157,49 @@ pipeline = ["bindings-template.env", "lang_en_surface.json"]
 "share/ontosmith/packs/core/profile" = [
     "packs/core/profile/*.json",
 ]
-"share/ontosmith/packs/open-domain" = [
-    "packs/open-domain/*.json",
+"share/ontosmith/packs/industry/open-domain" = [
+    "packs/industry/open-domain/*.json",
 ]
-"share/ontosmith/packs/open-domain/profile" = [
-    "packs/open-domain/profile/*.json",
+"share/ontosmith/packs/industry/open-domain/profile" = [
+    "packs/industry/open-domain/profile/*.json",
 ]
-"share/ontosmith/packs/legal-contract" = [
-    "packs/legal-contract/*.json",
+"share/ontosmith/packs/industry/legal-contract" = [
+    "packs/industry/legal-contract/*.json",
 ]
-"share/ontosmith/packs/legal-contract/profile" = [
-    "packs/legal-contract/profile/*.json",
-    "packs/legal-contract/profile/*.md",
+"share/ontosmith/packs/industry/legal-contract/profile" = [
+    "packs/industry/legal-contract/profile/*.json",
+    "packs/industry/legal-contract/profile/*.md",
 ]
-"share/ontosmith/packs/fibo-contracts" = [
-    "packs/fibo-contracts/*.json",
+"share/ontosmith/packs/industry/fibo-contracts" = [
+    "packs/industry/fibo-contracts/*.json",
 ]
-"share/ontosmith/packs/fibo-contracts/profile" = [
-    "packs/fibo-contracts/profile/*.json",
+"share/ontosmith/packs/industry/fibo-contracts/profile" = [
+    "packs/industry/fibo-contracts/profile/*.json",
 ]
-"share/ontosmith/packs/lang-en" = [
-    "packs/lang-en/*.json",
+"share/ontosmith/packs/lang/lang-en" = [
+    "packs/lang/lang-en/*.json",
 ]
-"share/ontosmith/packs/lang-en/profile" = [
-    "packs/lang-en/profile/*.json",
+"share/ontosmith/packs/lang/lang-en/profile" = [
+    "packs/lang/lang-en/profile/*.json",
 ]
-"share/ontosmith/packs/lang-ko" = [
-    "packs/lang-ko/*.json",
-    "packs/lang-ko/*.jsonl",
+"share/ontosmith/packs/lang/lang-ko" = [
+    "packs/lang/lang-ko/*.json",
+    "packs/lang/lang-ko/*.jsonl",
 ]
-"share/ontosmith/packs/lang-ko/profile" = [
-    "packs/lang-ko/profile/*.json",
+"share/ontosmith/packs/lang/lang-ko/profile" = [
+    "packs/lang/lang-ko/profile/*.json",
 ]
-"share/ontosmith/packs/lang-es" = [
-    "packs/lang-es/*.json",
-    "packs/lang-es/*.jsonl",
+"share/ontosmith/packs/lang/lang-es" = [
+    "packs/lang/lang-es/*.json",
+    "packs/lang/lang-es/*.jsonl",
 ]
-"share/ontosmith/packs/lang-es/profile" = [
-    "packs/lang-es/profile/*.json",
+"share/ontosmith/packs/lang/lang-es/profile" = [
+    "packs/lang/lang-es/profile/*.json",
 ]
-"share/ontosmith/packs/lang-de" = [
-    "packs/lang-de/*.json",
-    "packs/lang-de/*.jsonl",
+"share/ontosmith/packs/lang/lang-de" = [
+    "packs/lang/lang-de/*.json",
+    "packs/lang/lang-de/*.jsonl",
 ]
-"share/ontosmith/packs/lang-de/profile" = [
-    "packs/lang-de/profile/*.json",
+"share/ontosmith/packs/lang/lang-de/profile" = [
+    "packs/lang/lang-de/profile/*.json",
 ]

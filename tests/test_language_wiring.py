@@ -93,7 +93,7 @@ def _sha(text: str) -> str:
 
 def _artefact(lang, *, profiles=(), hints=()):
     data = json.loads(
-        (ROOT / "packs/lang-en/language_surface.json")
+        (ROOT / "packs/lang/lang-en/language_surface.json")
         .read_text())
     data["lang"] = lang
     data["detection"] = {
@@ -158,7 +158,7 @@ class _TmpRoot(unittest.TestCase):
 
 class TestPackLanguageSurface(unittest.TestCase):
     def test_shipped_pack_resolves(self):
-        surf = pc.pack_language_surface(ROOT / "packs/lang-en")
+        surf = pc.pack_language_surface(ROOT / "packs/lang/lang-en")
         self.assertIsNotNone(surf)
         self.assertEqual(surf.lang, "en")
         self.assertEqual(surf, ls.ENGLISH)
@@ -169,7 +169,7 @@ class TestPackLanguageSurface(unittest.TestCase):
 
     def test_language_pack_dirs_finds_the_shipped_pack(self):
         dirs = pc.language_pack_dirs(ROOT)
-        self.assertIn(ROOT / "packs/lang-en", dirs)
+        self.assertIn(ROOT / "packs/lang/lang-en", dirs)
 
 
 class TestInstalledSetRules(_TmpRoot):
@@ -193,7 +193,7 @@ class TestInstalledSetRules(_TmpRoot):
 
     def test_cross_tree_identical_dedupes(self):
         shipped = json.loads(
-            (ROOT / "packs/lang-en/language_surface.json")
+            (ROOT / "packs/lang/lang-en/language_surface.json")
             .read_text())
         _write_lang_pack(self.root, "en", shipped,
                          version="0.3.0")
@@ -235,14 +235,14 @@ class TestInstalledSetRules(_TmpRoot):
 class _CreateCase(_TmpRoot):
     def setUp(self):
         super().setUp()
-        pack_profile = self.root / "packs" / "bio-medical" \
+        pack_profile = self.root / "packs" / "industry" / "bio-medical" \
             / "profile"
         pack_profile.mkdir(parents=True)
-        shutil.copy(ROOT / "packs/bio-medical/pack.json",
-                    self.root / "packs/bio-medical/pack.json")
+        shutil.copy(ROOT / "packs/industry/bio-medical/pack.json",
+                    self.root / "packs/industry/bio-medical/pack.json")
         for name in ("profile.json", "setup_config.json",
                      "setup_config_v5.json"):
-            shutil.copy(ROOT / "packs/bio-medical/profile"
+            shutil.copy(ROOT / "packs/industry/bio-medical/profile"
                         / name, pack_profile / name)
         shutil.copytree(ROOT / "packs/core",
                         self.root / "packs/core")
@@ -436,7 +436,7 @@ class TestGateThreading(_TmpRoot):
         # derived from declares the ascii strategy).
         es_art["token_strategy"] = "unicode_word_runs"
         en_art = json.loads(
-            (ROOT / "packs/lang-en/language_surface.json")
+            (ROOT / "packs/lang/lang-en/language_surface.json")
             .read_text())
         self.b.language_provenance = {
             "pin": "auto",

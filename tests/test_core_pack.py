@@ -176,7 +176,7 @@ class TestResolution(unittest.TestCase):
 
     def test_domain_pack_overrides_per_key(self):
         cfg = resolve_setup_config(ROOT, ROOT / "packs"
-                                   / "bio-medical")
+                                   / "industry" / "bio-medical")
         # Declared by Bio Medical -> the pack governs.
         self.assertEqual(cfg["family"], "biored")
         self.assertEqual(cfg["pair_window"], "sentence")
@@ -195,7 +195,7 @@ class TestResolution(unittest.TestCase):
 
     def test_domain_framing_overrides_neutral(self):
         cfg = resolve_setup_config(ROOT, ROOT / "packs"
-                                   / "legal-contract")
+                                   / "industry" / "legal-contract")
         self.assertEqual(
             cfg["proposer_framing"],
             "Extract factual relations from this commercial "
@@ -208,7 +208,7 @@ class TestResolution(unittest.TestCase):
 
     def test_open_domain_resolution_validates(self):
         cfg = resolve_setup_config(ROOT, ROOT / "packs"
-                                   / "open-domain")
+                                   / "industry" / "open-domain")
         self.assertEqual(cfg["family"], "redocred")
         self.assertEqual(len(cfg["relation_types"]), 96)
         # Its run-specific cost cap overrides the baseline's.
@@ -218,8 +218,8 @@ class TestResolution(unittest.TestCase):
         # Neither pack declares the complement switch:
         # the core default governs both resolutions.
         for pack in ("legal-contract", "fibo-contracts"):
-            cfg = resolve_setup_config(ROOT, ROOT / "packs"
-                                       / pack)
+            cfg = resolve_setup_config(
+                ROOT, ROOT / "packs" / "industry" / pack)
             self.assertIs(cfg["proposer_complement_draw"],
                           True, pack)
 
@@ -233,7 +233,7 @@ class TestResolution(unittest.TestCase):
         # tests/test_multi_draw.py
         # TestComplementInertUnderPairEnumeration).
         cfg = resolve_setup_config(ROOT, ROOT / "packs"
-                                   / "bio-medical")
+                                   / "industry" / "bio-medical")
         self.assertTrue(cfg["pair_enumeration"])
         self.assertIs(cfg["proposer_complement_draw"], True)
 

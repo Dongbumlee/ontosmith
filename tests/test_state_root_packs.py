@@ -26,7 +26,7 @@ from pipeline import batch_cli
 from pipeline import profile_config as pc
 
 ROOT = Path(__file__).resolve().parent.parent
-SHIPPED_PACK = ROOT / "packs" / "open-domain"
+SHIPPED_PACK = ROOT / "packs" / "industry" / "open-domain"
 
 
 def _variant_pack(dest: Path, cap: int) -> str:
@@ -83,7 +83,7 @@ class StateRootPackCase(unittest.TestCase):
 class TestStateRootPackShadows(StateRootPackCase):
     def test_state_root_pack_binds_not_the_shipped_one(self):
         pin = _variant_pack(
-            self.state / "packs" / "open-domain", 41)
+            self.state / "packs" / "industry" / "open-domain", 41)
         record = self._create("shadow-batch")
         prov = record["pack_provenance"]
         self.assertEqual(prov["pack_id"], "open-domain")

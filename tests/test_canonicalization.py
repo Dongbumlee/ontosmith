@@ -63,7 +63,7 @@ class TestCanonicalizationGolden(unittest.TestCase):
 
     def test_qualifiers_are_pack_data(self):
         data = json.loads(
-            (ROOT / "packs" / "bio-medical"
+            (ROOT / "packs" / "industry" / "bio-medical"
              / "fitted_qualifiers.json").read_text())
         self.assertEqual(canonicalization.QUALIFIERS,
                          frozenset(data["qualifiers"]))
@@ -95,7 +95,7 @@ class TestCanonicalizationGolden(unittest.TestCase):
         # must resolve here.
         cands = canonicalization._fitted_qualifiers_candidates()
         self.assertTrue(any(
-            c.parts[-5:-2] == ("share", "ontosmith", "packs")
+            c.parts[-6:-3] == ("share", "ontosmith", "packs")
             for c in cands))
         self.assertTrue(any(c.is_file() for c in cands))
         self.assertEqual(canonicalization._load_fitted_qualifiers(),

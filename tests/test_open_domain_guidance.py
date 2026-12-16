@@ -27,7 +27,7 @@ import pipeline.profile_config as pc
 from pipeline.profile_config import derive_guidance, resolve_pack_artefact
 
 ROOT = Path(__file__).resolve().parents[1]
-PROFILE = ROOT / "packs" / "open-domain" / "profile" / "setup_config.json"
+PROFILE = ROOT / "packs" / "industry" / "open-domain" / "profile" / "setup_config.json"
 
 
 class TestOpenDomainGuidance(unittest.TestCase):
@@ -68,7 +68,7 @@ class TestResolvePackArtefact(unittest.TestCase):
     packs/ of its own must not fail at WRITE (the
     bare-root pilot failure)."""
 
-    REL = "packs/open-domain/relation_declarations.json"
+    REL = "packs/industry/open-domain/relation_declarations.json"
 
     def test_root_wins(self):
         with tempfile.TemporaryDirectory() as td:
@@ -82,7 +82,7 @@ class TestResolvePackArtefact(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             base = Path(td)
             installed = base / "share" / "ontosmith" / "packs"
-            f = installed / "open-domain" / "relation_declarations.json"
+            f = installed / "industry" / "open-domain" / "relation_declarations.json"
             f.parent.mkdir(parents=True)
             f.write_text("{}")
             with mock.patch.object(
@@ -101,7 +101,7 @@ class TestResolvePackArtefact(unittest.TestCase):
     def test_missing_returns_none(self):
         with tempfile.TemporaryDirectory() as td:
             self.assertIsNone(resolve_pack_artefact(
-                Path(td), "packs/open-domain/no-such-file.json"))
+                Path(td), "packs/industry/open-domain/no-such-file.json"))
 
 
 if __name__ == "__main__":

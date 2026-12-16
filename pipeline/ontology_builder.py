@@ -444,9 +444,16 @@ def _published_pack_seed(pack_id: str):
     if not _SLUG_RE.match(pack_id or ""):
         return None
     root = Path(__file__).resolve().parent.parent
-    published = (root / "packs" / pack_id / "profile"
-                 / "setup_config.json")
-    if not published.exists():
+    published = None
+    for candidate_dir in (root / "packs" / pack_id,
+                          root / "packs" / "lang" / pack_id,
+                          root / "packs" / "industry" / pack_id):
+        candidate = (candidate_dir / "profile"
+                     / "setup_config.json")
+        if candidate.exists():
+            published = candidate
+            break
+    if published is None:
         return None
     document = _load_json(str(published))
     if not isinstance(document.get("schema_front"), dict):
@@ -1875,7 +1882,8 @@ def emit_pack(draft: dict, approval: dict | None, out_root,
             "emission refused: the approval record's outcome "
             "does not approve")
     pack_id = str(draft["pack_id"])
-    pack_dir = Path(out_root) / "packs" / pack_id
+    pack_dir = (Path(out_root) / "packs" / "industry"
+                / pack_id)
     if (pack_dir / "pack.json").exists():
         raise ValueError(
             f"emission refused: pack {pack_id!r} already "
@@ -1888,7 +1896,7 @@ def emit_pack(draft: dict, approval: dict | None, out_root,
 
     profile_dir = pack_dir / "profile"
     profile_dir.mkdir(parents=True, exist_ok=True)
-    payload_rel = f"packs/{pack_id}/profile/setup_config.json"
+    payload_rel = f"packs/industry/{pack_id}/profile/setup_config.json"
     payload_path = profile_dir / "setup_config.json"
     payload_path.write_text(
         json.dumps(payload, indent=1, ensure_ascii=False))

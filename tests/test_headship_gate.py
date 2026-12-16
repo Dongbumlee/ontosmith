@@ -83,7 +83,7 @@ SURFACES = {}
 def _surface(lang):
     if lang not in SURFACES:
         SURFACES[lang] = pc.pack_language_surface_format2(
-            ROOT / "packs" / f"lang-{lang}")
+            ROOT / "packs" / "lang" / f"lang-{lang}")
     return SURFACES[lang]
 
 

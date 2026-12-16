@@ -138,8 +138,9 @@ class TestPyproject(unittest.TestCase):
         for rel in shipped:
             self.assertTrue((ROOT / rel).is_file(), rel)
         # Every pack dir ships its manifest + conformance.
-        for slug in ("bio-medical", "core",
-                     "open-domain", "legal-contract"):
+        for slug in ("industry/bio-medical", "core",
+                     "industry/open-domain",
+                     "industry/legal-contract"):
             self.assertIn(f"packs/{slug}/pack.json", shipped)
             self.assertIn(f"packs/{slug}/conformance.json",
                           shipped)

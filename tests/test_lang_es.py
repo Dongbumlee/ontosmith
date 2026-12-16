@@ -29,7 +29,7 @@ from pipeline import language_surface as ls
 from pipeline import pack_schema, profile_config
 
 ROOT = Path(__file__).resolve().parent.parent
-PACK_DIR = ROOT / "packs" / "lang-es"
+PACK_DIR = ROOT / "packs" / "lang" / "lang-es"
 
 
 def _pack_artefact() -> tuple[dict, dict]:

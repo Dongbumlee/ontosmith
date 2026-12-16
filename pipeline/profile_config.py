@@ -1063,7 +1063,16 @@ _PACK_PAYLOAD_REQUIRED = ("kind", "path", "sha256")
 
 
 def _pack_root(pack_dir) -> Path:
-    return Path(pack_dir).resolve().parent.parent
+    """The workspace root a pack directory belongs to:
+    the parent of the ``packs`` tree the pack sits in —
+    ``packs/<pack>`` or ``packs/<category>/<pack>``.
+    Artefact paths in a manifest are workspace-relative,
+    so they resolve against this root."""
+    p = Path(pack_dir).resolve()
+    for ancestor in p.parents:
+        if ancestor.name == "packs":
+            return ancestor.parent
+    return p.parent.parent
 
 
 def load_pack_manifest(pack_dir) -> dict:
@@ -1331,6 +1340,32 @@ def pack_language_surface(pack_dir) -> Surface | None:
             artefact_sha256=digest)
     return None
 
+def _iter_pack_dirs(packs_dir) -> list:
+    """Every pack directory in a packs tree, sorted.
+
+    Packs live either directly under the tree
+    (``packs/<pack>``) or one category level down
+    (``packs/lang/<pack>``, ``packs/industry/<pack>``);
+    a pack directory is a directory carrying a
+    ``pack.json``. Category directories carry no manifest
+    and are never yielded. The two levels are the layout
+    rule, not a search: nothing deeper is a pack.
+    """
+    found = []
+    if not packs_dir.is_dir():
+        return found
+    for child in sorted(packs_dir.iterdir()):
+        if not child.is_dir():
+            continue
+        if (child / "pack.json").exists():
+            found.append(child)
+            continue
+        for grandchild in sorted(child.iterdir()):
+            if grandchild.is_dir() \
+                    and (grandchild / "pack.json").exists():
+                found.append(grandchild)
+    return sorted(found)
+
 
 def _language_pack_entries(root) -> dict[str, dict]:
     """Every installed language pack, keyed by language:
@@ -1354,10 +1389,7 @@ def _language_pack_entries(root) -> dict[str, dict]:
         if not tree.is_dir():
             continue
         seen_in_tree: dict[str, str] = {}
-        for pack_dir in sorted(tree.iterdir()):
-            if not pack_dir.is_dir() \
-                    or not (pack_dir / "pack.json").exists():
-                continue
+        for pack_dir in _iter_pack_dirs(tree):
             manifest = load_pack_manifest(pack_dir)
             arts = [a for a in manifest.get("artefacts") or []
                     if isinstance(a, dict)
@@ -1545,10 +1577,7 @@ def resolved_language_surfaces_format2(root) -> dict:
         if not tree.is_dir():
             continue
         seen_in_tree: dict[str, str] = {}
-        for pack_dir in sorted(tree.iterdir()):
-            if not pack_dir.is_dir() \
-                    or not (pack_dir / "pack.json").exists():
-                continue
+        for pack_dir in _iter_pack_dirs(tree):
             manifest = load_pack_manifest(pack_dir)
             arts = [a for a in manifest.get("artefacts") or []
                     if isinstance(a, dict)
@@ -1811,10 +1840,8 @@ def pack_dir_for_family(root, family: str) -> Path | None:
     silently unbind a run.
     """
     for packs_dir in packs_dir_candidates(root):
-        for pdir in sorted(packs_dir.iterdir()):
+        for pdir in _iter_pack_dirs(packs_dir):
             mpath = pdir / "pack.json"
-            if not mpath.exists():
-                continue
             manifest = load_pack_manifest(pdir)
             if manifest.get("profile_family") == family:
                 return pdir
@@ -1842,10 +1869,8 @@ def find_pack_dir(root, pack_ref) -> Path:
         by_id = packs_dir / str(pack_ref)
         if (by_id / "pack.json").exists():
             return by_id
-        for pdir in sorted(packs_dir.iterdir()):
+        for pdir in _iter_pack_dirs(packs_dir):
             mpath = pdir / "pack.json"
-            if not mpath.exists():
-                continue
             manifest = load_pack_manifest(pdir)
             if manifest.get("pack_id") == str(pack_ref) or \
                     manifest.get("profile_family") == str(pack_ref):
@@ -1894,10 +1919,8 @@ def pack_for_setup_config(root, family: str,
         return None
     digest = hashlib.sha256(setup_config_bytes).hexdigest()
     for packs_dir in candidates:
-        for pdir in sorted(packs_dir.iterdir()):
+        for pdir in _iter_pack_dirs(packs_dir):
             mpath = pdir / "pack.json"
-            if not mpath.exists():
-                continue
             try:
                 raw = json.loads(mpath.read_text())
             except Exception as e:
@@ -1958,7 +1981,7 @@ def profile_setup_config_path(root, family: str):
     tree is searched (packs_dir_candidates)."""
     import json
     for packs_dir in packs_dir_candidates(root):
-        for pdir in sorted(packs_dir.iterdir()):
+        for pdir in _iter_pack_dirs(packs_dir):
             prof_path = pdir / "profile" / "profile.json"
             if not prof_path.exists():
                 continue

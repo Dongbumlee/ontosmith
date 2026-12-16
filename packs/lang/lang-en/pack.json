@@ -3,13 +3,13 @@
   {
    "kind": "language_surface",
    "note": "The English surface artefact: garbled-relation set (14 entries) and relation stopword set (24 entries) extracted verbatim from the adjudication gate's constants, the ascii_apostrophe_runs token strategy, the .!?\\n sentence boundaries, containment mode (scoped_polarity and word_cut_check both false, the scoped inventories empty), the authored Latin ligature closed-expansion table, and the authored detection block (Latin script ranges, the English function-word hint list, and a ranked trigram profile generated from the repository's own English documentation). Consumed through pipeline.language_surface as the gate's default Surface; the package-internal copy (pipeline/lang_en_surface.json) is pinned byte-identical to this artefact.",
-   "path": "packs/lang-en/language_surface.json",
+   "path": "packs/lang/lang-en/language_surface.json",
    "sha256": "c5776878f57cf19d7380c467046e9f806d90445877868980c0a5fc15a186e270",
    "status": "in_force"
   },
   {
    "kind": "language_surface_format2",
-   "path": "packs/lang-en/language_surface_format2.json",
+   "path": "packs/lang/lang-en/language_surface_format2.json",
    "sha256": "9bfb0ee7b16f1174fc9803c22db692bbbb6636d4635a3e1a35c510fe4946f468",
    "status": "in_force"
   }
@@ -28,7 +28,7 @@
  "payload": {
   "kind": "setup_config",
   "note": "Metadata-only payload: the pack's own identity declaration. Never merged into a run's config — language is orthogonal to the domain a run binds, and this pack's surface rides as the language_surface artefact below.",
-  "path": "packs/lang-en/profile/setup_config.json",
+  "path": "packs/lang/lang-en/profile/setup_config.json",
   "profile_version": 1,
   "sha256": "f7bb641a2a0269a49bb678fc6646804ddedf392535b3cabcb34ddde81ff574bb"
  },

@@ -84,7 +84,7 @@ from pipeline import template_core as tc
 from pipeline.reading_model import Reading
 
 ROOT = Path(__file__).resolve().parent.parent
-PACK_DIR = ROOT / "packs" / "lang-ko"
+PACK_DIR = ROOT / "packs" / "lang" / "lang-ko"
 CASES_PATH = PACK_DIR / "conformance_cases.jsonl"
 
 # The cases whose gold expectation the new mechanism does
@@ -192,7 +192,7 @@ def _routing_view(lang: str) -> f2.Format2Surface:
     sheet's routing declaration, no paradigms — the router
     consults detection and routing only."""
     f1 = json.loads(
-        (ROOT / "packs" / f"lang-{lang}" /
+        (ROOT / "packs" / "lang" / f"lang-{lang}" /
          "language_surface.json").read_text(encoding="utf-8"))
     return f2.format2_surface_from_artefact(
         {"format": 2, "lang": lang,

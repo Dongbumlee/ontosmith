@@ -161,7 +161,7 @@ class TestInstalledWheelPacks(unittest.TestCase):
             return any(n.endswith(suffix) for n in names)
 
         for lang in ("en", "ko", "es", "de"):
-            base = f"share/ontosmith/packs/lang-{lang}"
+            base = f"share/ontosmith/packs/lang/lang-{lang}"
             self.assertTrue(shipped(f"{base}/pack.json"),
                             base)
             self.assertTrue(
@@ -171,7 +171,7 @@ class TestInstalledWheelPacks(unittest.TestCase):
                 shipped(f"{base}/profile/setup_config.json"),
                 base)
         self.assertTrue(shipped(
-            "share/ontosmith/packs/lang-de/"
+            "share/ontosmith/packs/lang/lang-de/"
             "conformance_cases.jsonl"))
 
     def test_four_packs_resolve_detect_and_judge(self):

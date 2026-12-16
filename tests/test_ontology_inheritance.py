@@ -424,7 +424,7 @@ class TestCliModes(unittest.TestCase):
     touched."""
 
     def _publish(self, td: Path) -> None:
-        cfg = (td / "packs" / "field-notes" / "profile"
+        cfg = (td / "packs" / "industry" / "field-notes" / "profile"
                / "setup_config.json")
         cfg.parent.mkdir(parents=True)
         cfg.write_text(json.dumps(
@@ -514,7 +514,7 @@ class TestCliModes(unittest.TestCase):
         # id still composes fresh.
         with tempfile.TemporaryDirectory() as td:
             td = Path(td)
-            cfg = (td / "packs" / "field-notes" / "profile"
+            cfg = (td / "packs" / "industry" / "field-notes" / "profile"
                    / "setup_config.json")
             cfg.parent.mkdir(parents=True)
             cfg.write_text(json.dumps(
@@ -623,7 +623,7 @@ class TestMaterialGuidance(unittest.TestCase):
     def test_extension_mode_guides_on_the_new_material(self):
         with tempfile.TemporaryDirectory() as td:
             td = Path(td)
-            cfg = (td / "packs" / "field-notes" / "profile"
+            cfg = (td / "packs" / "industry" / "field-notes" / "profile"
                    / "setup_config.json")
             cfg.parent.mkdir(parents=True)
             cfg.write_text(json.dumps(

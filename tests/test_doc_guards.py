@@ -179,7 +179,7 @@ def test_pack_data_files_cover_the_pack_tree() -> None:
     not cover would be missing from the wheel.
 
     The 0.1.4 wheel silently omitted
-    packs/open-domain/relation_declarations.json — the
+    packs/industry/open-domain/relation_declarations.json — the
     packaging kept an explicit per-file list and nobody
     extended it when the artefact landed — so every wheel
     install's open-domain batch failed closed at WRITE.

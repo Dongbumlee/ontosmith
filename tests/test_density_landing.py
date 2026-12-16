@@ -37,7 +37,7 @@ from pipeline.relation_map import (
 )
 
 ROOT = Path(__file__).resolve().parent.parent
-PACK_DIR = ROOT / "packs" / "open-domain"
+PACK_DIR = ROOT / "packs" / "industry" / "open-domain"
 ARTEFACT = PACK_DIR / "relation_declarations.json"
 
 # Test A additions (orientation test):
@@ -175,7 +175,7 @@ class TestProfileValidation(unittest.TestCase):
     def test_declarations_source_key_registered(self):
         self.assertEqual(setup_config_errors(
             {"relation_declarations_source":
-             "packs/open-domain/relation_declarations.json"}), [])
+             "packs/industry/open-domain/relation_declarations.json"}), [])
         self.assertTrue(setup_config_errors(
             {"relation_declarations_source": ""}))
 

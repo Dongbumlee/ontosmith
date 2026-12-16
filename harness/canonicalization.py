@@ -69,7 +69,7 @@ quarantine; the quarantine is lifted by this placement, not
 by promotion — the supported production surface is
 pipeline/, and this module's absence from it is deliberate.
 The one domain-fitted constant it carries, the A4 QUALIFIERS
-set, is Bio Medical pack content (packs/bio-medical/
+set, is Bio Medical pack content (packs/industry/bio-medical/
 fitted_qualifiers.json; the pack was validated on BioRED),
 loaded below as data and injectable per call. The generation
 rules themselves are domain-neutral text mechanics.
@@ -94,7 +94,7 @@ def _fitted_qualifiers_candidates() -> list[Path]:
     """
     import sysconfig
     pkg_parent = Path(__file__).resolve().parent.parent
-    rel = Path("packs") / "bio-medical" / "fitted_qualifiers.json"
+    rel = Path("packs") / "industry" / "bio-medical" / "fitted_qualifiers.json"
     return [
         pkg_parent / rel,
         pkg_parent / "share" / "ontosmith" / rel,
@@ -106,7 +106,7 @@ def _load_fitted_qualifiers() -> frozenset:
     """The A4 qualifier set as pack data: fitted on BioRED
     text for the decomposition instrument, committed with the
     rule per design §4.3 / A4 — as data under the Bio Medical
-    pack (packs/bio-medical/), not as a core-code literal."""
+    pack (packs/industry/bio-medical/), not as a core-code literal."""
     for cand in _fitted_qualifiers_candidates():
         if cand.is_file():
             data = json.loads(cand.read_text())

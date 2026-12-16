@@ -12,7 +12,7 @@ from harness.verification.scoring import NormalizationTable, match_records
 from harness.verification.verify_cli import load_table, main
 
 PACK_TN = (Path(__file__).parent.parent
-           / "packs" / "open-domain" / "tn_table.json")
+           / "packs" / "industry" / "open-domain" / "tn_table.json")
 
 PRED = [{"doc_id": "d1", "subject": "A", "relation": "r",
          "object": "B"}]

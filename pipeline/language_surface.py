@@ -6,7 +6,7 @@ are core mechanism; the surface data those rules consume —
 which relation fragments state no connection, which tokens
 carry no relational content, where sentences end — is a fact
 of a language, and lives in a language pack as declared data
-(packs/lang-<code>/language_surface.json, sha256-pinned by the
+(packs/lang/lang-<code>/language_surface.json, sha256-pinned by the
 pack's manifest like every other pack artefact).
 
 This module is core's side of that seam:
@@ -45,7 +45,7 @@ This module is core's side of that seam:
 The English surface is resolved at import from the
 package-internal copy of the lang-en artefact
 (``pipeline/lang_en_surface.json``, package data). The pack
-artefact (``packs/lang-en/language_surface.json``) is the
+artefact (``packs/lang/lang-en/language_surface.json``) is the
 canonical copy; a test pins the two byte-identical, so the
 fallback can never drift from the pack.
 """
@@ -1908,7 +1908,7 @@ def surface_for_pair(quote: str, doc_lang: str,
 # ------------------------------------------------------------------
 
 #: The package-internal copy of the lang-en surface artefact.
-#: The canonical copy is packs/lang-en/language_surface.json;
+#: The canonical copy is packs/lang/lang-en/language_surface.json;
 #: a test pins the two byte-identical.
 ENGLISH_RESOURCE = "lang_en_surface.json"
 

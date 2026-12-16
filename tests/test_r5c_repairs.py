@@ -59,7 +59,7 @@ from pipeline import profile_config as pc
 from pipeline import template_core as tc
 
 ROOT = Path(__file__).resolve().parent.parent
-KO_PACK = ROOT / "packs" / "lang-ko"
+KO_PACK = ROOT / "packs" / "lang" / "lang-ko"
 
 TEXT_3505 = (
     "그런데 이 누그러움은 안심에서 오는 게 아니요, 자기를 "
@@ -93,7 +93,7 @@ class _Surface(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.surface = pc.pack_language_surface_format2(
-            ROOT / "packs" / f"lang-{cls.LANG}")
+            ROOT / "packs" / "lang" / f"lang-{cls.LANG}")
 
     def verdict(self, subject, relation, object_, text):
         cand = tc.candidate_for_relation(
@@ -258,7 +258,7 @@ class TestDBCopulaCrossPack(unittest.TestCase):
     def _verdict(self, lang, subject, relation, object_,
                  text):
         surface = pc.pack_language_surface_format2(
-            ROOT / "packs" / f"lang-{lang}")
+            ROOT / "packs" / "lang" / f"lang-{lang}")
         cand = tc.candidate_for_relation(
             surface, subject, relation, object_)
         cand = replace(
@@ -278,7 +278,7 @@ class TestDBCopulaCrossPack(unittest.TestCase):
     def test_no_other_pack_declares_a_copula(self):
         for lang in ("en", "de", "es"):
             surface = pc.pack_language_surface_format2(
-                ROOT / "packs" / f"lang-{lang}")
+                ROOT / "packs" / "lang" / f"lang-{lang}")
             self.assertFalse(any(
                 c.construction == "copula"
                 for c in surface.constructions), lang)
@@ -402,7 +402,7 @@ class TestDCChain(_Surface):
 
 def _scratch_surface(mutate):
     tmp = Path(tempfile.mkdtemp(prefix="r5c-ko-"))
-    pack = tmp / "packs" / "lang-ko"
+    pack = tmp / "packs" / "lang" / "lang-ko"
     shutil.copytree(KO_PACK, pack)
     art_path = pack / "language_surface_format2.json"
     data = json.loads(art_path.read_text(encoding="utf-8"))

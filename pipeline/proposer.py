@@ -394,7 +394,7 @@ PREPS = {"in", "on", "of", "for", "to", "with", "by", "at", "from",
 
 # The role-word guard's vocabulary is NOT core data ():
 # role nouns are one domain's content, so the set lives in the
-# declaring pack (packs/legal-contract/role_words.json) and
+# declaring pack (packs/industry/legal-contract/role_words.json) and
 # reaches guard_triples as a parameter, resolved by
 # profile_config from the run's config / binding pack. Core
 # carries the guard MECHANISM (an endpoint that is a bare role
