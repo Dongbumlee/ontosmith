@@ -131,6 +131,8 @@ def _sentence_tokens(surface: Format2Surface,
     surface declares as token material (a question mark,
     where the pack declares it: the carrier of interrogative
     force). Other punctuation is not token material."""
+    if surface.token_strategy == _ls.SUBSTRING:
+        return _substring_segment(surface, sentence)[0]
     folded = unicodedata.normalize("NFC", sentence)
     out: list[str] = []
     for seg in _ls._uax29_segments(folded):
@@ -153,6 +155,156 @@ def _sentence_tokens(surface: Format2Surface,
                         seg, surface.compat_jamo_map))
             out.append(seg)
     return out
+
+
+# ------------------------------------------------------------------
+# Substring segmentation — the token stream of a surface
+# declaring the ``substring`` strategy
+# ------------------------------------------------------------------
+#
+# The contract (ZH-PACK-DESIGN §2.2): the folded sentence is
+# covered by declared forms as much as possible, in as few
+# tokens as possible, longest forms first. Formally the
+# winning segmentation minimises, in order, (1) the number
+# of uncovered word characters, (2) the number of tokens,
+# and (3) is the lexicographically largest token-length
+# sequence among the survivors — a total order, so the
+# winner is unique by construction and no frequency,
+# probability or context enters anywhere. Characters that
+# are neither word characters nor declared token material
+# are not tokens and are not uncovered mass either: they
+# leave the stream and both sides of the census fraction.
+# Uncovered word characters stay in the stream as maximal
+# runs with empty reading sets, so unreadable content
+# blocks judgement at its address instead of dropping.
+
+def _substring_segment(surface: Format2Surface,
+                       sentence: str):
+    """Segment one sentence under the substring strategy.
+    Returns ``(tokens, tie_positions)``: the token stream,
+    and the character positions where the winner was decided
+    by the length-sequence rule over an equally optimal
+    rival — the boundary-tie exposure the census counts."""
+    by_first = surface.substring_by_first
+    singletons = surface.substring_singletons
+    s = f2.apply_expansions_single_pass(
+        surface.closed_expansions,
+        unicodedata.normalize("NFC", sentence))
+    n = len(s)
+
+    # Suffix DP over (position, in_run). A state's value is
+    # (uncovered, tokens, length_sequence, step). For an
+    # in_run state the sequence's first entry is the run's
+    # continuation length from this position, so sequences
+    # compare exactly at every state; a run's token is
+    # counted where the run starts.
+    def compose(i, run, step):
+        kind = step[0]
+        if kind == "form":
+            length = step[1]
+            u, t, seq, _ = best[i + length][0]
+            if run:
+                return (u, t + 1, (0, length, *seq))
+            return (u, t + 1, (length, *seq))
+        if kind == "drop":
+            u, t, seq, _ = best[i + 1][0]
+            if run:
+                return (u, t, (0, *seq))
+            return (u, t, seq)
+        # "skip": one uncovered word character.
+        u, t, seq, _ = best[i + 1][1]
+        return (u + 1, t if run else t + 1,
+                (seq[0] + 1, *seq[1:]))
+
+    def steps_at(i, run):
+        ch = s[i]
+        matched = [form for form in by_first.get(ch, ())
+                   if s.startswith(form, i)]
+        for form in matched:
+            yield ("form", len(form))
+        if not ch.isalnum() and ch not in singletons:
+            # A declared form made only of non-word
+            # characters could never win against dropping
+            # its characters one by one (equal coverage,
+            # fewer tokens), so where such a form matches,
+            # the drop step is not offered: a declaration
+            # the stream can never realise would be silently
+            # nullified. Word-bearing forms need no such
+            # guard — coverage and the length sequence
+            # already let them win their spans.
+            if not any(not any(c.isalnum() for c in form)
+                       for form in matched):
+                yield ("drop",)
+        if ch.isalnum():
+            yield ("skip",)
+
+    def better(a, b):
+        # (uncovered, tokens) minimised, then the length
+        # sequence maximised. Sequences compared here always
+        # have equal length when the first two tie (equal
+        # token counts), so the lexicographic comparison is
+        # the total order the contract names.
+        if a[:2] != b[:2]:
+            return a if a[:2] < b[:2] else b
+        return a if a[2] >= b[2] else b
+
+    best = [[None, None] for _ in range(n + 1)]
+    best[n][0] = (0, 0, (), None)
+    best[n][1] = (0, 0, (0,), None)
+    for i in range(n - 1, -1, -1):
+        for run in (0, 1):
+            winner = None
+            for step in steps_at(i, run):
+                cand = (*compose(i, run, step), step)
+                winner = cand if winner is None \
+                    else better(winner, cand)
+            best[i][run] = winner
+
+    tokens: list[str] = []
+    ties: list[int] = []
+    run_chars: list[str] = []
+    i, run = 0, 0
+    while i < n:
+        _, _, win_seq, step = best[i][run]
+        for alt in steps_at(i, run):
+            if alt == step:
+                continue
+            cand = compose(i, run, alt)
+            if cand[:2] == best[i][run][:2] \
+                    and cand[2] != win_seq:
+                ties.append(i)
+                break
+        kind = step[0]
+        if kind == "form":
+            if run_chars:
+                tokens.append("".join(run_chars))
+                run_chars = []
+            tokens.append(s[i:i + step[1]])
+            i += step[1]
+            run = 0
+        elif kind == "drop":
+            if run_chars:
+                tokens.append("".join(run_chars))
+                run_chars = []
+            i += 1
+            run = 0
+        else:
+            run_chars.append(s[i])
+            i += 1
+            run = 1
+    if run_chars:
+        tokens.append("".join(run_chars))
+    return tokens, ties
+
+
+def _sentence_tokens_detailed(surface: Format2Surface,
+                              sentence: str):
+    """``_sentence_tokens`` with the substring strategy's
+    boundary-tie positions; word-run surfaces report no
+    ties."""
+    if surface.token_strategy == _ls.SUBSTRING:
+        return _substring_segment(surface, sentence)
+    return _sentence_tokens(surface, sentence), []
 
 
 # ------------------------------------------------------------------

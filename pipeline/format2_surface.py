@@ -41,7 +41,7 @@ from __future__ import annotations
 
 import unicodedata
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from . import language_surface as _ls
 from .language_surface import DetectionData, DetectionOutcome
@@ -292,6 +292,53 @@ class Format2Surface:
     # syllables before comparison — a closed expansion
     # cannot express it, because one source character's
     # conjoining form depends on its position in the run.
+    substring_by_first: Mapping[str, tuple[str, ...]] = \
+        field(default_factory=dict)
+    substring_singletons: frozenset = frozenset()
+    # The substring strategy's segmentation index, resolved
+    # at load like the reading index: the declared form
+    # inventory (reading-index forms, token material, the
+    # comma) grouped by first character, longest first, and
+    # the one-character forms among them. Empty for word-run
+    # surfaces, which never segment. Derived from
+    # readings_by_form and token_material: a replace() that
+    # changes either must rebuild this index (the loader is
+    # the seat that builds it).
+
+
+def apply_expansions_single_pass(
+        expansions: tuple[tuple[str, str], ...],
+        text: str) -> str:
+    """The closed-expansion table applied in one pass:
+    scanning left to right, the longest source matching at
+    each position is replaced by its expansion and the
+    replaced span is never rescanned; a character no source
+    covers passes through unchanged. The table arrives in
+    canonical order (longest source first, codepoint ties),
+    so the first source in table order matching at a
+    position is the longest one there. An identity entry
+    therefore protects the span it covers — the sequential
+    ``replace`` the word-run strategies use cannot promise
+    that, because a later one-character entry rewrites
+    inside an earlier replacement."""
+    if not expansions:
+        return text
+    by_first: dict[str, list[tuple[str, str]]] = {}
+    for source, expansion in expansions:
+        by_first.setdefault(source[0], []).append(
+            (source, expansion))
+    out: list[str] = []
+    i = 0
+    while i < len(text):
+        for source, expansion in by_first.get(text[i], ()):
+            if text.startswith(source, i):
+                out.append(expansion)
+                i += len(source)
+                break
+        else:
+            out.append(text[i])
+            i += 1
+    return "".join(out)
 
 
 def readings_for_token(surface: Format2Surface,
@@ -301,8 +348,16 @@ def readings_for_token(surface: Format2Surface,
     declared source has an empty set — it is unknown, not a
     wildcard."""
     folded = unicodedata.normalize("NFC", token).lower()
-    for source, expansion in surface.closed_expansions:
-        folded = folded.replace(source, expansion)
+    if surface.token_strategy == _ls.SUBSTRING:
+        # The substring strategy's folding is single-pass at
+        # both application points (here and the token stream),
+        # so an identity entry protects its span at lookup
+        # exactly as it does in the stream.
+        folded = apply_expansions_single_pass(
+            surface.closed_expansions, folded)
+    else:
+        for source, expansion in surface.closed_expansions:
+            folded = folded.replace(source, expansion)
     if surface.compat_jamo_map:
         folded = unicodedata.normalize(
             "NFC", _ls._jamo_compose(folded,
@@ -1206,16 +1261,16 @@ def validate_format2_surface(data) -> list[str]:
             f"reads surface format 2)")
     _name(data["lang"], "lang", defects)
     strategy = data["token_strategy"]
-    if strategy == _ls.SUBSTRING:
-        defects.append(
-            "token_strategy 'substring' is registered for "
-            "spaceless scripts but not shippable: the strategy "
-            "is not implemented, so an artefact naming it "
-            "refuses the load")
-    elif strategy not in _ls._KNOWN_STRATEGIES:
+    # ``substring`` is implemented for format 2 (the
+    # segmentation contract in template_core); the format-1
+    # loader keeps its own refusal, and no format-1 surface
+    # is authorised by this acceptance.
+    if strategy != _ls.SUBSTRING \
+            and strategy not in _ls._KNOWN_STRATEGIES:
         defects.append(
             f"token_strategy {strategy!r} is not a strategy "
-            f"the core implements {list(_ls._KNOWN_STRATEGIES)}")
+            f"the core implements "
+            f"{[*list(_ls._KNOWN_STRATEGIES), _ls.SUBSTRING]}")
     vocab = _vocabulary(data, defects)
     _validate_routing(data, defects)
     _validate_paradigms(data["paradigms"], defects, vocab)
@@ -1348,6 +1403,31 @@ def _reading_index(
             for form, readings in index.items()}
 
 
+def _substring_index(
+        readings_by_form: Mapping[str, frozenset],
+        token_material: tuple[str, ...]):
+    """The substring strategy's segmentation index over the
+    resolved form inventory: paradigm and affix-chain forms
+    (the reading index's keys), the declared token material,
+    and the comma — the boundary signal the standing token
+    stream carries — grouped by first character, longest
+    first with codepoint ties, plus the one-character forms
+    (declared token characters are never droppable
+    punctuation)."""
+    forms = set(readings_by_form)
+    forms.update(token_material)
+    forms.add(",")
+    by_first: dict[str, list[str]] = {}
+    for form in forms:
+        if form:
+            by_first.setdefault(form[0], []).append(form)
+    for first in by_first:
+        by_first[first].sort(key=lambda f: (-len(f), f))
+    return ({first: tuple(group)
+             for first, group in by_first.items()},
+            frozenset(f for f in forms if len(f) == 1))
+
+
 def format2_surface_from_artefact(
         data, *, pack_id: str, pack_version: str,
         artefact_sha256: str) -> Format2Surface:
@@ -1386,6 +1466,10 @@ def format2_surface_from_artefact(
                 for slot in e["slots"]))
         for e in data.get("affix_chains") or ())
     det = data["detection"]
+    readings = _reading_index(paradigms, chains)
+    token_material = tuple(data.get("token_material") or ())
+    sub_by_first, sub_singletons = _substring_index(
+        readings, token_material)
     return Format2Surface(
         lang=data["lang"],
         pack_id=pack_id,
@@ -1451,7 +1535,7 @@ def format2_surface_from_artefact(
                 requires=tuple(sorted(
                     (e.get("requires") or {}).items())))
             for e in data.get("boundary_declarations") or ()),
-        readings_by_form=_reading_index(paradigms, chains),
+        readings_by_form=readings,
         templates=tuple(
             Template(
                 id=e["id"], family=e["family"],
@@ -1485,8 +1569,7 @@ def format2_surface_from_artefact(
             key=lambda pair: (-len(pair[0]), pair[0]))),
         garbled_relations=tuple(
             data.get("garbled_relations") or ()),
-        token_material=tuple(
-            data.get("token_material") or ()),
+        token_material=token_material,
         bound_nominals=tuple(
             data.get("bound_nominals") or ()),
         compat_jamo_map=tuple(
@@ -1494,7 +1577,9 @@ def format2_surface_from_artefact(
                           choseong=e["choseong"],
                           jungseong=e["jungseong"],
                           jongseong=e["jongseong"])
-            for e in data.get("compat_jamo_map") or ()))
+            for e in data.get("compat_jamo_map") or ()),
+        substring_by_first=sub_by_first,
+        substring_singletons=sub_singletons)
 
 
 # ------------------------------------------------------------------
