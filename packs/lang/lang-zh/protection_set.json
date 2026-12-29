@@ -1,8 +1,8 @@
 {
  "derived_from": "OpenCC ver.1.1.9 TSPhrases.txt by the §3.5 rule (declared expansion differs from char-by-char folding)",
- "folding_table_sha256": "f0b03237bfefbad7ff2176b75a5ff2c264bccc99728e024b59aad13d711fe0c6",
- "count": 276,
- "entries_sha256": "b6cae59290b73e8f617654302795ee1b4acee828d0e12b7cc7222f3b0f2df57f",
+ "folding_table_sha256": "488aded3ca51f1fedac78a836a62ae4f3678e16ebd196342278e0e682d6dde60",
+ "count": 259,
+ "entries_sha256": "49c4e32000d9a1717103d552547ad81a94f1633fde470f5cfdc784faa733c79a",
  "entries": [
   {
    "source": "一目瞭然",
@@ -23,14 +23,6 @@
   {
    "source": "么麽",
    "expansion": "幺麽"
-  },
-  {
-   "source": "乾乾淨淨",
-   "expansion": "干干净净"
-  },
-  {
-   "source": "乾乾脆脆",
-   "expansion": "干干脆脆"
   },
   {
    "source": "乾元",
@@ -149,20 +141,12 @@
    "expansion": "家具"
   },
   {
-   "source": "傷亡枕藉",
-   "expansion": "伤亡枕藉"
-  },
-  {
    "source": "八濛山",
    "expansion": "八濛山"
   },
   {
    "source": "凌藉",
    "expansion": "凌借"
-  },
-  {
-   "source": "出醜狼藉",
-   "expansion": "出丑狼藉"
   },
   {
    "source": "函覆",
@@ -253,10 +237,6 @@
    "expansion": "仿佛"
   },
   {
-   "source": "彷徨",
-   "expansion": "彷徨"
-  },
-  {
    "source": "徵弦",
    "expansion": "徵弦"
   },
@@ -279,10 +259,6 @@
   {
    "source": "徵音",
    "expansion": "徵音"
-  },
-  {
-   "source": "情有獨鍾",
-   "expansion": "情有独钟 情有独锺"
   },
   {
    "source": "憑藉",
@@ -545,10 +521,6 @@
    "expansion": "了如指掌"
   },
   {
-   "source": "瞭望",
-   "expansion": "瞭望"
-  },
-  {
    "source": "瞭然",
    "expansion": "了然"
   },
@@ -571,10 +543,6 @@
   {
    "source": "示覆",
    "expansion": "示复"
-  },
-  {
-   "source": "神祇",
-   "expansion": "神祇"
   },
   {
    "source": "稟覆",
@@ -603,10 +571,6 @@
   {
    "source": "素藉",
    "expansion": "素借"
-  },
-  {
-   "source": "老態龍鍾",
-   "expansion": "老态龙钟 老态龙锺"
   },
   {
    "source": "肘手鍊足",
@@ -741,14 +705,6 @@
    "expansion": "借草枕块"
   },
   {
-   "source": "藉藉",
-   "expansion": "藉藉"
-  },
-  {
-   "source": "藉藉无名",
-   "expansion": "藉藉无名"
-  },
-  {
    "source": "藉詞",
    "expansion": "借词"
   },
@@ -843,18 +799,6 @@
   {
    "source": "覆盂",
    "expansion": "复盂"
-  },
-  {
-   "source": "覆盆",
-   "expansion": "覆盆"
-  },
-  {
-   "source": "覆盆子",
-   "expansion": "覆盆子"
-  },
-  {
-   "source": "覆盤",
-   "expansion": "覆盘"
   },
   {
    "source": "覆育",
@@ -1025,10 +969,6 @@
    "expansion": "锻锺"
   },
   {
-   "source": "鍾繇",
-   "expansion": "钟繇 锺繇"
-  },
-  {
    "source": "鍾萬梅",
    "expansion": "锺万梅"
   },
@@ -1059,10 +999,6 @@
   {
    "source": "雁杳魚沈",
    "expansion": "雁杳鱼沉"
-  },
-  {
-   "source": "雖覆能復",
-   "expansion": "虽覆能复"
   },
   {
    "source": "電覆",
@@ -1103,10 +1039,6 @@
   {
    "source": "黄鍾公",
    "expansion": "黄锺公"
-  },
-  {
-   "source": "龍鍾",
-   "expansion": "龙钟 龙锺"
   }
  ]
 }

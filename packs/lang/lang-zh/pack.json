@@ -3,19 +3,19 @@
   {
    "kind": "language_surface_format2",
    "path": "packs/lang/lang-zh/language_surface_format2.json",
-   "sha256": "6d8033997056afbbd3e9dd409525a0a73c34ea37774b5346da48e26f7a2380ba",
+   "sha256": "48b7bf9a185b9b75b51f7b6b11b425c2ff92f0b5e28feef3b54e8ae9a537257e",
    "status": "in_force"
   },
   {
    "kind": "merge_set",
    "path": "packs/lang/lang-zh/merge_set.json",
-   "sha256": "86268d0d7596e65dcb20c547b20aafe31537b4daba0256d074db32cb98efaf48",
+   "sha256": "ac19f8a65245c28b21c841805d37561d230b17472ca428840e59c94989f3c231",
    "status": "in_force"
   },
   {
    "kind": "protection_set",
    "path": "packs/lang/lang-zh/protection_set.json",
-   "sha256": "bb5dc61db9b7f0a76350963334014d830647ee7373d50db0e44a07d13e6250ed",
+   "sha256": "ef417aa900ab63c4cc43da176a54b03d2eaa187a9f456b60178fd911f0532bfe",
    "status": "in_force"
   }
  ],

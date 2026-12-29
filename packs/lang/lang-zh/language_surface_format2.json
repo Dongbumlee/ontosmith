@@ -907,6 +907,46 @@
    ]
   },
   {
+   "lemma": "话",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "话",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "人民医院",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "人民医院",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "学生会",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "学生会",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "工作效率",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "工作效率",
+     "features": {}
+    }
+   ]
+  },
+  {
    "lemma": "现代化",
    "category": "NOUN",
    "forms": [
@@ -1889,18 +1929,6 @@
    ]
   },
   {
-   "lemma": "没有",
-   "category": "ADV",
-   "forms": [
-    {
-     "form": "没有",
-     "features": {
-      "Polarity": "Neg"
-     }
-    }
-   ]
-  },
-  {
    "lemma": "的",
    "category": "PART",
    "forms": [
@@ -2136,6 +2164,7246 @@
    "forms": [
     {
      "form": "而",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "㐹",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "㐹",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "㓦划",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "㓦划",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "一只",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "一只",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "一目了然",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "一目了然",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "丁丑",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "丁丑",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "丁克",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "丁克",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "丁冬",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "丁冬",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "丁当",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "丁当",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "万一",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "万一",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "万俟",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "万俟",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "万锺",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "万锺",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "上党",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "上党",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "上冲",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "上冲",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "上千",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "上千",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "上升",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "上升",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "上叶",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "上叶",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "上吊",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "上吊",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "上周",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "上周",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "上回",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "上回",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "上弦",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "上弦",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "上彩",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "上彩",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "上搜",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "上搜",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "上杠",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "上杠",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "上柜",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "上柜",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "上梁",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "上梁",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "上游",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "上游",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "上签",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "上签",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "上舍",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "上舍",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "上药",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "上药",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "上蜡",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "上蜡",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "上链",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "上链",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "上面",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "上面",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "下于",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "下于",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "下出",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "下出",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "下厂",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "下厂",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "下同",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "下同",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "下向",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "下向",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "下咽",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "下咽",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "下才",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "下才",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "下摆",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "下摆",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "下注",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "下注",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "下采",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "下采",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "下里",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "下里",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "下面",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "下面",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "不丑",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "不丑",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "不了解",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "不了解",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "不修",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "不修",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "不借",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "不借",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "不准",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "不准",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "不占",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "不占",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "不合",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "不合",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "不吊",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "不吊",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "不周",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "不周",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "不尽",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "不尽",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "不并",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "不并",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "不幸",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "不幸",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "不念",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "不念",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "不愿",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "不愿",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "不托",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "不托",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "不扣",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "不扣",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "不折",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "不折",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "不挂",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "不挂",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "不斗",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "不斗",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "不极",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "不极",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "不欲",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "不欲",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "不涂",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "不涂",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "不确",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "不确",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "不致",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "不致",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "不舍",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "不舍",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "不谷",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "不谷",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "不赞",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "不赞",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "不采",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "不采",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "不须",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "不须",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "专制",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "专制",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "专征",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "专征",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "专摆",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "专摆",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "专鉴",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "专鉴",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "世仇",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "世仇",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "世系",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "世系",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "世胄",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "世胄",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "东丰",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "东丰",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "东伙",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "东伙",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "东升",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "东升",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "东岳",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "东岳",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "东涌",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "东涌",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "东游",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "东游",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "东胡",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "东胡",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "东蒙",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "东蒙",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "丝布",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "丝布",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "丝弦",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "丝弦",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "丝杆",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "丝杆",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "丝板",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "丝板",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "丝虫",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "丝虫",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "两个",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "两个",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "两扎",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "两扎",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "两杆",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "两杆",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "两杯",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "两杯",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "严恶",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "严恶",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "丧尸",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "丧尸",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "丧志",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "丧志",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "个中",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "个中",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "中仑",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "中仑",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "中核",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "中核",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "中秋",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "中秋",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "中谷",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "中谷",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "丰仪",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "丰仪",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "丰宁",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "丰宁",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "串哄",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "串哄",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "临别",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "临别",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "丹参",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "丹参",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "丹朱",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "丹朱",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "为鉴",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "为鉴",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "主仆",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "主仆",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "举杯",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "举杯",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "么娘",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "么娘",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "之叹",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "之叹",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "之后",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "之后",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "之征",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "之征",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "之欲",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "之欲",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "乌松",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "乌松",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "乌苏",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "乌苏",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "乏困",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "乏困",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "乐团",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "乐团",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "乐坛",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "乐坛",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "乐曲",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "乐曲",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "习玩",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "习玩",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "乡愿",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "乡愿",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "书中自有千锺粟",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "书中自有千锺粟",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "书卷",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "书卷",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "书录",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "书录",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "买价",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "买价",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "买凶",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "买凶",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "买烟",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "买烟",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "买臣复水",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "买臣复水",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "乱哄",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "乱哄",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "乳娘",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "乳娘",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "乾元",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "乾元",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "乾卦",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "乾卦",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "乾县",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "乾县",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "乾嘉",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "乾嘉",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "乾图",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "乾图",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "乾坤",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "乾坤",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "乾坤一掷",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "乾坤一掷",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "乾坤再造",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "乾坤再造",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "乾坤大挪移",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "乾坤大挪移",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "乾宅",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "乾宅",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "乾断",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "乾断",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "乾旦",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "乾旦",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "乾曜",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "乾曜",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "乾清宫",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "乾清宫",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "乾盛世",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "乾盛世",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "乾红",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "乾红",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "乾纲",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "乾纲",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "乾象",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "乾象",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "乾造",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "乾造",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "乾道",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "乾道",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "乾陵",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "乾陵",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "乾隆",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "乾隆",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "乾隆年间",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "乾隆年间",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "乾隆皇帝",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "乾隆皇帝",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "了事",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "了事",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "了如",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "了如",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "了如指掌",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "了如指掌",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "了局",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "了局",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "了然",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "了然",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "了然于心",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "了然于心",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "了若指掌",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "了若指掌",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "了解",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "了解",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "了解到",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "了解到",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "事迹",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "事迹",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "二𫫇英",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "二𫫇英",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "于丹",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "于丹",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "于它",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "于它",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "云为",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "云为",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "井里",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "井里",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "亘",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "亘",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "亘古",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "亘古",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "产制",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "产制",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "享御",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "享御",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "亲幸",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "亲幸",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "亲戚",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "亲戚",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "人杰",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "人杰",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "人烟",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "人烟",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "人链",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "人链",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "仁术",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "仁术",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "仁杰",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "仁杰",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "仆倒",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "仆倒",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "仇雠",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "仇雠",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "介胄",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "介胄",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "仑背",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "仑背",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "仗托",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "仗托",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "仙台",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "仙台",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "仙岩",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "仙岩",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "仡栗",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "仡栗",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "代签",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "代签",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "令岳",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "令岳",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "以免借口",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "以免借口",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "以功复过",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "以功复过",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "仪范",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "仪范",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "仿佛",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "仿佛",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "仿制",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "仿制",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "伊郁",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "伊郁",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "伏几",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "伏几",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "休戚",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "休戚",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "伕力",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "伕力",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "伙伕",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "伙伕",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "传布",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "传布",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "传赞",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "传赞",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "伯余",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "伯余",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "低回",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "低回",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "低荡",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "低荡",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "何尝",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "何尝",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "余荫",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "余荫",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "佚荡",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "佚荡",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "佛罗棱萨",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "佛罗棱萨",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "佣书",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "佣书",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "佣金",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "佣金",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "侔德复载",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "侔德复载",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "侮蔑",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "侮蔑",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "便辟",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "便辟",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "俊刮",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "俊刮",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "信噪",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "信噪",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "俭朴",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "俭朴",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "修名",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "修名",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "倒念",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "倒念",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "倚闲",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "倚闲",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "借代",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "借代",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "借以",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "借以",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "借助",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "借助",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "借助于",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "借助于",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "借卉",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "借卉",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "借口",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "借口",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "借喻",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "借喻",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "借寇兵",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "借寇兵",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "借寇兵赍盗粮",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "借寇兵赍盗粮",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "借手",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "借手",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "借据",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "借据",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "借故",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "借故",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "借故推辞",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "借故推辞",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "借方",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "借方",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "借机",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "借机",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "借条",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "借条",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "借槁",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "借槁",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "借此",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "借此",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "借此机会",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "借此机会",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "借甚",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "借甚",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "借由",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "借由",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "借着",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "借着",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "借端",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "借端",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "借端生事",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "借端生事",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "借箸代筹",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "借箸代筹",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "借草枕块",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "借草枕块",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "借词",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "借词",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "借读",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "借读",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "借资",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "借资",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "偏暗",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "偏暗",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "傅岩",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "傅岩",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "僵事",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "僵事",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "僵蚕",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "僵蚕",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "兀术",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "兀术",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "充饥",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "充饥",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "先尝",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "先尝",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "光纤",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "光纤",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "克克",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "克克",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "免参",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "免参",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "党进",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "党进",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "入帘",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "入帘",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "全彩",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "全彩",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "八濛山",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "八濛山",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "公厘",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "公厘",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "公斗",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "公斗",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "共铲",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "共铲",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "关系",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "关系",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "兴筑",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "兴筑",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "其余",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "其余",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "兽奸",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "兽奸",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "内奸",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "内奸",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "内脏",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "内脏",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "冥凌",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "冥凌",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "冥蒙",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "冥蒙",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "冬冬",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "冬冬",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "冬凌",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "冬凌",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "冰雕",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "冰雕",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "冲人",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "冲人",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "冲毁",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "冲毁",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "冶炼",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "冶炼",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "凄丽",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "凄丽",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "凄冷",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "凄冷",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "凄艳",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "凄艳",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "凄酸",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "凄酸",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "准备",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "准备",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "凉席",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "凉席",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "凌借",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "凌借",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "凛栗",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "凛栗",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "凝咽",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "凝咽",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "凝炼",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "凝炼",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "几下",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "几下",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "几席",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "几席",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "凤占",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "凤占",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "凭借",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "凭借",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "凭借着",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "凭借着",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "凭折",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "凭折",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "凶事",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "凶事",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "出儿",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "出儿",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "击沈",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "击沈",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "函复",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "函复",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "分针",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "分针",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "划具",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "划具",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "刚才",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "刚才",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "创巨",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "创巨",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "别嘴",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "别嘴",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "刮上",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "刮上",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "刮倒",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "刮倒",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "剃胡",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "剃胡",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "剃须",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "剃须",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "剥挽",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "剥挽",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "功致",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "功致",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "加仑",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "加仑",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "加卷",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "加卷",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "加注",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "加注",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "勋",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "勋",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "勋章",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "勋章",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "匾扎",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "匾扎",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "千锺粟",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "千锺粟",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "华核",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "华核",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "卖卜",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "卖卜",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "卖拐",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "卖拐",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "南筑",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "南筑",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "卞梁",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "卞梁",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "卤人",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "卤人",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "卤味",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "卤味",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "厂部",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "厂部",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "厘金",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "厘金",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "厚朴",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "厚朴",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "县志",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "县志",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "又咸",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "又咸",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "双雕",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "双雕",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "反反复复",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "反反复复",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "反复",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "反复",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "反复思维",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "反复思维",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "反复思量",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "反复思量",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "反复性",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "反复性",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "反扣",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "反扣",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "发复",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "发复",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "发展",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "发展",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "变徵",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "变徵",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "变徵之声",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "变徵之声",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "变徵之音",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "变徵之音",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "变脏",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "变脏",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "口吃",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "口吃",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "另辟",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "另辟",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "只吃",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "只吃",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "只得",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "只得",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "只有",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "只有",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "只见树木",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "只见树木",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "只见树木不见森林",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "只见树木不见森林",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "叮当",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "叮当",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "台湾",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "台湾",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "台灯",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "台灯",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "台钻",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "台钻",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "台风",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "台风",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "右拐",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "右拐",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "叶音",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "叶音",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "叹号",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "叹号",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "吁俞",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "吁俞",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "吁天",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "吁天",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "合中",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "合中",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "名复金瓯",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "名复金瓯",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "后昆",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "后昆",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "向导",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "向导",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "向者",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "向者",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "周恤",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "周恤",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "咨询",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "咨询",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "咸亨",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "咸亨",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "哀挽",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "哀挽",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "哗众",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "哗众",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "哗哗",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "哗哗",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "哪吒",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "哪吒",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "哺喂",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "哺喂",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "唇",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "唇",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "唇干",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "唇干",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "啮",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "啮",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "啮合",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "啮合",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "啰苏",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "啰苏",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "喂喂",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "喂喂",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "嗝症",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "嗝症",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "噎饥",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "噎饥",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "噪动",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "噪动",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "嚚暗",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "嚚暗",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "回复",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "回复",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "团子",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "团子",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "困乏",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "困乏",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "在泛",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "在泛",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "坛子",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "坛子",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "坝",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "坝",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "埙",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "埙",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "堙淀",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "堙淀",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "壶里乾坤",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "壶里乾坤",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "备御",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "备御",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "复上",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "复上",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "复住",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "复住",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "复信",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "复信",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "复冒",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "复冒",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "复呈",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "复呈",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "复命",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "复命",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "复墓",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "复墓",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "复宗",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "复宗",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "复帐",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "复帐",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "复帱",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "复帱",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "复成",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "复成",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "复按",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "复按",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "复文",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "复文",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "复杂",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "复杂",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "复杯",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "复杯",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "复校",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "复校",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "复瓿",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "复瓿",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "复电",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "复电",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "复盂",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "复盂",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "复育",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "复育",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "复蕉寻鹿",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "复蕉寻鹿",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "复逆",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "复逆",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "复酱瓿",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "复酱瓿",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "复醢",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "复醢",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "复露",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "复露",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "复鹿寻蕉",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "复鹿寻蕉",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "复鹿遗蕉",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "复鹿遗蕉",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "复鼎",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "复鼎",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "大夸",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "大夸",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "大曲",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "大曲",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "大目乾连冥间救母变文",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "大目乾连冥间救母变文",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "大蜡",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "大蜡",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "天璇",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "天璇",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "夫子",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "夫子",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "头发",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "头发",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "夸丽",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "夸丽",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "姌袅",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "姌袅",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "姜丝",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "姜丝",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "姜夔",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "姜夔",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "娴",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "娴",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "娴于",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "娴于",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "宁浩",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "宁浩",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "宫商角徵羽",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "宫商角徵羽",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "家什",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "家什",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "家具",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "家具",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "家庄",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "家庄",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "家私",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "家私",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "寮采",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "寮采",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "封弥",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "封弥",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "射复",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "射复",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "小价",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "小价",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "小庵",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "小庵",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "小范",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "小范",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "小铲",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "小铲",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "尸位",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "尸位",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "尼乾子",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "尼乾子",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "尼乾陀",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "尼乾陀",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "尽先",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "尽先",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "局促",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "局促",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "崖广",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "崖广",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "巨人症",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "巨人症",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "干净",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "干净",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "干涉",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "干涉",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "干部",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "干部",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "并上",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "并上",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "幺麽",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "幺麽",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "幺麽小丑",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "幺麽小丑",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "广丰",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "广丰",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "庇荫",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "庇荫",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "庵婪",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "庵婪",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "康乾",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "康乾",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "延挨",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "延挨",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "张法乾",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "张法乾",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "弥弥",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "弥弥",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "录录",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "录录",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "徵声",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "徵声",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "徵弦",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "徵弦",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "徵羽摩柯",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "徵羽摩柯",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "徵调",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "徵调",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "徵音",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "徵音",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "恢复",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "恢复",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "恤典",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "恤典",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "恶心",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "恶心",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "愈发",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "愈发",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "手表",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "手表",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "手酸",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "手酸",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "手链",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "手链",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "打挨",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "打挨",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "扣抵",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "扣抵",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "扭转乾坤",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "扭转乾坤",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "扯纤",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "扯纤",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "找借口",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "找借口",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "抵牾",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "抵牾",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "抵触",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "抵触",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "拉链",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "拉链",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "拉链工程",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "拉链工程",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "拜复",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "拜复",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "拮据",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "拮据",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "拾沈",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "拾沈",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "挂",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "挂",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "据了解",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "据了解",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "捻针",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "捻针",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "揹人",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "揹人",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "搜括",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "搜括",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "收获",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "收获",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "放松",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "放松",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "文锦复阱",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "文锦复阱",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "於世成",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "於世成",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "於乎",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "於乎",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "於仲完",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "於仲完",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "於伦",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "於伦",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "於其一",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "於其一",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "於则",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "於则",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "於勇明",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "於勇明",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "於单",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "於单",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "於呼哀哉",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "於呼哀哉",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "於坦",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "於坦",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "於崇文",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "於崇文",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "於忠祥",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "於忠祥",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "於惟一",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "於惟一",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "於戏",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "於戏",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "於敖",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "於敖",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "於梨华",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "於梨华",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "於清言",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "於清言",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "於潜",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "於潜",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "於琳",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "於琳",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "於穆",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "於穆",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "於竹屋",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "於竹屋",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "於菟",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "於菟",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "於邑",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "於邑",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "於陵子",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "於陵子",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "旋",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "旋",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "旋乾转坤",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "旋乾转坤",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "旋转乾坤",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "旋转乾坤",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "旋转乾坤之力",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "旋转乾坤之力",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "日历",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "日历",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "时钟",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "时钟",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "昆剧",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "昆剧",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "明了",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "明了",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "明复",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "明复",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "暴腌",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "暴腌",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "朝乾夕惕",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "朝乾夕惕",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "木吒",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "木吒",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "朱俊",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "朱俊",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "朱批",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "朱批",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "李乾德",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "李乾德",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "李泽钜",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "李泽钜",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "李链福",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "李链福",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "李锺郁",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "李锺郁",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "杠一",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "杠一",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "松坝",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "松坝",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "板板",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "板板",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "极",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "极",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "柜柳",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "柜柳",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "根据",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "根据",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "樊於期",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "樊於期",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "欺蒙",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "欺蒙",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "殊域周咨录",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "殊域周咨录",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "残余沾染",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "残余沾染",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "毁弃",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "毁弃",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "毁炎",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "毁炎",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "毕昇",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "毕昇",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "汇报",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "汇报",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "污蔑",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "污蔑",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "汹涌",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "汹涌",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "沉没",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "沉没",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "沉没成本",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "沉没成本",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "沉积",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "沉积",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "沉船",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "沉船",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "沉默",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "沉默",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "治愈",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "治愈",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "沾体",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "沾体",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "泛水凌山",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "泛水凌山",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "泛滥",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "泛滥",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "洪适",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "洪适",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "流徵",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "流徵",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "浇漓",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "浇漓",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "浓郁",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "浓郁",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "浪荡乾坤",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "浪荡乾坤",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "海淀",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "海淀",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "海苔",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "海苔",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "涂坤",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "涂坤",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "滑借",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "滑借",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "滟",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "滟",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "漓水",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "漓水",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "烘熏",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "烘熏",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "熏习",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "熏习",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "狐借虎威",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "狐借虎威",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "珍珠项链",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "珍珠项链",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "璇",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "璇",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "甚钜",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "甚钜",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "申复",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "申复",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "电复",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "电复",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "症结",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "症结",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "痕迹",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "痕迹",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "白云",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "白云",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "白苹",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "白苹",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "皂化",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "皂化",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "皂白",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "皂白",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "皇后",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "皇后",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "盗跖",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "盗跖",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "硗确",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "硗确",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "示复",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "示复",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "祇",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "祇",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "禀复",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "禀复",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "私仇",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "私仇",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "秋千",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "秋千",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "种子",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "种子",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "种放",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "种放",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "竺乾",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "竺乾",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "笃麽",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "笃麽",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "答复",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "答复",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "筹划",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "筹划",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "简单明了",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "简单明了",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "素借",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "素借",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "紧绷",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "紧绷",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "绱",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "绱",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "绷",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "绷",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "老蒙",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "老蒙",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "联系",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "联系",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "肘手链足",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "肘手链足",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "胜利",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "胜利",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "胜肽",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "胜肽",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "胡同",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "胡同",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "腊之以为饵",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "腊之以为饵",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "腊味",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "腊味",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "腌䐶",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "腌䐶",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "膻",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "膻",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "膻中",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "膻中",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "舍己芸人",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "舍己芸人",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "艳",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "艳",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "花药",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "花药",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "芸薹",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "芸薹",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "苏醒",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "苏醒",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "苹萦",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "苹萦",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "茵借",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "茵借",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "草荐",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "草荐",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "荡复",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "荡复",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "获得",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "获得",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "菜苔",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "菜苔",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "萝卜",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "萝卜",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "萧乾",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "萧乾",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "蒜薹",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "蒜薹",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "虫部",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "虫部",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "蚝",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "蚝",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "蚝涌",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "蚝涌",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "蝎",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "蝎",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "蝎谮",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "蝎谮",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "表荐",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "表荐",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "表面",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "表面",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "袅窕",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "袅窕",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "袖里乾坤",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "袖里乾坤",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "裥",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "裥",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "覆盖",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "覆盖",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "见复",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "见复",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "规矩准绳",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "规矩准绳",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "角徵",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "角徵",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "角徵羽",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "角徵羽",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "计划",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "计划",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "证",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "证",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "证明",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "证明",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "词汇",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "词汇",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "谥",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "谥",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "貂复额",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "貂复额",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "赋闲",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "赋闲",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "赒济",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "赒济",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "赝",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "赝",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "跖",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "跖",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "踅门了户",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "踅门了户",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "躏借",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "躏借",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "适合",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "适合",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "郭子乾",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "郭子乾",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "酒帘",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "酒帘",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "酒逢知己千锺少",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "酒逢知己千锺少",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "酒逢知己千锺少话不投机半句多",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "酒逢知己千锺少话不投机半句多",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "酝借",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "酝借",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "重复",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "重复",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "金吒",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "金吒",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "金链",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "金链",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "钜万",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "钜万",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "钜子",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "钜子",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "钜防",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "钜防",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "钟",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "钟",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "钟情",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "钟情",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "钥",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "钥",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "钥匙链",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "钥匙链",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "钧复",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "钧复",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "钫",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "钫",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "钱锺书",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "钱锺书",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "钻",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "钻",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "钻石项链",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "钻石项链",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "铁链",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "铁链",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "铰链",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "铰链",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "银链",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "银链",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "链坠",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "链坠",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "链子",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "链子",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "链形",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "链形",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "链条",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "链条",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "链锁",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "链锁",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "链锤",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "链锤",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "锁链",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "锁链",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "锫",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "锫",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "锺万梅",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "锺万梅",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "锺重发",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "锺重发",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "锺锻",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "锺锻",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "锺馗",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "锺馗",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "锻锺",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "锻锺",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "镋",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "镋",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "镎",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "镎",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "镢",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "镢",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "镰仓",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "镰仓",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "镰状细胞血症",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "镰状细胞血症",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "闹着玩儿",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "闹着玩儿",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "雁杳鱼沉",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "雁杳鱼沉",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "露复",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "露复",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "韩复矩",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "韩复矩",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "项链",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "项链",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "顾借",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "顾借",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "颇复",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "颇复",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "颈链",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "颈链",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "颠乾倒坤",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "颠乾倒坤",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "颠倒乾坤",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "颠倒乾坤",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "鹇",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "鹇",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "麽些族",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "麽些族",
+     "features": {}
+    }
+   ]
+  },
+  {
+   "lemma": "黄锺公",
+   "category": "NOUN",
+   "forms": [
+    {
+     "form": "黄锺公",
      "features": {}
     }
    ]
@@ -4561,6 +11829,474 @@
    ]
   },
   {
+   "lemma": "帮忙",
+   "category": "VERB",
+   "stem": "帮忙",
+   "slots": [
+    {
+     "id": "aspect",
+     "members": [
+      {
+       "form": "",
+       "features": {
+        "VerbForm": "Fin"
+       }
+      },
+      {
+       "form": "了",
+       "features": {
+        "VerbForm": "Fin",
+        "Aspect": "Perf"
+       }
+      },
+      {
+       "form": "着",
+       "features": {
+        "VerbForm": "Fin",
+        "Aspect": "Dur"
+       }
+      },
+      {
+       "form": "过",
+       "features": {
+        "VerbForm": "Fin",
+        "Aspect": "Exp"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "lemma": "见面",
+   "category": "VERB",
+   "stem": "见面",
+   "slots": [
+    {
+     "id": "aspect",
+     "members": [
+      {
+       "form": "",
+       "features": {
+        "VerbForm": "Fin"
+       }
+      },
+      {
+       "form": "了",
+       "features": {
+        "VerbForm": "Fin",
+        "Aspect": "Perf"
+       }
+      },
+      {
+       "form": "着",
+       "features": {
+        "VerbForm": "Fin",
+        "Aspect": "Dur"
+       }
+      },
+      {
+       "form": "过",
+       "features": {
+        "VerbForm": "Fin",
+        "Aspect": "Exp"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "lemma": "睡觉",
+   "category": "VERB",
+   "stem": "睡觉",
+   "slots": [
+    {
+     "id": "aspect",
+     "members": [
+      {
+       "form": "",
+       "features": {
+        "VerbForm": "Fin"
+       }
+      },
+      {
+       "form": "了",
+       "features": {
+        "VerbForm": "Fin",
+        "Aspect": "Perf"
+       }
+      },
+      {
+       "form": "着",
+       "features": {
+        "VerbForm": "Fin",
+        "Aspect": "Dur"
+       }
+      },
+      {
+       "form": "过",
+       "features": {
+        "VerbForm": "Fin",
+        "Aspect": "Exp"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "lemma": "结婚",
+   "category": "VERB",
+   "stem": "结婚",
+   "slots": [
+    {
+     "id": "aspect",
+     "members": [
+      {
+       "form": "",
+       "features": {
+        "VerbForm": "Fin"
+       }
+      },
+      {
+       "form": "了",
+       "features": {
+        "VerbForm": "Fin",
+        "Aspect": "Perf"
+       }
+      },
+      {
+       "form": "着",
+       "features": {
+        "VerbForm": "Fin",
+        "Aspect": "Dur"
+       }
+      },
+      {
+       "form": "过",
+       "features": {
+        "VerbForm": "Fin",
+        "Aspect": "Exp"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "lemma": "说话",
+   "category": "VERB",
+   "stem": "说话",
+   "slots": [
+    {
+     "id": "aspect",
+     "members": [
+      {
+       "form": "",
+       "features": {
+        "VerbForm": "Fin"
+       }
+      },
+      {
+       "form": "了",
+       "features": {
+        "VerbForm": "Fin",
+        "Aspect": "Perf"
+       }
+      },
+      {
+       "form": "着",
+       "features": {
+        "VerbForm": "Fin",
+        "Aspect": "Dur"
+       }
+      },
+      {
+       "form": "过",
+       "features": {
+        "VerbForm": "Fin",
+        "Aspect": "Exp"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "lemma": "聊天",
+   "category": "VERB",
+   "stem": "聊天",
+   "slots": [
+    {
+     "id": "aspect",
+     "members": [
+      {
+       "form": "",
+       "features": {
+        "VerbForm": "Fin"
+       }
+      },
+      {
+       "form": "了",
+       "features": {
+        "VerbForm": "Fin",
+        "Aspect": "Perf"
+       }
+      },
+      {
+       "form": "着",
+       "features": {
+        "VerbForm": "Fin",
+        "Aspect": "Dur"
+       }
+      },
+      {
+       "form": "过",
+       "features": {
+        "VerbForm": "Fin",
+        "Aspect": "Exp"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "lemma": "毕业",
+   "category": "VERB",
+   "stem": "毕业",
+   "slots": [
+    {
+     "id": "aspect",
+     "members": [
+      {
+       "form": "",
+       "features": {
+        "VerbForm": "Fin"
+       }
+      },
+      {
+       "form": "了",
+       "features": {
+        "VerbForm": "Fin",
+        "Aspect": "Perf"
+       }
+      },
+      {
+       "form": "着",
+       "features": {
+        "VerbForm": "Fin",
+        "Aspect": "Dur"
+       }
+      },
+      {
+       "form": "过",
+       "features": {
+        "VerbForm": "Fin",
+        "Aspect": "Exp"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "lemma": "离婚",
+   "category": "VERB",
+   "stem": "离婚",
+   "slots": [
+    {
+     "id": "aspect",
+     "members": [
+      {
+       "form": "",
+       "features": {
+        "VerbForm": "Fin"
+       }
+      },
+      {
+       "form": "了",
+       "features": {
+        "VerbForm": "Fin",
+        "Aspect": "Perf"
+       }
+      },
+      {
+       "form": "着",
+       "features": {
+        "VerbForm": "Fin",
+        "Aspect": "Dur"
+       }
+      },
+      {
+       "form": "过",
+       "features": {
+        "VerbForm": "Fin",
+        "Aspect": "Exp"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "lemma": "生气",
+   "category": "VERB",
+   "stem": "生气",
+   "slots": [
+    {
+     "id": "aspect",
+     "members": [
+      {
+       "form": "",
+       "features": {
+        "VerbForm": "Fin"
+       }
+      },
+      {
+       "form": "了",
+       "features": {
+        "VerbForm": "Fin",
+        "Aspect": "Perf"
+       }
+      },
+      {
+       "form": "着",
+       "features": {
+        "VerbForm": "Fin",
+        "Aspect": "Dur"
+       }
+      },
+      {
+       "form": "过",
+       "features": {
+        "VerbForm": "Fin",
+        "Aspect": "Exp"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "lemma": "担心",
+   "category": "VERB",
+   "stem": "担心",
+   "slots": [
+    {
+     "id": "aspect",
+     "members": [
+      {
+       "form": "",
+       "features": {
+        "VerbForm": "Fin"
+       }
+      },
+      {
+       "form": "了",
+       "features": {
+        "VerbForm": "Fin",
+        "Aspect": "Perf"
+       }
+      },
+      {
+       "form": "着",
+       "features": {
+        "VerbForm": "Fin",
+        "Aspect": "Dur"
+       }
+      },
+      {
+       "form": "过",
+       "features": {
+        "VerbForm": "Fin",
+        "Aspect": "Exp"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "lemma": "游泳",
+   "category": "VERB",
+   "stem": "游泳",
+   "slots": [
+    {
+     "id": "aspect",
+     "members": [
+      {
+       "form": "",
+       "features": {
+        "VerbForm": "Fin"
+       }
+      },
+      {
+       "form": "了",
+       "features": {
+        "VerbForm": "Fin",
+        "Aspect": "Perf"
+       }
+      },
+      {
+       "form": "着",
+       "features": {
+        "VerbForm": "Fin",
+        "Aspect": "Dur"
+       }
+      },
+      {
+       "form": "过",
+       "features": {
+        "VerbForm": "Fin",
+        "Aspect": "Exp"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "lemma": "洗澡",
+   "category": "VERB",
+   "stem": "洗澡",
+   "slots": [
+    {
+     "id": "aspect",
+     "members": [
+      {
+       "form": "",
+       "features": {
+        "VerbForm": "Fin"
+       }
+      },
+      {
+       "form": "了",
+       "features": {
+        "VerbForm": "Fin",
+        "Aspect": "Perf"
+       }
+      },
+      {
+       "form": "着",
+       "features": {
+        "VerbForm": "Fin",
+        "Aspect": "Dur"
+       }
+      },
+      {
+       "form": "过",
+       "features": {
+        "VerbForm": "Fin",
+        "Aspect": "Exp"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
    "lemma": "老师",
    "category": "NOUN",
    "stem": "老师",
@@ -5195,16 +12931,6 @@
    "scope": "predicate_complex"
   },
   {
-   "id": "neg-meiyou",
-   "kind": "negator",
-   "construction": "sentence",
-   "lemma": "没有",
-   "zones": [
-    "preverbal"
-   ],
-   "scope": "predicate_complex"
-  },
-  {
    "id": "modal-neng",
    "kind": "modal",
    "lemma": "能",
@@ -5638,7 +13364,7 @@
   },
   {
    "source": "情有獨鍾",
-   "expansion": "情有独钟 情有独锺"
+   "expansion": "情有独钟"
   },
   {
    "source": "憑藉",
@@ -5970,7 +13696,7 @@
   },
   {
    "source": "老態龍鍾",
-   "expansion": "老态龙钟 老态龙锺"
+   "expansion": "老态龙钟"
   },
   {
    "source": "肘手鍊足",
@@ -6390,7 +14116,7 @@
   },
   {
    "source": "鍾繇",
-   "expansion": "钟繇 锺繇"
+   "expansion": "钟繇"
   },
   {
    "source": "鍾萬梅",
@@ -6470,7 +14196,7 @@
   },
   {
    "source": "龍鍾",
-   "expansion": "龙钟 龙锺"
+   "expansion": "龙钟"
   },
   {
    "source": "㑮",
@@ -7274,7 +15000,7 @@
   },
   {
    "source": "乾",
-   "expansion": "干 乾"
+   "expansion": "干"
   },
   {
    "source": "亂",
@@ -7542,7 +15268,7 @@
   },
   {
    "source": "儘",
-   "expansion": "尽 侭"
+   "expansion": "尽"
   },
   {
    "source": "償",
@@ -7658,7 +15384,7 @@
   },
   {
    "source": "剋",
-   "expansion": "克 剋"
+   "expansion": "克"
   },
   {
    "source": "剎",
@@ -7698,7 +15424,7 @@
   },
   {
    "source": "劃",
-   "expansion": "划 㓰"
+   "expansion": "划"
   },
   {
    "source": "劇",
@@ -8054,7 +15780,7 @@
   },
   {
    "source": "噁",
-   "expansion": "恶 𫫇"
+   "expansion": "恶"
   },
   {
    "source": "噅",
@@ -8106,7 +15832,7 @@
   },
   {
    "source": "噹",
-   "expansion": "当 𪠽"
+   "expansion": "当"
   },
   {
    "source": "嚀",
@@ -8490,7 +16216,7 @@
   },
   {
    "source": "夥",
-   "expansion": "伙 夥"
+   "expansion": "伙"
   },
   {
    "source": "夾",
@@ -8854,7 +16580,7 @@
   },
   {
    "source": "崙",
-   "expansion": "仑 𪨧"
+   "expansion": "仑"
   },
   {
    "source": "崢",
@@ -9126,7 +16852,7 @@
   },
   {
    "source": "廬",
-   "expansion": "庐 𪪏"
+   "expansion": "庐"
   },
   {
    "source": "廳",
@@ -9202,7 +16928,7 @@
   },
   {
    "source": "彷",
-   "expansion": "彷 仿"
+   "expansion": "彷"
   },
   {
    "source": "彿",
@@ -9230,7 +16956,7 @@
   },
   {
    "source": "徵",
-   "expansion": "征 徵"
+   "expansion": "征"
   },
   {
    "source": "徹",
@@ -9530,7 +17256,7 @@
   },
   {
    "source": "戰",
-   "expansion": "战 𢧐"
+   "expansion": "战"
   },
   {
    "source": "戱",
@@ -9794,7 +17520,7 @@
   },
   {
    "source": "擣",
-   "expansion": "捣 𢭏"
+   "expansion": "捣"
   },
   {
    "source": "擫",
@@ -9966,7 +17692,7 @@
   },
   {
    "source": "於",
-   "expansion": "于 於"
+   "expansion": "于"
   },
   {
    "source": "旂",
@@ -11182,7 +18908,7 @@
   },
   {
    "source": "瀋",
-   "expansion": "沈 渖"
+   "expansion": "沈"
   },
   {
    "source": "瀏",
@@ -11222,7 +18948,7 @@
   },
   {
    "source": "瀰",
-   "expansion": "弥 㳽"
+   "expansion": "弥"
   },
   {
    "source": "瀲",
@@ -11530,7 +19256,7 @@
   },
   {
    "source": "牴",
-   "expansion": "牴 抵"
+   "expansion": "牴"
   },
   {
    "source": "牽",
@@ -11862,7 +19588,7 @@
   },
   {
    "source": "畫",
-   "expansion": "画 划"
+   "expansion": "画"
   },
   {
    "source": "異",
@@ -12146,7 +19872,7 @@
   },
   {
    "source": "瞭",
-   "expansion": "瞭 了"
+   "expansion": "瞭"
   },
   {
    "source": "瞶",
@@ -12314,7 +20040,7 @@
   },
   {
    "source": "祇",
-   "expansion": "祇 只"
+   "expansion": "祇"
   },
   {
    "source": "祕",
@@ -13146,7 +20872,7 @@
   },
   {
    "source": "綵",
-   "expansion": "彩 䌽"
+   "expansion": "彩"
   },
   {
    "source": "綸",
@@ -13226,7 +20952,7 @@
   },
   {
    "source": "線",
-   "expansion": "线 缐"
+   "expansion": "线"
   },
   {
    "source": "緝",
@@ -14338,7 +22064,7 @@
   },
   {
    "source": "薹",
-   "expansion": "苔 薹"
+   "expansion": "苔"
   },
   {
    "source": "薺",
@@ -14346,7 +22072,7 @@
   },
   {
    "source": "藉",
-   "expansion": "藉 借"
+   "expansion": "藉"
   },
   {
    "source": "藍",
@@ -14414,7 +22140,7 @@
   },
   {
    "source": "蘋",
-   "expansion": "苹 𬞟"
+   "expansion": "苹"
   },
   {
    "source": "蘚",
@@ -14686,7 +22412,7 @@
   },
   {
    "source": "衹",
-   "expansion": "衹 只"
+   "expansion": "衹"
   },
   {
    "source": "袞",
@@ -14794,7 +22520,7 @@
   },
   {
    "source": "襬",
-   "expansion": "摆 䙓"
+   "expansion": "摆"
   },
   {
    "source": "襯",
@@ -14818,7 +22544,7 @@
   },
   {
    "source": "覆",
-   "expansion": "覆 复"
+   "expansion": "覆"
   },
   {
    "source": "覈",
@@ -14978,7 +22704,7 @@
   },
   {
    "source": "託",
-   "expansion": "托 讬"
+   "expansion": "托"
   },
   {
    "source": "記",
@@ -15438,7 +23164,7 @@
   },
   {
    "source": "諫",
-   "expansion": "谏 𫍝"
+   "expansion": "谏"
   },
   {
    "source": "諭",
@@ -15446,7 +23172,7 @@
   },
   {
    "source": "諮",
-   "expansion": "咨 谘"
+   "expansion": "咨"
   },
   {
    "source": "諯",
@@ -15722,7 +23448,7 @@
   },
   {
    "source": "譾",
-   "expansion": "谫 𫍿"
+   "expansion": "谫"
   },
   {
    "source": "讀",
@@ -15890,7 +23616,7 @@
   },
   {
    "source": "買",
-   "expansion": "买 𧹒"
+   "expansion": "买"
   },
   {
    "source": "貸",
@@ -17174,7 +24900,7 @@
   },
   {
    "source": "鉅",
-   "expansion": "巨 钜"
+   "expansion": "巨"
   },
   {
    "source": "鉆",
@@ -17738,7 +25464,7 @@
   },
   {
    "source": "鍊",
-   "expansion": "炼 链 𫔀"
+   "expansion": "炼"
   },
   {
    "source": "鍋",
@@ -17818,7 +25544,7 @@
   },
   {
    "source": "鍾",
-   "expansion": "钟 锺"
+   "expansion": "钟"
   },
   {
    "source": "鎂",
@@ -17970,7 +25696,7 @@
   },
   {
    "source": "鏇",
-   "expansion": "旋 镟"
+   "expansion": "旋"
   },
   {
    "source": "鏈",
@@ -18322,7 +26048,7 @@
   },
   {
    "source": "钁",
-   "expansion": "镢 䦆"
+   "expansion": "镢"
   },
   {
    "source": "钂",
@@ -18358,7 +26084,7 @@
   },
   {
    "source": "開",
-   "expansion": "开 𫔭"
+   "expansion": "开"
   },
   {
    "source": "閌",
@@ -18386,7 +26112,7 @@
   },
   {
    "source": "閒",
-   "expansion": "闲 𫔮"
+   "expansion": "闲"
   },
   {
    "source": "間",
@@ -18582,7 +26308,7 @@
   },
   {
    "source": "阪",
-   "expansion": "阪 坂"
+   "expansion": "阪"
   },
   {
    "source": "陘",
@@ -18774,7 +26500,7 @@
   },
   {
    "source": "靦",
-   "expansion": "腼 䩄"
+   "expansion": "腼"
   },
   {
    "source": "靧",
@@ -18854,7 +26580,7 @@
   },
   {
    "source": "韝",
-   "expansion": "鞲 𫖕"
+   "expansion": "鞲"
   },
   {
    "source": "韞",
@@ -19066,7 +26792,7 @@
   },
   {
    "source": "願",
-   "expansion": "愿 𫖸"
+   "expansion": "愿"
   },
   {
    "source": "顙",
@@ -19346,7 +27072,7 @@
   },
   {
    "source": "餘",
-   "expansion": "余 馀"
+   "expansion": "余"
   },
   {
    "source": "餚",
@@ -19390,7 +27116,7 @@
   },
   {
    "source": "餬",
-   "expansion": "糊 𫗫"
+   "expansion": "糊"
   },
   {
    "source": "餭",
@@ -19398,7 +27124,7 @@
   },
   {
    "source": "餱",
-   "expansion": "糇 𫗯"
+   "expansion": "糇"
   },
   {
    "source": "餳",
@@ -19406,7 +27132,7 @@
   },
   {
    "source": "餵",
-   "expansion": "喂 𫗭"
+   "expansion": "喂"
   },
   {
    "source": "餶",
@@ -19838,7 +27564,7 @@
   },
   {
    "source": "驄",
-   "expansion": "骢 𩨂"
+   "expansion": "骢"
   },
   {
    "source": "驅",
@@ -20886,7 +28612,7 @@
   },
   {
    "source": "鵰",
-   "expansion": "雕 𫛲"
+   "expansion": "雕"
   },
   {
    "source": "鵲",
@@ -21242,7 +28968,7 @@
   },
   {
    "source": "麪",
-   "expansion": "面 麺"
+   "expansion": "面"
   },
   {
    "source": "麫",
@@ -21266,11 +28992,11 @@
   },
   {
    "source": "麴",
-   "expansion": "曲 麹"
+   "expansion": "曲"
   },
   {
    "source": "麵",
-   "expansion": "面 麺"
+   "expansion": "面"
   },
   {
    "source": "麷",
@@ -21278,11 +29004,11 @@
   },
   {
    "source": "麼",
-   "expansion": "么 麽"
+   "expansion": "么"
   },
   {
    "source": "麽",
-   "expansion": "么 麽"
+   "expansion": "么"
   },
   {
    "source": "黃",
@@ -21406,7 +29132,7 @@
   },
   {
    "source": "齧",
-   "expansion": "啮 𫜩"
+   "expansion": "啮"
   },
   {
    "source": "齩",
@@ -22925,9 +30651,7 @@
    "expansion": "𫜫"
   }
  ],
- "garbled_relations": [
-  "是"
- ],
+ "garbled_relations": [],
  "token_material": [
   "“",
   "”",
