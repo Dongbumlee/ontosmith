@@ -292,6 +292,12 @@ class Format2Surface:
     # syllables before comparison — a closed expansion
     # cannot express it, because one source character's
     # conjoining form depends on its position in the run.
+    sentence_boundaries: str = ""
+    # The sentence terminators this surface declares, as a
+    # string of characters (the field name is borrowed from
+    # the format-1 surface; the meaning is format 2's own,
+    # stated at template_core._sentences). An undeclaring
+    # surface gets the standing split rule unchanged.
     substring_by_first: Mapping[str, tuple[str, ...]] = \
         field(default_factory=dict)
     substring_singletons: frozenset = frozenset()
@@ -377,6 +383,7 @@ _ARTEFACT_FIELDS = {
     "closed_expansions", "garbled_relations", "token_material",
     "bound_nominals",
     "compat_jamo_map",
+    "sentence_boundaries",
 }
 
 _REQUIRED_FIELDS = {
@@ -1295,6 +1302,13 @@ def validate_format2_surface(data) -> list[str]:
         defects.append(
             f"concord {data['concord']!r} is not a collapse "
             f"rule {list(_CONCORD_RULES)}")
+    if "sentence_boundaries" in data:
+        sb = data["sentence_boundaries"]
+        if not isinstance(sb, str) or not sb \
+                or any(ch.isspace() for ch in sb):
+            defects.append(
+                "sentence_boundaries is not a non-empty "
+                "string of terminator characters")
     for i, e in enumerate(data.get("closed_expansions") or []):
         if not isinstance(e, dict) \
                 or set(e) != {"source", "expansion"} \
@@ -1579,7 +1593,9 @@ def format2_surface_from_artefact(
                           jongseong=e["jongseong"])
             for e in data.get("compat_jamo_map") or ()),
         substring_by_first=sub_by_first,
-        substring_singletons=sub_singletons)
+        substring_singletons=sub_singletons,
+        sentence_boundaries=data.get(
+            "sentence_boundaries") or "")
 
 
 # ------------------------------------------------------------------

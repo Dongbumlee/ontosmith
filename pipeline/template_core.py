@@ -118,9 +118,30 @@ def _fold(text: str) -> str:
     return unicodedata.normalize("NFC", text).lower()
 
 
-def _sentences(text: str) -> list[str]:
-    return [part.strip() for part in _SENTENCE_SPLIT.split(text)
-            if part.strip()]
+def _sentences(text: str, boundaries: str = "") -> list[str]:
+    """The sentences of one excerpt. A surface that declares
+    no ``sentence_boundaries`` gets the standing rule,
+    unchanged. A declaring surface gets the declared
+    semantics, stated in full: the split happens immediately
+    after a declared terminator character, the terminator
+    stays at the end of the sentence it closes, and no
+    whitespace is required after it. (The format-1 surface
+    field of the same name carries a different meaning —
+    that pipeline consumes its boundary characters — and
+    none of it is imported here.)"""
+    if not boundaries:
+        return [part.strip()
+                for part in _SENTENCE_SPLIT.split(text)
+                if part.strip()]
+    parts = []
+    start = 0
+    for i, ch in enumerate(text):
+        if ch in boundaries:
+            parts.append(text[start:i + 1])
+            start = i + 1
+    if start < len(text):
+        parts.append(text[start:])
+    return [part.strip() for part in parts if part.strip()]
 
 
 def _sentence_tokens(surface: Format2Surface,
@@ -6665,7 +6686,8 @@ def template_verdict(surface: Format2Surface,
     if not quote_folded:
         return TemplateVerdict(UNATTESTED, None,
                                ("quote:empty",), ())
-    for sentence in _sentences(excerpt):
+    for sentence in _sentences(excerpt,
+                               surface.sentence_boundaries):
         tokens = [_token_item(surface, text, i,
                               f2.readings_for_token(surface, text))
                   for i, text in enumerate(
