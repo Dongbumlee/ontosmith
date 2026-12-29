@@ -127,10 +127,10 @@ class SubstringSegmentationTest(unittest.TestCase):
     def test_undeclared_punctuation_leaves_stream_and_mass(
             self):
         self.assertEqual(
-            tc._sentence_tokens(self.surface, "我，学习"),
+            tc._sentence_tokens(self.surface, "我\uFF0C学习"),
             ["我", "学习"])
         self.assertEqual(
-            tc._sentence_tokens(self.surface, "我、学习：中文"),
+            tc._sentence_tokens(self.surface, "我、学习\uFF1A中文"),
             ["我", "学习", "中文"])
 
     def test_traditional_input_folds_before_segmentation(
@@ -196,10 +196,10 @@ class TokenMaterialTest(unittest.TestCase):
 
     def test_declared_material_is_a_token(self):
         surface = _surface(_MAIN_FORMS, _MAIN_EXPANSIONS,
-                           token_material=["？"])
+                           token_material=["\uFF1F"])
         self.assertEqual(
-            tc._sentence_tokens(surface, "中文？"),
-            ["中文", "？"])
+            tc._sentence_tokens(surface, "中文\uFF1F"),
+            ["中文", "\uFF1F"])
 
     def test_multi_character_punctuation_material_survives(
             self):

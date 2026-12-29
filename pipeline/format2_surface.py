@@ -1270,7 +1270,7 @@ def validate_format2_surface(data) -> list[str]:
         defects.append(
             f"token_strategy {strategy!r} is not a strategy "
             f"the core implements "
-            f"{list(_ls._KNOWN_STRATEGIES) + [_ls.SUBSTRING]}")
+            f"{[*list(_ls._KNOWN_STRATEGIES), _ls.SUBSTRING]}")
     vocab = _vocabulary(data, defects)
     _validate_routing(data, defects)
     _validate_paradigms(data["paradigms"], defects, vocab)

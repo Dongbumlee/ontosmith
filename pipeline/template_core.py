@@ -204,17 +204,17 @@ def _substring_segment(surface: Format2Surface,
             length = step[1]
             u, t, seq, _ = best[i + length][0]
             if run:
-                return (u, t + 1, (0, length) + seq)
-            return (u, t + 1, (length,) + seq)
+                return (u, t + 1, (0, length, *seq))
+            return (u, t + 1, (length, *seq))
         if kind == "drop":
             u, t, seq, _ = best[i + 1][0]
             if run:
-                return (u, t, (0,) + seq)
+                return (u, t, (0, *seq))
             return (u, t, seq)
         # "skip": one uncovered word character.
         u, t, seq, _ = best[i + 1][1]
         return (u + 1, t if run else t + 1,
-                (seq[0] + 1,) + seq[1:])
+                (seq[0] + 1, *seq[1:]))
 
     def steps_at(i, run):
         ch = s[i]
@@ -255,7 +255,7 @@ def _substring_segment(surface: Format2Surface,
         for run in (0, 1):
             winner = None
             for step in steps_at(i, run):
-                cand = compose(i, run, step) + (step,)
+                cand = (*compose(i, run, step), step)
                 winner = cand if winner is None \
                     else better(winner, cand)
             best[i][run] = winner
