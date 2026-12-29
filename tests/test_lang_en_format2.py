@@ -231,7 +231,7 @@ class TestPackLoading(_EnSurface):
     def test_installed_candidate_set_is_presented_whole(self):
         resolved = pc.resolved_language_surfaces_format2(ROOT)
         self.assertEqual(set(resolved),
-                         {"de", "es", "ko", "en"})
+                         {"de", "es", "ko", "en", "zh"})
         self.assertEqual(resolved["en"].pack_id, "lang-en")
 
     def test_format1_surface_still_resolves(self):

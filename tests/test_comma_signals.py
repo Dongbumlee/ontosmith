@@ -124,6 +124,14 @@ class InstalledPacksTest(unittest.TestCase):
     def test_installed_packs_carry_the_standing_set(self):
         resolved = pc.resolved_language_surfaces_format2(ROOT)
         for lang, surface in resolved.items():
+            if lang == "zh":
+                # The one pack that declares a wider set:
+                # the ASCII comma and the fullwidth comma
+                # its design names.
+                self.assertEqual(
+                    surface.comma_signals,
+                    frozenset({",", FULLWIDTH_COMMA}))
+                continue
             self.assertEqual(
                 surface.comma_signals, frozenset({","}),
                 f"{lang} widened without a declaration")

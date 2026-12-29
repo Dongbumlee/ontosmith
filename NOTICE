@@ -47,3 +47,13 @@ time and is not bundled in this repository.
 - Example and demo corpora (examples/) — self-authored for
   this project (fictional studios and workshops); they
   contain no third-party text.
+- OpenCC — Apache License 2.0, © the OpenCC contributors.
+  The lang-zh pack's traditional-to-simplified folding
+  table (its surface's closed_expansions) is carried from
+  OpenCC ver.1.1.9's TSCharacters and TSPhrases
+  dictionaries, and the pack's merge and protection sets
+  are derived from the same release's dictionaries
+  (STCharacters inverted; TSPhrases by the differing-
+  expansion rule), each derivation recorded in the pack's
+  pinned set files.
+  Source: https://github.com/BYVoid/OpenCC
