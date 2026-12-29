@@ -48,11 +48,11 @@ class LoadingTest(unittest.TestCase):
 
     def test_declared_boundaries_are_stored(self):
         surface = f2.format2_surface_from_artefact(
-            _artefact("。！？.!?"),
+            _artefact("。\uFF01\uFF1F.!?"),
             pack_id="zh-fixture", pack_version="0.0.0",
             artefact_sha256="0" * 64)
         self.assertEqual(surface.sentence_boundaries,
-                         "。！？.!?")
+                         "。\uFF01\uFF1F.!?")
 
     def test_undeclared_surface_gets_the_empty_declaration(
             self):
@@ -73,7 +73,7 @@ class LoadingTest(unittest.TestCase):
 
 
 class DeclaredSemanticsTest(unittest.TestCase):
-    B = "。！？.!?"
+    B = "。\uFF01\uFF1F.!?"
 
     def test_split_needs_no_whitespace(self):
         self.assertEqual(
@@ -102,6 +102,22 @@ class DeclaredSemanticsTest(unittest.TestCase):
         self.assertEqual(
             tc._sentences("Wait。。Go", self.B),
             ["Wait。", "。", "Go"])
+
+    def test_terminator_at_the_start_and_terminator_only(
+            self):
+        self.assertEqual(
+            tc._sentences("。中文", "。"), ["。", "中文"])
+        self.assertEqual(tc._sentences("。", "。"), ["。"])
+
+    def test_declaration_characters_are_plain_characters(
+            self):
+        # Regex-special characters in the declaration are
+        # characters, not pattern syntax; a duplicated
+        # character declares the same set.
+        self.assertEqual(
+            tc._sentences("a*b+c", "*+"), ["a*", "b+", "c"])
+        self.assertEqual(
+            tc._sentences("a.b", ".."), ["a.", "b"])
 
 
 class StandingRuleTest(unittest.TestCase):
