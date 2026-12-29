@@ -212,7 +212,7 @@ class TestRoutingTwoSurfaces(_EsSurface):
         # set the empty-evidence abstention would be
         # vacuous.
         self.assertEqual(set(self._candidates()),
-                         {"de", "es", "en", "ko"})
+                         {"de", "es", "en", "ko", "zh"})
 
     def test_german_quote_routes_to_de(self):
         quote = ("Der Käufer überweist den Betrag auf das "

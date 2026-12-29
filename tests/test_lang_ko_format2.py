@@ -251,7 +251,7 @@ class TestRouting(_KoSurface):
 
     def test_the_whole_candidate_set_is_presented(self):
         self.assertEqual(set(self._candidates()),
-                         {"de", "es", "ko", "en"})
+                         {"de", "es", "ko", "en", "zh"})
 
     def test_korean_quote_routes_to_ko(self):
         quote = ("푸른소재는 양극재를 공급하고 전해액을 "

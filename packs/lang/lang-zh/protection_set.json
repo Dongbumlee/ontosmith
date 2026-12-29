@@ -1,0 +1,1044 @@
+{
+ "derived_from": "OpenCC ver.1.1.9 TSPhrases.txt by the §3.5 rule (declared expansion differs from char-by-char folding)",
+ "folding_table_sha256": "488aded3ca51f1fedac78a836a62ae4f3678e16ebd196342278e0e682d6dde60",
+ "count": 259,
+ "entries_sha256": "49c4e32000d9a1717103d552547ad81a94f1633fde470f5cfdc784faa733c79a",
+ "entries": [
+  {
+   "source": "一目瞭然",
+   "expansion": "一目了然"
+  },
+  {
+   "source": "上鍊",
+   "expansion": "上链"
+  },
+  {
+   "source": "不瞭解",
+   "expansion": "不了解"
+  },
+  {
+   "source": "么麼",
+   "expansion": "幺麽"
+  },
+  {
+   "source": "么麽",
+   "expansion": "幺麽"
+  },
+  {
+   "source": "乾元",
+   "expansion": "乾元"
+  },
+  {
+   "source": "乾卦",
+   "expansion": "乾卦"
+  },
+  {
+   "source": "乾嘉",
+   "expansion": "乾嘉"
+  },
+  {
+   "source": "乾圖",
+   "expansion": "乾图"
+  },
+  {
+   "source": "乾坤",
+   "expansion": "乾坤"
+  },
+  {
+   "source": "乾坤一擲",
+   "expansion": "乾坤一掷"
+  },
+  {
+   "source": "乾坤再造",
+   "expansion": "乾坤再造"
+  },
+  {
+   "source": "乾坤大挪移",
+   "expansion": "乾坤大挪移"
+  },
+  {
+   "source": "乾宅",
+   "expansion": "乾宅"
+  },
+  {
+   "source": "乾斷",
+   "expansion": "乾断"
+  },
+  {
+   "source": "乾旦",
+   "expansion": "乾旦"
+  },
+  {
+   "source": "乾曜",
+   "expansion": "乾曜"
+  },
+  {
+   "source": "乾清宮",
+   "expansion": "乾清宫"
+  },
+  {
+   "source": "乾盛世",
+   "expansion": "乾盛世"
+  },
+  {
+   "source": "乾紅",
+   "expansion": "乾红"
+  },
+  {
+   "source": "乾綱",
+   "expansion": "乾纲"
+  },
+  {
+   "source": "乾縣",
+   "expansion": "乾县"
+  },
+  {
+   "source": "乾象",
+   "expansion": "乾象"
+  },
+  {
+   "source": "乾造",
+   "expansion": "乾造"
+  },
+  {
+   "source": "乾道",
+   "expansion": "乾道"
+  },
+  {
+   "source": "乾陵",
+   "expansion": "乾陵"
+  },
+  {
+   "source": "乾隆",
+   "expansion": "乾隆"
+  },
+  {
+   "source": "乾隆年間",
+   "expansion": "乾隆年间"
+  },
+  {
+   "source": "乾隆皇帝",
+   "expansion": "乾隆皇帝"
+  },
+  {
+   "source": "二噁英",
+   "expansion": "二𫫇英"
+  },
+  {
+   "source": "以免藉口",
+   "expansion": "以免借口"
+  },
+  {
+   "source": "以功覆過",
+   "expansion": "以功复过"
+  },
+  {
+   "source": "侔德覆載",
+   "expansion": "侔德复载"
+  },
+  {
+   "source": "傢俱",
+   "expansion": "家具"
+  },
+  {
+   "source": "八濛山",
+   "expansion": "八濛山"
+  },
+  {
+   "source": "凌藉",
+   "expansion": "凌借"
+  },
+  {
+   "source": "函覆",
+   "expansion": "函复"
+  },
+  {
+   "source": "千鍾粟",
+   "expansion": "千锺粟"
+  },
+  {
+   "source": "反反覆覆",
+   "expansion": "反反复复"
+  },
+  {
+   "source": "反覆",
+   "expansion": "反复"
+  },
+  {
+   "source": "反覆思維",
+   "expansion": "反复思维"
+  },
+  {
+   "source": "反覆思量",
+   "expansion": "反复思量"
+  },
+  {
+   "source": "反覆性",
+   "expansion": "反复性"
+  },
+  {
+   "source": "名覆金甌",
+   "expansion": "名复金瓯"
+  },
+  {
+   "source": "哪吒",
+   "expansion": "哪吒"
+  },
+  {
+   "source": "回覆",
+   "expansion": "回复"
+  },
+  {
+   "source": "壺裏乾坤",
+   "expansion": "壶里乾坤"
+  },
+  {
+   "source": "大目乾連冥間救母變文",
+   "expansion": "大目乾连冥间救母变文"
+  },
+  {
+   "source": "宫商角徵羽",
+   "expansion": "宫商角徵羽"
+  },
+  {
+   "source": "射覆",
+   "expansion": "射复"
+  },
+  {
+   "source": "尼乾子",
+   "expansion": "尼乾子"
+  },
+  {
+   "source": "尼乾陀",
+   "expansion": "尼乾陀"
+  },
+  {
+   "source": "幺麼",
+   "expansion": "幺麽"
+  },
+  {
+   "source": "幺麼小丑",
+   "expansion": "幺麽小丑"
+  },
+  {
+   "source": "幺麼小醜",
+   "expansion": "幺麽小丑"
+  },
+  {
+   "source": "康乾",
+   "expansion": "康乾"
+  },
+  {
+   "source": "張法乾",
+   "expansion": "张法乾"
+  },
+  {
+   "source": "彷彿",
+   "expansion": "仿佛"
+  },
+  {
+   "source": "徵弦",
+   "expansion": "徵弦"
+  },
+  {
+   "source": "徵絃",
+   "expansion": "徵弦"
+  },
+  {
+   "source": "徵羽摩柯",
+   "expansion": "徵羽摩柯"
+  },
+  {
+   "source": "徵聲",
+   "expansion": "徵声"
+  },
+  {
+   "source": "徵調",
+   "expansion": "徵调"
+  },
+  {
+   "source": "徵音",
+   "expansion": "徵音"
+  },
+  {
+   "source": "憑藉",
+   "expansion": "凭借"
+  },
+  {
+   "source": "憑藉着",
+   "expansion": "凭借着"
+  },
+  {
+   "source": "手鍊",
+   "expansion": "手链"
+  },
+  {
+   "source": "扭轉乾坤",
+   "expansion": "扭转乾坤"
+  },
+  {
+   "source": "找藉口",
+   "expansion": "找借口"
+  },
+  {
+   "source": "拉鍊",
+   "expansion": "拉链"
+  },
+  {
+   "source": "拉鍊工程",
+   "expansion": "拉链工程"
+  },
+  {
+   "source": "拜覆",
+   "expansion": "拜复"
+  },
+  {
+   "source": "據瞭解",
+   "expansion": "据了解"
+  },
+  {
+   "source": "文錦覆阱",
+   "expansion": "文锦复阱"
+  },
+  {
+   "source": "於世成",
+   "expansion": "於世成"
+  },
+  {
+   "source": "於乎",
+   "expansion": "於乎"
+  },
+  {
+   "source": "於仲完",
+   "expansion": "於仲完"
+  },
+  {
+   "source": "於倫",
+   "expansion": "於伦"
+  },
+  {
+   "source": "於其一",
+   "expansion": "於其一"
+  },
+  {
+   "source": "於則",
+   "expansion": "於则"
+  },
+  {
+   "source": "於勇明",
+   "expansion": "於勇明"
+  },
+  {
+   "source": "於呼哀哉",
+   "expansion": "於呼哀哉"
+  },
+  {
+   "source": "於單",
+   "expansion": "於单"
+  },
+  {
+   "source": "於坦",
+   "expansion": "於坦"
+  },
+  {
+   "source": "於崇文",
+   "expansion": "於崇文"
+  },
+  {
+   "source": "於忠祥",
+   "expansion": "於忠祥"
+  },
+  {
+   "source": "於惟一",
+   "expansion": "於惟一"
+  },
+  {
+   "source": "於戲",
+   "expansion": "於戏"
+  },
+  {
+   "source": "於敖",
+   "expansion": "於敖"
+  },
+  {
+   "source": "於梨華",
+   "expansion": "於梨华"
+  },
+  {
+   "source": "於清言",
+   "expansion": "於清言"
+  },
+  {
+   "source": "於潛",
+   "expansion": "於潜"
+  },
+  {
+   "source": "於琳",
+   "expansion": "於琳"
+  },
+  {
+   "source": "於穆",
+   "expansion": "於穆"
+  },
+  {
+   "source": "於竹屋",
+   "expansion": "於竹屋"
+  },
+  {
+   "source": "於菟",
+   "expansion": "於菟"
+  },
+  {
+   "source": "於邑",
+   "expansion": "於邑"
+  },
+  {
+   "source": "於陵子",
+   "expansion": "於陵子"
+  },
+  {
+   "source": "旋乾轉坤",
+   "expansion": "旋乾转坤"
+  },
+  {
+   "source": "旋轉乾坤",
+   "expansion": "旋转乾坤"
+  },
+  {
+   "source": "旋轉乾坤之力",
+   "expansion": "旋转乾坤之力"
+  },
+  {
+   "source": "明瞭",
+   "expansion": "明了"
+  },
+  {
+   "source": "明覆",
+   "expansion": "明复"
+  },
+  {
+   "source": "書中自有千鍾粟",
+   "expansion": "书中自有千锺粟"
+  },
+  {
+   "source": "朝乾夕惕",
+   "expansion": "朝乾夕惕"
+  },
+  {
+   "source": "木吒",
+   "expansion": "木吒"
+  },
+  {
+   "source": "李乾德",
+   "expansion": "李乾德"
+  },
+  {
+   "source": "李澤鉅",
+   "expansion": "李泽钜"
+  },
+  {
+   "source": "李鍊福",
+   "expansion": "李链福"
+  },
+  {
+   "source": "李鍾郁",
+   "expansion": "李锺郁"
+  },
+  {
+   "source": "樊於期",
+   "expansion": "樊於期"
+  },
+  {
+   "source": "沈沒",
+   "expansion": "沉没"
+  },
+  {
+   "source": "沈沒成本",
+   "expansion": "沉没成本"
+  },
+  {
+   "source": "沈積",
+   "expansion": "沉积"
+  },
+  {
+   "source": "沈船",
+   "expansion": "沉船"
+  },
+  {
+   "source": "沈默",
+   "expansion": "沉默"
+  },
+  {
+   "source": "流徵",
+   "expansion": "流徵"
+  },
+  {
+   "source": "浪蕩乾坤",
+   "expansion": "浪荡乾坤"
+  },
+  {
+   "source": "滑藉",
+   "expansion": "滑借"
+  },
+  {
+   "source": "牴牾",
+   "expansion": "抵牾"
+  },
+  {
+   "source": "牴觸",
+   "expansion": "抵触"
+  },
+  {
+   "source": "狐藉虎威",
+   "expansion": "狐借虎威"
+  },
+  {
+   "source": "珍珠項鍊",
+   "expansion": "珍珠项链"
+  },
+  {
+   "source": "甚鉅",
+   "expansion": "甚钜"
+  },
+  {
+   "source": "申覆",
+   "expansion": "申复"
+  },
+  {
+   "source": "畢昇",
+   "expansion": "毕昇"
+  },
+  {
+   "source": "發覆",
+   "expansion": "发复"
+  },
+  {
+   "source": "瞭如",
+   "expansion": "了如"
+  },
+  {
+   "source": "瞭如指掌",
+   "expansion": "了如指掌"
+  },
+  {
+   "source": "瞭然",
+   "expansion": "了然"
+  },
+  {
+   "source": "瞭然於心",
+   "expansion": "了然于心"
+  },
+  {
+   "source": "瞭若指掌",
+   "expansion": "了若指掌"
+  },
+  {
+   "source": "瞭解",
+   "expansion": "了解"
+  },
+  {
+   "source": "瞭解到",
+   "expansion": "了解到"
+  },
+  {
+   "source": "示覆",
+   "expansion": "示复"
+  },
+  {
+   "source": "稟覆",
+   "expansion": "禀复"
+  },
+  {
+   "source": "竺乾",
+   "expansion": "竺乾"
+  },
+  {
+   "source": "答覆",
+   "expansion": "答复"
+  },
+  {
+   "source": "篤麼",
+   "expansion": "笃麽"
+  },
+  {
+   "source": "簡單明瞭",
+   "expansion": "简单明了"
+  },
+  {
+   "source": "籌畫",
+   "expansion": "筹划"
+  },
+  {
+   "source": "素藉",
+   "expansion": "素借"
+  },
+  {
+   "source": "肘手鍊足",
+   "expansion": "肘手链足"
+  },
+  {
+   "source": "茵藉",
+   "expansion": "茵借"
+  },
+  {
+   "source": "萬鍾",
+   "expansion": "万锺"
+  },
+  {
+   "source": "蒜薹",
+   "expansion": "蒜薹"
+  },
+  {
+   "source": "蕓薹",
+   "expansion": "芸薹"
+  },
+  {
+   "source": "蕩覆",
+   "expansion": "荡复"
+  },
+  {
+   "source": "蕭乾",
+   "expansion": "萧乾"
+  },
+  {
+   "source": "藉代",
+   "expansion": "借代"
+  },
+  {
+   "source": "藉以",
+   "expansion": "借以"
+  },
+  {
+   "source": "藉助",
+   "expansion": "借助"
+  },
+  {
+   "source": "藉助於",
+   "expansion": "借助于"
+  },
+  {
+   "source": "藉卉",
+   "expansion": "借卉"
+  },
+  {
+   "source": "藉口",
+   "expansion": "借口"
+  },
+  {
+   "source": "藉喻",
+   "expansion": "借喻"
+  },
+  {
+   "source": "藉寇兵",
+   "expansion": "借寇兵"
+  },
+  {
+   "source": "藉寇兵齎盜糧",
+   "expansion": "借寇兵赍盗粮"
+  },
+  {
+   "source": "藉手",
+   "expansion": "借手"
+  },
+  {
+   "source": "藉據",
+   "expansion": "借据"
+  },
+  {
+   "source": "藉故",
+   "expansion": "借故"
+  },
+  {
+   "source": "藉故推辭",
+   "expansion": "借故推辞"
+  },
+  {
+   "source": "藉方",
+   "expansion": "借方"
+  },
+  {
+   "source": "藉條",
+   "expansion": "借条"
+  },
+  {
+   "source": "藉槁",
+   "expansion": "借槁"
+  },
+  {
+   "source": "藉機",
+   "expansion": "借机"
+  },
+  {
+   "source": "藉此",
+   "expansion": "借此"
+  },
+  {
+   "source": "藉此機會",
+   "expansion": "借此机会"
+  },
+  {
+   "source": "藉甚",
+   "expansion": "借甚"
+  },
+  {
+   "source": "藉由",
+   "expansion": "借由"
+  },
+  {
+   "source": "藉着",
+   "expansion": "借着"
+  },
+  {
+   "source": "藉端",
+   "expansion": "借端"
+  },
+  {
+   "source": "藉端生事",
+   "expansion": "借端生事"
+  },
+  {
+   "source": "藉箸代籌",
+   "expansion": "借箸代筹"
+  },
+  {
+   "source": "藉草枕塊",
+   "expansion": "借草枕块"
+  },
+  {
+   "source": "藉詞",
+   "expansion": "借词"
+  },
+  {
+   "source": "藉讀",
+   "expansion": "借读"
+  },
+  {
+   "source": "藉資",
+   "expansion": "借资"
+  },
+  {
+   "source": "衹得",
+   "expansion": "只得"
+  },
+  {
+   "source": "衹見樹木",
+   "expansion": "只见树木"
+  },
+  {
+   "source": "衹見樹木不見森林",
+   "expansion": "只见树木不见森林"
+  },
+  {
+   "source": "袖裏乾坤",
+   "expansion": "袖里乾坤"
+  },
+  {
+   "source": "覆上",
+   "expansion": "复上"
+  },
+  {
+   "source": "覆住",
+   "expansion": "复住"
+  },
+  {
+   "source": "覆信",
+   "expansion": "复信"
+  },
+  {
+   "source": "覆冒",
+   "expansion": "复冒"
+  },
+  {
+   "source": "覆呈",
+   "expansion": "复呈"
+  },
+  {
+   "source": "覆命",
+   "expansion": "复命"
+  },
+  {
+   "source": "覆墓",
+   "expansion": "复墓"
+  },
+  {
+   "source": "覆宗",
+   "expansion": "复宗"
+  },
+  {
+   "source": "覆帳",
+   "expansion": "复帐"
+  },
+  {
+   "source": "覆幬",
+   "expansion": "复帱"
+  },
+  {
+   "source": "覆成",
+   "expansion": "复成"
+  },
+  {
+   "source": "覆按",
+   "expansion": "复按"
+  },
+  {
+   "source": "覆文",
+   "expansion": "复文"
+  },
+  {
+   "source": "覆杯",
+   "expansion": "复杯"
+  },
+  {
+   "source": "覆校",
+   "expansion": "复校"
+  },
+  {
+   "source": "覆瓿",
+   "expansion": "复瓿"
+  },
+  {
+   "source": "覆盂",
+   "expansion": "复盂"
+  },
+  {
+   "source": "覆育",
+   "expansion": "复育"
+  },
+  {
+   "source": "覆蕉尋鹿",
+   "expansion": "复蕉寻鹿"
+  },
+  {
+   "source": "覆逆",
+   "expansion": "复逆"
+  },
+  {
+   "source": "覆醢",
+   "expansion": "复醢"
+  },
+  {
+   "source": "覆醬瓿",
+   "expansion": "复酱瓿"
+  },
+  {
+   "source": "覆電",
+   "expansion": "复电"
+  },
+  {
+   "source": "覆露",
+   "expansion": "复露"
+  },
+  {
+   "source": "覆鹿尋蕉",
+   "expansion": "复鹿寻蕉"
+  },
+  {
+   "source": "覆鹿遺蕉",
+   "expansion": "复鹿遗蕉"
+  },
+  {
+   "source": "覆鼎",
+   "expansion": "复鼎"
+  },
+  {
+   "source": "見覆",
+   "expansion": "见复"
+  },
+  {
+   "source": "角徵",
+   "expansion": "角徵"
+  },
+  {
+   "source": "角徵羽",
+   "expansion": "角徵羽"
+  },
+  {
+   "source": "計畫",
+   "expansion": "计划"
+  },
+  {
+   "source": "變徵",
+   "expansion": "变徵"
+  },
+  {
+   "source": "變徵之聲",
+   "expansion": "变徵之声"
+  },
+  {
+   "source": "變徵之音",
+   "expansion": "变徵之音"
+  },
+  {
+   "source": "貂覆額",
+   "expansion": "貂复额"
+  },
+  {
+   "source": "買臣覆水",
+   "expansion": "买臣复水"
+  },
+  {
+   "source": "踅門瞭戶",
+   "expansion": "踅门了户"
+  },
+  {
+   "source": "躪藉",
+   "expansion": "躏借"
+  },
+  {
+   "source": "郭子乾",
+   "expansion": "郭子乾"
+  },
+  {
+   "source": "酒逢知己千鍾少",
+   "expansion": "酒逢知己千锺少"
+  },
+  {
+   "source": "酒逢知己千鍾少話不投機半句多",
+   "expansion": "酒逢知己千锺少话不投机半句多"
+  },
+  {
+   "source": "醞藉",
+   "expansion": "酝借"
+  },
+  {
+   "source": "重覆",
+   "expansion": "重复"
+  },
+  {
+   "source": "金吒",
+   "expansion": "金吒"
+  },
+  {
+   "source": "金鍊",
+   "expansion": "金链"
+  },
+  {
+   "source": "鈞覆",
+   "expansion": "钧复"
+  },
+  {
+   "source": "鉅子",
+   "expansion": "钜子"
+  },
+  {
+   "source": "鉅萬",
+   "expansion": "钜万"
+  },
+  {
+   "source": "鉅防",
+   "expansion": "钜防"
+  },
+  {
+   "source": "鉸鍊",
+   "expansion": "铰链"
+  },
+  {
+   "source": "銀鍊",
+   "expansion": "银链"
+  },
+  {
+   "source": "錢鍾書",
+   "expansion": "钱锺书"
+  },
+  {
+   "source": "鍊墜",
+   "expansion": "链坠"
+  },
+  {
+   "source": "鍊子",
+   "expansion": "链子"
+  },
+  {
+   "source": "鍊形",
+   "expansion": "链形"
+  },
+  {
+   "source": "鍊條",
+   "expansion": "链条"
+  },
+  {
+   "source": "鍊錘",
+   "expansion": "链锤"
+  },
+  {
+   "source": "鍊鎖",
+   "expansion": "链锁"
+  },
+  {
+   "source": "鍛鍾",
+   "expansion": "锻锺"
+  },
+  {
+   "source": "鍾萬梅",
+   "expansion": "锺万梅"
+  },
+  {
+   "source": "鍾重發",
+   "expansion": "锺重发"
+  },
+  {
+   "source": "鍾鍛",
+   "expansion": "锺锻"
+  },
+  {
+   "source": "鍾馗",
+   "expansion": "锺馗"
+  },
+  {
+   "source": "鎖鍊",
+   "expansion": "锁链"
+  },
+  {
+   "source": "鐵鍊",
+   "expansion": "铁链"
+  },
+  {
+   "source": "鑽石項鍊",
+   "expansion": "钻石项链"
+  },
+  {
+   "source": "雁杳魚沈",
+   "expansion": "雁杳鱼沉"
+  },
+  {
+   "source": "電覆",
+   "expansion": "电复"
+  },
+  {
+   "source": "露覆",
+   "expansion": "露复"
+  },
+  {
+   "source": "項鍊",
+   "expansion": "项链"
+  },
+  {
+   "source": "頗覆",
+   "expansion": "颇复"
+  },
+  {
+   "source": "頸鍊",
+   "expansion": "颈链"
+  },
+  {
+   "source": "顛乾倒坤",
+   "expansion": "颠乾倒坤"
+  },
+  {
+   "source": "顛倒乾坤",
+   "expansion": "颠倒乾坤"
+  },
+  {
+   "source": "顧藉",
+   "expansion": "顾借"
+  },
+  {
+   "source": "麼些族",
+   "expansion": "麽些族"
+  },
+  {
+   "source": "黄鍾公",
+   "expansion": "黄锺公"
+  }
+ ]
+}

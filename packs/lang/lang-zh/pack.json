@@ -1,0 +1,43 @@
+{
+ "artefacts": [
+  {
+   "kind": "language_surface_format2",
+   "path": "packs/lang/lang-zh/language_surface_format2.json",
+   "sha256": "911c3062192c7c1a29df575aae55ca0667e4a83c2c978aa4a55b42c81effec08",
+   "status": "in_force"
+  },
+  {
+   "kind": "merge_set",
+   "path": "packs/lang/lang-zh/merge_set.json",
+   "sha256": "ac19f8a65245c28b21c841805d37561d230b17472ca428840e59c94989f3c231",
+   "status": "in_force"
+  },
+  {
+   "kind": "protection_set",
+   "path": "packs/lang/lang-zh/protection_set.json",
+   "sha256": "ef417aa900ab63c4cc43da176a54b03d2eaa187a9f456b60178fd911f0532bfe",
+   "status": "in_force"
+  }
+ ],
+ "assembled": "2026-12-29",
+ "conformance_record": "conformance.json",
+ "contents_index": {
+  "language_surface_format2": "language_surface_format2.json — the format-2 reading-model surface",
+  "merge_set": "The merge groups of the traditional-to-simplified folding table, derived and pinned (ZH-PACK-DESIGN §3.3).",
+  "protection_set": "The folding table's protection entries, derived and pinned (ZH-PACK-DESIGN §3.5).",
+  "payload": "Metadata-only: the pack's own identity (family / pack_id / pack_version) and its language declaration. A language pack is not a domain pack — it is never resolved through the setup_config resolution and its payload is never merged into a run's config."
+ },
+ "display_name": "Chinese (language pack)",
+ "pack_format": 1,
+ "pack_id": "lang-zh",
+ "pack_version": "0.1.0",
+ "payload": {
+  "kind": "setup_config",
+  "note": "Metadata-only payload: the pack's own identity declaration. Never merged into a run's config — language is orthogonal to the domain a run binds, and this pack's surface rides as the language_surface artefact below.",
+  "path": "packs/lang/lang-zh/profile/setup_config.json",
+  "profile_version": 1,
+  "sha256": "46770420f2f6a2e3da20c136938473ea7efb120858f98c27c8767a4bbe6d8df1"
+ },
+ "profile_family": "lang-zh",
+ "status": "draft"
+}

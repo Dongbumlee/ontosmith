@@ -1,0 +1,1696 @@
+{
+ "derived_from": "OpenCC ver.1.1.9 STCharacters.txt inverted (ZH-PACK-DESIGN §3.3)",
+ "folding_table_sha256": "488aded3ca51f1fedac78a836a62ae4f3678e16ebd196342278e0e682d6dde60",
+ "size": 239,
+ "groups": [
+  {
+   "simplified": "㐹",
+   "traditional": [
+    "㐹",
+    "㑶"
+   ]
+  },
+  {
+   "simplified": "万",
+   "traditional": [
+    "万",
+    "萬"
+   ]
+  },
+  {
+   "simplified": "丑",
+   "traditional": [
+    "丑",
+    "醜"
+   ]
+  },
+  {
+   "simplified": "个",
+   "traditional": [
+    "個",
+    "箇"
+   ]
+  },
+  {
+   "simplified": "丰",
+   "traditional": [
+    "丰",
+    "豐"
+   ]
+  },
+  {
+   "simplified": "了",
+   "traditional": [
+    "了",
+    "瞭"
+   ]
+  },
+  {
+   "simplified": "于",
+   "traditional": [
+    "于",
+    "於"
+   ]
+  },
+  {
+   "simplified": "云",
+   "traditional": [
+    "云",
+    "雲"
+   ]
+  },
+  {
+   "simplified": "亘",
+   "traditional": [
+    "亘",
+    "亙"
+   ]
+  },
+  {
+   "simplified": "仆",
+   "traditional": [
+    "仆",
+    "僕"
+   ]
+  },
+  {
+   "simplified": "仇",
+   "traditional": [
+    "仇",
+    "讎"
+   ]
+  },
+  {
+   "simplified": "仑",
+   "traditional": [
+    "侖",
+    "崙"
+   ]
+  },
+  {
+   "simplified": "价",
+   "traditional": [
+    "价",
+    "價"
+   ]
+  },
+  {
+   "simplified": "仿",
+   "traditional": [
+    "仿",
+    "彷"
+   ]
+  },
+  {
+   "simplified": "伙",
+   "traditional": [
+    "伙",
+    "夥"
+   ]
+  },
+  {
+   "simplified": "余",
+   "traditional": [
+    "余",
+    "餘"
+   ]
+  },
+  {
+   "simplified": "佛",
+   "traditional": [
+    "佛",
+    "彿"
+   ]
+  },
+  {
+   "simplified": "佣",
+   "traditional": [
+    "佣",
+    "傭"
+   ]
+  },
+  {
+   "simplified": "俊",
+   "traditional": [
+    "俊",
+    "儁"
+   ]
+  },
+  {
+   "simplified": "修",
+   "traditional": [
+    "修",
+    "脩"
+   ]
+  },
+  {
+   "simplified": "借",
+   "traditional": [
+    "借",
+    "藉"
+   ]
+  },
+  {
+   "simplified": "僵",
+   "traditional": [
+    "僵",
+    "殭"
+   ]
+  },
+  {
+   "simplified": "克",
+   "traditional": [
+    "克",
+    "剋"
+   ]
+  },
+  {
+   "simplified": "党",
+   "traditional": [
+    "党",
+    "黨"
+   ]
+  },
+  {
+   "simplified": "冬",
+   "traditional": [
+    "冬",
+    "鼕"
+   ]
+  },
+  {
+   "simplified": "冲",
+   "traditional": [
+    "沖",
+    "衝"
+   ]
+  },
+  {
+   "simplified": "凄",
+   "traditional": [
+    "悽",
+    "淒"
+   ]
+  },
+  {
+   "simplified": "准",
+   "traditional": [
+    "准",
+    "準"
+   ]
+  },
+  {
+   "simplified": "凌",
+   "traditional": [
+    "凌",
+    "淩"
+   ]
+  },
+  {
+   "simplified": "几",
+   "traditional": [
+    "几",
+    "幾"
+   ]
+  },
+  {
+   "simplified": "凶",
+   "traditional": [
+    "兇",
+    "凶"
+   ]
+  },
+  {
+   "simplified": "出",
+   "traditional": [
+    "出",
+    "齣"
+   ]
+  },
+  {
+   "simplified": "划",
+   "traditional": [
+    "划",
+    "劃"
+   ]
+  },
+  {
+   "simplified": "别",
+   "traditional": [
+    "別",
+    "彆"
+   ]
+  },
+  {
+   "simplified": "刮",
+   "traditional": [
+    "刮",
+    "颳"
+   ]
+  },
+  {
+   "simplified": "制",
+   "traditional": [
+    "制",
+    "製"
+   ]
+  },
+  {
+   "simplified": "勋",
+   "traditional": [
+    "勛",
+    "勳"
+   ]
+  },
+  {
+   "simplified": "千",
+   "traditional": [
+    "千",
+    "韆"
+   ]
+  },
+  {
+   "simplified": "升",
+   "traditional": [
+    "升",
+    "昇"
+   ]
+  },
+  {
+   "simplified": "卜",
+   "traditional": [
+    "卜",
+    "蔔"
+   ]
+  },
+  {
+   "simplified": "占",
+   "traditional": [
+    "佔",
+    "占"
+   ]
+  },
+  {
+   "simplified": "卤",
+   "traditional": [
+    "滷",
+    "鹵"
+   ]
+  },
+  {
+   "simplified": "卷",
+   "traditional": [
+    "卷",
+    "捲"
+   ]
+  },
+  {
+   "simplified": "厂",
+   "traditional": [
+    "厂",
+    "廠"
+   ]
+  },
+  {
+   "simplified": "历",
+   "traditional": [
+    "曆",
+    "歷"
+   ]
+  },
+  {
+   "simplified": "厘",
+   "traditional": [
+    "厘",
+    "釐"
+   ]
+  },
+  {
+   "simplified": "参",
+   "traditional": [
+    "參",
+    "蔘"
+   ]
+  },
+  {
+   "simplified": "发",
+   "traditional": [
+    "發",
+    "髮"
+   ]
+  },
+  {
+   "simplified": "只",
+   "traditional": [
+    "只",
+    "祇",
+    "隻"
+   ]
+  },
+  {
+   "simplified": "台",
+   "traditional": [
+    "台",
+    "檯",
+    "臺",
+    "颱"
+   ]
+  },
+  {
+   "simplified": "叶",
+   "traditional": [
+    "叶",
+    "葉"
+   ]
+  },
+  {
+   "simplified": "叹",
+   "traditional": [
+    "嘆",
+    "歎"
+   ]
+  },
+  {
+   "simplified": "吁",
+   "traditional": [
+    "吁",
+    "籲"
+   ]
+  },
+  {
+   "simplified": "吃",
+   "traditional": [
+    "吃",
+    "喫"
+   ]
+  },
+  {
+   "simplified": "合",
+   "traditional": [
+    "合",
+    "閤"
+   ]
+  },
+  {
+   "simplified": "吊",
+   "traditional": [
+    "吊",
+    "弔"
+   ]
+  },
+  {
+   "simplified": "同",
+   "traditional": [
+    "同",
+    "衕"
+   ]
+  },
+  {
+   "simplified": "后",
+   "traditional": [
+    "后",
+    "後"
+   ]
+  },
+  {
+   "simplified": "向",
+   "traditional": [
+    "向",
+    "嚮",
+    "曏"
+   ]
+  },
+  {
+   "simplified": "周",
+   "traditional": [
+    "周",
+    "賙",
+    "週"
+   ]
+  },
+  {
+   "simplified": "咨",
+   "traditional": [
+    "咨",
+    "諮"
+   ]
+  },
+  {
+   "simplified": "咸",
+   "traditional": [
+    "咸",
+    "鹹"
+   ]
+  },
+  {
+   "simplified": "咽",
+   "traditional": [
+    "咽",
+    "嚥"
+   ]
+  },
+  {
+   "simplified": "哄",
+   "traditional": [
+    "哄",
+    "鬨"
+   ]
+  },
+  {
+   "simplified": "哗",
+   "traditional": [
+    "嘩",
+    "譁"
+   ]
+  },
+  {
+   "simplified": "唇",
+   "traditional": [
+    "唇",
+    "脣"
+   ]
+  },
+  {
+   "simplified": "啮",
+   "traditional": [
+    "嚙",
+    "齧"
+   ]
+  },
+  {
+   "simplified": "喂",
+   "traditional": [
+    "喂",
+    "餵"
+   ]
+  },
+  {
+   "simplified": "噪",
+   "traditional": [
+    "噪",
+    "譟"
+   ]
+  },
+  {
+   "simplified": "回",
+   "traditional": [
+    "回",
+    "迴"
+   ]
+  },
+  {
+   "simplified": "团",
+   "traditional": [
+    "團",
+    "糰"
+   ]
+  },
+  {
+   "simplified": "困",
+   "traditional": [
+    "困",
+    "睏"
+   ]
+  },
+  {
+   "simplified": "坛",
+   "traditional": [
+    "壇",
+    "罈"
+   ]
+  },
+  {
+   "simplified": "坝",
+   "traditional": [
+    "垻",
+    "壩"
+   ]
+  },
+  {
+   "simplified": "埙",
+   "traditional": [
+    "塤",
+    "壎"
+   ]
+  },
+  {
+   "simplified": "复",
+   "traditional": [
+    "復",
+    "複",
+    "覆"
+   ]
+  },
+  {
+   "simplified": "夫",
+   "traditional": [
+    "伕",
+    "夫"
+   ]
+  },
+  {
+   "simplified": "夸",
+   "traditional": [
+    "夸",
+    "誇"
+   ]
+  },
+  {
+   "simplified": "奸",
+   "traditional": [
+    "奸",
+    "姦"
+   ]
+  },
+  {
+   "simplified": "姜",
+   "traditional": [
+    "姜",
+    "薑"
+   ]
+  },
+  {
+   "simplified": "娘",
+   "traditional": [
+    "娘",
+    "孃"
+   ]
+  },
+  {
+   "simplified": "娴",
+   "traditional": [
+    "嫺",
+    "嫻"
+   ]
+  },
+  {
+   "simplified": "宁",
+   "traditional": [
+    "寧",
+    "甯"
+   ]
+  },
+  {
+   "simplified": "它",
+   "traditional": [
+    "它",
+    "牠"
+   ]
+  },
+  {
+   "simplified": "家",
+   "traditional": [
+    "傢",
+    "家"
+   ]
+  },
+  {
+   "simplified": "尝",
+   "traditional": [
+    "嘗",
+    "嚐"
+   ]
+  },
+  {
+   "simplified": "尸",
+   "traditional": [
+    "尸",
+    "屍"
+   ]
+  },
+  {
+   "simplified": "尽",
+   "traditional": [
+    "儘",
+    "盡"
+   ]
+  },
+  {
+   "simplified": "局",
+   "traditional": [
+    "侷",
+    "局"
+   ]
+  },
+  {
+   "simplified": "岩",
+   "traditional": [
+    "岩",
+    "巖"
+   ]
+  },
+  {
+   "simplified": "岳",
+   "traditional": [
+    "岳",
+    "嶽"
+   ]
+  },
+  {
+   "simplified": "巨",
+   "traditional": [
+    "巨",
+    "鉅"
+   ]
+  },
+  {
+   "simplified": "布",
+   "traditional": [
+    "佈",
+    "布"
+   ]
+  },
+  {
+   "simplified": "帘",
+   "traditional": [
+    "帘",
+    "簾"
+   ]
+  },
+  {
+   "simplified": "席",
+   "traditional": [
+    "席",
+    "蓆"
+   ]
+  },
+  {
+   "simplified": "干",
+   "traditional": [
+    "乾",
+    "干",
+    "幹"
+   ]
+  },
+  {
+   "simplified": "并",
+   "traditional": [
+    "並",
+    "併"
+   ]
+  },
+  {
+   "simplified": "幸",
+   "traditional": [
+    "倖",
+    "幸"
+   ]
+  },
+  {
+   "simplified": "广",
+   "traditional": [
+    "广",
+    "廣"
+   ]
+  },
+  {
+   "simplified": "庵",
+   "traditional": [
+    "庵",
+    "菴"
+   ]
+  },
+  {
+   "simplified": "弥",
+   "traditional": [
+    "彌",
+    "瀰"
+   ]
+  },
+  {
+   "simplified": "弦",
+   "traditional": [
+    "弦",
+    "絃"
+   ]
+  },
+  {
+   "simplified": "当",
+   "traditional": [
+    "噹",
+    "當"
+   ]
+  },
+  {
+   "simplified": "录",
+   "traditional": [
+    "彔",
+    "錄"
+   ]
+  },
+  {
+   "simplified": "彩",
+   "traditional": [
+    "彩",
+    "綵"
+   ]
+  },
+  {
+   "simplified": "征",
+   "traditional": [
+    "征",
+    "徵"
+   ]
+  },
+  {
+   "simplified": "御",
+   "traditional": [
+    "御",
+    "禦"
+   ]
+  },
+  {
+   "simplified": "志",
+   "traditional": [
+    "志",
+    "誌"
+   ]
+  },
+  {
+   "simplified": "念",
+   "traditional": [
+    "唸",
+    "念"
+   ]
+  },
+  {
+   "simplified": "恤",
+   "traditional": [
+    "卹",
+    "恤"
+   ]
+  },
+  {
+   "simplified": "恶",
+   "traditional": [
+    "噁",
+    "惡"
+   ]
+  },
+  {
+   "simplified": "愈",
+   "traditional": [
+    "愈",
+    "癒"
+   ]
+  },
+  {
+   "simplified": "愿",
+   "traditional": [
+    "愿",
+    "願"
+   ]
+  },
+  {
+   "simplified": "戚",
+   "traditional": [
+    "慼",
+    "戚"
+   ]
+  },
+  {
+   "simplified": "才",
+   "traditional": [
+    "才",
+    "纔"
+   ]
+  },
+  {
+   "simplified": "扎",
+   "traditional": [
+    "扎",
+    "紮"
+   ]
+  },
+  {
+   "simplified": "托",
+   "traditional": [
+    "托",
+    "託"
+   ]
+  },
+  {
+   "simplified": "扣",
+   "traditional": [
+    "扣",
+    "釦"
+   ]
+  },
+  {
+   "simplified": "折",
+   "traditional": [
+    "折",
+    "摺"
+   ]
+  },
+  {
+   "simplified": "抵",
+   "traditional": [
+    "抵",
+    "牴"
+   ]
+  },
+  {
+   "simplified": "拐",
+   "traditional": [
+    "拐",
+    "柺"
+   ]
+  },
+  {
+   "simplified": "挂",
+   "traditional": [
+    "挂",
+    "掛"
+   ]
+  },
+  {
+   "simplified": "挨",
+   "traditional": [
+    "挨",
+    "捱"
+   ]
+  },
+  {
+   "simplified": "挽",
+   "traditional": [
+    "挽",
+    "輓"
+   ]
+  },
+  {
+   "simplified": "据",
+   "traditional": [
+    "据",
+    "據"
+   ]
+  },
+  {
+   "simplified": "搜",
+   "traditional": [
+    "搜",
+    "蒐"
+   ]
+  },
+  {
+   "simplified": "摆",
+   "traditional": [
+    "擺",
+    "襬"
+   ]
+  },
+  {
+   "simplified": "斗",
+   "traditional": [
+    "斗",
+    "鬥"
+   ]
+  },
+  {
+   "simplified": "旋",
+   "traditional": [
+    "旋",
+    "鏇"
+   ]
+  },
+  {
+   "simplified": "昆",
+   "traditional": [
+    "崑",
+    "昆"
+   ]
+  },
+  {
+   "simplified": "暗",
+   "traditional": [
+    "暗",
+    "闇"
+   ]
+  },
+  {
+   "simplified": "曲",
+   "traditional": [
+    "曲",
+    "麴"
+   ]
+  },
+  {
+   "simplified": "术",
+   "traditional": [
+    "朮",
+    "術"
+   ]
+  },
+  {
+   "simplified": "朱",
+   "traditional": [
+    "朱",
+    "硃"
+   ]
+  },
+  {
+   "simplified": "朴",
+   "traditional": [
+    "朴",
+    "樸"
+   ]
+  },
+  {
+   "simplified": "杆",
+   "traditional": [
+    "杆",
+    "桿"
+   ]
+  },
+  {
+   "simplified": "杠",
+   "traditional": [
+    "杠",
+    "槓"
+   ]
+  },
+  {
+   "simplified": "杯",
+   "traditional": [
+    "杯",
+    "盃"
+   ]
+  },
+  {
+   "simplified": "杰",
+   "traditional": [
+    "傑",
+    "杰"
+   ]
+  },
+  {
+   "simplified": "松",
+   "traditional": [
+    "松",
+    "鬆"
+   ]
+  },
+  {
+   "simplified": "板",
+   "traditional": [
+    "板",
+    "闆"
+   ]
+  },
+  {
+   "simplified": "极",
+   "traditional": [
+    "极",
+    "極"
+   ]
+  },
+  {
+   "simplified": "柜",
+   "traditional": [
+    "柜",
+    "櫃"
+   ]
+  },
+  {
+   "simplified": "栗",
+   "traditional": [
+    "慄",
+    "栗"
+   ]
+  },
+  {
+   "simplified": "核",
+   "traditional": [
+    "核",
+    "覈"
+   ]
+  },
+  {
+   "simplified": "梁",
+   "traditional": [
+    "梁",
+    "樑"
+   ]
+  },
+  {
+   "simplified": "欲",
+   "traditional": [
+    "慾",
+    "欲"
+   ]
+  },
+  {
+   "simplified": "毁",
+   "traditional": [
+    "毀",
+    "燬",
+    "譭"
+   ]
+  },
+  {
+   "simplified": "汇",
+   "traditional": [
+    "匯",
+    "彙"
+   ]
+  },
+  {
+   "simplified": "沈",
+   "traditional": [
+    "沈",
+    "瀋"
+   ]
+  },
+  {
+   "simplified": "沾",
+   "traditional": [
+    "沾",
+    "霑"
+   ]
+  },
+  {
+   "simplified": "泛",
+   "traditional": [
+    "氾",
+    "汎",
+    "泛"
+   ]
+  },
+  {
+   "simplified": "注",
+   "traditional": [
+    "注",
+    "註"
+   ]
+  },
+  {
+   "simplified": "涂",
+   "traditional": [
+    "塗",
+    "涂"
+   ]
+  },
+  {
+   "simplified": "涌",
+   "traditional": [
+    "涌",
+    "湧"
+   ]
+  },
+  {
+   "simplified": "淀",
+   "traditional": [
+    "淀",
+    "澱"
+   ]
+  },
+  {
+   "simplified": "游",
+   "traditional": [
+    "游",
+    "遊"
+   ]
+  },
+  {
+   "simplified": "滟",
+   "traditional": [
+    "灧",
+    "灩"
+   ]
+  },
+  {
+   "simplified": "漓",
+   "traditional": [
+    "漓",
+    "灕"
+   ]
+  },
+  {
+   "simplified": "炼",
+   "traditional": [
+    "煉",
+    "鍊"
+   ]
+  },
+  {
+   "simplified": "烟",
+   "traditional": [
+    "煙",
+    "菸"
+   ]
+  },
+  {
+   "simplified": "熏",
+   "traditional": [
+    "熏",
+    "燻"
+   ]
+  },
+  {
+   "simplified": "玩",
+   "traditional": [
+    "玩",
+    "翫"
+   ]
+  },
+  {
+   "simplified": "璇",
+   "traditional": [
+    "璇",
+    "璿"
+   ]
+  },
+  {
+   "simplified": "症",
+   "traditional": [
+    "症",
+    "癥"
+   ]
+  },
+  {
+   "simplified": "皂",
+   "traditional": [
+    "皁",
+    "皂"
+   ]
+  },
+  {
+   "simplified": "矩",
+   "traditional": [
+    "榘",
+    "矩"
+   ]
+  },
+  {
+   "simplified": "确",
+   "traditional": [
+    "确",
+    "確"
+   ]
+  },
+  {
+   "simplified": "私",
+   "traditional": [
+    "俬",
+    "私"
+   ]
+  },
+  {
+   "simplified": "秋",
+   "traditional": [
+    "秋",
+    "鞦"
+   ]
+  },
+  {
+   "simplified": "种",
+   "traditional": [
+    "种",
+    "種"
+   ]
+  },
+  {
+   "simplified": "筑",
+   "traditional": [
+    "筑",
+    "築"
+   ]
+  },
+  {
+   "simplified": "签",
+   "traditional": [
+    "簽",
+    "籤"
+   ]
+  },
+  {
+   "simplified": "系",
+   "traditional": [
+    "係",
+    "系",
+    "繫"
+   ]
+  },
+  {
+   "simplified": "纤",
+   "traditional": [
+    "縴",
+    "纖"
+   ]
+  },
+  {
+   "simplified": "绱",
+   "traditional": [
+    "緔",
+    "鞝"
+   ]
+  },
+  {
+   "simplified": "绷",
+   "traditional": [
+    "綳",
+    "繃"
+   ]
+  },
+  {
+   "simplified": "胄",
+   "traditional": [
+    "冑",
+    "胄"
+   ]
+  },
+  {
+   "simplified": "背",
+   "traditional": [
+    "揹",
+    "背"
+   ]
+  },
+  {
+   "simplified": "胜",
+   "traditional": [
+    "勝",
+    "胜"
+   ]
+  },
+  {
+   "simplified": "胡",
+   "traditional": [
+    "胡",
+    "衚",
+    "鬍"
+   ]
+  },
+  {
+   "simplified": "脏",
+   "traditional": [
+    "臟",
+    "髒"
+   ]
+  },
+  {
+   "simplified": "腊",
+   "traditional": [
+    "腊",
+    "臘"
+   ]
+  },
+  {
+   "simplified": "腌",
+   "traditional": [
+    "腌",
+    "醃"
+   ]
+  },
+  {
+   "simplified": "膻",
+   "traditional": [
+    "羶",
+    "膻"
+   ]
+  },
+  {
+   "simplified": "致",
+   "traditional": [
+    "緻",
+    "致"
+   ]
+  },
+  {
+   "simplified": "舍",
+   "traditional": [
+    "捨",
+    "舍"
+   ]
+  },
+  {
+   "simplified": "艳",
+   "traditional": [
+    "艷",
+    "豔"
+   ]
+  },
+  {
+   "simplified": "芸",
+   "traditional": [
+    "芸",
+    "蕓"
+   ]
+  },
+  {
+   "simplified": "苏",
+   "traditional": [
+    "囌",
+    "甦",
+    "蘇"
+   ]
+  },
+  {
+   "simplified": "苔",
+   "traditional": [
+    "苔",
+    "薹"
+   ]
+  },
+  {
+   "simplified": "苹",
+   "traditional": [
+    "苹",
+    "蘋"
+   ]
+  },
+  {
+   "simplified": "范",
+   "traditional": [
+    "範",
+    "范"
+   ]
+  },
+  {
+   "simplified": "荐",
+   "traditional": [
+    "荐",
+    "薦"
+   ]
+  },
+  {
+   "simplified": "荡",
+   "traditional": [
+    "盪",
+    "蕩"
+   ]
+  },
+  {
+   "simplified": "荫",
+   "traditional": [
+    "廕",
+    "蔭"
+   ]
+  },
+  {
+   "simplified": "药",
+   "traditional": [
+    "葯",
+    "藥"
+   ]
+  },
+  {
+   "simplified": "获",
+   "traditional": [
+    "獲",
+    "穫"
+   ]
+  },
+  {
+   "simplified": "蒙",
+   "traditional": [
+    "懞",
+    "濛",
+    "矇",
+    "蒙"
+   ]
+  },
+  {
+   "simplified": "蔑",
+   "traditional": [
+    "蔑",
+    "衊"
+   ]
+  },
+  {
+   "simplified": "虫",
+   "traditional": [
+    "虫",
+    "蟲"
+   ]
+  },
+  {
+   "simplified": "蚝",
+   "traditional": [
+    "蚝",
+    "蠔"
+   ]
+  },
+  {
+   "simplified": "蜡",
+   "traditional": [
+    "蜡",
+    "蠟"
+   ]
+  },
+  {
+   "simplified": "蝎",
+   "traditional": [
+    "蝎",
+    "蠍"
+   ]
+  },
+  {
+   "simplified": "表",
+   "traditional": [
+    "表",
+    "錶"
+   ]
+  },
+  {
+   "simplified": "袅",
+   "traditional": [
+    "嫋",
+    "裊"
+   ]
+  },
+  {
+   "simplified": "裥",
+   "traditional": [
+    "襇",
+    "襉"
+   ]
+  },
+  {
+   "simplified": "证",
+   "traditional": [
+    "証",
+    "證"
+   ]
+  },
+  {
+   "simplified": "谥",
+   "traditional": [
+    "諡",
+    "謚"
+   ]
+  },
+  {
+   "simplified": "谷",
+   "traditional": [
+    "穀",
+    "谷"
+   ]
+  },
+  {
+   "simplified": "赝",
+   "traditional": [
+    "贋",
+    "贗"
+   ]
+  },
+  {
+   "simplified": "赞",
+   "traditional": [
+    "讚",
+    "贊"
+   ]
+  },
+  {
+   "simplified": "跖",
+   "traditional": [
+    "跖",
+    "蹠"
+   ]
+  },
+  {
+   "simplified": "辟",
+   "traditional": [
+    "辟",
+    "闢"
+   ]
+  },
+  {
+   "simplified": "迹",
+   "traditional": [
+    "跡",
+    "蹟"
+   ]
+  },
+  {
+   "simplified": "适",
+   "traditional": [
+    "适",
+    "適"
+   ]
+  },
+  {
+   "simplified": "郁",
+   "traditional": [
+    "郁",
+    "鬱"
+   ]
+  },
+  {
+   "simplified": "酸",
+   "traditional": [
+    "痠",
+    "酸"
+   ]
+  },
+  {
+   "simplified": "采",
+   "traditional": [
+    "寀",
+    "採",
+    "采"
+   ]
+  },
+  {
+   "simplified": "里",
+   "traditional": [
+    "裏",
+    "里"
+   ]
+  },
+  {
+   "simplified": "鉴",
+   "traditional": [
+    "鑑",
+    "鑒"
+   ]
+  },
+  {
+   "simplified": "针",
+   "traditional": [
+    "針",
+    "鍼"
+   ]
+  },
+  {
+   "simplified": "钟",
+   "traditional": [
+    "鈡",
+    "鍾",
+    "鐘"
+   ]
+  },
+  {
+   "simplified": "钥",
+   "traditional": [
+    "鈅",
+    "鑰"
+   ]
+  },
+  {
+   "simplified": "钫",
+   "traditional": [
+    "鈁",
+    "鍅"
+   ]
+  },
+  {
+   "simplified": "钻",
+   "traditional": [
+    "鉆",
+    "鑽"
+   ]
+  },
+  {
+   "simplified": "铲",
+   "traditional": [
+    "剷",
+    "鏟"
+   ]
+  },
+  {
+   "simplified": "链",
+   "traditional": [
+    "鍊",
+    "鏈"
+   ]
+  },
+  {
+   "simplified": "锫",
+   "traditional": [
+    "鉳",
+    "錇"
+   ]
+  },
+  {
+   "simplified": "镋",
+   "traditional": [
+    "鎲",
+    "钂"
+   ]
+  },
+  {
+   "simplified": "镎",
+   "traditional": [
+    "錼",
+    "鎿"
+   ]
+  },
+  {
+   "simplified": "镢",
+   "traditional": [
+    "鐝",
+    "钁"
+   ]
+  },
+  {
+   "simplified": "镰",
+   "traditional": [
+    "鎌",
+    "鐮"
+   ]
+  },
+  {
+   "simplified": "闲",
+   "traditional": [
+    "閑",
+    "閒"
+   ]
+  },
+  {
+   "simplified": "雕",
+   "traditional": [
+    "雕",
+    "鵰"
+   ]
+  },
+  {
+   "simplified": "面",
+   "traditional": [
+    "面",
+    "麪"
+   ]
+  },
+  {
+   "simplified": "须",
+   "traditional": [
+    "須",
+    "鬚"
+   ]
+  },
+  {
+   "simplified": "饥",
+   "traditional": [
+    "飢",
+    "饑"
+   ]
+  },
+  {
+   "simplified": "鹇",
+   "traditional": [
+    "鷳",
+    "鷴"
+   ]
+  }
+ ]
+}
