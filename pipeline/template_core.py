@@ -4226,7 +4226,8 @@ def _enumeration_member(surface, candidate, toks, obj_tok,
             if lo < pos[t.index] < hi:
                 if t.index in member_idx:
                     continue
-                if t.text in (",", "·"):
+                if t.text in surface.comma_signals \
+                        or t.text == "·":
                     continue
                 return False
         return True
@@ -4537,7 +4538,8 @@ def _clause_seam(surface: Format2Surface,
                 if lo < pos[t.index] < hi:
                     if t.index in member_idx:
                         continue
-                    if t.text in (",", "·"):
+                    if t.text in surface.comma_signals \
+                            or t.text == "·":
                         joined = True
                         continue
                     return False
