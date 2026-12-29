@@ -298,13 +298,20 @@ class Format2Surface:
     # the format-1 surface; the meaning is format 2's own,
     # stated at template_core._sentences). An undeclaring
     # surface gets the standing split rule unchanged.
+    comma_signals: frozenset = frozenset({","})
+    # The characters the clause machinery reads as boundary
+    # signals (the comma's role), as data: the artefact's
+    # declaration is the whole set. An undeclaring surface
+    # gets the standing comma alone, so every signal site
+    # reads exactly what it read before.
     substring_by_first: Mapping[str, tuple[str, ...]] = \
         field(default_factory=dict)
     substring_singletons: frozenset = frozenset()
     # The substring strategy's segmentation index, resolved
     # at load like the reading index: the declared form
     # inventory (reading-index forms, token material, the
-    # comma) grouped by first character, longest first, and
+    # comma signals) grouped by first character, longest
+    # first, and
     # the one-character forms among them. Empty for word-run
     # surfaces, which never segment. Derived from
     # readings_by_form and token_material: a replace() that
@@ -384,6 +391,7 @@ _ARTEFACT_FIELDS = {
     "bound_nominals",
     "compat_jamo_map",
     "sentence_boundaries",
+    "comma_signals",
 }
 
 _REQUIRED_FIELDS = {
@@ -1309,6 +1317,13 @@ def validate_format2_surface(data) -> list[str]:
             defects.append(
                 "sentence_boundaries is not a non-empty "
                 "string of terminator characters")
+    if "comma_signals" in data:
+        cs = data["comma_signals"]
+        if not isinstance(cs, str) or not cs \
+                or any(ch.isspace() for ch in cs):
+            defects.append(
+                "comma_signals is not a non-empty string "
+                "of signal characters")
     for i, e in enumerate(data.get("closed_expansions") or []):
         if not isinstance(e, dict) \
                 or set(e) != {"source", "expansion"} \
@@ -1419,18 +1434,19 @@ def _reading_index(
 
 def _substring_index(
         readings_by_form: Mapping[str, frozenset],
-        token_material: tuple[str, ...]):
+        token_material: tuple[str, ...],
+        comma_signals: frozenset):
     """The substring strategy's segmentation index over the
     resolved form inventory: paradigm and affix-chain forms
     (the reading index's keys), the declared token material,
-    and the comma — the boundary signal the standing token
-    stream carries — grouped by first character, longest
-    first with codepoint ties, plus the one-character forms
-    (declared token characters are never droppable
+    and the declared comma signals — the boundary signals
+    the token stream carries — grouped by first character,
+    longest first with codepoint ties, plus the one-character
+    forms (declared token characters are never droppable
     punctuation)."""
     forms = set(readings_by_form)
     forms.update(token_material)
-    forms.add(",")
+    forms.update(comma_signals)
     by_first: dict[str, list[str]] = {}
     for form in forms:
         if form:
@@ -1483,7 +1499,8 @@ def format2_surface_from_artefact(
     readings = _reading_index(paradigms, chains)
     token_material = tuple(data.get("token_material") or ())
     sub_by_first, sub_singletons = _substring_index(
-        readings, token_material)
+        readings, token_material,
+        frozenset(data.get("comma_signals") or ","))
     return Format2Surface(
         lang=data["lang"],
         pack_id=pack_id,
@@ -1595,7 +1612,9 @@ def format2_surface_from_artefact(
         substring_by_first=sub_by_first,
         substring_singletons=sub_singletons,
         sentence_boundaries=data.get(
-            "sentence_boundaries") or "")
+            "sentence_boundaries") or "",
+        comma_signals=frozenset(
+            data.get("comma_signals") or ","))
 
 
 # ------------------------------------------------------------------

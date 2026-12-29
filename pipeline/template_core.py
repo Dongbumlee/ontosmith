@@ -157,7 +157,7 @@ def _sentence_tokens(surface: Format2Surface,
     folded = unicodedata.normalize("NFC", sentence)
     out: list[str] = []
     for seg in _ls._uax29_segments(folded):
-        if seg == ",":
+        if seg in surface.comma_signals:
             out.append(seg)
         elif seg in surface.token_material:
             out.append(seg)
@@ -1329,7 +1329,8 @@ def _conditional_instances(
                 _instantiate(surface, template, run, inert))
 
     for it in span_items:
-        if isinstance(it, TokenItem) and it.text == ",":
+        if isinstance(it, TokenItem) \
+                and it.text in surface.comma_signals:
             if run:
                 flush()
             run = []
@@ -1935,7 +1936,7 @@ def _carve_level(surface: Format2Surface,
         if decl.span == "precedes":
             tail: list[TokenItem] = []
             while items and isinstance(items[-1], TokenItem) \
-                    and items[-1].text != ",":
+                    and items[-1].text not in surface.comma_signals:
                 tail.insert(0, items.pop())
             # The run is bounded to the one clause the
             # marker closes (`_tailrun_cut`); what the
@@ -1976,7 +1977,7 @@ def _carve_level(surface: Format2Surface,
                 j = i + 1
         if not span_tokens:
             while j < len(tokens):
-                if tokens[j].text == ",":
+                if tokens[j].text in surface.comma_signals:
                     break
                 if _boundary_at(surface, tokens[j]) \
                         is not None:
@@ -2845,7 +2846,8 @@ def _reading_governed(reading: Reading) -> bool:
         for name, value in reading.features)
 
 
-def _bare_run_start(zt: list[TokenItem], pos: int) -> int:
+def _bare_run_start(zt: list[TokenItem], pos: int,
+                    comma_signals) -> int:
     """The first position of the bare phrase the token at
     ``pos`` heads, for governance reading (§3.2): the
     maximal phrase the chain reading (§3.4) draws for
@@ -2872,7 +2874,7 @@ def _bare_run_start(zt: list[TokenItem], pos: int) -> int:
     j = pos - 1
     while j >= 0:
         tok = zt[j]
-        if tok.text == "," \
+        if tok.text in comma_signals \
                 or not _phrase_material(tok.readings) \
                 or _token_closing_ev(tok):
             break
@@ -2883,7 +2885,8 @@ def _bare_run_start(zt: list[TokenItem], pos: int) -> int:
 
 def _constituent_start(zt: list[TokenItem],
                        spans: list[list[int]],
-                       pos: int) -> int:
+                       pos: int,
+                       comma_signals) -> int:
     """The first position of the constituent the token at
     ``pos`` stands in, for governance reading: the
     determiner-led run of the noun-phrase span containing
@@ -2917,7 +2920,7 @@ def _constituent_start(zt: list[TokenItem],
                        for r in zt[p].readings):
                     start = p
             return start
-    return _bare_run_start(zt, pos)
+    return _bare_run_start(zt, pos, comma_signals)
 
 
 def _passive_frame(surface: Format2Surface, inst: Instance,
@@ -2957,7 +2960,8 @@ def _subject_available(frame: f2.Construction | None,
                        spans: list[list[int]], pos: int,
                        tok: TokenItem,
                        lemmas: frozenset[str],
-                       adp_channel: bool = True) -> bool:
+                       adp_channel: bool = True,
+                       *, comma_signals) -> bool:
     """Subject availability (§3.2): whether the naming of
     the candidate's subject by the token at ``pos`` of
     the zone token list ``zt`` may fill the subject
@@ -3042,7 +3046,8 @@ def _subject_available(frame: f2.Construction | None,
         bundle = _token_form_bundle(tok)
         if bundle is not None and _bundle_governed(bundle):
             feature_governed = True
-    start = _constituent_start(zt, spans, pos)
+    start = _constituent_start(zt, spans, pos,
+                               comma_signals)
     first = zt[start]
     governor: TokenItem | None = None
     for other, _zid in toks:
@@ -3172,7 +3177,8 @@ def _constituent_head(phrase, span=False, close_ev=False):
                 for r in phrase[-1].readings)) else cands[-1]
 
 
-def _field_constituents(seq, inert=frozenset(), close_ev=False):
+def _field_constituents(seq, comma_signals,
+                        inert=frozenset(), close_ev=False):
     """The nominal constituents over a field, as dicts
     {tokens, head, dependent, zones, unread, chained,
     det_led, head_unread}. seq is a list of (token,
@@ -3240,7 +3246,7 @@ def _field_constituents(seq, inert=frozenset(), close_ev=False):
     for i, tok in enumerate(toks):
         open_state[i] = bool(open_zone.get(zone_of[tok.index]))
         field_open_state[i] = field_open
-        if tok.text == ",":
+        if tok.text in comma_signals:
             continue
         if _phrase_material(tok.readings) or any(
                 r.category == "PRON" for r in tok.readings):
@@ -3265,7 +3271,7 @@ def _field_constituents(seq, inert=frozenset(), close_ev=False):
         stretch.clear()
 
     for i, tok in enumerate(toks):
-        if tok.text == ",":
+        if tok.text in comma_signals:
             flush()
         else:
             stretch.append(i)
@@ -3353,7 +3359,8 @@ def _field_constituents(seq, inert=frozenset(), close_ev=False):
                 prev["head_unread"] = not cands[0].readings
         if not joined and out and not governor \
                 and out[-1].get("susp_open") \
-                and any(t.text == "," for t in between) \
+                and any(t.text in comma_signals
+                        for t in between) \
                 and not any(
                     any(r.category == "CCONJ"
                         for r in t.readings)
@@ -3519,14 +3526,16 @@ def _gk_swallowed(obj_const, obj_tok, subj_tokens=()) -> bool:
                         for s in subj_tokens))
 
 
-def _subject_headship_shipped(zt, tok, inert=frozenset()) -> bool:
+def _subject_headship_shipped(zt, tok, comma_signals,
+                              inert=frozenset()) -> bool:
     """The shipped gate (baseline eafab62), kept in the
     SAT prototype as the fallback for fields in which no
     constituent carries the subject's own evidence."""
     if tok.readings and all(r.category == "PRON"
                             for r in tok.readings):
         return True
-    for c in _field_constituents([(t, None) for t in zt], inert):
+    for c in _field_constituents(
+            [(t, None) for t in zt], comma_signals, inert):
         if any(t is tok for t in c["tokens"]):
             if not _gk_delimited(c):
                 return True
@@ -3534,7 +3543,8 @@ def _subject_headship_shipped(zt, tok, inert=frozenset()) -> bool:
     return False
 
 
-def _subject_headship(zt, tok, inert=frozenset()) -> bool:
+def _subject_headship(zt, tok, comma_signals,
+                      inert=frozenset()) -> bool:
     """The token saturates the subject role only by
     heading the subject constituent of its field, read
     over the subject zone's tokens (SAT prototype):
@@ -3580,7 +3590,8 @@ def _subject_headship(zt, tok, inert=frozenset()) -> bool:
                             for r in tok.readings):
         return True
     consts = _field_constituents(
-        [(t, None) for t in zt], inert, close_ev=True)
+        [(t, None) for t in zt], comma_signals, inert,
+        close_ev=True)
     if not consts:
         return False
     pos = {t.index: i for i, t in enumerate(zt)}
@@ -3599,7 +3610,8 @@ def _subject_headship(zt, tok, inert=frozenset()) -> bool:
         g = gap(a, b)
         if not g:
             return False
-        commas = sum(1 for t in g if t.text == ",")
+        commas = sum(1 for t in g
+                     if t.text in comma_signals)
         cconj = sum(1 for t in g if any(
             r.category == "CCONJ" for r in t.readings))
         return commas + cconj == len(g) and cconj <= 1
@@ -3757,7 +3769,8 @@ def _subject_headship(zt, tok, inert=frozenset()) -> bool:
                             and ("Role", "Topic") not in pairs:
                         return False
                 break
-        return _subject_headship_shipped(zt, tok, inert)
+        return _subject_headship_shipped(
+            zt, tok, comma_signals, inert)
     head = elected[-1]["head"]
     admitted = tok is head \
         or any(c["head"] is tok for c in elected)
@@ -3771,7 +3784,7 @@ def _subject_headship(zt, tok, inert=frozenset()) -> bool:
         else:
             g = gap(prev[-1], elected[0])
             if g and all(
-                    t.text == "," or any(
+                    t.text in comma_signals or any(
                         r.category == "CCONJ"
                         for r in t.readings) for t in g) \
                     and any(r.category == "CCONJ"
@@ -3787,12 +3800,13 @@ def _subject_headship(zt, tok, inert=frozenset()) -> bool:
     # refusal the shipped gate reaches on the field's
     # other delimited constituents stands, so admission
     # is the shipped gate's verdict.
-    return _subject_headship_shipped(zt, tok, inert)
+    return _subject_headship_shipped(
+        zt, tok, comma_signals, inert)
 
 
 def _object_headship(inst, toks, home, obj_tok,
                      subj_tokens, inert,
-                     complex_zone_ids,
+                     complex_zone_ids, comma_signals,
                      seg_ctx=None) -> bool:
     """The object token heads the object argument
     constituent of its segment. Constituency is read
@@ -3823,7 +3837,7 @@ def _object_headship(inst, toks, home, obj_tok,
             r.category == "PRON" for r in obj_tok.readings):
         return True
     seq = [(tok, zid) for tok, zid in toks]
-    consts = _field_constituents(seq, inert)
+    consts = _field_constituents(seq, comma_signals, inert)
     # anchor the subject's constituent at its token
     anchored = []
     for c in consts:
@@ -3866,7 +3880,8 @@ def _object_headship(inst, toks, home, obj_tok,
                 for c2 in _field_constituents(
                         [(t, next(z for u, z in seq
                                   if u is t))
-                         for t in rest], inert):
+                         for t in rest], comma_signals,
+                        inert):
                     anchored.append({**c2, "subject": False})
         else:
             anchored.append({**c, "subject": False})
@@ -3884,7 +3899,7 @@ def _object_headship(inst, toks, home, obj_tok,
             subj_start = t.index
             break
     comma_idx = {t.index for t, _z in seq
-                 if t.text == ","}
+                 if t.text in comma_signals}
     anchor_idx = next(
         (t.index for t, z in seq
          if z == inst.template.anchor_zone().id), None)
@@ -4174,7 +4189,8 @@ def _enumeration_member(surface, candidate, toks, obj_tok,
     if candidate.relation not in copular:
         return False
     seq = [(tok, zid) for tok, zid in toks]
-    consts = _field_constituents(seq, inert)
+    consts = _field_constituents(
+        seq, surface.comma_signals, inert)
     pos = {t.index: i for i, (t, _z) in enumerate(seq)}
     elected = None
     for c in consts:
@@ -4210,7 +4226,8 @@ def _enumeration_member(surface, candidate, toks, obj_tok,
             if lo < pos[t.index] < hi:
                 if t.index in member_idx:
                     continue
-                if t.text in (",", "·"):
+                if t.text in surface.comma_signals \
+                        or t.text == "·":
                     continue
                 return False
         return True
@@ -4258,7 +4275,7 @@ def _decision_complement_shelter(
         home_toks: list,
         marker_tok: TokenItem,
         endpoint: TokenItem,
-        read_pred) -> bool:
+        read_pred, comma_signals) -> bool:
     """The decision-complement clause: whether an
     endpoint stands inside the complement span a
     complementiser-kind marker closes, the span
@@ -4290,7 +4307,7 @@ def _decision_complement_shelter(
     pos = next(i for i, t in enumerate(home_toks)
                if t is marker_tok)
     for t in reversed(home_toks[:pos]):
-        if t.text == "," or read_pred(t):
+        if t.text in comma_signals or read_pred(t):
             break
         interior.add(t.index)
     if endpoint.index not in interior:
@@ -4415,7 +4432,8 @@ def _clause_seam(surface: Format2Surface,
                         and endpoint is not None \
                         and _decision_complement_shelter(
                             candidate, home_toks, tok,
-                            endpoint, read_pred):
+                            endpoint, read_pred,
+                            surface.comma_signals):
                     return None
                 return f"form:{decl.id}"
         return None
@@ -4483,7 +4501,8 @@ def _clause_seam(surface: Format2Surface,
         another clause's predicate standing inside the
         member, and seams as before."""
         seq = list(home)
-        consts = _field_constituents(seq, inert)
+        consts = _field_constituents(
+            seq, surface.comma_signals, inert)
         pos = {t.index: i for i, (t, _z) in enumerate(seq)}
         elected = None
         for c in consts:
@@ -4519,7 +4538,8 @@ def _clause_seam(surface: Format2Surface,
                 if lo < pos[t.index] < hi:
                     if t.index in member_idx:
                         continue
-                    if t.text in (",", "·"):
+                    if t.text in surface.comma_signals \
+                            or t.text == "·":
                         joined = True
                         continue
                     return False
@@ -4744,7 +4764,8 @@ def _judge_instance(surface: Format2Surface,
                 if _subject_available(
                         frame, toks, zt, spans, pos, tok,
                         subj_lemmas,
-                        _surface_reads_adpositions(surface)):
+                        _surface_reads_adpositions(surface),
+                        comma_signals=surface.comma_signals):
                     subj_tokens.append(tok)
     obj_tokens = [tok for tok, _z in toks
                   if tok.index not in inert
@@ -4866,7 +4887,9 @@ def _judge_instance(surface: Format2Surface,
                     if _subject_available(
                             frame, toks, zt, spans, pos, tok,
                             subj_lemmas,
-                            _surface_reads_adpositions(surface)):
+                            _surface_reads_adpositions(
+                                surface),
+                            comma_signals=surface.comma_signals):
                         inherited.append(tok)
             if inherited:
                 if _segment_own_subject(
@@ -5089,7 +5112,8 @@ def _judge_instance(surface: Format2Surface,
                           if t is obj_tok)
                 if oi > zi:
                     zt = zt[:oi]
-            if not _subject_headship(zt, tok, inert):
+            if not _subject_headship(
+                    zt, tok, surface.comma_signals, inert):
                 _headship_ground = "subject:not_head"
                 break
         if _headship_ground is None \
@@ -5097,6 +5121,7 @@ def _judge_instance(surface: Format2Surface,
                 and not _object_headship(
                     inst, toks, home, obj_tok, subj_tokens,
                     inert, complex_zone_ids,
+                    surface.comma_signals,
                     (seg_pos, anchor_seg, seg_heads,
                      anchor_tok.index)):
             _headship_ground = "object:not_head"
@@ -5352,7 +5377,7 @@ def _nominal_constituent_positions(
         j = a + 1
         while j < n:
             tok = toks[j]
-            if tok.text == ",":
+            if tok.text in surface.comma_signals:
                 break
             readings = tok.readings
             if _is_head_candidate(readings):
@@ -5507,11 +5532,11 @@ def _complex_modal(surface: Format2Surface,
     else:
         run_lo = occ_at
         while run_lo > 0 \
-                and members[run_lo - 1][0].text != ",":
+                and members[run_lo - 1][0].text not in surface.comma_signals:
             run_lo -= 1
         run_hi = occ_at
         while run_hi < len(members) - 1 \
-                and members[run_hi + 1][0].text != ",":
+                and members[run_hi + 1][0].text not in surface.comma_signals:
             run_hi += 1
         run = members[run_lo:run_hi + 1]
     inside_idx = {seg[p][0].index
@@ -5892,7 +5917,7 @@ def _complement_report(
             claims.append((hit, c))
 
     def _gap_is_signal(lo: int, hi: int) -> bool:
-        return all(t.text == ","
+        return all(t.text in surface.comma_signals
                    for i, t in direct if lo < i < hi)
 
     def _gap_is_subject(lo: int, hi: int) -> bool:
@@ -5910,9 +5935,10 @@ def _complement_report(
         # the run carries a finite reading — the carrier
         # is the reporting clause's only finite verb.
         gap = [t for i, t in direct if lo < i < hi]
-        while gap and gap[0].text == ",":
+        while gap and gap[0].text in surface.comma_signals:
             gap = gap[1:]
-        if not gap or any(t.text == "," for t in gap):
+        if not gap or any(t.text in surface.comma_signals
+                          for t in gap):
             return False
         if any(_has_finite_reading(t.readings)
                for t in gap):
@@ -5922,7 +5948,8 @@ def _complement_report(
                 for r in gap[0].readings):
             return True
         spans = _field_constituents(
-            [(t, None) for t in gap])
+            [(t, None) for t in gap],
+            surface.comma_signals)
         if len(spans) != 1 \
                 or len(spans[0]["tokens"]) != len(gap):
             return False
@@ -5994,7 +6021,7 @@ def _bare_gap_clean(
     them."""
     gap = [t for t, _z in toks if idx < t.index < run_start]
     return not (
-        any(t.text == "," for t in gap)
+        any(t.text in surface.comma_signals for t in gap)
         or any(_boundary_at(surface, t) is not None
                for t in gap)
         or any(_has_finite_reading(t.readings) for t in gap))
@@ -6002,7 +6029,7 @@ def _bare_gap_clean(
 
 def _subject_stretch(
         segments: list, seg_pos: dict[int, int],
-        idx: int) -> list[TokenItem]:
+        idx: int, comma_signals) -> list[TokenItem]:
     """The stretch of the carrier's segment that ends at
     the carrier at ``idx``: its tokens back to the last
     comma, the boundary signal."""
@@ -6010,7 +6037,7 @@ def _subject_stretch(
     stretch: list[TokenItem] = []
     for t, _z in reversed(
             [p for p in cseg if p[0].index < idx]):
-        if t.text == ",":
+        if t.text in comma_signals:
             break
         stretch.insert(0, t)
     return stretch
@@ -6029,7 +6056,8 @@ def _stretch_presented(
         for r in stretch[-1].readings) or any(
         cn["head"] is not None
         for cn in _field_constituents(
-            [(t, None) for t in stretch]))
+            [(t, None) for t in stretch],
+            surface.comma_signals))
 
 
 def _carrier_subject_presented(
@@ -6047,7 +6075,8 @@ def _carrier_subject_presented(
     empty, or is the phrase's own determiner fragment,
     headless."""
     return _stretch_presented(
-        surface, _subject_stretch(segments, seg_pos, idx))
+        surface, _subject_stretch(
+            segments, seg_pos, idx, surface.comma_signals))
 
 
 def _conjunct_subject_presented(
@@ -6079,7 +6108,8 @@ def _conjunct_subject_presented(
     return any(
         cn["det_led"]
         for cn in _field_constituents(
-            [(t, None) for t in stretch]))
+            [(t, None) for t in stretch],
+            surface.comma_signals))
 
 
 def _segment_opens_coordination(
@@ -6122,7 +6152,8 @@ def _inherited_subject_presented(
         template.coordination_markers, cseg[0][0])
     if hit is None or hit.position != "opens":
         return False
-    stretch = _subject_stretch(segments, seg_pos, idx)
+    stretch = _subject_stretch(
+        segments, seg_pos, idx, surface.comma_signals)
     if [t.index for t in stretch] != [cseg[0][0].index]:
         return False
     prev = segments[cpos - 1]
@@ -6139,7 +6170,8 @@ def _inherited_subject_presented(
     # carries over.
     return _conjunct_subject_presented(
         surface, _subject_stretch(
-            segments, seg_pos, anchors[-1]))
+            segments, seg_pos, anchors[-1],
+            surface.comma_signals))
 
 
 def _carrier_stationed(
@@ -6180,10 +6212,10 @@ def _continuation_claimed(
     if occ_seg == 0:
         return False
     prev = segments[occ_seg - 1]
-    if not prev or prev[-1][0].text == ",":
+    if not prev or prev[-1][0].text in surface.comma_signals:
         return False
     seg = segments[occ_seg]
-    if len(seg) > 1 and seg[1][0].text == ",":
+    if len(seg) > 1 and seg[1][0].text in surface.comma_signals:
         return False
     prev_idx = {t.index for t, _z in prev}
     inherited = [i for i in subj_idx if i in prev_idx]
@@ -6311,7 +6343,8 @@ def _bare_report_claim(
             # junction.
             presented = _conjunct_subject_presented(
                 surface, _subject_stretch(
-                    segments, seg_pos, idx))
+                    segments, seg_pos, idx,
+                    surface.comma_signals))
         if not presented \
                 and not _inherited_subject_presented(
                     surface, template, segments, seg_pos,
@@ -6429,7 +6462,8 @@ def _bare_directive_claim(
         if not _carrier_stationed(surface, segments,
                                   seg_pos, idx):
             continue
-        stretch = _subject_stretch(segments, seg_pos, idx)
+        stretch = _subject_stretch(
+            segments, seg_pos, idx, surface.comma_signals)
         while stretch and any(
                 r.category == "PART"
                 for r in stretch[-1].readings):
@@ -6576,7 +6610,7 @@ def _copula_argument(
             continue
         before = [t for i, t in direct
                   if i < carrier and i not in markers
-                  and t.text != ","]
+                  and t.text not in surface.comma_signals]
         if before and before[-1] is bound_head:
             return c
     return None
@@ -6818,14 +6852,14 @@ def template_verdict(surface: Format2Surface,
                         before = [t for i, t in direct
                                   if i < block.start
                                   and i not in markers
-                                  and t.text != ","]
+                                  and t.text not in surface.comma_signals]
                         bound_head = before[-1] if before \
                             else None
                     else:
                         after = [t for i, t in direct
                                  if i > block.end
                                  and i not in markers
-                                 and t.text != ","]
+                                 and t.text not in surface.comma_signals]
                         bound_head = after[0] if after \
                             else None
                     if bound_head is not None \
