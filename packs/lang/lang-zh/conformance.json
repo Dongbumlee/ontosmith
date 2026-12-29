@@ -1,0 +1,22 @@
+{
+ "entries": [
+  {
+   "baseline": "The format-2 verdict path as shipped with the three core openings (substring segmentation, declared sentence boundaries, declared comma signals). The corpus is judged by template_verdict over candidate_for_relation candidates; expectations are keep / veto / abstain for ATTESTED / REFUSED / UNATTESTED, with abstain kept as its own column (ZH-PACK-DESIGN §7-3).",
+   "content": "The Chinese language pack's conformance corpus: 1,539 cases in full agreement with the verdict path. Composition: the genre core (56 authored cases across the seven census strata, each with its traditional twin — 112 cases), the merge battery (943 cases: per merge group, each testable branch's word attests under its own candidate; for the 225 groups with two or more distinct testable branches, the first two branches' candidates abstain on each other's texts, 450 cases), the protection battery (438 cases: a keep case per protection entry, 259, plus the broken-form abstain case where the char-folded string neither is a table source nor folds back to the declared expansion under the full table, 179), and the authored pairs (ambiguity 16, separative 6, disposition 20, report 4). Expectations: keep 862, abstain 649, veto 28.",
+   "named_bases": [
+    "Merge battery cases are traditional-side instruments (§7-2's separate bucket); the folding-equivalence twins live in the genre core.",
+    "One merge branch of 494 is untestable: its character carries no phrase word and the table does not fold the character itself to the group character, so the branch does not merge under this table. Recorded in the corpus generator's output.",
+    "The separative 帮忙 has no object-bearing joined frame (its joined syntax is serial, and the second verb's object is not the separative's own under the template geometry); its split side is pinned, and the joined shape is carried by the 担心 pair.",
+    "The merge and protection batteries' endpoint words stand in the pack as declared nouns (the battery vocabulary): the folding table's own phrase words, attested as words, declared so the battery cases can name them.",
+    "Protection B-cases exist only where the char-folded string is genuinely broken under the full table; where the full table folds the string back to the declared expansion, the string is not broken and no case is written.",
+    "Protection B-cases carry no traditional twin: the broken string is a simplified-side artefact of char folding, and its traditional counterpart would be a different string, not a twin.",
+    "14 of the 239 merge groups admit no cross-branch abstain pair by construction: 13 groups whose branches are homograph variants sharing one simplified word, and 1 single-branch group.",
+    "The ambiguity set carries one crossing pair (汉语/语言 over 汉语言): coverage and token count tie, the length sequence decides for the left form, and the segmentation records the tie at position 0. The §2.3 left-priority convention stands behind the length rule as the order's final guarantee."
+   ]
+  },
+  {
+   "baseline": "The census instrument of ZH-PACK-DESIGN §6 (langpack-prep/zh-census/run_census.py), run over the pack builder's authored prose, the genre core excerpts, and the conformance corpus's traditional excerpts.",
+   "content": "Census headline numbers (full record: langpack-prep/zh-census/census-record.json). Unread mass per simplified stratum — the ratio's denominator is Han characters in tokens, punctuation leaving both sides: administrative 36.9%, legislation 35.2%, news 38.5%, technical 30.2%, academic 38.0%, fiction 31.6%, control 45.8% (the control stratum carries the digit/Latin-mixed paragraph; its mixed spans measure 84 characters). The traditional stratum (traditional-side conformance texts only) measures 1.6% — a conformance-text population, not independent prose, and the number is read as such. Cause split: undeclared vocabulary dominates; merge-character tokens contribute between a fifth and a half of unread characters per simplified stratum. Boundary-tie exposure: 2 sentences (traditional stratum), and 2 attested verdicts are tie-dependent (the crossing pair, both scripts) — the length rule's measured firings on this corpus. Separative split occurrences: 2 (traditional stratum), false positives 0. Abstention rate over candidate pairs: 12.7% on the genre core and authored pairs (158 pairs), 42.2% on the whole corpus (the batteries are abstain-rich by construction)."
+  }
+ ]
+}
