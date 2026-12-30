@@ -10,7 +10,7 @@
   {
    "kind": "language_surface_format2",
    "path": "packs/lang/lang-en/language_surface_format2.json",
-   "sha256": "9bfb0ee7b16f1174fc9803c22db692bbbb6636d4635a3e1a35c510fe4946f468",
+   "sha256": "11ddb3f76adea9f6a7d25e117dc15033305fe511b296370ccc5a8bad66f43b39",
    "status": "in_force"
   }
  ],
@@ -24,13 +24,13 @@
  "display_name": "English (language pack)",
  "pack_format": 1,
  "pack_id": "lang-en",
- "pack_version": "0.3.0",
+ "pack_version": "0.4.0",
  "payload": {
   "kind": "setup_config",
   "note": "Metadata-only payload: the pack's own identity declaration. Never merged into a run's config — language is orthogonal to the domain a run binds, and this pack's surface rides as the language_surface artefact below.",
   "path": "packs/lang/lang-en/profile/setup_config.json",
   "profile_version": 1,
-  "sha256": "f7bb641a2a0269a49bb678fc6646804ddedf392535b3cabcb34ddde81ff574bb"
+  "sha256": "87c1bd7ac795e510fe32295adf07b9eaf952ca58870653736f3ec6f717118eb0"
  },
  "profile_family": "lang-en",
  "status": "in_force"
