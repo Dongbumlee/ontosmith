@@ -177,37 +177,23 @@ def _load_setup_config(b: Batch, root: Path) -> dict | None:
 
 def _language_resolution(b: Batch, root: Path):
     """The run's language resolution: (effective pin,
-    {lang: Surface}, {lang: Format2Surface}).
+    {lang: Format2Surface}).
 
     Two sources, in order:
 
     1. the batch's frozen resolved config — its
-       ``language_surfaces`` artefacts, rebuilt through the
-       surface validator, and, when the batch froze them,
-       its ``language_surfaces_format2`` artefacts beside
-       them, rebuilt the same way. A rebuilt surface's pin
-       comes from the batch's language_provenance stamp (the
-       parsed artefacts do not carry their own bytes); a
-       language the stamp does not name is marked
+       ``language_surfaces_format2`` artefacts, rebuilt
+       through the format-2 validator. A rebuilt surface's
+       pin comes from the batch's language_provenance stamp
+       (the parsed artefacts do not carry their own bytes);
+       a language the stamp does not name is marked
        ``"unpinned"``;
     2. the installed language packs, resolved at run start —
-       the path for batches created before the seam existed.
-
-    The format-2 set is always resolved (O-44 stage 3): a
-    batch whose freeze carries no format-2 map — frozen
-    before the stage-2 seam existed — resolves the installed
-    packs' format-2 set at run start, the same two-source
-    structure the format-1 set has always had. Since stage 3
-    the deterministic layer judges every pair under a
-    format-2 surface, so there is no legacy-routed run.
-
-    The format-1 set falls back to the English surface alone
-    when nothing resolves, so a pre-seam batch on a packless
-    tree runs exactly as it did before the seam.
+       the path for batches created before the seam existed,
+       and for any batch whose freeze carries no format-2
+       map.
     """
-    from . import language_surface as ls
     from .profile_config import (
-        resolved_language_surfaces,
         resolved_language_surfaces_format2,
     )
     pin = (b.language_provenance or {}).get("pin") or "auto"
@@ -219,48 +205,26 @@ def _language_resolution(b: Batch, root: Path):
         except Exception:
             cfg = None
         if isinstance(cfg, dict):
-            frozen = cfg.get("language_surfaces")
-            if frozen:
+            frozen_f2 = cfg.get("language_surfaces_format2")
+            if frozen_f2:
+                from .format2_surface import format2_surface_from_artefact
                 packs = (b.language_provenance or {}).get(
                     "packs") or {}
-                surfaces = {}
-                for lang, data in frozen.items():
+                surfaces_f2 = {}
+                for lang, data in frozen_f2.items():
                     stamp = packs.get(lang) or {}
-                    surfaces[lang] = ls.surface_from_artefact(
-                        data,
-                        pack_id=stamp.get("pack_id")
-                        or f"lang-{lang}",
-                        pack_version=stamp.get("pack_version")
-                        or "",
-                        artefact_sha256=stamp.get(
-                            "surface_sha256") or "unpinned")
-                surfaces_f2 = None
-                frozen_f2 = cfg.get("language_surfaces_format2")
-                if frozen_f2:
-                    from .format2_surface import format2_surface_from_artefact
-                    surfaces_f2 = {}
-                    for lang, data in frozen_f2.items():
-                        stamp = packs.get(lang) or {}
-                        surfaces_f2[lang] = \
-                            format2_surface_from_artefact(
-                                data,
-                                pack_id=stamp.get("pack_id")
-                                or f"lang-{lang}",
-                                pack_version=stamp.get(
-                                    "pack_version") or "",
-                                artefact_sha256=stamp.get(
-                                    "format2_surface_sha256")
-                                or "unpinned")
-                if surfaces_f2 is None:
-                    surfaces_f2 = \
-                        resolved_language_surfaces_format2(root)
-                return cfg.get("language") or pin, surfaces, \
-                    surfaces_f2
-    surfaces = resolved_language_surfaces(root)
-    if not surfaces:
-        surfaces = {"en": ls.ENGLISH}
-    return pin, surfaces, resolved_language_surfaces_format2(
-        root)
+                    surfaces_f2[lang] = \
+                        format2_surface_from_artefact(
+                            data,
+                            pack_id=stamp.get("pack_id")
+                            or f"lang-{lang}",
+                            pack_version=stamp.get(
+                                "pack_version") or "",
+                            artefact_sha256=stamp.get(
+                                "format2_surface_sha256")
+                            or "unpinned")
+                return cfg.get("language") or pin, surfaces_f2
+    return pin, resolved_language_surfaces_format2(root)
 
 
 def _pair_surface(quote: str, doc_lang: str,
@@ -292,15 +256,12 @@ def stage_ingest(b: Batch, root: Path, doc_texts: dict[str, str],
     """INGEST: texts → texts.jsonl with content-hash doc_ids. Dedupe."""
     _log(b.batch_id, f"INGEST: {len(doc_texts)} input docs")
     from . import language_surface as ls
-    pin, lang_surfaces, lang_surfaces_f2 = _language_resolution(
-        b, root)
-    if pin != "auto" and pin not in lang_surfaces \
-            and not (lang_surfaces_f2
-                     and pin in lang_surfaces_f2):
+    pin, lang_surfaces_f2 = _language_resolution(b, root)
+    if pin != "auto" and pin not in lang_surfaces_f2:
         raise ValueError(
             f"batch language pin {pin!r} names no resolved "
             f"language surface (resolved: "
-            f"{', '.join(sorted(set(lang_surfaces) | set(lang_surfaces_f2 or ())))}); "
+            f"{', '.join(sorted(lang_surfaces_f2))}); "
             f"the pack the pin names is not installed in "
             f"this tree")
     d = batch_dir(root, b.batch_id)
@@ -322,12 +283,10 @@ def stage_ingest(b: Batch, root: Path, doc_texts: dict[str, str],
             else:
                 # Detection architecture unchanged; the
                 # candidate set is the run's format-2 set
-                # when the batch froze one (the same
-                # declared detection data, read from the
-                # format-2 artefacts), else the format-1 set.
+                # (the declared detection data, read from
+                # the format-2 artefacts).
                 outcome = ls.detect_language(
-                    text, list((lang_surfaces_f2
-                                or lang_surfaces).values()))
+                    text, list(lang_surfaces_f2.values()))
                 doc_lang = outcome.lang
                 lang_source = "defaulted" if outcome.defaulted \
                     else "detected"
@@ -2007,8 +1966,7 @@ def stage_adjudicate(b: Batch, root: Path, stages: list[str],
     # each candidate is judged under the surface its own
     # (relation, quote) pair routes to from the run's
     # format-2 set, and the decision row records the language.
-    _pin, _lang_surfaces, lang_surfaces_f2 = _language_resolution(
-        b, root)
+    _pin, lang_surfaces_f2 = _language_resolution(b, root)
 
     def _surface_resolver(candidate, quote):
         return _pair_surface(
@@ -2553,8 +2511,7 @@ def stage_ship_gate(b: Batch, root: Path, stages: list[str],
             r = json.loads(line)
             texts[r["doc_id"]] = r["text"]
             doc_langs[r["doc_id"]] = r.get("language") or "en"
-    _pin, _lang_surfaces, lang_surfaces_f2 = \
-        _language_resolution(b, root)
+    _pin, lang_surfaces_f2 = _language_resolution(b, root)
     ship_rows = []
     records = []
     counts = {"shipped": 0, "shipped_retyped": 0, "excluded": 0,

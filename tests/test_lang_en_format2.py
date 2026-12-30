@@ -167,9 +167,6 @@ class TestPackLoading(_EnSurface):
                          {"de", "es", "ko", "en", "zh"})
         self.assertEqual(resolved["en"].pack_id, "lang-en")
 
-    def test_format1_surface_still_resolves(self):
-        surfaces = pc.resolved_language_surfaces(ROOT)
-        self.assertEqual(surfaces["en"].lang, "en")
 
 
 class TestRouting(_EnSurface):

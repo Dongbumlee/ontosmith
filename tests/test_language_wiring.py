@@ -2,10 +2,10 @@
 
 The seam's moving parts, end to end:
 
-- the §2.3 loaders (pack_language_surface, language_pack_dirs,
-  resolved_language_surfaces) and the installed-set rules
-  they enforce — the duplicate rule and the shared-script
-  profile rule;
+- the format-2 loaders (pack_language_surface_format2,
+  language_pack_dirs, resolved_language_surfaces_format2)
+  and the installed-set rules they enforce — the duplicate
+  rule and the cross-tree pin rule;
 - batch creation: the reserved lang-* namespace refused as
   a domain pack, the language pin (CLI over declared over
   "auto"), the freeze of the pin and the surface artefacts
@@ -17,9 +17,9 @@ The seam's moving parts, end to end:
   records carry the surface language each pair was judged
   under.
 
-Fixture packs are built from the shipped lang-en artefact
-with mutated language/detection data — wiring fixtures, not
-shipped pack content.
+Fixture packs are built from the shipped lang-en format-2
+artefact with mutated language/detection data — wiring
+fixtures, not shipped pack content.
 """
 from __future__ import annotations
 
@@ -93,7 +93,7 @@ def _sha(text: str) -> str:
 
 def _artefact(lang, *, profiles=(), hints=()):
     data = json.loads(
-        (ROOT / "packs/lang/lang-en/language_surface.json")
+        (ROOT / "packs/lang/lang-en/language_surface_format2.json")
         .read_text())
     data["lang"] = lang
     data["detection"] = {
@@ -106,13 +106,15 @@ def _artefact(lang, *, profiles=(), hints=()):
 
 def _write_lang_pack(root: Path, lang: str, artefact: dict, *,
                      pack_id: str | None = None,
-                     version: str = "0.1.0") -> Path:
+                     version: str = "0.1.0",
+                     artefact_raw: str | None = None) -> Path:
     pack_id = pack_id or f"lang-{lang}"
     pack_dir = root / "packs" / pack_id
     (pack_dir / "profile").mkdir(parents=True)
-    raw = json.dumps(artefact, ensure_ascii=False, indent=2,
-                     sort_keys=True) + "\n"
-    (pack_dir / "language_surface.json").write_text(raw)
+    raw = artefact_raw if artefact_raw is not None else (
+        json.dumps(artefact, ensure_ascii=False, indent=2,
+                   sort_keys=True) + "\n")
+    (pack_dir / "language_surface_format2.json").write_text(raw)
     payload = {"family": pack_id, "language": lang,
                "pack_id": pack_id, "pack_version": version,
                "profile_version": 1}
@@ -124,11 +126,11 @@ def _write_lang_pack(root: Path, lang: str, artefact: dict, *,
         "display_name": f"{pack_id} (fixture)",
         "profile_family": pack_id, "assembled": "2026-12-11",
         "conformance_record": "conformance.json",
-        "contents_index": {"language_surface": "fixture",
+        "contents_index": {"language_surface_format2": "fixture",
                            "payload": "fixture"},
         "artefacts": [{
-            "kind": "language_surface",
-            "path": f"packs/{pack_id}/language_surface.json",
+            "kind": "language_surface_format2",
+            "path": f"packs/{pack_id}/language_surface_format2.json",
             "sha256": _sha(raw), "status": "in_force"}],
         "payload": {
             "kind": "setup_config",
@@ -158,14 +160,14 @@ class _TmpRoot(unittest.TestCase):
 
 class TestPackLanguageSurface(unittest.TestCase):
     def test_shipped_pack_resolves(self):
-        surf = pc.pack_language_surface(ROOT / "packs/lang/lang-en")
+        surf = pc.pack_language_surface_format2(
+            ROOT / "packs/lang/lang-en")
         self.assertIsNotNone(surf)
         self.assertEqual(surf.lang, "en")
-        self.assertEqual(surf, ls.ENGLISH)
 
     def test_domain_pack_is_not_a_language_pack(self):
         self.assertIsNone(
-            pc.pack_language_surface(ROOT / "packs/core"))
+            pc.pack_language_surface_format2(ROOT / "packs/core"))
 
     def test_language_pack_dirs_finds_the_shipped_pack(self):
         dirs = pc.language_pack_dirs(ROOT)
@@ -178,7 +180,7 @@ class TestInstalledSetRules(_TmpRoot):
         _write_lang_pack(self.root, "en", _artefact("en"),
                          pack_id="lang-xx")
         with self.assertRaises(ValueError) as cm:
-            pc.resolved_language_surfaces(self.root)
+            pc.resolved_language_surfaces_format2(self.root)
         self.assertIn("two language packs for 'en'",
                       str(cm.exception))
 
@@ -187,49 +189,21 @@ class TestInstalledSetRules(_TmpRoot):
         # shipped pack's: two trees, one language, two pins.
         _write_lang_pack(self.root, "en", _artefact("en"))
         with self.assertRaises(ValueError) as cm:
-            pc.resolved_language_surfaces(self.root)
-        self.assertIn("different surfaces in two trees",
+            pc.resolved_language_surfaces_format2(self.root)
+        self.assertIn("different format-2 surfaces in two trees",
                       str(cm.exception))
 
     def test_cross_tree_identical_dedupes(self):
-        shipped = json.loads(
-            (ROOT / "packs/lang/lang-en/language_surface.json")
-            .read_text())
-        _write_lang_pack(self.root, "en", shipped,
-                         version="0.4.0")
-        surfaces = pc.resolved_language_surfaces(self.root)
+        shipped_raw = (
+            ROOT / "packs/lang/lang-en/language_surface_format2.json"
+        ).read_text()
+        _write_lang_pack(self.root, "en", json.loads(shipped_raw),
+                         version="0.4.0",
+                         artefact_raw=shipped_raw)
+        surfaces = pc.resolved_language_surfaces_format2(self.root)
         self.assertEqual(sorted(surfaces),
-                         ["de", "en", "es", "ko"])
-        self.assertEqual(surfaces["en"], ls.ENGLISH)
-
-    def test_shared_script_profile_rule(self):
-        # fr competes with en/it inside the Latin script: an
-        # empty profile refuses the set's resolution, naming
-        # the pack. (The fixture language is an unshipped
-        # one: a shipped language's fixture would collide
-        # with the shipped pack across trees first.)
-        _write_lang_pack(self.root, "fr", _artefact("fr"))
-        _write_lang_pack(
-            self.root, "it",
-            _artefact("it", profiles=ls.trigram_profile(
-                "Der Vertrag regelt die Bedingungen der "
-                "Leistungen und die Pflichten der Parteien.", 50)))
-        with self.assertRaises(ValueError) as cm:
-            pc.resolved_language_surfaces(self.root)
-        self.assertIn("lang-fr", str(cm.exception))
-        self.assertIn("empty detection profile",
-                      str(cm.exception))
-
-    def test_shared_script_profiles_resolve(self):
-        _write_lang_pack(
-            self.root, "fr",
-            _artefact("fr",
-                      profiles=ls.trigram_profile(FR_TRAIN, 300),
-                      hints=FR_HINTS))
-        surfaces = pc.resolved_language_surfaces(self.root)
-        self.assertEqual(sorted(surfaces),
-                         ["de", "en", "es", "fr", "ko"])
-        self.assertEqual(surfaces["fr"].lang, "fr")
+                         ["de", "en", "es", "ko", "zh"])
+        self.assertEqual(surfaces["en"].lang, "en")
 
 
 class _CreateCase(_TmpRoot):
@@ -293,13 +267,16 @@ class TestCreateLanguageWiring(_CreateCase):
              / "setup_config.resolved.json").read_text())
         self.assertEqual(frozen["language"], "en")
         self.assertEqual(
-            frozen["language_surfaces"]["en"]["lang"], "en")
+            frozen["language_surfaces_format2"]["en"]["lang"],
+            "en")
+        self.assertNotIn("language_surfaces", frozen)
         prov = batch.language_provenance["packs"]["en"]
         self.assertEqual(prov["pack_id"], "lang-en")
         self.assertEqual(prov["pack_version"], "0.4.0")
         self.assertEqual(
-            prov["surface_sha256"],
-            ls.ENGLISH.artefact_sha256)
+            prov["format2_surface_sha256"],
+            pc.resolved_language_surfaces_format2(
+                ROOT)["en"].artefact_sha256)
 
     def test_declared_pin_from_profile(self):
         prof_dir = self.root / "profiles" / "biored"
@@ -322,7 +299,7 @@ class TestCreateLanguageWiring(_CreateCase):
             _artefact("fr",
                       profiles=ls.trigram_profile(FR_TRAIN, 300),
                       hints=FR_HINTS))
-        artefact = pack_dir / "language_surface.json"
+        artefact = pack_dir / "language_surface_format2.json"
         artefact.write_text(
             artefact.read_text().replace(
                 '"lang": "fr"', '"lang": "fr" '))
@@ -385,8 +362,8 @@ class TestIngestLanguage(_TmpRoot):
             {"pin": "en",
              "packs": {"en": {"pack_id": "lang-en",
                               "pack_version": "0.2.0",
-                              "surface_sha256":
-                                  ls.ENGLISH.artefact_sha256}}})
+                              "format2_surface_sha256":
+                                  "fixture"}}})
         got = self._ingest(b, {"es.txt": ES_DOC})
         self.assertEqual(got["es.txt"], ("en", "pinned"))
 
@@ -428,33 +405,24 @@ class TestGateThreading(_TmpRoot):
             doc_ids=["doc-en", "doc-es"], config=BatchConfig(),
             status=BatchStatus.CANDIDATES_DONE,
             profile_family="testfam")
-        es_art = _artefact(
-            "es", profiles=ls.trigram_profile(ES_TRAIN, 300),
-            hints=ES_HINTS)
-        # The shipped es pack declares the unicode strategy;
-        # the fixture models it (the English artefact it is
-        # derived from declares the ascii strategy).
-        es_art["token_strategy"] = "unicode_word_runs"
-        en_art = json.loads(
-            (ROOT / "packs/lang/lang-en/language_surface.json")
-            .read_text())
+        f2 = pc.resolved_language_surfaces_format2(ROOT)
+        f2_data = pc.language_surface_format2_data(ROOT)
         self.b.language_provenance = {
             "pin": "auto",
             "packs": {
-                "en": {"pack_id": "lang-en",
-                       "pack_version": "0.2.0",
-                       "surface_sha256":
-                           ls.ENGLISH.artefact_sha256},
-                "es": {"pack_id": "lang-es",
-                       "pack_version": "0.1.0",
-                       "surface_sha256": "fixture"}}}
+                lang: {"pack_id": f2[lang].pack_id,
+                       "pack_version": f2[lang].pack_version,
+                       "format2_surface_sha256":
+                           f2[lang].artefact_sha256}
+                for lang in ("en", "es")}}
         d = batch_dir(self.root, "thread-test")
         d.mkdir(parents=True)
         (d / "setup_config.resolved.json").write_text(json.dumps(
             {"adjudication_layer": True,
              "full_verification_gate": True,
              "language": "auto",
-             "language_surfaces": {"en": en_art, "es": es_art}}))
+             "language_surfaces_format2":
+                 {lang: f2_data[lang] for lang in ("en", "es")}}))
         with open(d / "texts.jsonl", "w") as f:
             f.write(json.dumps(
                 {"doc_id": "doc-en", "text": EN_DOC,

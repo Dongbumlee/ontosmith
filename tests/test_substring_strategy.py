@@ -13,15 +13,10 @@ and the mass alike.
 """
 from __future__ import annotations
 
-import json
 import unittest
-from pathlib import Path
 
 from pipeline import format2_surface as f2
-from pipeline import language_surface as ls
 from pipeline import template_core as tc
-
-ROOT = Path(__file__).resolve().parent.parent
 
 VOCABULARY = {
     "source": "fixture",
@@ -88,18 +83,6 @@ class SubstringLoadingTest(unittest.TestCase):
     def test_format2_accepts_substring(self):
         surface = _surface(_MAIN_FORMS)
         self.assertEqual(surface.token_strategy, "substring")
-
-    def test_format1_still_refuses_substring(self):
-        data = json.loads((
-            ROOT / "packs" / "lang" / "lang-ko"
-            / "language_surface.json").read_text(
-                encoding="utf-8"))
-        data["token_strategy"] = "substring"
-        defects = ls.validate_surface(data)
-        self.assertTrue(
-            any("substring" in d and "not shippable" in d
-                for d in defects),
-            f"format-1 refusal missing: {defects}")
 
 
 class SubstringSegmentationTest(unittest.TestCase):

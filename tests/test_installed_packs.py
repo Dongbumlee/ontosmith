@@ -24,7 +24,6 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from pipeline import language_surface as ls
 from pipeline import profile_config as pc
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -141,35 +140,43 @@ class TestLanguagePackInstalled(InstalledLayoutCase):
                          [self.installed / "lang" / "lang-de",
                           self.installed / "lang" / "lang-en",
                           self.installed / "lang" / "lang-es",
-                          self.installed / "lang" / "lang-ko"])
+                          self.installed / "lang" / "lang-ko",
+                          self.installed / "lang" / "lang-zh"])
 
     def test_english_surface_resolves_installed(self):
         # The language seam's loader against a root with no
         # packs of its own: lang-en resolves from the
         # installed data-files tree, through its manifest
         # pin, to the same surface the checkout tree gives.
-        surfaces = pc.resolved_language_surfaces(self.root)
+        surfaces = pc.resolved_language_surfaces_format2(
+            self.root)
         self.assertEqual(sorted(surfaces),
-                         ["de", "en", "es", "ko"])
-        self.assertEqual(surfaces["en"], ls.ENGLISH)
+                         ["de", "en", "es", "ko", "zh"])
+        checkout = pc.pack_language_surface_format2(
+            ROOT / "packs" / "lang" / "lang-en")
+        self.assertIsNotNone(checkout)
+        self.assertEqual(surfaces["en"], checkout)
 
     def test_korean_surface_resolves_installed(self):
-        surfaces = pc.resolved_language_surfaces(self.root)
-        checkout = pc.pack_language_surface(
+        surfaces = pc.resolved_language_surfaces_format2(
+            self.root)
+        checkout = pc.pack_language_surface_format2(
             ROOT / "packs" / "lang" / "lang-ko")
         self.assertIsNotNone(checkout)
         self.assertEqual(surfaces["ko"], checkout)
 
     def test_spanish_surface_resolves_installed(self):
-        surfaces = pc.resolved_language_surfaces(self.root)
-        checkout = pc.pack_language_surface(
+        surfaces = pc.resolved_language_surfaces_format2(
+            self.root)
+        checkout = pc.pack_language_surface_format2(
             ROOT / "packs" / "lang" / "lang-es")
         self.assertIsNotNone(checkout)
         self.assertEqual(surfaces["es"], checkout)
 
     def test_german_surface_resolves_installed(self):
-        surfaces = pc.resolved_language_surfaces(self.root)
-        checkout = pc.pack_language_surface(
+        surfaces = pc.resolved_language_surfaces_format2(
+            self.root)
+        checkout = pc.pack_language_surface_format2(
             ROOT / "packs" / "lang" / "lang-de")
         self.assertIsNotNone(checkout)
         self.assertEqual(surfaces["de"], checkout)

@@ -5,10 +5,8 @@ stage 3 it is the format-2 verdict (candidate_for_relation +
 template_verdict under the pair's format-2 surface), reached
 through enforce_decision — R4's mandatory veto record
 (including the veto -> retype conversion) and the
-garbled-relation keep ban. The legacy format-1 classes
-(quote_failure_class, find_extending_span) are pinned by
-their own test classes below; the production paths no longer
-call them. The stage is tested with a fake chat transport —
+garbled-relation keep ban. The stage is tested with a fake
+chat transport —
 no live model anywhere: the fake reads the candidate blocks
 out of the prompt and answers from a per-test decision map.
 """
@@ -41,113 +39,6 @@ def _cand(**kw):
          "method": "llm", "context": ""}
     c.update(kw)
     return c
-
-
-LEGACY_TEXT = ("Acme Corp is headquartered in New York. "
-               "The agreement is governed by the laws of the "
-               "State of New York. Mara Voss founded Acme Corp "
-               "in 2019.")
-
-
-class TestQuoteFailureClass(unittest.TestCase):
-    # The legacy format-1 completeness check, pinned as a
-    # function: production paths judge through the format-2
-    # layer since O-44 stage 3; this function remains for
-    # the wheel probe until the stage-4 retirement.
-    def test_complete_quote_passes(self):
-        self.assertIsNone(adj.quote_failure_class(
-            "Acme Corp is headquartered in New York",
-            "Acme Corp", "is headquartered in", "New York", LEGACY_TEXT))
-
-    def test_truncated_quote(self):
-        self.assertEqual(
-            adj.quote_failure_class(
-                "Acme Corp is headquartered in New",
-                "Acme Corp", "is headquartered in", "New York",
-                LEGACY_TEXT),
-            "object_overreach")
-
-    def test_quote_not_in_excerpt_is_truncated(self):
-        self.assertEqual(
-            adj.quote_failure_class(
-                "Acme Corp is headquartered in Boston",
-                "Acme Corp", "is headquartered in", "Boston", LEGACY_TEXT),
-            "truncated_quote")
-
-    def test_subject_not_named(self):
-        self.assertEqual(
-            adj.quote_failure_class(
-                "The agreement is governed by the laws of the "
-                "State of New York",
-                "Acme Corp", "is governed by", "New York", LEGACY_TEXT),
-            "subject_not_named")
-
-    def test_relation_unattested(self):
-        self.assertEqual(
-            adj.quote_failure_class(
-                "Acme Corp is headquartered in New York",
-                "Acme Corp", "acquired", "New York", LEGACY_TEXT),
-            "relation_unattested")
-
-    def test_garbled_relation(self):
-        for rel in ("is", "is the", "is a", "are"):
-            self.assertTrue(adj.relation_garbled(rel), rel)
-        self.assertFalse(adj.relation_garbled("is headquartered in"))
-
-    def test_unreadable_relation_content_is_unprovable(self):
-        # A relation mixing a tokenisable half with content the
-        # token rule cannot read (Hangul syllables) must not
-        # attest on the readable half alone: the unreadable
-        # characters are never silently dropped, they make the
-        # relation unprovable as typed. The quote states
-        # 판매한다 (sells), not 공급한다 (supplies).
-        self.assertTrue(adj.relation_garbled("supplies 공급한다"))
-        self.assertFalse(adj.relation_attested(
-            "supplies 공급한다",
-            "한빛제분 supplies 밀가루를 판매한다."))
-        self.assertEqual(
-            adj.quote_failure_class(
-                "한빛제분 supplies 밀가루를 판매한다.",
-                "한빛제분", "supplies 공급한다", "밀가루",
-                "한빛제분 supplies 밀가루를 판매한다."),
-            "relation_unattested")
-
-    def test_separator_punctuation_keeps_relation_provable(self):
-        # Hyphens, dots, colons, percents and parentheses are
-        # declared separators: an English relation carrying
-        # them is judged on its tokens, exactly as before.
-        for rel in ("co-founded", "U.S.-based", "owns 51%",
-                    "headquartered in: New York (HQ)"):
-            self.assertFalse(adj.relation_garbled(rel), rel)
-        self.assertTrue(adj.relation_attested(
-            "co-founded", "She co-founded the firm in 2019."))
-
-    def test_doc_subject_waives_subject_and_relation(self):
-        # Clause-slot candidate: subject is the document,
-        # relation is the declared category label.
-        self.assertIsNone(adj.quote_failure_class(
-            "governed by the laws of the State of New York",
-            "contract.txt", "Governing Law", "State of New York",
-            LEGACY_TEXT, doc_subject=True))
-
-
-class TestExtendSpan(unittest.TestCase):
-    # The legacy extension mechanism, pinned as a function:
-    # its three production call sites were removed in O-44
-    # stage 3 (decision 4); the function itself retires in
-    # stage 4.
-    def test_extends_to_attesting_sentence(self):
-        span = adj.find_extending_span(
-            LEGACY_TEXT, "governed by the laws of the State of",
-            "The agreement", "New York")
-        self.assertIsNotNone(span)
-        self.assertIn("State of New York", span)
-        self.assertIn(span, LEGACY_TEXT)
-
-    def test_no_attesting_span(self):
-        self.assertIsNone(adj.find_extending_span(
-            LEGACY_TEXT, "Acme Corp is headquartered in New York",
-            "Acme Corp", "Boston"))
 
 
 class TestEnforceDecision(unittest.TestCase):

@@ -21,13 +21,11 @@ routes exactly as shipped.
 from __future__ import annotations
 
 import copy
-import json
 import unittest
 from pathlib import Path
 
 from pipeline import format2_surface as f2
 from pipeline import language_surface as ls
-from pipeline import profile_config
 from pipeline.reading_model import (
     Reading,
     excluded,
@@ -442,32 +440,6 @@ class TestFormat2Router(unittest.TestCase):
         self.assertEqual(outcome.status, "abstained")
         self.assertIsNone(outcome.surface)
         self.assertEqual(outcome.reason, "below_floor")
-
-
-class TestFormat1Unchanged(unittest.TestCase):
-    def test_the_shipped_surfaces_still_validate(self):
-        for lang in ("en", "ko", "es", "de"):
-            with self.subTest(lang=lang):
-                raw = (ROOT / "packs" / "lang" / f"lang-{lang}"
-                       / "language_surface.json").read_bytes()
-                self.assertEqual(
-                    ls.validate_surface(
-                        json.loads(raw.decode("utf-8"))), [])
-
-    def test_a_neutral_format1_quote_still_follows_the_document(self):
-        # The legacy router's shipped behaviour, pinned beside
-        # the format-2 abstention: a format-1 pair with no
-        # evidence of its own is judged under the document's
-        # language — format 2's abstention does not leak into
-        # the legacy path.
-        surfaces = {
-            "en": ls.ENGLISH,
-            "de": profile_config.pack_language_surface(
-                ROOT / "packs" / "lang" / "lang-de"),
-        }
-        surf = ls.surface_for_pair(
-            "Acme GmbH, 12,000 units, 2024.", "de", surfaces)
-        self.assertEqual(surf.lang, "de")
 
 
 if __name__ == "__main__":

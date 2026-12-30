@@ -134,22 +134,23 @@ def _head_lemma(surface, text: str) -> str | None:
 
 
 def _routing_view(lang: str) -> f2.Format2Surface:
-    """A competing routing candidate for one unmigrated
-    pack: its shipped detection data verbatim, its audit
-    sheet's routing declaration, no paradigms — the router
+    """A competing routing candidate for one pack: its
+    shipped detection data verbatim, its audit sheet's
+    routing declaration, no paradigms — the router
     consults detection and routing only."""
-    f1 = json.loads(
+    shipped = json.loads(
         (ROOT / "packs" / "lang" / f"lang-{lang}" /
-         "language_surface.json").read_text(encoding="utf-8"))
+         "language_surface_format2.json").read_text(
+             encoding="utf-8"))
     return f2.format2_surface_from_artefact(
         {"format": 2, "lang": lang,
-         "token_strategy": f1["token_strategy"],
+         "token_strategy": shipped["token_strategy"],
          "feature_vocabulary": {
              "source": "UD", "version": "2.14",
              "features": {"Number": ["Sing", "Pl"]}},
          "paradigms": [],
          "routing": {"capitalized_tokens": "excluded"},
-         "detection": f1["detection"]},
+         "detection": shipped["detection"]},
         pack_id=f"lang-{lang}", pack_version="0.0.0",
         artefact_sha256="0" * 64)
 
@@ -193,9 +194,6 @@ class TestPackLoading(_EsSurface):
             self.surface.routing.capitalized_tokens,
             "excluded")
 
-    def test_format1_surface_still_resolves(self):
-        surfaces = pc.resolved_language_surfaces(ROOT)
-        self.assertEqual(surfaces["es"].lang, "es")
 
 
 class TestRoutingTwoSurfaces(_EsSurface):

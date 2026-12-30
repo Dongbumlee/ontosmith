@@ -32,8 +32,25 @@ from __future__ import annotations
 
 import dataclasses
 import unittest
+from pathlib import Path
 
 from pipeline import language_surface as ls
+from pipeline.profile_config import resolved_language_surfaces_format2
+
+ROOT = Path(__file__).resolve().parent.parent
+
+#: The shipped English surface (the format-2 artefact's
+#: resolved form carries the same ``lang`` / ``detection``
+#: pair the detection functions read).
+ENGLISH = resolved_language_surfaces_format2(ROOT)["en"]
+
+
+@dataclasses.dataclass(frozen=True)
+class _DetectSurface:
+    """The minimal carrier the detection functions read:
+    a language code and its declared detection data."""
+    lang: str
+    detection: ls.DetectionData
 
 LATIN = (("0041", "005A", 1.0), ("0061", "007A", 1.0),
          ("00C0", "00FF", 1.0), ("0100", "017F", 1.0))
@@ -94,8 +111,8 @@ KO_TRAIN = (
 
 
 def _fixture(lang, train, hints, scripts=LATIN):
-    return dataclasses.replace(
-        ls.ENGLISH, lang=lang, pack_id=f"lang-{lang}",
+    return _DetectSurface(
+        lang=lang,
         detection=ls.DetectionData(
             scripts=scripts, hint_words=hints,
             profiles=tuple(ls.trigram_profile(train, 300))))
@@ -244,7 +261,7 @@ class TestDetectionCorpus(unittest.TestCase):
 
     def test_shipped_english_surface_detects_english(self):
         text = dict((n, t) for n, _w, t in CASES)["en-doc"]
-        outcome = ls.detect_language(text, [ls.ENGLISH])
+        outcome = ls.detect_language(text, [ENGLISH])
         self.assertFalse(outcome.defaulted)
         self.assertEqual(outcome.lang, "en")
 
@@ -254,7 +271,7 @@ class TestDetectionCorpus(unittest.TestCase):
         # its function-word rate against the English hints is
         # far below the floor.
         text = dict((n, t) for n, _w, t in CASES)["es-doc"]
-        outcome = ls.detect_language(text, [ls.ENGLISH])
+        outcome = ls.detect_language(text, [ENGLISH])
         self.assertTrue(outcome.defaulted)
         self.assertEqual(outcome.lang, "en")
 
@@ -332,11 +349,11 @@ class TestDetectionWithDisjointScriptPack(unittest.TestCase):
         # Beside the shipped English surface, installing the
         # disjoint-script pack changes no Latin outcome —
         # language, defaulted flag, or the evidence numbers.
-        with_pack = [ls.ENGLISH, SURFACES[3]]
+        with_pack = [ENGLISH, SURFACES[3]]
         for name in ("en-doc", "es-doc", "pt-doc", "nl-doc"):
             with self.subTest(case=name):
                 alone = ls.detect_language(
-                    self._text(name), [ls.ENGLISH])
+                    self._text(name), [ENGLISH])
                 beside = ls.detect_language(
                     self._text(name), with_pack)
                 self.assertEqual(beside.lang, alone.lang)
@@ -345,64 +362,6 @@ class TestDetectionWithDisjointScriptPack(unittest.TestCase):
                 self.assertEqual(beside.absolute_evidence,
                                  alone.absolute_evidence)
                 self.assertEqual(beside.margin, alone.margin)
-
-
-class TestSurfaceForPair(unittest.TestCase):
-    def test_document_language_when_quote_is_neutral(self):
-        # A quote of names and numbers carries no evidence of
-        # its own: the document's language governs.
-        surfaces = {s.lang: s for s in SURFACES}
-        surf = ls.surface_for_pair(
-            "Acme GmbH, 12,000 units, 2024.", "de", surfaces)
-        self.assertEqual(surf.lang, "de")
-
-    def test_embedded_korean_quote_uses_its_own_script(self):
-        surfaces = {s.lang: s for s in SURFACES}
-        surf = ls.surface_for_pair(
-            "공급자는 물품을 인도해야 한다", "en", surfaces)
-        self.assertEqual(surf.lang, "ko")
-
-    def test_spanish_quote_in_english_document(self):
-        surfaces = {s.lang: s for s in SURFACES}
-        surf = ls.surface_for_pair(
-            "El proveedor deberá entregar la mercancía en un "
-            "plazo de treinta días desde la orden de compra.",
-            "en", surfaces)
-        self.assertEqual(surf.lang, "es")
-
-    def test_single_surface_set(self):
-        surf = ls.surface_for_pair(
-            "anything at all", "en", {"en": ls.ENGLISH})
-        self.assertEqual(surf.lang, "en")
-
-    def test_numerals_carry_no_evidence(self):
-        # §4.2's numeral/unit rule, pinned as mechanism: a
-        # candidate whose declared evidence would single it
-        # out on digits alone — the same letter inventory as
-        # its pair, plus a profile containing a digit
-        # trigram and a script range covering the digits —
-        # still earns no evidence from a numeral token. The
-        # quote's words are shared and single out nobody, so
-        # the document's language governs. (When the scan
-        # consulted non-letter characters, the digit was
-        # unique to this candidate and singled it out.)
-        plain = _fixture("zz", ES_TRAIN, ES_HINTS)
-        digit = dataclasses.replace(
-            plain, lang="num", pack_id="lang-num",
-            detection=ls.DetectionData(
-                scripts=(*LATIN, ("0030", "0039", 1.0)),
-                hint_words=ES_HINTS,
-                profiles=(*tuple(
-                    ls.trigram_profile(ES_TRAIN, 300)),
-                    "111")))
-        surfaces = {"num": digit, "zz": plain}
-        surf = ls.surface_for_pair(
-            "el 111 contrato", "zz", surfaces)
-        self.assertEqual(surf.lang, "zz")
-
-    def test_empty_set_is_the_english_default(self):
-        surf = ls.surface_for_pair("anything", "de", {})
-        self.assertEqual(surf.lang, "en")
 
 
 if __name__ == "__main__":
