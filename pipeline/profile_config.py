@@ -61,7 +61,6 @@ import re
 from pathlib import Path
 
 from . import value_normalize
-from .language_surface import Surface, surface_from_artefact
 
 # Keys a pipeline stage actually reads. Value = the consumer, for
 # humans auditing this registry.
@@ -328,32 +327,24 @@ CONSUMED_KEYS: dict[str, str] = {
     # SHIP_GATE): the run's language pin and the surface
     # artefacts it froze. Creation reads the pin (batch_cli
     # --language overrides it), resolves the installed
-    # language packs, and freezes both keys into the batch's
-    # resolved config; the stages rebuild the run's Surfaces
-    # from the frozen artefacts (batch_run language
-    # resolution). Any profile or pack payload may declare
-    # the pin.
+    # language packs, and freezes the format-2 map into the
+    # batch's resolved config; the stages rebuild the run's
+    # format-2 surfaces from the frozen artefacts — or, for
+    # a batch frozen without the map, from the installed
+    # packs (batch_run language resolution). Any profile or
+    # pack payload may declare the pin.
     "language": "Language pin: 'auto' or a language code; "
                 "read at batch creation (batch_cli.cmd_create) "
                 "and honoured by the run's language resolution "
                 "(batch_run: ingest detection + ADJUDICATE / "
                 "SHIP_GATE surface threading)",
-    "language_surfaces": "The frozen {lang: surface artefact} "
-                         "map batch creation resolved from the "
-                         "installed language packs "
-                         "(batch_cli.cmd_create); ADJUDICATE / "
-                         "SHIP_GATE rebuild the run's Surfaces "
-                         "from it (batch_run)",
     "language_surfaces_format2": "The frozen {lang: format-2 "
                          "surface artefact} map batch creation "
                          "resolved from the installed language "
-                         "packs beside the format-1 map "
-                         "(batch_cli.cmd_create); its presence "
-                         "in the frozen config is what puts a "
-                         "run on the format-2 router — a batch "
-                         "frozen without it keeps the legacy "
-                         "routing byte-identically (batch_run "
-                         "language resolution)",
+                         "packs (batch_cli.cmd_create); ADJUDICATE "
+                         "/ SHIP_GATE rebuild the run's format-2 "
+                         "surfaces from it (batch_run language "
+                         "resolution)",
     # ROUTE (stage_route)
     "c1_whitelist": "ROUTE Arm C C1 demotions (_c1_whitelist)",
     # WRITE (stage_write)
@@ -400,6 +391,13 @@ METADATA_KEYS: set[str] = {
     # dropped from payloads at their next version bump, after
     # which these two entries leave the registry too.
     "embed_model", "provider_sort",
+    # LEGACY declaration: the frozen format-1 surface map
+    # batch creation wrote into resolved configs before the
+    # format-1 retirement. No consumer reads it — a run
+    # rebuilds its format-2 surfaces from the format-2 map
+    # or the installed packs — but frozen configs carrying
+    # it keep validating.
+    "language_surfaces",
     # observed-corpus annotations (setup-service records)
     "redaction_markers_observed",
 }
@@ -1319,47 +1317,6 @@ def pack_relation_declarations(pack_dir) -> dict | None:
     return None
 
 
-def pack_language_surface(pack_dir) -> Surface | None:
-    """The pack's language surface, or None.
-
-    The surface is pack DATA: a language pack ships it as a
-    ``language_surface`` artefact in its manifest,
-    sha256-pinned like every other artefact. Returns None
-    when the manifest lists no such artefact — a directory
-    whose manifest declares no language surface is not a
-    language pack, whatever its name. Fail-closed: a listed
-    artefact that is missing, pin-drifted, or fails surface
-    validation raises ValueError naming the defect.
-    """
-    import hashlib
-    import json
-
-    manifest = load_pack_manifest(pack_dir)
-    root = _pack_root(pack_dir)
-    for art in manifest.get("artefacts") or []:
-        if not isinstance(art, dict) \
-                or art.get("kind") != "language_surface":
-            continue
-        apath = root / art["path"]
-        if not apath.exists():
-            raise ValueError(
-                f"pack {manifest['pack_id']!r}: "
-                f"language_surface artefact not found: {apath}")
-        raw = apath.read_bytes()
-        digest = hashlib.sha256(raw).hexdigest()
-        if art.get("sha256") and digest != art["sha256"]:
-            raise ValueError(
-                f"pack {manifest['pack_id']!r}: "
-                f"language_surface artefact pin mismatch — "
-                f"manifest pins sha256:{art['sha256'][:16]}… "
-                f"but {apath} hashes to sha256:{digest[:16]}…")
-        data = json.loads(raw.decode("utf-8"))
-        return surface_from_artefact(
-            data, pack_id=manifest["pack_id"],
-            pack_version=manifest["pack_version"],
-            artefact_sha256=digest)
-    return None
-
 def _iter_pack_dirs(packs_dir) -> list:
     """Every pack directory in a packs tree, sorted.
 
@@ -1387,145 +1344,13 @@ def _iter_pack_dirs(packs_dir) -> list:
     return sorted(found)
 
 
-def _language_pack_entries(root) -> dict[str, dict]:
-    """Every installed language pack, keyed by language:
-    {lang: {pack_dir, manifest, data, sha256}}.
-
-    Discovery walks every tree packs_dir_candidates consults,
-    in precedence order. The duplicate rule is a property of
-    the installed set, enforced here: two packs for one
-    language inside one tree refuse; the same language in two
-    trees resolves silently only when the surface pins are
-    identical (the same pack seen through two layouts), and
-    refuses — naming both trees and both pack versions —
-    when they differ.
-    """
-    import hashlib
-    import json
-
-    entries: dict[str, dict] = {}
-    origin: dict[str, Path] = {}
-    for tree in packs_dir_candidates(root):
-        if not tree.is_dir():
-            continue
-        seen_in_tree: dict[str, str] = {}
-        for pack_dir in _iter_pack_dirs(tree):
-            manifest = load_pack_manifest(pack_dir)
-            arts = [a for a in manifest.get("artefacts") or []
-                    if isinstance(a, dict)
-                    and a.get("kind") == "language_surface"]
-            if not arts:
-                continue
-            art = arts[0]
-            apath = _pack_root(pack_dir) / art["path"]
-            if not apath.exists():
-                raise ValueError(
-                    f"pack {manifest['pack_id']!r}: "
-                    f"language_surface artefact not found: "
-                    f"{apath}")
-            raw = apath.read_bytes()
-            digest = hashlib.sha256(raw).hexdigest()
-            if art.get("sha256") and digest != art["sha256"]:
-                raise ValueError(
-                    f"pack {manifest['pack_id']!r}: "
-                    f"language_surface artefact pin mismatch "
-                    f"— manifest pins "
-                    f"sha256:{art['sha256'][:16]}… but {apath} "
-                    f"hashes to sha256:{digest[:16]}…")
-            data = json.loads(raw.decode("utf-8"))
-            lang = data.get("lang") if isinstance(data, dict) \
-                else None
-            if not isinstance(lang, str) or not lang:
-                raise ValueError(
-                    f"pack {manifest['pack_id']!r}: "
-                    f"language_surface artefact declares no "
-                    f"language")
-            if lang in seen_in_tree:
-                raise ValueError(
-                    f"two language packs for {lang!r} in one "
-                    f"tree ({tree}): "
-                    f"{seen_in_tree[lang]!r} and "
-                    f"{manifest['pack_id']!r}; the installed "
-                    f"set must resolve each language to "
-                    f"exactly one pack per tree")
-            seen_in_tree[lang] = manifest["pack_id"]
-            if lang in entries:
-                prev = entries[lang]
-                if prev["sha256"] != digest:
-                    raise ValueError(
-                        f"language {lang!r} resolves to "
-                        f"different surfaces in two trees: "
-                        f"{prev['manifest']['pack_id']!r} "
-                        f"{prev['manifest']['pack_version']} "
-                        f"({origin[lang]}) and "
-                        f"{manifest['pack_id']!r} "
-                        f"{manifest['pack_version']} ({tree}); "
-                        f"refusing to choose between them")
-                continue
-            entries[lang] = {
-                "pack_dir": pack_dir, "manifest": manifest,
-                "data": data, "sha256": digest}
-            origin[lang] = tree
-    return entries
-
-
 def language_pack_dirs(root) -> list[Path]:
     """The installed language packs' directories, in
     resolution (precedence) order — the packs whose manifests
-    declare a language_surface artefact."""
+    declare a language_surface_format2 artefact."""
     return [e["pack_dir"]
-            for e in _language_pack_entries(root).values()]
-
-
-def language_surface_data(root) -> dict[str, dict]:
-    """The installed language packs' surface artefacts as
-    parsed data, keyed by language — the form batch creation
-    freezes into the batch's resolved config."""
-    return {lang: e["data"]
-            for lang, e in _language_pack_entries(root).items()}
-
-
-def resolved_language_surfaces(root) -> dict[str, Surface]:
-    """The run's language surfaces, resolved from the
-    installed language packs: {lang: Surface}.
-
-    Set-level enforcement lives here, where the set is
-    visible: the duplicate rule (in _language_pack_entries)
-    and the shared-script profile rule — two surfaces whose
-    declared script ranges overlap compete within one
-    script, so each must declare a non-empty detection
-    profile; a profile-less surface in a shared script would
-    be silently unscoreable at detection time.
-    """
-    entries = _language_pack_entries(root)
-    surfaces: dict[str, Surface] = {}
-    for lang, e in entries.items():
-        surfaces[lang] = surface_from_artefact(
-            e["data"], pack_id=e["manifest"]["pack_id"],
-            pack_version=e["manifest"]["pack_version"],
-            artefact_sha256=e["sha256"])
-    langs = sorted(surfaces)
-    for i, a_lang in enumerate(langs):
-        for b_lang in langs[i + 1:]:
-            a, b = surfaces[a_lang], surfaces[b_lang]
-            overlap = any(
-                int(a_lo, 16) <= int(b_hi, 16)
-                and int(b_lo, 16) <= int(a_hi, 16)
-                for a_lo, a_hi, _ in a.detection.scripts
-                for b_lo, b_hi, _ in b.detection.scripts)
-            if not overlap:
-                continue
-            for s in (a, b):
-                if not s.detection.profiles:
-                    raise ValueError(
-                        f"language pack {s.pack_id!r} "
-                        f"({s.lang}) shares a script with "
-                        f"another installed language pack but "
-                        f"declares an empty detection profile; "
-                        f"a surface competing within a shared "
-                        f"script must declare a non-empty "
-                        f"profile")
-    return surfaces
+            for e in _language_pack_entries_format2(
+                root).values()]
 
 
 def pack_language_surface_format2(pack_dir):
@@ -1659,8 +1484,7 @@ def _language_pack_entries_format2(root) -> dict[str, dict]:
 def language_surface_format2_data(root) -> dict[str, dict]:
     """The installed language packs' format-2 surface
     artefacts as parsed data, keyed by language — the form
-    batch creation freezes into the batch's resolved config
-    beside the format-1 map."""
+    batch creation freezes into the batch's resolved config."""
     return {lang: e["data"]
             for lang, e in
             _language_pack_entries_format2(root).items()}

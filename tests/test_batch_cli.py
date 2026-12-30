@@ -84,10 +84,11 @@ class TestCmdCreateProfileWiring(unittest.TestCase):
         # written by creation over the resolver's output.
         self.assertEqual(resolved["language"], "auto")
         self.assertEqual(
-            resolved["language_surfaces"]["en"]["lang"], "en")
+            resolved["language_surfaces_format2"]["en"]["lang"],
+            "en")
+        self.assertNotIn("language_surfaces", resolved)
         stripped = {k: v for k, v in resolved.items()
                     if k not in ("language",
-                                 "language_surfaces",
                                  "language_surfaces_format2")}
         self.assertEqual(stripped, expected)
         # …and the batch record carries the language
@@ -151,7 +152,6 @@ class TestCmdCreateProfileWiring(unittest.TestCase):
         self.assertEqual(
             {k: v for k, v in resolved.items()
              if k not in ("proposer_framing", "language",
-                          "language_surfaces",
                           "language_surfaces_format2")},
             {k: v for k, v in expected.items()
              if k != "proposer_framing"})
@@ -170,7 +170,6 @@ class TestCmdCreateProfileWiring(unittest.TestCase):
         # the language freeze creation writes into it — the
         # measured path is untouched
         resolved.pop("language")
-        resolved.pop("language_surfaces")
         resolved.pop("language_surfaces_format2")
         self.assertEqual(resolved, expected)
         self.assertIn(

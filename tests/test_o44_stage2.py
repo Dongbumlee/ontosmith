@@ -69,29 +69,23 @@ ZH_JUDGED_DOC = ("公司提供服务。"
 
 
 def _provenance(pin="auto"):
-    f1 = pc.resolved_language_surfaces(ROOT)
     f2 = pc.resolved_language_surfaces_format2(ROOT)
     return {
         "pin": pin,
         "packs": {
             lang: {
-                "pack_id": (f1.get(lang) or f2[lang]).pack_id,
-                "pack_version": (f1.get(lang) or f2[lang])
-                .pack_version,
-                "surface_sha256": f1[lang].artefact_sha256
-                if lang in f1 else None,
+                "pack_id": f2[lang].pack_id,
+                "pack_version": f2[lang].pack_version,
                 "format2_surface_sha256":
-                    f2[lang].artefact_sha256
-                    if lang in f2 else None}
-            for lang in sorted(set(f1) | set(f2))},
+                    f2[lang].artefact_sha256}
+            for lang in sorted(f2)},
     }
 
 
 def _frozen_cfg(*, format2=True, pin="auto"):
     cfg = {"adjudication_layer": True,
            "full_verification_gate": True,
-           "language": pin,
-           "language_surfaces": pc.language_surface_data(ROOT)}
+           "language": pin}
     if format2:
         cfg["language_surfaces_format2"] = \
             pc.language_surface_format2_data(ROOT)
@@ -149,8 +143,6 @@ class TestFormat2FreezeValidation(unittest.TestCase):
         self.assertEqual(sorted(data),
                          ["de", "en", "es", "ko", "zh"])
         self.assertEqual(data["zh"]["lang"], "zh")
-        # zh has no format-1 artefact to freeze.
-        self.assertNotIn("zh", pc.language_surface_data(ROOT))
 
     def test_setup_config_validation_accepts_the_key(self):
         self.assertEqual(pc.setup_config_errors(
@@ -197,7 +189,7 @@ class TestZhCreate(_TmpRoot):
         self.assertEqual(batch.language_provenance["pin"], "zh")
         prov = batch.language_provenance["packs"]["zh"]
         self.assertEqual(prov["pack_id"], "lang-zh")
-        self.assertIsNone(prov["surface_sha256"])
+        self.assertNotIn("surface_sha256", prov)
         f2 = pc.resolved_language_surfaces_format2(ROOT)
         self.assertEqual(prov["format2_surface_sha256"],
                          f2["zh"].artefact_sha256)
@@ -208,7 +200,7 @@ class TestZhCreate(_TmpRoot):
         self.assertEqual(
             frozen["language_surfaces_format2"]["zh"]["lang"],
             "zh")
-        self.assertNotIn("zh", frozen["language_surfaces"])
+        self.assertNotIn("language_surfaces", frozen)
         self.assertIn("zh", out.getvalue())
 
 

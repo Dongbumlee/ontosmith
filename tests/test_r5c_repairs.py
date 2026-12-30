@@ -413,7 +413,10 @@ def _scratch_surface(mutate):
     sha = hashlib.sha256(raw).hexdigest()
     pack_path = pack / "pack.json"
     pack_text = pack_path.read_text(encoding="utf-8")
-    old_sha = json.loads(pack_text)["artefacts"][1]["sha256"]
+    old_sha = next(
+        a["sha256"]
+        for a in json.loads(pack_text)["artefacts"]
+        if a["kind"] == "language_surface_format2")
     assert pack_text.count(old_sha) == 1
     pack_path.write_text(pack_text.replace(old_sha, sha),
                          encoding="utf-8")

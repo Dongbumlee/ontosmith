@@ -1,13 +1,6 @@
 {
   "artefacts": [
     {
-      "kind": "language_surface",
-      "note": "The Korean surface artefact: the unicode_word_runs token strategy on the UAX #29 segmenter, scoped polarity declared with the typed negator inventory (standalone 안/못 token negators and the 하지/지/수/고 있지 frame negators), the denial frames (surface frames, the {head}{particle} 아니 templates, and the 부인/반박/정정 verb frames) matched at clause unit, the particle sets (topic/nominative/accusative and the locative suffixes the 안-as-noun disambiguation reads), predicate-form data for 하다 verbs (suffix strip), native verbs (stem rewrite with the ㄷ/ㅅ/르/ㅎ/ㄹ alternation classes), ㅂ-irregular verbs (stem rewrite with the vowel-coalescence table), and the copula frame; the embedding classes of the design's step 3 as amended (a suffix conditional marker, an empty modal inventory, and the report-verb class) and the only-particle 밖에 declared in its own field, the compatibility-jamo composition table (102 letters whose role forms fall inside the modern syllable ranges), the fold-stable closed-expansion table (circled and parenthesised forms and squared units whose decompositions are plain spellings), and the detection block (Hangul script ranges, a function-word hint list, and a ranked trigram profile generated from authored Korean contract prose). Consumed through pipeline.language_surface.",
-      "path": "packs/lang/lang-ko/language_surface.json",
-      "sha256": "e75c02aebd692321bb543607001d3f8b2e9b6e83b0c9fcf00497a159dbbcf80e",
-      "status": "in_force"
-    },
-    {
       "kind": "language_surface_format2",
       "path": "packs/lang/lang-ko/language_surface_format2.json",
       "sha256": "5672f46676d9f98ab309b438c56f4c9614100eb582f2b8eb2951a8810758baf5",
@@ -25,9 +18,8 @@
   "conformance_record": "conformance.json",
   "contents_index": {
     "conformance_cases": "The pack's conformance corpus (conformance_cases.jsonl): keep/veto expectations with cue, scope, and polarity component labels, scored component-wise against the pack data and the gate path.",
-    "language_surface": "The Korean surface data for the deterministic attestation gate (pipeline/adjudication.py): token strategy, typed negator and denial inventories, particle sets, predicate-form paradigms, the compatibility-jamo composition table, the closed-expansion table, and the detection block. Consumed as a per-candidate Surface through pipeline.language_surface.",
-    "payload": "Metadata-only: the pack's own identity (family / pack_id / pack_version) and its language declaration. A language pack is not a domain pack — it is never resolved through the setup_config resolution and its payload is never merged into a run's config; the payload exists so the pack carries the same byte identity and provenance record as every other pack.",
-    "language_surface_format2": "language_surface_format2.json — the format-2 reading-model surface"
+    "language_surface_format2": "language_surface_format2.json — the format-2 reading-model surface",
+    "payload": "Metadata-only: the pack's own identity (family / pack_id / pack_version) and its language declaration. A language pack is not a domain pack — it is never resolved through the setup_config resolution and its payload is never merged into a run's config; the payload exists so the pack carries the same byte identity and provenance record as every other pack."
   },
   "display_name": "Korean (language pack)",
   "pack_format": 1,
