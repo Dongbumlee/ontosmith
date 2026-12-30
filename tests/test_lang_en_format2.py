@@ -14,20 +14,23 @@ artefact beside the format-1 surface. These tests pin:
   German quote still routes to de on the capitalised
   evidence en does not claim, and an evidence-free quote
   abstains (the D4 rule: no document-language fallback);
-- the conformance evidence en actually has. En ships no
-  conformance corpus of its own, and none is invented
-  here: the evidence is the R1 census case set (34 cases,
-  three-valued — attest / veto / hold), embedded verbatim
-  from r1/census-en/cases.jsonl, and the audit sheet's
-  ten minimal pairs. The census mapping is stated once,
-  here: *attest* is an ATTESTED verdict; *veto* is a
-  REFUSED verdict carrying a clause-negation or denial
-  effect (the clause contradicts the candidate); *hold*
-  is anything else — UNATTESTED, or a refusal by
-  environment or identification failure. Agreement is
-  total except the cases named in DISPOSITIONED, whose
-  new verdicts are asserted exactly and explained in the
-  migration's gate record;
+- the conformance corpus the pack ships
+  (conformance_cases.jsonl, 151 cases): the R1 census
+  case set (34 cases) carried into it verbatim from
+  r1/census-en/cases.jsonl, a taxonomy block over the
+  shapes the census does not size, the minimal pairs of
+  the inventory expansion, and genre samples — beside
+  the audit sheet's ten minimal pairs below. The census
+  mapping is stated once, here: *attest* is an ATTESTED
+  verdict; *veto* is a REFUSED verdict carrying a
+  clause-negation or denial effect (the clause
+  contradicts the candidate); *hold* is anything else —
+  UNATTESTED, or a refusal by environment or
+  identification failure. The corpus records its
+  expectations in the same three values (keep / veto /
+  hold). Agreement is total except the cases named in
+  DISPOSITIONED, whose new verdicts are asserted exactly
+  and explained in the migration's gate record;
 - the named English shapes the brief lists: do-support
   and its emphatic twin, the n't contraction as two
   readings on one token, the modal split (will/shall
@@ -48,6 +51,7 @@ artefact beside the format-1 surface. These tests pin:
   closed them; their pins are restated with their new
   grounds below.)
 """
+import json
 import unittest
 from dataclasses import replace
 from pathlib import Path
@@ -77,100 +81,17 @@ DISPOSITIONED = {
     "r1-en-neg_nword-2": "unattested",
 }
 
-# The R1 census case set, verbatim from
-# r1/census-en/cases.jsonl (id, expected, subject,
-# relation, object, excerpt).
-CASES = [
-    ("r1-en-neg_aux_not-1", "veto", "The company", "supplies",
-     "screws", "The company does not supply screws."),
-    ("r1-en-neg_aux_not-2", "veto", "The company", "supplies",
-     "screws",
-     "The company doesn't supply screws to the factory."),
-    ("r1-en-modal_hold-1", "hold", "The company", "supplies",
-     "screws", "The company may supply screws."),
-    ("r1-en-modal_hold-2", "hold", "The company", "supplies",
-     "screws", "The company could supply screws next year."),
-    ("r1-en-embed_conditional-1", "hold", "The company",
-     "supplies", "screws",
-     "If the company supplies screws, the contract "
-     "continues."),
-    ("r1-en-embed_conditional-2", "hold", "The company",
-     "supplies", "screws",
-     "Unless the company supplies screws, the factory "
-     "stops."),
-    ("r1-en-neg_det_no-1", "veto", "The company", "supplies",
-     "screws", "The company supplies no screws."),
-    ("r1-en-neg_det_no-2", "veto", "The company", "supplies",
-     "screws", "No company supplies screws."),
-    ("r1-en-embed_report-1", "hold", "The company", "supplies",
-     "screws",
-     "The director said that the company supplies screws."),
-    ("r1-en-embed_report-2", "hold", "The company", "supplies",
-     "screws",
-     "According to the report, the company supplies screws."),
-    ("r1-en-neg_nword-1", "veto", "The company", "supplies",
-     "screws", "The company supplies nothing."),
-    ("r1-en-neg_nword-2", "veto", "The company", "supplies",
-     "screws", "Nobody supplies screws."),
-    ("r1-en-neg_never-1", "veto", "The company", "supplies",
-     "screws", "The company never supplies screws."),
-    ("r1-en-neg_never-2", "veto", "The company", "supplies",
-     "screws", "The company has never supplied screws."),
-    ("r1-en-neg_without-1", "hold", "The company", "supplies",
-     "screws",
-     "Without screws, the company cannot assemble the "
-     "machines."),
-    ("r1-en-neg_without-2", "hold", "The company", "supplies",
-     "screws",
-     "The factory operated without the company supplying "
-     "screws."),
-    ("r1-en-interrogative-1", "hold", "The company",
-     "supplies", "screws", "Does the company supply screws?"),
-    ("r1-en-interrogative-2", "hold", "The company",
-     "supplies", "screws", "Who supplies the screws?"),
-    ("r1-en-neg_nor-1", "veto", "The company", "supplies",
-     "screws",
-     "The company does not supply screws nor bolts."),
-    ("r1-en-neg_nor-2", "veto", "The company", "supplies",
-     "screws",
-     "The company supplies neither screws nor bolts."),
-    ("r1-en-pred_present-1", "attest", "The company",
-     "supplies", "screws", "The company supplies screws."),
-    ("r1-en-pred_present-2", "attest", "The companies",
-     "supply", "screws",
-     "The companies supply screws to factories."),
-    ("r1-en-pred_preterite-1", "attest", "The company",
-     "supplied", "screws", "The company supplied screws."),
-    ("r1-en-pred_preterite-2", "attest", "The company", "took",
-     "the order", "The company took the order."),
-    ("r1-en-pred_fragment-1", "hold", "The company",
-     "supplies", "screws", "Screws and bolts."),
-    ("r1-en-pred_fragment-2", "hold", "The company",
-     "supplies", "screws", "A most disappointing result."),
-    ("r1-en-pred_modal_periphrasis-1", "attest", "The company",
-     "supplies", "screws",
-     "The company will supply the screws."),
-    ("r1-en-pred_modal_periphrasis-2", "hold", "The company",
-     "supplies", "screws", "The company can supply screws."),
-    ("r1-en-pred_perfect-1", "attest", "The company",
-     "supplies", "screws",
-     "The company has supplied the screws."),
-    ("r1-en-pred_perfect-2", "attest", "The company",
-     "supplies", "screws",
-     "The company had supplied the screws before the "
-     "audit."),
-    ("r1-en-pred_passive-1", "attest", "The company",
-     "supplies", "screws",
-     "The screws were supplied by the company."),
-    ("r1-en-pred_passive-2", "hold", "The company",
-     "supplies", "screws", "Screws are supplied monthly."),
-    ("r1-en-pred_progressive-1", "attest", "The company",
-     "supplies", "screws",
-     "The company is supplying screws."),
-    ("r1-en-pred_progressive-2", "attest", "The company",
-     "supplies", "screws",
-     "The company was supplying screws at the time."),
-]
+# The pack's conformance corpus: the R1 census case set
+# carried into it verbatim (the r1-en-* rows), beside the
+# taxonomy block, the inventory expansion's minimal
+# pairs and the genre samples.
+CASES_PATH = PACK_DIR / "conformance_cases.jsonl"
+
+
+def _load_cases() -> list[dict]:
+    return [json.loads(line) for line in
+            CASES_PATH.read_text(encoding="utf-8").splitlines()
+            if line.strip()]
 
 
 def _head_lemma(surface, text: str) -> str | None:
@@ -217,13 +138,25 @@ class _EnSurface(unittest.TestCase):
                         if v.status == tc.ATTESTED)
         return out[0]
 
+    def case_verdict(self, case):
+        quote = case.get("quote")
+        if quote is not None and quote != case["excerpt"]:
+            cand = self.candidate(
+                case["subject"], case["relation"],
+                case["object"])
+            return tc.template_verdict(
+                self.surface, cand, quote, case["excerpt"])
+        return self.verdict(
+            case["subject"], case["relation"], case["object"],
+            case["excerpt"])
+
 
 class TestPackLoading(_EnSurface):
     def test_surface_loads_through_the_pack_machinery(self):
         self.assertIsNotNone(self.surface)
         self.assertEqual(self.surface.lang, "en")
         self.assertEqual(self.surface.pack_id, "lang-en")
-        self.assertEqual(self.surface.pack_version, "0.3.0")
+        self.assertEqual(self.surface.pack_version, "0.4.0")
         self.assertEqual(
             self.surface.routing.capitalized_tokens,
             "excluded")
@@ -271,29 +204,37 @@ class TestRouting(_EnSurface):
         self.assertIsNone(outcome.surface)
 
 
-class TestCensusCases(_EnSurface):
-    def test_census_cases(self):
-        for cid, expected, subject, relation, object_, \
-                excerpt in CASES:
-            with self.subTest(case=cid):
-                v = self.verdict(subject, relation, object_,
-                                 excerpt)
-                if cid in DISPOSITIONED:
+class TestCorpus(_EnSurface):
+    def test_corpus_shape(self):
+        cases = _load_cases()
+        self.assertEqual(len(cases), 151)
+        ids = [case["id"] for case in cases]
+        self.assertEqual(len(ids), len(set(ids)))
+        census = [case for case in cases
+                  if case["id"].startswith("r1-en-")]
+        self.assertEqual(len(census), 34)
+
+    def test_corpus_agreement_is_total(self):
+        for case in _load_cases():
+            with self.subTest(case=case["id"]):
+                v = self.case_verdict(case)
+                if case["id"] in DISPOSITIONED:
                     self.assertEqual(
-                        v.status, DISPOSITIONED[cid],
-                        f"{cid}: dispositioned verdict")
+                        v.status, DISPOSITIONED[case["id"]],
+                        f"{case['id']}: dispositioned verdict")
                     continue
-                if expected == "attest":
+                if case["expected"] == "keep":
                     self.assertEqual(v.status, tc.ATTESTED)
-                elif expected == "veto":
+                elif case["expected"] == "veto":
                     self.assertTrue(
                         _is_veto(v),
-                        f"{cid}: expected a contradiction "
-                        f"verdict, got {v.status} {v.effects}")
+                        f"{case['id']}: expected a "
+                        f"contradiction verdict, got "
+                        f"{v.status} {v.effects}")
                 else:  # hold
                     self.assertFalse(
                         v.status == tc.ATTESTED or _is_veto(v),
-                        f"{cid}: expected a hold, got "
+                        f"{case['id']}: expected a hold, got "
                         f"{v.status} {v.effects}")
 
 

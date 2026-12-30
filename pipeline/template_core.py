@@ -727,6 +727,88 @@ def token_names_endpoint(surface: Format2Surface,
     return False
 
 
+def _run_citation(surface: Format2Surface,
+                  endpoint_text: str) -> str:
+    """The endpoint's citation form in run space: the
+    endpoint text read as the token stream's space is
+    built — its word segments in order, with separators
+    and other non-token material dropped — each segment
+    in its standing folded form. The pack's declared
+    expansions and jamo patch are not applied here: they
+    are the stream's read of text into the pack's space,
+    and the endpoint already stands in that space, as
+    the standing citation-form rule has always read it.
+    Applying them to the endpoint a second time would
+    rewrite the very forms the pack's protection data
+    holds apart. An endpoint with no word segment has
+    no citation form here and names nothing."""
+    if surface.token_strategy == _ls.SUBSTRING:
+        singletons = surface.substring_singletons
+        return "".join(
+            ch for ch in _fold(endpoint_text)
+            if ch.isalnum() or ch in singletons)
+    parts = []
+    for seg in _ls._uax29_segments(
+            unicodedata.normalize("NFC", endpoint_text)):
+        if seg in surface.comma_signals \
+                or seg in surface.token_material \
+                or (_ls._is_word_segment(seg) and any(
+                    ch.isalnum() for ch in seg)):
+            parts.append(_fold(seg))
+    return "".join(parts)
+
+
+def run_names_endpoint(surface: Format2Surface,
+                       tokens, end: int,
+                       endpoint_text: str,
+                       lemmas: frozenset[str]) -> bool:
+    """Whether a run of consecutive tokens ending at
+    ``tokens[end]`` names the endpoint — the citation-form
+    path of the one naming rule, generalised from a single
+    token to a run. The endpoint has no lemma path; the
+    run's folded forms, concatenated in order, begin with
+    the endpoint's folded citation form, and the excess
+    stands inside the run's last token only, as nothing
+    or as one declared affix/particle form of the pack.
+
+    Token-boundary alignment is the substance: the run is
+    consecutive tokens of the text, so an endpoint string
+    standing inside a larger token names nothing, exactly
+    as the single-token rule has always held — and a run
+    of one token is that rule unchanged. The lemma path
+    is not generalised: an endpoint with a lemma set is
+    named by a single token's readings, as before. The
+    rule's inputs are only what every surface already
+    declares — its token stream, its folding, its affix
+    inventory; no pack declares a switch for it, and no
+    threshold, ratio or score stands anywhere in it."""
+    if lemmas:
+        return token_names_endpoint(surface, tokens[end],
+                                    endpoint_text, lemmas)
+    citation = _run_citation(surface, endpoint_text)
+    if not citation:
+        return False
+    affixes = _declared_affixes(surface)
+    last = tokens[end].folded
+    joined = last
+    head = 0
+    start = end
+    while True:
+        if joined.startswith(citation) \
+                and head <= len(citation):
+            tail = last[len(citation) - head:]
+            if not tail or tail in affixes:
+                return True
+        if start == 0 or head > len(citation):
+            return False
+        prev = tokens[start - 1]
+        if prev.index != tokens[start].index - 1:
+            return False
+        start -= 1
+        head += len(prev.folded)
+        joined = prev.folded + joined
+
+
 # ------------------------------------------------------------------
 # Instantiation
 # ------------------------------------------------------------------
@@ -2741,10 +2823,13 @@ def _segment_own_subject(surface: Format2Surface,
     obj_lemmas = endpoint_lemmas(
         surface, candidate.object_, candidate.object_lemma)
 
-    def _names(tok: TokenItem, text: str,
+    def _names(pos: int, text: str,
                lemmas: frozenset[str]) -> bool:
-        return token_names_endpoint(surface, tok, text,
-                                    lemmas)
+        # The naming question at this station is the run
+        # question: the run of the field's tokens ending
+        # at the head is what names, or fails to.
+        return run_names_endpoint(surface, pre, pos, text,
+                                  lemmas)
 
     def _governed(pos: int) -> bool:
         return pos > 0 and any(
@@ -2755,13 +2840,14 @@ def _segment_own_subject(surface: Format2Surface,
     for s in spans:
         if _governed(s[0]):
             continue
-        head = next(
-            (pre[p] for p in reversed(s)
+        head_pos = next(
+            (p for p in reversed(s)
              if any(r.category in _NP_HEAD
                     for r in pre[p].readings)),
-            pre[s[-1]])
-        if not _names(head, candidate.subject, subj_lemmas) \
-                and not _names(head, candidate.object_,
+            s[-1])
+        if not _names(head_pos, candidate.subject,
+                      subj_lemmas) \
+                and not _names(head_pos, candidate.object_,
                                obj_lemmas):
             return True
     # Determiner-led runs _np_spans does not return (their
@@ -2796,9 +2882,9 @@ def _segment_own_subject(surface: Format2Surface,
             pos += 1
             continue
         in_span.update(range(pos, head_at + 1))
-        head = pre[head_at]
-        if not _names(head, candidate.subject, subj_lemmas) \
-                and not _names(head, candidate.object_,
+        if not _names(head_at, candidate.subject,
+                      subj_lemmas) \
+                and not _names(head_at, candidate.object_,
                                obj_lemmas):
             return True
         pos = head_at + 1
@@ -2822,8 +2908,8 @@ def _segment_own_subject(surface: Format2Surface,
             # the _governed check above; this is its
             # feature half, which this loop did not read.
             continue
-        if not _names(tok, candidate.subject, subj_lemmas) \
-                and not _names(tok, candidate.object_,
+        if not _names(pos, candidate.subject, subj_lemmas) \
+                and not _names(pos, candidate.object_,
                                obj_lemmas):
             return True
     return False
@@ -4684,7 +4770,51 @@ def _judge_instance(surface: Format2Surface,
 
     def names(tok: TokenItem, text: str,
               lemmas: frozenset[str]) -> bool:
-        return token_names_endpoint(surface, tok, text, lemmas)
+        # A token standing outside the instance's own
+        # token sequence — the bound head — is named by
+        # the run of one token it heads.
+        return run_names_endpoint(surface, (tok,), 0, text,
+                                  lemmas)
+
+    # The instance's own token sequence, in text order.
+    # The naming question inside the instance is the run
+    # question over this sequence: a run is a run of the
+    # text's tokens, and the carving of the instance into
+    # zones — a topic zone split from a subject zone, say
+    # — does not cut it. The positional and governance
+    # filters below still read the run's last token, the
+    # naming token, exactly as they read the token before.
+    seq = [tok for tok, _z in toks]
+    seq_pos = {tok.index: i for i, tok in enumerate(seq)}
+
+    def names_at(tok: TokenItem, text: str,
+                 lemmas: frozenset[str]) -> bool:
+        return run_names_endpoint(
+            surface, seq, seq_pos[tok.index], text, lemmas)
+
+    def subject_available(zt, spans, pos: int,
+                          tok: TokenItem,
+                          lemmas: frozenset[str]) -> bool:
+        # The availability read for a lemma-path naming
+        # is the standing one, over the zone fragment the
+        # naming token stands in. A citation-form naming
+        # is a run naming, and the constituent the rule
+        # reads is the run's own: read over the instance's
+        # token sequence, where the run's first token is
+        # the constituent's first token — the zone
+        # fragment the naming token happens to stand in
+        # is not the constituent, and the run's own first
+        # token is no governor of it.
+        if lemmas:
+            return _subject_available(
+                frame, toks, zt, spans, pos, tok, lemmas,
+                _surface_reads_adpositions(surface),
+                comma_signals=surface.comma_signals)
+        return _subject_available(
+            frame, toks, seq, _np_spans(seq),
+            seq_pos[tok.index], tok, lemmas,
+            _surface_reads_adpositions(surface),
+            comma_signals=surface.comma_signals)
 
     # The judgement-local inert set (§3.4): the bound
     # head's own chain material is role-inert inside the
@@ -4755,24 +4885,23 @@ def _judge_instance(surface: Format2Surface,
                 # object naming below, or as the bound
                 # head saturating a role.
                 continue
-            if not names(tok, candidate.subject, subj_lemmas):
+            if not names_at(tok, candidate.subject,
+                            subj_lemmas):
                 continue
             if pos in heads or (
                     pos not in in_span and (
                         first_start is None
                         or pos < first_start)):
-                if _subject_available(
-                        frame, toks, zt, spans, pos, tok,
-                        subj_lemmas,
-                        _surface_reads_adpositions(surface),
-                        comma_signals=surface.comma_signals):
+                if subject_available(
+                        zt, spans, pos, tok, subj_lemmas):
                     subj_tokens.append(tok)
     obj_tokens = [tok for tok, _z in toks
                   if tok.index not in inert
                   and reachable(tok)
                   and not _bound_nominal_at_naming(
                       surface, tok)
-                  and names(tok, candidate.object_, obj_lemmas)]
+                  and names_at(tok, candidate.object_,
+                               obj_lemmas)]
     if not obj_tokens and bound_head is not None \
             and not _bound_nominal_at_naming(
                 surface, bound_head) \
@@ -4876,7 +5005,7 @@ def _judge_instance(surface: Format2Surface,
                 for tok, zid in seg:
                     if zid not in template.subject_zone \
                             or tok.index in inert \
-                            or not names(
+                            or not names_at(
                                 tok, candidate.subject,
                                 subj_lemmas):
                         continue
@@ -4884,12 +5013,9 @@ def _judge_instance(surface: Format2Surface,
                     spans = _np_spans(zt)
                     pos = next(i for i, t in enumerate(zt)
                                if t is tok)
-                    if _subject_available(
-                            frame, toks, zt, spans, pos, tok,
-                            subj_lemmas,
-                            _surface_reads_adpositions(
-                                surface),
-                            comma_signals=surface.comma_signals):
+                    if subject_available(
+                            zt, spans, pos, tok,
+                            subj_lemmas):
                         inherited.append(tok)
             if inherited:
                 if _segment_own_subject(
@@ -6646,22 +6772,25 @@ def _candidate_material(surface: Format2Surface,
                         candidate: Candidate,
                         tokens: tuple[TokenItem, ...]) -> bool:
     """Whether the candidate's own material stands inside
-    a span or an extent: a token naming an endpoint, or a
-    token carrying the relation's lemma or its separable
-    particle. §3.4's identification-failure rule is scoped
-    to the affected span's candidate — a span the mechanism
-    cannot identify refuses the candidate judged from it,
-    and no other."""
+    a span or an extent: a token at the end of a run
+    naming an endpoint, or a token carrying the relation's
+    lemma or its separable particle. §3.4's
+    identification-failure rule is scoped to the affected
+    span's candidate — a span the mechanism cannot
+    identify refuses the candidate judged from it, and
+    no other."""
     subj_lemmas = endpoint_lemmas(
         surface, candidate.subject, candidate.subject_lemma)
     obj_lemmas = endpoint_lemmas(
         surface, candidate.object_, candidate.object_lemma)
-    for tok in tokens:
-        if token_names_endpoint(
-                surface, tok, candidate.subject, subj_lemmas):
+    for pos, tok in enumerate(tokens):
+        if run_names_endpoint(
+                surface, tokens, pos, candidate.subject,
+                subj_lemmas):
             return True
-        if token_names_endpoint(
-                surface, tok, candidate.object_, obj_lemmas):
+        if run_names_endpoint(
+                surface, tokens, pos, candidate.object_,
+                obj_lemmas):
             return True
         if any(r.lemma == candidate.relation
                for r in tok.readings):

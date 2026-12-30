@@ -38,10 +38,23 @@
       "status": "measured_adopted",
       "treatment": "lang-en 0.3.0: the format-2 artefact pinned beside the format-1 artefact, which stays the in-force surface until the legacy retirement; the payload version follows the pack version.",
       "verdict": "ADOPTED \u2014 31 of 34 census cases agree with the census expectation under the three-valued mapping; the three divergences are dispositioned above and in the gate record, and the audit pairs agree except the one dispositioned half-pair."
+    },
+    {
+      "baseline": "en-inventory measurement over a 201-item population (the stage-1 census, the stage-1 ship probe, the shipped test corpus): 94 material rows carrying an inventory class (verb_absent, phrase_absent, noun_absent, form_absent) under the composed check",
+      "content": "paradigms 168 -> 218 (+30 verbs: the 15 measured Tier-1 lemmas, the passive-periphrastic family govern/headquarter/locate/base/incorporate, the verb+preposition cores work/serve/study/graduate/play/flow/name, terminate/form/bear; +20 nouns incl. the relational heads member/son/parent/capital); pack 0.3.0 -> 0.4.0; conformance corpus authored (151 cases)",
+      "date": "2026-12-29",
+      "delta": "ship-probe en rows: the phrase/verb inventory classes are eliminated on all 6; the rows now fail only on multi-token proper-name naming, the run-naming mechanism's share. Of the 94 inventory-carrying gap rows, 72 fully resolve their inventory classes; the other 22 are non-English material (11), one proper-name naming row the classifier labels noun_absent (1), and verb-free or copula-nominal relation texts (10, named residuals). Named residuals: 'named after' falls to identification_failure:after-adverbial, and the copula-nominal family (is a member of, is the capital of) stays unattested object:not_head",
+      "gate": "conformance_cases.jsonl agrees 151/151 under the pack harness; census-carrier expectations 68/68; verdict-time slope 2N 0.99x / 4N 1.03x; full suite 1746 passed, 1 skipped",
+      "id": "LC-4",
+      "instrument": "candidate_for_relation + template_verdict over the pack surface, the pack's own expectation semantics (keep = ATTESTED, veto = REFUSED with a negated:/denied: effect, hold = any other non-attestation; DISPOSITIONED rows assert their exact recorded status)",
+      "population": "151 cases: the 34 stage-1 census rows carried over (3 DISPOSITIONED), a 35-case taxonomy block, 58 minimal pairs over the new inventory, 24 genre samples",
+      "status": "adopted",
+      "treatment": "measured-only authoring: the lemmas and nouns the measurement found missing, in the shipped paradigm form; no proper names authored \u2014 multi-token name naming is the run-naming mechanism's share",
+      "verdict": "the measured inventory gap is closed at the pack layer; English gate recovery at the composed-check level additionally waits on the run-naming mechanism for name endpoints"
     }
   ],
   "pack_id": "lang-en",
-  "pack_version": "0.3.0",
+  "pack_version": "0.4.0",
   "record_format": 1,
   "spec": "docs/PACK_DESIGN.md \u00a72"
 }
