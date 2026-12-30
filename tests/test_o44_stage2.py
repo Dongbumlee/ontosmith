@@ -13,15 +13,17 @@ What is pinned here:
   zh at INGEST, and a pair the format-2 router abstains on
   takes the "abstain" decision row at ADJUDICATE and the
   "abstained" outcome at SHIP_GATE — its own columns,
-  counted by the accounting identity's abstained term;
-- a pair routed to a language with no format-1 surface
-  (zh) refuses ADJUDICATE by name — the transitional wiring
-  judges routed pairs under format-1 surfaces, and the
-  format-2 judgement of zh pairs is O-44 stage 3;
-- a batch frozen WITHOUT the format-2 set keeps the legacy
-  routing byte-identically: the same evidence-free pair is
-  judged under the document language's surface, never
-  abstained.
+  counted by the accounting identity's abstained term.
+
+Stage 3 completed the wiring this file's stage-2 form left
+open, and two pins below moved with it:
+
+- a zh pair is JUDGED under the zh format-2 surface (the
+  stage-2 named refusal is gone): TestZhAdjudicated;
+- a batch frozen WITHOUT the format-2 set resolves the
+  installed format-2 set at run start, so the same
+  evidence-free pair abstains there too — there is no
+  legacy-routed run since stage 3.
 """
 from __future__ import annotations
 
@@ -60,7 +62,10 @@ ZH_DOC = (
 # format-2 router abstains on it (empty_evidence) where the
 # legacy router fell back to the document language.
 ABSTAIN_QUOTE = "Mara Voss founded Acme Corp in 2019"
-MIXED_DOC = EN_DOC + " Mara Voss founded Acme Corp in 2019."
+MIXED_DOC = ("The company supplies screws to the factory. "
+             "Mara Voss founded Acme Corp in 2019.")
+ZH_JUDGED_DOC = ("公司提供服务。"
+                 "本合同规定了供应商交付货物的条件。")
 
 
 def _provenance(pin="auto"):
@@ -233,26 +238,45 @@ class TestZhIngest(_TmpRoot):
         self.assertEqual(rows["en.txt"], ("en", "detected"))
 
 
-class TestZhAdjudicateRefusal(_TmpRoot):
-    def test_zh_pair_refuses_by_name(self):
+class TestZhAdjudicated(_TmpRoot):
+    def test_zh_pairs_are_judged_under_zh(self):
+        # Stage 3: the stage-2 named refusal is gone — zh
+        # pairs are judged by the format-2 layer under the zh
+        # surface, and the decision rows record it.
         b, d = self._batch("zh-adj", pin="zh",
                            status=BatchStatus.CANDIDATES_DONE)
         with open(d / "texts.jsonl", "w") as f:
             f.write(json.dumps(
-                {"doc_id": "doc-zh", "text": ZH_DOC,
+                {"doc_id": "doc-zh", "text": ZH_JUDGED_DOC,
                  "source_path": "zh.txt", "language": "zh",
                  "language_source": "pinned"}) + "\n")
-        cand = {"doc_id": "doc-zh", "subject": "本合同",
-                "relation": "规定了", "object": "条件",
-                "quote": "本合同规定了供应商交付货物的条件。",
-                "method": "llm", "context": ""}
+        cands = [
+            {"doc_id": "doc-zh", "subject": "公司",
+             "relation": "提供", "object": "服务",
+             "quote": "公司提供服务",
+             "method": "llm", "context": ""},
+            {"doc_id": "doc-zh", "subject": "本合同",
+             "relation": "规定了", "object": "条件",
+             "quote": "本合同规定了供应商交付货物的条件。",
+             "method": "llm", "context": ""},
+        ]
         with open(d / "candidates.jsonl", "w") as f:
-            f.write(json.dumps(cand) + "\n")
-        with self.assertRaises(ValueError) as cm:
-            batch_run.stage_adjudicate(b, self.root, [],
-                                       _fake_chat)
-        self.assertIn("'zh'", str(cm.exception))
-        self.assertIn("stage 3", str(cm.exception))
+            for c in cands:
+                f.write(json.dumps(c) + "\n")
+        batch_run.stage_adjudicate(b, self.root, [], _fake_chat)
+        rows = [json.loads(line) for line in
+                open(d / "adjudication.jsonl")]
+        self.assertEqual([r["surface_lang"] for r in rows],
+                         ["zh", "zh"])
+        # The attesting pair keeps; the pair whose object the
+        # zh verdict does not name is vetoed by the format-2
+        # layer — judged, not refused.
+        self.assertEqual(rows[0]["decision"], "keep")
+        self.assertEqual(rows[1]["decision"], "veto")
+        self.assertEqual(rows[1]["enforcement"],
+                         "quote_incomplete")
+        self.assertIn("relation_unattested",
+                      rows[1]["retype_failure"]["missing"])
 
 
 class TestAbstainColumns(_TmpRoot):
@@ -265,11 +289,10 @@ class TestAbstainColumns(_TmpRoot):
                  "source_path": "doc.txt", "language": "en",
                  "language_source": "detected"}) + "\n")
         cands = [
-            {"doc_id": "doc-1", "subject": "The supplier",
-             "relation": "shall deliver", "object": "the goods",
-             "quote": "The supplier shall deliver the goods "
-                      "within thirty days of the purchase "
-                      "order.",
+            {"doc_id": "doc-1", "subject": "The company",
+             "relation": "supplies", "object": "screws",
+             "quote": "The company supplies screws "
+                      "to the factory",
              "method": "llm", "context": ""},
             {"doc_id": "doc-1", "subject": "Mara Voss",
              "relation": "founded", "object": "Acme Corp",
@@ -305,17 +328,19 @@ class TestAbstainColumns(_TmpRoot):
         survivors = [json.loads(line) for line in
                      open(d / "candidates_adjudicated.jsonl")]
         self.assertEqual(len(survivors), 1)
-        self.assertEqual(survivors[0]["subject"], "The supplier")
+        self.assertEqual(survivors[0]["subject"], "The company")
 
-    def test_legacy_freeze_judges_the_same_pair(self):
+    def test_freeze_without_format2_resolves_installed_set(self):
         _b, _d, rows = self._adjudicate_batch("legacy-adj",
                                               format2=False)
-        # No format-2 set in the freeze: the legacy router
-        # falls back to the document language and the pair is
-        # judged — the abstain column stays empty.
-        self.assertNotIn("abstain",
-                         [r["decision"] for r in rows])
-        self.assertEqual(rows[1]["surface_lang"], "en")
+        # No format-2 set in the freeze: since stage 3 the
+        # run resolves the installed format-2 set at run
+        # start (the same two-source structure the format-1
+        # set always had), so the same evidence-free pair
+        # abstains here too — there is no legacy-routed run.
+        self.assertEqual([r["decision"] for r in rows],
+                         ["keep", "abstain"])
+        self.assertIsNone(rows[1]["surface_lang"])
 
     def test_ship_gate_abstained_outcome(self):
         b, d = self._batch("abstain-gate",
@@ -328,11 +353,10 @@ class TestAbstainColumns(_TmpRoot):
                  "source_path": "doc.txt", "language": "en",
                  "language_source": "detected"}) + "\n")
         rows = [
-            {"doc_id": "doc-1", "subject": "The supplier",
-             "relation": "shall deliver", "object": "the goods",
-             "quote": "The supplier shall deliver the goods "
-                      "within thirty days of the purchase "
-                      "order.",
+            {"doc_id": "doc-1", "subject": "The company",
+             "relation": "supplies", "object": "screws",
+             "quote": "The company supplies screws "
+                      "to the factory",
              "method": "llm", "context": "", "p_true": 0.9,
              "tier": 1},
             {"doc_id": "doc-1", "subject": "Mara Voss",

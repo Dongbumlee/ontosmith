@@ -17,15 +17,14 @@ from pipeline import adjudication as adj
 from pipeline import batch_run
 from pipeline.batch import Batch, BatchConfig, BatchStatus, batch_dir
 
-TEXT = ("Acme Corp is headquartered in New York. "
-        "Mara Voss founded Acme Corp in 2019. "
-        "The studio sells stoneware bowls to cafes.")
+TEXT = ("The company supplies screws to the factory. "
+        "The company delivers machines to the factory.")
 
 
 def _row(**kw):
-    r = {"doc_id": "doc-1", "subject": "Acme Corp",
-         "relation": "is headquartered in", "object": "New York",
-         "quote": "Acme Corp is headquartered in New York",
+    r = {"doc_id": "doc-1", "subject": "The company",
+         "relation": "supplies", "object": "screws",
+         "quote": "The company supplies screws to the factory",
          "method": "llm", "context": "", "p_true": 0.9, "tier": 1}
     r.update(kw)
     return r
@@ -57,74 +56,77 @@ class TestAuditStoreRow(unittest.TestCase):
 
     def test_judge_fail_with_correction_ships_retyped(self):
         def behavior(s, r, o):
-            if o == "New York City":
-                return PASS
-            return {"verdict": "fail",
-                    "failure_class": "object_overreach",
-                    "reason": "quote states New York",
-                    "corrected": {
-                        "subject": "Acme Corp",
-                        "relation": "is headquartered in",
-                        "object": "New York City",
-                        "quote": "Acme Corp is headquartered in "
-                                 "New York"}}
-        # The correction's object is not in its quote either,
-        # so it must NOT validate — use a truthful one instead.
-        def behavior2(s, r, o):
-            if r == "is headquartered in" and o == "New York":
+            if r == "supplies" and o == "screws":
                 return PASS
             return {"verdict": "fail",
                     "failure_class": "relation_unattested",
                     "reason": "wrong relation",
                     "corrected": {
-                        "subject": "Acme Corp",
-                        "relation": "is headquartered in",
-                        "object": "New York",
-                        "quote": "Acme Corp is headquartered in "
-                                 "New York"}}
-        row = _row(relation="is based in")
+                        "subject": "The company",
+                        "relation": "supplies",
+                        "object": "screws",
+                        "quote": "The company supplies screws "
+                                 "to the factory"}}
+        row = _row(relation="delivers")
         outcome, shipped, record, _ = adj.audit_store_row(
-            _audit_chat(behavior2), row, TEXT)
+            _audit_chat(behavior), row, TEXT)
         self.assertEqual(outcome, "shipped_retyped")
-        self.assertEqual(shipped["relation"], "is headquartered in")
+        self.assertEqual(shipped["relation"], "supplies")
         self.assertEqual(record["remedy"], "retype_to_quote")
         self.assertEqual(len(record["rounds"]), 2)
 
     def test_invalid_correction_does_not_ship(self):
         def behavior(s, r, o):
             return {"verdict": "fail",
-                    "failure_class": "object_overreach",
+                    "failure_class": "relation_unattested",
                     "reason": "overreach",
                     "corrected": {
-                        "subject": "Acme Corp",
-                        "relation": "is headquartered in",
-                        "object": "New York City",
-                        "quote": "Acme Corp is headquartered in "
-                                 "New York"}}
+                        "subject": "The company",
+                        "relation": "supplies",
+                        "object": "bolts",
+                        "quote": "The company supplies screws "
+                                 "to the factory"}}
         outcome, shipped, _record, _ = adj.audit_store_row(
             _audit_chat(behavior), _row(), TEXT)
         self.assertEqual(outcome, "excluded")
         self.assertIsNone(shipped)
 
-    def test_deterministic_failure_extended_then_ships(self):
-        row = _row(quote="Acme Corp is headquartered in New")
+    def test_deterministic_failure_repaired_by_correction(self):
+        # The row's object is not attested by its quote, so
+        # the deterministic layer fails it before the auditor
+        # is consulted; the auditor's validated correction is
+        # the one retype (the deterministic extension remedy
+        # is gone since O-44 stage 3, decision 4).
+        def behavior(s, r, o):
+            if o == "screws":
+                return PASS
+            return {"verdict": "fail",
+                    "failure_class": "relation_unattested",
+                    "reason": "quote states screws",
+                    "corrected": {
+                        "subject": "The company",
+                        "relation": "supplies",
+                        "object": "screws",
+                        "quote": "The company supplies screws "
+                                 "to the factory"}}
+        row = _row(object="bolts")
         outcome, shipped, record, _ = adj.audit_store_row(
-            _audit_chat(lambda s, r, o: PASS), row, TEXT)
+            _audit_chat(behavior), row, TEXT)
         self.assertEqual(outcome, "shipped_retyped")
-        self.assertEqual(record["remedy"], "extend_quote")
-        self.assertIn("New York.", shipped["quote"])
+        self.assertEqual(record["remedy"], "retype_to_quote")
+        self.assertEqual(shipped["object"], "screws")
 
-    def test_unrepairable_row_excluded_after_two_rounds(self):
-        row = _row(object="Boston",
-                   quote="Acme Corp is headquartered in New York")
+    def test_unrepairable_row_excluded(self):
+        row = _row(object="bolts")
         outcome, _shipped, record, _ = adj.audit_store_row(
             _audit_chat(lambda s, r, o: {
                 "verdict": "fail",
-                "failure_class": "object_overreach",
-                "reason": "Boston is not stated",
+                "failure_class": "other",
+                "reason": "bolts are not stated",
                 "corrected": None}), row, TEXT)
         self.assertEqual(outcome, "excluded")
-        self.assertEqual(record["excluded_class"], "object_overreach")
+        self.assertEqual(record["excluded_class"],
+                         "relation_unattested")
 
 
 class TestStageShipGate(unittest.TestCase):
@@ -147,15 +149,15 @@ class TestStageShipGate(unittest.TestCase):
              "source_path": "doc-1.txt"}) + "\n")
         rows = [
             _row(),
-            _row(subject="Mara Voss", relation="founded",
-                 object="Acme Corp",
-                 quote="Mara Voss founded Acme Corp in 2019"),
-            _row(subject="The studio", relation="sells",
-                 object="bowls and cups",
-                 quote="The studio sells stoneware bowls to cafes"),
-            _row(subject="Mara Voss", relation="founded",
-                 object="Acme Corp", tier=2,
-                 quote="Mara Voss founded Acme Corp in 2019"),
+            _row(relation="delivers", object="machines",
+                 quote="The company delivers machines "
+                       "to the factory"),
+            _row(relation="delivers", object="bolts",
+                 quote="The company delivers machines "
+                       "to the factory"),
+            _row(relation="delivers", object="machines", tier=2,
+                 quote="The company delivers machines "
+                       "to the factory"),
         ]
         with open(d / "routed.jsonl", "w") as f:
             for r in rows:
@@ -169,16 +171,17 @@ class TestStageShipGate(unittest.TestCase):
         m = re.search(r"Triple: \((.*?) \| (.*?) \| (.*?)\)\n",
                       prompt)
         _s, _r, o = m.groups()
-        if o == "bowls and cups":
+        if o == "bolts":
             return json.dumps({
                 "verdict": "fail",
-                "failure_class": "object_overreach",
-                "reason": "quote states stoneware bowls only",
+                "failure_class": "relation_unattested",
+                "reason": "quote states machines only",
                 "corrected": {
-                    "subject": "The studio", "relation": "sells",
-                    "object": "stoneware bowls",
-                    "quote": "The studio sells stoneware bowls "
-                             "to cafes"}}), 0.001
+                    "subject": "The company",
+                    "relation": "delivers",
+                    "object": "machines",
+                    "quote": "The company delivers machines "
+                             "to the factory"}}), 0.001
         return json.dumps(PASS), 0.001
 
     def test_stage_audits_whole_tier1_population(self):
@@ -187,8 +190,10 @@ class TestStageShipGate(unittest.TestCase):
         ship = [json.loads(line) for line in open(d / "ship_set.jsonl")]
         self.assertEqual(len(ship), 3)
         corrected = [r for r in ship
-                     if r["object"] == "stoneware bowls"]
-        self.assertEqual(len(corrected), 1)
+                     if r["object"] == "machines"
+                     and r["relation"] == "delivers"]
+        self.assertEqual(len(corrected), 2)  # one as routed,
+        # one as the auditor's validated correction
         trail = [json.loads(line)
                  for line in open(d / "verification_gate.jsonl")]
         self.assertEqual(len(trail), 3)  # tier-1 only, all of it
@@ -209,10 +214,10 @@ class TestStageShipGate(unittest.TestCase):
             import re
             m = re.search(r"Triple: \((.*?) \| (.*?) \| (.*?)\)\n",
                           prompt)
-            if m.group(3) == "bowls and cups":
+            if m.group(3) == "bolts":
                 return json.dumps({
                     "verdict": "fail",
-                    "failure_class": "object_overreach",
+                    "failure_class": "other",
                     "reason": "not stated", "corrected": None}), 0.001
             return json.dumps(PASS), 0.001
         batch_run.stage_ship_gate(self.b, self.root, [], chat)
@@ -224,7 +229,7 @@ class TestStageShipGate(unittest.TestCase):
                          acct["candidates"])
         self.assertEqual(
             self.b.metrics["ship_gate"]["excluded_classes"],
-            {"object_overreach": 1})
+            {"relation_unattested": 1})
 
     def test_declared_check_and_unwired_refusal(self):
         self.assertTrue(batch_run._declared_ship_gate(
@@ -257,7 +262,7 @@ class TestStageShipGate(unittest.TestCase):
                               registry, graph)
         relations = sorted(t.relation for t in graph.written)
         self.assertEqual(len(graph.written), 3)
-        self.assertIn("sells", relations)
+        self.assertIn("supplies", relations)
         d = batch_dir(self.root, "gate-test")
         written = [json.loads(line)
                    for line in open(d / "written_triples.jsonl")]
