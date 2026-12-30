@@ -10,8 +10,7 @@ over JSONL inputs in the documented record shapes
         --gold G.jsonl --out-dir DIR [--seed N] \
         [--a-n N] [--b-n N] [--c-n N]
     python -m pipeline verify project --counts unit=n,... \
-        --unit-cost unit=usd,... [--scenario name:...] \
-        --cap USD [--stop-line USD]
+        [--scenario name:unit=n,...]
     python -m pipeline verify report --predicted P.jsonl \
         --gold G.jsonl [--out R.md] [--title T]
 
