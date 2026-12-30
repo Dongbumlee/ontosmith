@@ -2425,22 +2425,29 @@ def add_cost(total, cost):
 #   "relation_unattested" (decision 3 — in the audit path
 #   that is exactly what the legacy layer recorded for a
 #   garbled relation, through relation_attested's False);
-# - the quote itself is the judging unit
-#   (template_verdict(surface, cand, quote, quote)): the
-#   endpoints must be named and the relation attested by
-#   the quote's own tokens. UNATTESTED translates to
-#   "relation_unattested", REFUSED to the new class
-#   "relation_refused" (decision 2: a refusal carries
-#   effects — denial, hold, polarity — and is recorded
-#   distinctly from mere non-attestation; the outcome is
-#   the same veto/exclusion the legacy classes produced);
-# - the containing-context re-check: a quote that attests
-#   alone is still refused when the excerpt instance that
-#   contains it refuses the candidate
-#   (template_verdict(surface, cand, quote, excerpt) ==
-#   REFUSED -> "relation_refused"). Mere non-attestation
-#   at excerpt level does not veto — the legacy step-8
-#   re-check had the same shape.
+# - the quote is the judging unit, judged sentence by
+#   sentence (template_verdict(surface, cand, sentence,
+#   sentence) for each sentence of the quote — the packs'
+#   own verdict composition): an instance lives inside one
+#   sentence, so a quote spanning several sentences is
+#   located by no single sentence's instances and must be
+#   judged per sentence; the endpoints must be named and
+#   the relation attested by the quote's own tokens, and a
+#   refusal in any of its sentences refuses the pair.
+#   UNATTESTED translates to "relation_unattested",
+#   REFUSED to the new class "relation_refused"
+#   (decision 2: a refusal carries effects — denial, hold,
+#   polarity — and is recorded distinctly from mere
+#   non-attestation; the outcome is the same
+#   veto/exclusion the legacy classes produced);
+# - the containing-context re-check: a quote sentence that
+#   attests alone is still refused when the excerpt
+#   sentence containing it refuses the candidate
+#   (template_verdict(surface, cand, sentence,
+#   containing sentence) == REFUSED ->
+#   "relation_refused"). Mere non-attestation at excerpt
+#   level does not veto — the legacy step-8 re-check had
+#   the same shape.
 #
 # The legacy failure classes "subject_not_named" and
 # "object_overreach" are gone from this layer: endpoint
@@ -2570,16 +2577,48 @@ def _pair_failure_class(quote: str, subject: str, relation: str,
                                 object_)
     except ValueError:
         return "relation_unattested"
-    verdict = _tc.template_verdict(surface, cand, quote, quote)
-    if verdict.status == _tc.REFUSED:
-        return "relation_refused"
-    if verdict.status != _tc.ATTESTED:
+    sentences = _tc._sentences(quote, surface.sentence_boundaries)
+    attested = False
+    for sentence in sentences:
+        verdict = _tc.template_verdict(surface, cand, sentence,
+                                        sentence)
+        if verdict.status == _tc.REFUSED:
+            return "relation_refused"
+        if verdict.status == _tc.ATTESTED:
+            attested = True
+    if not attested:
         return "relation_unattested"
     if excerpt != quote:
-        context = _tc.template_verdict(surface, cand, quote,
-                                        excerpt)
-        if context.status == _tc.REFUSED:
-            return "relation_refused"
+        for sentence in sentences:
+            container = _containing_sentence_of(
+                surface, excerpt, sentence)
+            if container is None or container == sentence:
+                continue
+            context = _tc.template_verdict(surface, cand,
+                                            sentence, container)
+            if context.status == _tc.REFUSED:
+                return "relation_refused"
+    return None
+
+
+def _containing_sentence_of(surface: Format2Surface,
+                            excerpt: str,
+                            sentence: str) -> str | None:
+    """The excerpt sentence whose tokens contain the given
+    sentence as a span — the containing context the step-8
+    re-check judges — located with the verdict machinery's
+    own folded-token span search, or None when no excerpt
+    sentence contains it."""
+    folded = [_tc._fold(t) for t in
+              _tc._sentence_tokens(surface, sentence)]
+    if not folded:
+        return None
+    for container in _tc._sentences(excerpt,
+                                    surface.sentence_boundaries):
+        tokens = [_tc._fold(t) for t in
+                  _tc._sentence_tokens(surface, container)]
+        if _tc._find_span(tokens, folded) is not None:
+            return container
     return None
 
 
