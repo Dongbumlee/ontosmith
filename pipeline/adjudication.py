@@ -2532,20 +2532,25 @@ def _relation_unbuildable(surface: Format2Surface,
 
 def _object_named_in_quote(surface: Format2Surface,
                            object_: str, quote: str) -> bool:
-    """The doc-subject object test: some token of the quote
-    names the object, read with the surface's own naming
-    machinery (endpoint lemmas + the one naming rule)."""
+    """The doc-subject object test: some run of the quote's
+    tokens names the object, read with the surface's own
+    naming machinery (endpoint lemmas + the one naming
+    rule, in the run form the verdict stations use — a
+    multi-token object is named by the run that ends at a
+    token, exactly as everywhere else)."""
     lemmas = _tc.endpoint_lemmas(
         surface, object_, _head_lemma(surface, object_))
     for sentence in _tc._sentences(quote,
                                    surface.sentence_boundaries):
-        for i, text in enumerate(
-                _tc._sentence_tokens(surface, sentence)):
-            tok = _tc._token_item(
+        tokens = tuple(
+            _tc._token_item(
                 surface, text, i,
                 _f2.readings_for_token(surface, text))
-            if _tc.token_names_endpoint(surface, tok, object_,
-                                        lemmas):
+            for i, text in enumerate(
+                _tc._sentence_tokens(surface, sentence)))
+        for end in range(len(tokens)):
+            if _tc.run_names_endpoint(surface, tokens, end,
+                                      object_, lemmas):
                 return True
     return False
 
