@@ -177,7 +177,7 @@ def _load_setup_config(b: Batch, root: Path) -> dict | None:
 
 def _language_resolution(b: Batch, root: Path):
     """The run's language resolution: (effective pin,
-    {lang: Surface}, {lang: Format2Surface} | None).
+    {lang: Surface}, {lang: Format2Surface}).
 
     Two sources, in order:
 
@@ -193,18 +193,23 @@ def _language_resolution(b: Batch, root: Path):
     2. the installed language packs, resolved at run start —
        the path for batches created before the seam existed.
 
-    The format-2 set is None whenever the batch froze none.
-    The transitional wiring (O-44 stage 2) routes a run by
-    the format-2 router only when its frozen config carries
-    the format-2 set, so a batch frozen before the wiring
-    existed — or resolved live from the installed packs —
-    routes byte-identically to its creation-time behaviour.
+    The format-2 set is always resolved (O-44 stage 3): a
+    batch whose freeze carries no format-2 map — frozen
+    before the stage-2 seam existed — resolves the installed
+    packs' format-2 set at run start, the same two-source
+    structure the format-1 set has always had. Since stage 3
+    the deterministic layer judges every pair under a
+    format-2 surface, so there is no legacy-routed run.
 
-    Falls back to the English surface alone when nothing
-    resolves, so a pre-seam batch on a packless tree runs
-    exactly as it did before the seam.
+    The format-1 set falls back to the English surface alone
+    when nothing resolves, so a pre-seam batch on a packless
+    tree runs exactly as it did before the seam.
     """
     from . import language_surface as ls
+    from .profile_config import (
+        resolved_language_surfaces,
+        resolved_language_surfaces_format2,
+    )
     pin = (b.language_provenance or {}).get("pin") or "auto"
     resolved = batch_dir(root, b.batch_id) \
         / "setup_config.resolved.json"
@@ -246,98 +251,40 @@ def _language_resolution(b: Batch, root: Path):
                                 artefact_sha256=stamp.get(
                                     "format2_surface_sha256")
                                 or "unpinned")
+                if surfaces_f2 is None:
+                    surfaces_f2 = \
+                        resolved_language_surfaces_format2(root)
                 return cfg.get("language") or pin, surfaces, \
                     surfaces_f2
-    from .profile_config import resolved_language_surfaces
     surfaces = resolved_language_surfaces(root)
     if not surfaces:
         surfaces = {"en": ls.ENGLISH}
-    return pin, surfaces, None
+    return pin, surfaces, resolved_language_surfaces_format2(
+        root)
 
 
-def _pair_surface(quote: str, doc_lang: str, lang_surfaces,
+def _pair_surface(quote: str, doc_lang: str,
                   lang_surfaces_f2):
     """The surface one (relation, quote) pair is judged
-    under: (Surface, RoutingOutcome | None).
+    under: (Format2Surface | None, RoutingOutcome).
 
-    Transitional wiring (O-44 stage 2): when the run carries
-    a frozen format-2 set, the pair is routed by
-    route_pair_format2 over that set and — for this stage —
-    judged under the routed language's format-1 Surface.
-    The returned surface is None exactly when the router
-    abstained; the outcome then carries the router's own
-    reason, and the caller records the abstention in its
+    The pair is routed by route_pair_format2 over the run's
+    format-2 set and judged under the routed language's
+    format-2 surface (O-44 stage 3 — every language the
+    router can name, zh included, is judged by the format-2
+    layer; there is no format-1 fallback and no named
+    refusal). The returned surface is None exactly when the
+    router abstained; the outcome then carries the router's
+    own reason, and the caller records the abstention in its
     own column (stage-1 decision 1) instead of judging the
-    pair under a fallback surface. A pair routed to a
-    language with no format-1 surface in the run's set
-    refuses by name: judging it under another language's
-    surface would falsify the record, and the format-2
-    judgement of such pairs is O-44 stage 3.
-
-    Without a frozen format-2 set the legacy router decides,
-    byte-identically to the pre-wiring path, and the outcome
-    is None.
+    pair under a fallback surface.
     """
-    from . import language_surface as ls
-    if not lang_surfaces_f2:
-        return ls.surface_for_pair(quote, doc_lang,
-                                   lang_surfaces), None
     from .format2_surface import route_pair_format2
     outcome = route_pair_format2(quote, doc_lang,
-                                 lang_surfaces_f2)
+                                 lang_surfaces_f2 or {})
     if outcome.status == "abstained":
         return None, outcome
-    surface = lang_surfaces.get(outcome.surface.lang)
-    if surface is None:
-        raise ValueError(
-            f"pair routes to language "
-            f"{outcome.surface.lang!r} under the format-2 "
-            f"router, but the run's resolved set carries no "
-            f"format-1 surface for it; the transitional "
-            f"wiring judges routed pairs under format-1 "
-            f"surfaces, and the format-2 judgement of "
-            f"{outcome.surface.lang!r} pairs is O-44 stage 3 "
-            f"— refusing to judge the pair under another "
-            f"language's surface (fail closed)")
-    return surface, outcome
-
-
-def _abstain_record(candidate: dict, candidate_id: str,
-                    outcome) -> dict:
-    """The ADJUDICATE decision row for a pair the format-2
-    router abstained on (O-44 stage 1, decision 1): the
-    abstention is a fourth decision value in its own column
-    — never a veto. The proposed values are recorded
-    unjudged (the decision value says so), no R4 retype
-    record is fabricated (that contract belongs to veto),
-    and the routing field carries the router's own reason
-    vocabulary."""
-    return {
-        "candidate_id": candidate_id,
-        "doc_id": candidate.get("doc_id"),
-        "method": candidate.get("method"),
-        "decision": "abstain",
-        "final_subject": candidate.get("subject"),
-        "final_relation": candidate.get("relation"),
-        "final_object": candidate.get("object"),
-        "final_quote": candidate.get("quote"),
-        "r5_remedy": "none",
-        "clause": None,
-        "reason": (f"the format-2 router abstained on this "
-                   f"pair ({outcome.reason}); no surface "
-                   f"judged it"),
-        "retype_attempt": None,
-        "retype_failure": None,
-        "enforcement": None,
-        "surface_lang": None,
-        "routing": {"status": "abstained",
-                    "reason": outcome.reason},
-        "original": {
-            "subject": candidate.get("subject"),
-            "relation": candidate.get("relation"),
-            "object": candidate.get("object"),
-            "quote": candidate.get("quote")},
-    }
+    return outcome.surface, outcome
 
 
 def stage_ingest(b: Batch, root: Path, doc_texts: dict[str, str],
@@ -2038,13 +1985,15 @@ def stage_adjudicate(b: Batch, root: Path, stages: list[str],
     candidates.jsonl itself is never mutated: Pass C's record
     stays exactly as proposed.
 
-    On a run carrying a frozen format-2 set (O-44 stage 2),
-    a pair the format-2 router abstains on is not adjudicated
-    at all: its decision row carries the fourth decision
-    value "abstain" (stage-1 decision 1), and it is not a
+    Every pair is routed by the format-2 router over the
+    run's format-2 set (O-44 stage 3): a routed pair is
+    judged by the format-2 deterministic layer under its
+    language's format-2 surface; a pair the router abstains
+    on is not adjudicated at all — adjudicate_candidates
+    writes its decision row with the fourth decision value
+    "abstain" (stage-1 decision 1), and it is not a
     survivor."""
     from . import adjudication as adj
-    from . import language_surface as ls
     d = batch_dir(root, b.batch_id)
     candidates = [json.loads(l) for l in open(d / "candidates.jsonl")]
     texts = {}
@@ -2056,70 +2005,22 @@ def stage_adjudicate(b: Batch, root: Path, stages: list[str],
             doc_langs[r["doc_id"]] = r.get("language") or "en"
     # Language resolution loads BEFORE the adjudication call:
     # each candidate is judged under the surface its own
-    # (relation, quote) pair selects from the run's resolved
-    # surfaces, and the decision row records the language.
-    _pin, lang_surfaces, lang_surfaces_f2 = _language_resolution(
+    # (relation, quote) pair routes to from the run's
+    # format-2 set, and the decision row records the language.
+    _pin, _lang_surfaces, lang_surfaces_f2 = _language_resolution(
         b, root)
-    if lang_surfaces_f2:
-        # Format-2 routing (O-44 stage 2): every pair is
-        # routed over the frozen format-2 set BEFORE the
-        # adjudication call. A routed pair is judged under
-        # its language's format-1 surface (the deterministic
-        # layer is still format-1 this stage); an abstained
-        # pair is never judged — it takes the abstain
-        # decision row (stage-1 decision 1) and no chat call.
-        routed_surface: dict[int, object] = {}
-        abstain_rows: dict[int, dict] = {}
-        judged: list[tuple[int, dict]] = []
-        for i, c in enumerate(candidates):
-            surface, outcome = _pair_surface(
-                c.get("quote") or "",
-                doc_langs.get(c.get("doc_id")) or "en",
-                lang_surfaces, lang_surfaces_f2)
-            if surface is None:
-                abstain_rows[i] = _abstain_record(
-                    c, f"cand-{i}", outcome)
-            else:
-                routed_surface[id(c)] = surface
-                judged.append((i, c))
 
-        def _surface_resolver(candidate, quote):
-            return routed_surface[id(candidate)]
+    def _surface_resolver(candidate, quote):
+        return _pair_surface(
+            quote,
+            doc_langs.get(candidate.get("doc_id")) or "en",
+            lang_surfaces_f2)
 
-        sub_rows, survivors, total_cost = \
-            adj.adjudicate_candidates(
-                adjudicate_fn, [c for _i, c in judged], texts,
-                model=b.config.gate_model,
-                surface_resolver=_surface_resolver)
-        # The subset call numbered its candidates from zero;
-        # the batch record's candidate ids name positions in
-        # candidates.jsonl, so restore them before the rows
-        # are joined with the abstain rows in original order.
-        id_map = {f"cand-{k}": f"cand-{i}"
-                  for k, (i, _c) in enumerate(judged)}
-        for row in sub_rows:
-            row["candidate_id"] = id_map[row["candidate_id"]]
-        for s in survivors:
-            s["adjudication"]["candidate_id"] = id_map[
-                s["adjudication"]["candidate_id"]]
-        sub_by_index = {i: row for (i, _c), row
-                        in zip(judged, sub_rows)}
-        decision_rows = [
-            abstain_rows[i] if i in abstain_rows
-            else sub_by_index[i]
-            for i in range(len(candidates))]
-    else:
-        def _surface_resolver(candidate, quote):
-            return ls.surface_for_pair(
-                quote,
-                doc_langs.get(candidate.get("doc_id")) or "en",
-                lang_surfaces)
-
-        decision_rows, survivors, total_cost = \
-            adj.adjudicate_candidates(
-                adjudicate_fn, candidates, texts,
-                model=b.config.gate_model,
-                surface_resolver=_surface_resolver)
+    decision_rows, survivors, total_cost = \
+        adj.adjudicate_candidates(
+            adjudicate_fn, candidates, texts,
+            model=b.config.gate_model,
+            surface_resolver=_surface_resolver)
     # Canonical keys (0.2.1, freeze item 3): a retype that
     # changed the object popped the key recorded at
     # CANDIDATES (it belonged to the old value); re-derive it
@@ -2617,9 +2518,8 @@ def stage_ship_gate(b: Batch, root: Path, stages: list[str],
     quote completeness (R5) by pipeline/adjudication's audit
     (a differently-worded prompt from Pass D's; no sample —
     the whole population). A failure gets ONE retype (the
-    auditor's validated correction, else deterministic quote
-    extension) and ONE re-audit; a second failure excludes
-    the row. Survivors are written to ship_set.jsonl, which
+    auditor's validated correction) and ONE re-audit; a
+    second failure excludes the row. Survivors are written to ship_set.jsonl, which
     WRITE consumes in place of routed.jsonl; routed.jsonl is
     never mutated (VERIFY's tier-count check keeps reading
     the route record). The full trail lands in
@@ -2635,8 +2535,7 @@ def stage_ship_gate(b: Batch, root: Path, stages: list[str],
     audit_sample_n keeps its calibration role in VERIFY's
     sampling checks; it plays no part in this gate.
 
-    On a run carrying a frozen format-2 set (O-44 stage 2),
-    a tier-1 row whose pair the format-2 router abstains on
+    A tier-1 row whose pair the format-2 router abstains on
     cannot be audited — there is no surface to audit it
     under — and its record carries the outcome "abstained"
     in its own column (stage-1 decision 1), never excluded:
@@ -2654,8 +2553,8 @@ def stage_ship_gate(b: Batch, root: Path, stages: list[str],
             r = json.loads(line)
             texts[r["doc_id"]] = r["text"]
             doc_langs[r["doc_id"]] = r.get("language") or "en"
-    _pin, lang_surfaces, lang_surfaces_f2 = _language_resolution(
-        b, root)
+    _pin, _lang_surfaces, lang_surfaces_f2 = \
+        _language_resolution(b, root)
     ship_rows = []
     records = []
     counts = {"shipped": 0, "shipped_retyped": 0, "excluded": 0,
@@ -2664,11 +2563,11 @@ def stage_ship_gate(b: Batch, root: Path, stages: list[str],
     total_cost: float | None = 0.0
     for j in tier1:
         # The audit judges each row under the surface its own
-        # pair selects, exactly as adjudication did.
+        # pair routes to, exactly as adjudication did.
         row_surface, routing = _pair_surface(
             j.get("quote") or "",
             doc_langs.get(j.get("doc_id")) or "en",
-            lang_surfaces, lang_surfaces_f2)
+            lang_surfaces_f2)
         if row_surface is None:
             counts["abstained"] += 1
             records.append({

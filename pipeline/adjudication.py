@@ -32,11 +32,19 @@ output before anything ships: a kept or retyped decision must
 carry a quote that is a verbatim substring of the excerpt,
 names both endpoints (the document-subject exception for
 clause-slot candidates, whose subject is the document itself),
-and attests the relation surface. A mechanical repair —
-extending the quote to the attesting span in the excerpt — is
-applied when one exists; an unrepairable decision becomes a
-veto with the full R4 record. The judge decides semantics;
-the gate is deterministic about the invariant.
+and attests the relation. Since O-44 stage 3 the layer is the
+format-2 judgement (pipeline/template_core.py): the candidate
+is built by candidate_for_relation and judged by
+template_verdict under the pair's format-2 surface, with the
+verbatim check kept as a core pre-check and the judge's own
+R5 remedies (the prompt contract) as the only quote repair —
+the deterministic layer no longer extends quotes itself, and
+an unrepairable decision becomes a veto with the full R4
+record. The judge decides semantics; the gate is deterministic
+about the invariant. The legacy format-1 checks below
+(quote_failure_class and its mechanism) remain in the module
+until the format-1 retirement (O-44 stage 4); no production
+path calls them.
 """
 from __future__ import annotations
 
@@ -44,8 +52,13 @@ import bisect
 import itertools
 import json
 import re
+from dataclasses import replace
+from pathlib import Path
 from typing import NamedTuple
 
+from . import format2_surface as _f2
+from . import template_core as _tc
+from .format2_surface import Format2Surface
 from .language_surface import ENGLISH, Surface
 from .language_surface import comparison_norm as _comparison_norm
 from .language_surface import form_matches as _form_matches
@@ -2389,6 +2402,187 @@ def add_cost(total, cost):
     return total + cost
 
 
+# ------------------------------------------------------------------
+# The format-2 deterministic layer (O-44 stage 3)
+# ------------------------------------------------------------------
+#
+# The three entry points (enforce_decision, _audit_once,
+# _validated_correction) judge a (triple, quote) pair by one
+# composed check, _pair_failure_class, whose translation of
+# the format-2 verdict into the recorded failure classes is
+# stage-1 decision 2:
+#
+# - the verbatim pre-check is core's, kept verbatim:
+#   a quote that is not a substring of the excerpt cannot be
+#   read against the text at all ("truncated_quote");
+# - the candidate is built by candidate_for_relation (the
+#   request side read with the same declared data as the
+#   text side) with the endpoints' head lemmas filled from
+#   their own readings — the packs' own conformance
+#   composition. A relation text that builds no candidate
+#   (the surface's declared garbled set, or no verb reading)
+#   raises ValueError there; the check translates it to
+#   "relation_unattested" (decision 3 — in the audit path
+#   that is exactly what the legacy layer recorded for a
+#   garbled relation, through relation_attested's False);
+# - the quote itself is the judging unit
+#   (template_verdict(surface, cand, quote, quote)): the
+#   endpoints must be named and the relation attested by
+#   the quote's own tokens. UNATTESTED translates to
+#   "relation_unattested", REFUSED to the new class
+#   "relation_refused" (decision 2: a refusal carries
+#   effects — denial, hold, polarity — and is recorded
+#   distinctly from mere non-attestation; the outcome is
+#   the same veto/exclusion the legacy classes produced);
+# - the containing-context re-check: a quote that attests
+#   alone is still refused when the excerpt instance that
+#   contains it refuses the candidate
+#   (template_verdict(surface, cand, quote, excerpt) ==
+#   REFUSED -> "relation_refused"). Mere non-attestation
+#   at excerpt level does not veto — the legacy step-8
+#   re-check had the same shape.
+#
+# The legacy failure classes "subject_not_named" and
+# "object_overreach" are gone from this layer: endpoint
+# naming is judged inside the verdict, and a pair that
+# fails it falls to UNATTESTED (decision 2). The legacy
+# word-cut check has no format-2 declaration to read (the
+# field is format-1 surface data); for the surfaces that
+# declared it, its effect is subsumed here — a word-cut
+# quote's cut token carries no reading, so the quote-unit
+# verdict falls to UNATTESTED.
+#
+# Clause-slot (doc-subject) candidates keep their waiver
+# (decision 2): the relation is a declared category label,
+# not a verb phrase, so no candidate is built from it; the
+# check is the verbatim pre-check plus the object named in
+# the quote, read with the surface's own naming machinery.
+
+_DEFAULT_SURFACE: Format2Surface | None = None
+
+
+def _default_surface() -> Format2Surface:
+    """The surface a caller who names none is judged under:
+    the installed English format-2 surface, resolved through
+    the pack machinery (the package tree is a resolution
+    candidate, so this resolves from any run root)."""
+    global _DEFAULT_SURFACE
+    if _DEFAULT_SURFACE is None:
+        from . import profile_config as _pc
+        surfaces = _pc.resolved_language_surfaces_format2(
+            Path(__file__).resolve().parent)
+        _DEFAULT_SURFACE = surfaces["en"]
+    return _DEFAULT_SURFACE
+
+
+def _resolve_surface(surface: Format2Surface | None) \
+        -> Format2Surface:
+    return surface if surface is not None \
+        else _default_surface()
+
+
+def _head_lemma(surface: Format2Surface, text: str) \
+        -> str | None:
+    """The lemma of an endpoint text's head: the first token
+    of the text carrying a nominal reading under the
+    surface."""
+    for tok in _tc._sentence_tokens(surface, text):
+        for r in _f2.readings_for_token(surface, tok):
+            if r.category in ("NOUN", "PROPN"):
+                return r.lemma
+    return None
+
+
+def _build_candidate(surface: Format2Surface, subject: str,
+                      relation: str, object_):
+    """The format-2 Candidate for one stated triple:
+    candidate_for_relation, with the endpoints' head lemmas
+    filled from their own readings (an endpoint with no
+    lemma path is named by the citation-form path alone).
+    Propagates candidate_for_relation's ValueError."""
+    cand = _tc.candidate_for_relation(surface, subject,
+                                      relation, object_)
+    return replace(
+        cand,
+        subject_lemma=_head_lemma(surface, subject),
+        object_lemma=_head_lemma(surface, object_))
+
+
+def _relation_unbuildable(surface: Format2Surface,
+                          relation: str) -> bool:
+    """True when the relation text builds no candidate under
+    the surface — the garbled translation (decision 3): the
+    declared garbled set, or a relation carrying no verb
+    reading (the legacy relation_garbled's other two arms —
+    stopword-only and unprovable content — are absorbed by
+    the same construction refusal)."""
+    try:
+        _tc.candidate_for_relation(surface, "", relation, "")
+    except ValueError:
+        return True
+    return False
+
+
+def _object_named_in_quote(surface: Format2Surface,
+                           object_: str, quote: str) -> bool:
+    """The doc-subject object test: some token of the quote
+    names the object, read with the surface's own naming
+    machinery (endpoint lemmas + the one naming rule)."""
+    lemmas = _tc.endpoint_lemmas(
+        surface, object_, _head_lemma(surface, object_))
+    for sentence in _tc._sentences(quote,
+                                   surface.sentence_boundaries):
+        for i, text in enumerate(
+                _tc._sentence_tokens(surface, sentence)):
+            tok = _tc._token_item(
+                surface, text, i,
+                _f2.readings_for_token(surface, text))
+            if _tc.token_names_endpoint(surface, tok, object_,
+                                        lemmas):
+                return True
+    return False
+
+
+def _pair_failure_class(quote: str, subject: str, relation: str,
+                        object_: str, excerpt: str,
+                        *, doc_subject: bool = False,
+                        surface: Format2Surface) -> str | None:
+    """The format-2 deterministic audit of one (triple,
+    quote) pair against its excerpt. Returns None when the
+    quote is complete, else the failure class:
+    "truncated_quote" (not a verbatim substring of the
+    excerpt), "relation_unattested" (the quote does not
+    attest the relation — including a relation that builds
+    no candidate), or "relation_refused" (a kept instance
+    positively refuses the candidate — denial, hold, or
+    polarity)."""
+    if not quote or not quote_is_verbatim(excerpt, quote):
+        return "truncated_quote"
+    if doc_subject:
+        # Clause-slot waiver: the subject is the document
+        # and the relation is a declared category label;
+        # the quote must name the object (the slot value).
+        if not _object_named_in_quote(surface, object_, quote):
+            return "relation_unattested"
+        return None
+    try:
+        cand = _build_candidate(surface, subject, relation,
+                                object_)
+    except ValueError:
+        return "relation_unattested"
+    verdict = _tc.template_verdict(surface, cand, quote, quote)
+    if verdict.status == _tc.REFUSED:
+        return "relation_refused"
+    if verdict.status != _tc.ATTESTED:
+        return "relation_unattested"
+    if excerpt != quote:
+        context = _tc.template_verdict(surface, cand, quote,
+                                        excerpt)
+        if context.status == _tc.REFUSED:
+            return "relation_refused"
+    return None
+
+
 def _is_doc_subject(candidate: dict) -> bool:
     """Clause-slot candidates carry the document itself as
     subject (stage_candidates fills subject = document name):
@@ -2427,30 +2621,36 @@ def _veto_record(candidate: dict, candidate_id: str, *,
 
 def enforce_decision(raw: dict, candidate: dict, candidate_id: str,
                      excerpt: str, *,
-                     surface: Surface = ENGLISH) -> dict:
+                     surface: Format2Surface | None = None) -> dict:
     """Validate one raw adjudicator decision against the
     deterministic R4/R5 invariants and produce the recorded
-    decision row.
+    decision row. The invariants are the format-2 layer's
+    (_pair_failure_class, under the pair's format-2 surface —
+    the installed English surface when none is named).
 
     The judge's semantics stand unless an invariant fails:
     - keep/retype: the final quote must be verbatim in the
-      excerpt, name both endpoints, and attest the relation.
-      A quote that fails only on completeness is repaired
-      mechanically (extend_quote to the attesting span); a
-      decision that cannot be repaired becomes a veto with
-      the full R4 record.
-    - a garbled-relation keep is invalid (R4): it is treated
-      as an unrepairable decision unless the same output
-      retyped it — a keep never ships a garbled relation.
+      excerpt, name both endpoints, and attest the relation
+      under the format-2 verdict. The judge's own R5 remedy
+      (its recorded final_quote) is the only repair; a
+      decision whose quote fails completeness becomes a veto
+      with the full R4 record.
+    - a garbled-relation keep is invalid (R4): a relation
+      that builds no format-2 candidate is treated as an
+      unrepairable decision unless the same output retyped
+      it — a keep never ships a garbled relation.
     - veto: R4's mandatory fields are enforced. A veto whose
       recorded retype attempt is itself truthful and
-      quote-complete is converted to that retype (the
-      procedure's own rule); a veto missing the fields stands,
-      with the layer recording the attempt as unconstructible
-      and the failure naming the procedural defect — the
-      record is complete and the defect is visible, never
-      silently filled with an invented typing.
+      quote-complete — over the candidate's quote as recorded,
+      with no mechanical extension (stage-1 decision 4) — is
+      converted to that retype (the procedure's own rule); a
+      veto missing the fields stands, with the layer recording
+      the attempt as unconstructible and the failure naming
+      the procedural defect — the record is complete and the
+      defect is visible, never silently filled with an
+      invented typing.
     """
+    surface = _resolve_surface(surface)
     doc_subject = _is_doc_subject(candidate)
     decision = str(raw.get("decision") or "").strip().lower()
     clause = raw.get("clause")
@@ -2468,30 +2668,12 @@ def enforce_decision(raw: dict, candidate: dict, candidate_id: str,
         if isinstance(attempt, dict) and attempt.get("subject") \
                 and attempt.get("relation") and attempt.get("object"):
             a_quote = candidate.get("quote") or ""
-            cls = quote_failure_class(
+            cls = _pair_failure_class(
                 a_quote, attempt["subject"], attempt["relation"],
                 attempt["object"], excerpt, doc_subject=doc_subject,
                 surface=surface)
-            if cls == "object_overreach" or cls == "subject_not_named":
-                span = find_extending_span(
-                    excerpt, a_quote, attempt["subject"],
-                    attempt["object"], doc_subject=doc_subject,
-                    surface=surface)
-                if span is not None:
-                    a_quote = span
-                    # The extension repairs endpoint naming
-                    # only; the extended quote must pass the
-                    # full check before the failure class is
-                    # cleared — a span that still fails (its
-                    # relation surface unattested, say) does
-                    # not convert the veto.
-                    cls = quote_failure_class(
-                        a_quote, attempt["subject"],
-                        attempt["relation"], attempt["object"],
-                        excerpt, doc_subject=doc_subject,
-                        surface=surface)
-            if cls is None and not relation_garbled(
-                    attempt["relation"], surface=surface):
+            if cls is None and not _relation_unbuildable(
+                    surface, attempt["relation"]):
                 return {
                     "candidate_id": candidate_id,
                     "doc_id": candidate.get("doc_id"),
@@ -2501,9 +2683,7 @@ def enforce_decision(raw: dict, candidate: dict, candidate_id: str,
                     "final_relation": attempt["relation"],
                     "final_object": attempt["object"],
                     "final_quote": a_quote,
-                    "r5_remedy": ("extend_quote" if a_quote
-                                  != candidate.get("quote")
-                                  else "none"),
+                    "r5_remedy": "none",
                     "clause": clause,
                     "reason": (reason + " [R4: veto converted to "
                                "its recorded retype — the attempt "
@@ -2561,8 +2741,8 @@ def enforce_decision(raw: dict, candidate: dict, candidate_id: str,
         remedy = "none"
     enforcement = None
 
-    if decision == "keep" and relation_garbled(
-            final_relation, surface=surface):
+    if decision == "keep" and _relation_unbuildable(
+            surface, final_relation):
         return _veto_record(
             candidate, candidate_id, clause=clause,
             reason=("keep with a garbled relation "
@@ -2579,22 +2759,9 @@ def enforce_decision(raw: dict, candidate: dict, candidate_id: str,
                                        "recorded"},
             enforcement="garbled_relation_keep")
 
-    cls = quote_failure_class(
+    cls = _pair_failure_class(
         final_quote, final_subject, final_relation, final_object,
         excerpt, doc_subject=doc_subject, surface=surface)
-    if cls in ("subject_not_named", "object_overreach",
-               "truncated_quote"):
-        span = find_extending_span(
-            excerpt, candidate.get("quote") or "", final_subject,
-            final_object, doc_subject=doc_subject, surface=surface)
-        if span is not None:
-            final_quote = span
-            remedy = "extend_quote"
-            enforcement = "quote_extended"
-            cls = quote_failure_class(
-                final_quote, final_subject, final_relation,
-                final_object, excerpt, doc_subject=doc_subject,
-                surface=surface)
     if cls is not None:
         return _veto_record(
             candidate, candidate_id, clause=clause or 1,
@@ -2636,35 +2803,93 @@ def enforce_decision(raw: dict, candidate: dict, candidate_id: str,
     }
 
 
+def _abstain_record(candidate: dict, candidate_id: str,
+                    outcome) -> dict:
+    """The ADJUDICATE decision row for a pair the format-2
+    router abstained on (O-44 stage 1, decision 1): the
+    abstention is a fourth decision value in its own column
+    — never a veto. The proposed values are recorded
+    unjudged (the decision value says so), no R4 retype
+    record is fabricated (that contract belongs to veto),
+    and the routing field carries the router's own reason
+    vocabulary."""
+    return {
+        "candidate_id": candidate_id,
+        "doc_id": candidate.get("doc_id"),
+        "method": candidate.get("method"),
+        "decision": "abstain",
+        "final_subject": candidate.get("subject"),
+        "final_relation": candidate.get("relation"),
+        "final_object": candidate.get("object"),
+        "final_quote": candidate.get("quote"),
+        "r5_remedy": "none",
+        "clause": None,
+        "reason": (f"the format-2 router abstained on this "
+                   f"pair ({outcome.reason}); no surface "
+                   f"judged it"),
+        "retype_attempt": None,
+        "retype_failure": None,
+        "enforcement": None,
+        "surface_lang": None,
+        "routing": {"status": "abstained",
+                    "reason": outcome.reason},
+        "original": {
+            "subject": candidate.get("subject"),
+            "relation": candidate.get("relation"),
+            "object": candidate.get("object"),
+            "quote": candidate.get("quote")},
+    }
+
+
 def adjudicate_candidates(chat_fn, candidates: list[dict],
                           texts: dict[str, str], model=None, *,
-                          surface: Surface = ENGLISH,
+                          surface: Format2Surface | None = None,
                           surface_resolver=None):
     """Adjudicate every candidate, one chat call per document.
 
     Returns (decision_rows, survivors, total_cost): the full
-    decision record (one row per candidate, vetoes included),
-    the surviving candidates with their final fields applied
-    (input order preserved), and the summed chat cost (None
-    when any call was unmetered). A candidate the adjudicator
-    did not decide is recorded as a veto (fail closed, named)
-    — never silently passed.
+    decision record (one row per candidate, vetoes and
+    abstentions included), the surviving candidates with
+    their final fields applied (input order preserved), and
+    the summed chat cost (None when any call was unmetered).
+    A candidate the adjudicator did not decide is recorded
+    as a veto (fail closed, named) — never silently passed.
 
-    ``surface_resolver`` (optional) chooses the surface per
-    candidate — called with (candidate, quote), returning a
-    Surface — for a run whose documents carry different
-    languages; each decision row then records the language it
-    was judged under as ``surface_lang``. Without a resolver
-    every candidate is judged under ``surface``."""
-    by_doc: dict[str, list[tuple[int, dict]]] = {}
-    for i, c in enumerate(candidates):
-        by_doc.setdefault(c.get("doc_id"), []).append((i, c))
+    ``surface_resolver`` (optional) routes each candidate's
+    pair before any judging — called with (candidate, quote),
+    returning (Format2Surface | None, RoutingOutcome | None)
+    — for a run whose documents carry different languages;
+    each judged decision row then records the language it
+    was judged under as ``surface_lang``. A pair the
+    resolver's router abstains on (surface None) is never
+    judged and takes no chat call: its row is the abstain
+    record (stage-1 decision 1), written here. Without a
+    resolver every candidate is judged under ``surface``
+    (the installed English format-2 surface when unnamed)."""
+    surface = _resolve_surface(surface)
     decisions: dict[int, dict] = {}
+    judged: list[tuple[int, dict, Format2Surface]] = []
+    for i, c in enumerate(candidates):
+        cand_surface = surface
+        outcome = None
+        if surface_resolver is not None:
+            cand_surface, outcome = surface_resolver(
+                c, c.get("quote") or "")
+        if cand_surface is None:
+            decisions[i] = _abstain_record(c, f"cand-{i}",
+                                           outcome)
+        else:
+            judged.append((i, c, cand_surface))
+    by_doc: dict[str, list[tuple[int, dict,
+                                  Format2Surface]]] = {}
+    for i, c, cand_surface in judged:
+        by_doc.setdefault(c.get("doc_id"), []).append(
+            (i, c, cand_surface))
     total_cost: float | None = 0.0
     for doc_id, rows in by_doc.items():
         text = texts.get(doc_id) or ""
         items = []
-        for i, c in rows:
+        for i, c, _s in rows:
             items.append({
                 "candidate_id": f"cand-{i}",
                 "subject": c.get("subject"),
@@ -2681,13 +2906,10 @@ def adjudicate_candidates(chat_fn, candidates: list[dict],
             cid = raw.get("candidate_id")
             if cid is not None and cid not in raw_by_id:
                 raw_by_id[cid] = raw
-        for (i, c), item in zip(rows, items, strict=True):
+        for (i, c, cand_surface), item in zip(rows, items,
+                                              strict=True):
             cid = f"cand-{i}"
             raw = raw_by_id.get(cid)
-            cand_surface = surface
-            if surface_resolver is not None:
-                cand_surface = surface_resolver(
-                    c, c.get("quote") or "")
             if raw is None:
                 decisions[i] = _veto_record(
                     c, cid, clause=None,
@@ -2710,7 +2932,10 @@ def adjudicate_candidates(chat_fn, candidates: list[dict],
     survivors = []
     for i, c in enumerate(candidates):
         d = decisions[i]
-        if d["decision"] == "veto":
+        if d["decision"] not in ("keep", "retype"):
+            # Vetoes and abstentions are not survivors: a
+            # veto was judged and failed; an abstention was
+            # never judged at all.
             continue
         row = dict(c)
         row["subject"] = d["final_subject"]
@@ -2763,15 +2988,17 @@ def parse_audit(text: str) -> dict:
 
 
 def _audit_once(chat_fn, row: dict, excerpt: str,
-                model=None, *, surface: Surface = ENGLISH):
-    """One audit round over one row: deterministic R5 checks
-    first (verbatim / naming / attestation — classified
-    mechanically), then the independent judge audit for the
-    semantic residue. Returns (ok, failure_class, verdict,
-    cost); verdict is None when the deterministic checks
-    already failed the row."""
+                model=None, *,
+                surface: Format2Surface | None = None):
+    """One audit round over one row: the deterministic
+    format-2 checks first (verbatim / naming / attestation
+    — classified mechanically), then the independent judge
+    audit for the semantic residue. Returns (ok,
+    failure_class, verdict, cost); verdict is None when the
+    deterministic checks already failed the row."""
+    surface = _resolve_surface(surface)
     doc_subject = _is_doc_subject(row)
-    cls = quote_failure_class(
+    cls = _pair_failure_class(
         row.get("quote") or "", row.get("subject") or "",
         row.get("relation") or "", row.get("object") or "",
         excerpt, doc_subject=doc_subject, surface=surface)
@@ -2787,11 +3014,15 @@ def _audit_once(chat_fn, row: dict, excerpt: str,
 
 def _validated_correction(verdict: dict | None, row: dict,
                           excerpt: str, *,
-                          surface: Surface = ENGLISH) -> dict | None:
+                          surface: Format2Surface | None = None) \
+        -> dict | None:
     """The auditor's proposed correction, validated against
     the deterministic invariants before it may be re-audited:
-    a correction that is itself quote-incomplete is not a
-    retype, it is a second failure waiting to happen."""
+    a correction that is itself quote-incomplete — including
+    one whose relation builds no format-2 candidate
+    (decision 3) — is not a retype, it is a second failure
+    waiting to happen."""
+    surface = _resolve_surface(surface)
     if not verdict:
         return None
     corr = verdict.get("corrected")
@@ -2800,7 +3031,7 @@ def _validated_correction(verdict: dict | None, row: dict,
     if not (corr.get("subject") and corr.get("relation")
             and corr.get("object") and corr.get("quote")):
         return None
-    cls = quote_failure_class(
+    cls = _pair_failure_class(
         corr["quote"], corr["subject"], corr["relation"],
         corr["object"], excerpt,
         doc_subject=_is_doc_subject(row), surface=surface)
@@ -2817,20 +3048,23 @@ def _validated_correction(verdict: dict | None, row: dict,
 
 
 def audit_store_row(chat_fn, row: dict, text: str,
-                    model=None, *, surface: Surface = ENGLISH):
+                    model=None, *,
+                    surface: Format2Surface | None = None):
     """The ship gate for one store-bound row: audit, one
     retype on failure, one re-audit; a second failure
     excludes.
 
-    The retype comes from the auditor's validated correction
-    when one exists, else from the deterministic extend_quote
-    remedy. Returns (outcome, shipped_row | None, record,
+    The retype is the auditor's validated correction — the
+    deterministic layer no longer extends quotes itself
+    (stage-1 decision 4), so a row no correction repairs is
+    excluded. Returns (outcome, shipped_row | None, record,
     total_cost): outcome is "shipped" (as audited),
     "shipped_retyped" (the retype passed re-audit), or
     "excluded". The record carries the full trail — both
     rounds' failure classes and the remedy applied — so the
     batch's accounting is reconstructible from
     verification_gate.jsonl alone."""
+    surface = _resolve_surface(surface)
     excerpt = excerpt_for(text, row.get("quote") or "")
     record = {
         "doc_id": row.get("doc_id"),
@@ -2850,8 +3084,8 @@ def audit_store_row(chat_fn, row: dict, text: str,
     if ok:
         record["outcome"] = "shipped"
         return "shipped", row, record, total_cost
-    # One retype: the auditor's validated correction first,
-    # else deterministic quote extension.
+    # One retype: the auditor's validated correction. There
+    # is no deterministic fallback remedy (decision 4).
     repaired = _validated_correction(verdict, row, excerpt,
                                      surface=surface)
     remedy = "retype_to_quote" if repaired is not None else None
@@ -2873,15 +3107,6 @@ def audit_store_row(chat_fn, row: dict, text: str,
                                          surface=surface)
         if repaired is not None:
             remedy = "retype_to_quote"
-    if repaired is None:
-        span = find_extending_span(
-            excerpt, row.get("quote") or "", row.get("subject") or "",
-            row.get("object") or "",
-            doc_subject=_is_doc_subject(row), surface=surface)
-        if span is not None and span != row.get("quote"):
-            repaired = dict(row)
-            repaired["quote"] = span
-            remedy = "extend_quote"
     record["remedy"] = remedy
     if repaired is None:
         record["outcome"] = "excluded"
