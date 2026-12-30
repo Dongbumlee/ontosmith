@@ -87,7 +87,8 @@ class TestCmdCreateProfileWiring(unittest.TestCase):
             resolved["language_surfaces"]["en"]["lang"], "en")
         stripped = {k: v for k, v in resolved.items()
                     if k not in ("language",
-                                 "language_surfaces")}
+                                 "language_surfaces",
+                                 "language_surfaces_format2")}
         self.assertEqual(stripped, expected)
         # …and the batch record carries the language
         # provenance beside the pack provenance.
@@ -150,7 +151,8 @@ class TestCmdCreateProfileWiring(unittest.TestCase):
         self.assertEqual(
             {k: v for k, v in resolved.items()
              if k not in ("proposer_framing", "language",
-                          "language_surfaces")},
+                          "language_surfaces",
+                          "language_surfaces_format2")},
             {k: v for k, v in expected.items()
              if k != "proposer_framing"})
         # the effective framing is printed before any spend
@@ -169,6 +171,7 @@ class TestCmdCreateProfileWiring(unittest.TestCase):
         # measured path is untouched
         resolved.pop("language")
         resolved.pop("language_surfaces")
+        resolved.pop("language_surfaces_format2")
         self.assertEqual(resolved, expected)
         self.assertIn(
             "proposer_framing: Extract factual relations "

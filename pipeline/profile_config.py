@@ -344,6 +344,16 @@ CONSUMED_KEYS: dict[str, str] = {
                          "(batch_cli.cmd_create); ADJUDICATE / "
                          "SHIP_GATE rebuild the run's Surfaces "
                          "from it (batch_run)",
+    "language_surfaces_format2": "The frozen {lang: format-2 "
+                         "surface artefact} map batch creation "
+                         "resolved from the installed language "
+                         "packs beside the format-1 map "
+                         "(batch_cli.cmd_create); its presence "
+                         "in the frozen config is what puts a "
+                         "run on the format-2 router — a batch "
+                         "frozen without it keeps the legacy "
+                         "routing byte-identically (batch_run "
+                         "language resolution)",
     # ROUTE (stage_route)
     "c1_whitelist": "ROUTE Arm C C1 demotions (_c1_whitelist)",
     # WRITE (stage_write)
@@ -481,6 +491,16 @@ def setup_config_errors(cfg: dict, *, merged: bool = False) -> list[str]:
                 "an object mapping language codes to surface "
                 "artefacts (it is written by batch creation, "
                 "not authored)")
+    lang_surfaces_f2 = cfg.get("language_surfaces_format2")
+    if lang_surfaces_f2 is not None:
+        if not isinstance(lang_surfaces_f2, dict) or not all(
+                isinstance(k, str) and isinstance(v, dict)
+                for k, v in lang_surfaces_f2.items()):
+            errors.append(
+                "setup_config key 'language_surfaces_format2' "
+                "must be an object mapping language codes to "
+                "format-2 surface artefacts (it is written by "
+                "batch creation, not authored)")
     cv = cfg.get("canonical_vocabularies")
     if cv is not None:
         if not isinstance(cv, dict):
@@ -1553,24 +1573,21 @@ def pack_language_surface_format2(pack_dir):
     return None
 
 
-def resolved_language_surfaces_format2(root) -> dict:
-    """The installed packs' format-2 surfaces, resolved as
-    one set: {lang: Format2Surface}.
+def _language_pack_entries_format2(root) -> dict[str, dict]:
+    """Every installed language pack's format-2 entry, keyed
+    by language: {lang: {pack_dir, manifest, data, sha256}}.
 
-    This is the candidate set the format-2 router consumes:
-    every installed pack that has migrated, presented whole
-    — a routing decision is only ever made against the full
-    installed set, so the router's abstention is never
-    voided by a hand-assembled subset. The duplicate rule
-    of _language_pack_entries applies unchanged: two packs
-    for one language inside one tree refuse; the same
-    language in two trees resolves only when the format-2
-    pins are identical.
+    The format-2 counterpart of _language_pack_entries, with
+    the same installed-set rules: two packs for one language
+    inside one tree refuse; the same language in two trees
+    resolves only when the format-2 pins are identical. A
+    pack with no format-2 artefact is simply absent — it has
+    not migrated, which is a fact about the pack, not a
+    defect.
     """
     import hashlib
     import json
 
-    from .format2_surface import format2_surface_from_artefact
     entries: dict[str, dict] = {}
     origin: dict[str, Path] = {}
     for tree in packs_dir_candidates(root):
@@ -1636,12 +1653,41 @@ def resolved_language_surfaces_format2(root) -> dict:
                 "pack_dir": pack_dir, "manifest": manifest,
                 "data": data, "sha256": digest}
             origin[lang] = tree
+    return entries
+
+
+def language_surface_format2_data(root) -> dict[str, dict]:
+    """The installed language packs' format-2 surface
+    artefacts as parsed data, keyed by language — the form
+    batch creation freezes into the batch's resolved config
+    beside the format-1 map."""
+    return {lang: e["data"]
+            for lang, e in
+            _language_pack_entries_format2(root).items()}
+
+
+def resolved_language_surfaces_format2(root) -> dict:
+    """The installed packs' format-2 surfaces, resolved as
+    one set: {lang: Format2Surface}.
+
+    This is the candidate set the format-2 router consumes:
+    every installed pack that has migrated, presented whole
+    — a routing decision is only ever made against the full
+    installed set, so the router's abstention is never
+    voided by a hand-assembled subset. The duplicate rule
+    of _language_pack_entries applies unchanged: two packs
+    for one language inside one tree refuse; the same
+    language in two trees resolves only when the format-2
+    pins are identical.
+    """
+    from .format2_surface import format2_surface_from_artefact
     return {
         lang: format2_surface_from_artefact(
             e["data"], pack_id=e["manifest"]["pack_id"],
             pack_version=e["manifest"]["pack_version"],
             artefact_sha256=e["sha256"])
-        for lang, e in entries.items()}
+        for lang, e in
+        _language_pack_entries_format2(root).items()}
 
 
 def installed_packs_dir() -> Path:

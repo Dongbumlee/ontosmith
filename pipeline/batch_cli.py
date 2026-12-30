@@ -296,18 +296,24 @@ def cmd_create(args) -> None:
     # helper the run uses; the effective pin (CLI --language
     # over the resolved config's declared pin over "auto")
     # is validated and frozen back into the resolved config
-    # together with the surface artefacts, and the batch
+    # together with the surface artefacts (format-1 and
+    # format-2 maps side by side), and the batch
     # record carries the pin and the packs' provenance. A
     # pin naming a language with no installed pack refuses
     # here, at creation — not at adjudication time.
     from .profile_config import (
         is_language_pin,
         language_surface_data,
+        language_surface_format2_data,
         resolved_language_surfaces,
+        resolved_language_surfaces_format2,
     )
     try:
         lang_surfaces = resolved_language_surfaces(state_root())
         lang_data = language_surface_data(state_root())
+        lang_surfaces_f2 = resolved_language_surfaces_format2(
+            state_root())
+        lang_data_f2 = language_surface_format2_data(state_root())
     except ValueError as e:
         print(f"language resolution failed: {e}",
               file=sys.stderr)
@@ -340,23 +346,34 @@ def cmd_create(args) -> None:
               f"'auto' or a language code (two or three "
               f"lowercase letters)", file=sys.stderr)
         sys.exit(1)
-    if lang_pin != "auto" and lang_pin not in lang_surfaces:
+    if lang_pin != "auto" and lang_pin not in lang_surfaces \
+            and lang_pin not in lang_surfaces_f2:
         print(f"language pin {lang_pin!r} names no installed "
               f"language pack (installed: "
-              f"{', '.join(sorted(lang_surfaces)) or 'none'}); "
+              f"{', '.join(sorted(set(lang_surfaces) | set(lang_surfaces_f2))) or 'none'}); "
               f"refusing to create a batch whose pin cannot "
               f"be honoured", file=sys.stderr)
         sys.exit(1)
     if resolved_cfg is not None:
         resolved_cfg["language"] = lang_pin
         resolved_cfg["language_surfaces"] = lang_data
+        resolved_cfg["language_surfaces_format2"] = lang_data_f2
     lang_prov = {
         "pin": lang_pin,
         "packs": {
-            lang: {"pack_id": s.pack_id,
-                   "pack_version": s.pack_version,
-                   "surface_sha256": s.artefact_sha256}
-            for lang, s in sorted(lang_surfaces.items())},
+            lang: {"pack_id": (lang_surfaces.get(lang)
+                               or lang_surfaces_f2[lang]).pack_id,
+                   "pack_version": (lang_surfaces.get(lang)
+                                    or lang_surfaces_f2[lang])
+                   .pack_version,
+                   "surface_sha256":
+                       lang_surfaces[lang].artefact_sha256
+                       if lang in lang_surfaces else None,
+                   "format2_surface_sha256":
+                       lang_surfaces_f2[lang].artefact_sha256
+                       if lang in lang_surfaces_f2 else None}
+            for lang in sorted(set(lang_surfaces)
+                               | set(lang_surfaces_f2))},
     }
 
     # The config's model fields resolve from the seat
@@ -437,7 +454,7 @@ def cmd_create(args) -> None:
     print(f"binding: {b.binding_provenance['name']}")
     b.language_provenance = lang_prov
     print(f"language: pin {lang_pin} (packs: "
-          f"{', '.join(sorted(lang_surfaces)) or 'none'})")
+          f"{', '.join(sorted(set(lang_surfaces) | set(lang_surfaces_f2))) or 'none'})")
     sroot = state_root()
     save_batch(b, sroot)
     # stash doc paths for the run step
@@ -1159,7 +1176,8 @@ def main() -> None:
                         "--profile family, if any)")
     c.add_argument("--language", default=None,
                    help="language pin for this batch: a language "
-                        "code (en, ko, es, de) or 'auto'; overrides "
+                        "code (en, de, ko, es, zh) or 'auto'; "
+                        "overrides "
                         "the profile's declared pin (default: the "
                         "resolved config's 'language' key, else "
                         "'auto' — ingest-time detection)")

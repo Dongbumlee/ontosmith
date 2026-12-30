@@ -197,8 +197,9 @@ class TestStageShipGate(unittest.TestCase):
                                     "shipped_retyped"])
         self.assertEqual(self.b.status, BatchStatus.SHIP_GATED)
         self.assertEqual(self.b.metrics["accounting"], {
-            "candidates": 4, "vetoed": 0, "review": 1,
-            "dropped": 0, "shipped": 3, "excluded": 0})
+            "candidates": 4, "vetoed": 0, "abstained": 0,
+            "review": 1, "dropped": 0, "shipped": 3,
+            "excluded": 0})
         # routed.jsonl is never mutated.
         routed = [json.loads(line) for line in open(d / "routed.jsonl")]
         self.assertEqual(len(routed), 4)

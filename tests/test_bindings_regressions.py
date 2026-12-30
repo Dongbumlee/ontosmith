@@ -142,17 +142,29 @@ class _StubHandler(BaseHTTPRequestHandler):
                               "completion_tokens": 4}})
                 return
             triples = []
+            # The stub's quotes carry their own language
+            # evidence (ordinary English function words):
+            # since the format-2 wiring (O-44 stage 2) a
+            # pair is routed by the words in the quote
+            # itself, and an evidence-free fragment abstains
+            # instead of falling back to the document
+            # language — the journey's candidates must route
+            # to be judged at all.
             if "Mara Voss" in prompt:
                 triples.append({
                     "subject": "Mara Voss", "verb": "founded",
                     "relation": "founded", "object": "Alder & Finch",
                     "quote": "Mara Voss founded Alder & Finch "
-                             "in 2019"})
+                             "in 2019, and the studio has grown "
+                             "steadily ever since"})
             if "Tomas Rey" in prompt:
                 triples.append({
                     "subject": "Tomas Rey", "verb": "manages",
                     "relation": "manages", "object": "Alder & Finch",
-                    "quote": "Tomas Rey manages Alder & Finch"})
+                    "quote": "Tomas Rey manages Alder & Finch "
+                             "and the studio sells stoneware "
+                             "bowls and cups to cafes across "
+                             "the city"})
             self._json(200, {
                 "choices": [{"message": {
                     "content": json.dumps(triples)}}],
@@ -328,12 +340,13 @@ class TestTryItBEndToEnd(unittest.TestCase):
         docs.mkdir()
         (docs / "a.txt").write_text(
             "Alder & Finch is a ceramics studio in Lisbon. "
-            "Mara Voss founded Alder & Finch in 2019.\n")
+            "Mara Voss founded Alder & Finch in 2019, and the "
+            "studio has grown steadily ever since.\n")
         (docs / "b.txt").write_text(
-            "Tomas Rey manages Alder & Finch. The studio sells "
-            "stoneware bowls and cups to cafes across the city, "
-            "and every piece is glazed by hand in small batches "
-            "before it leaves the workshop.\n")
+            "Tomas Rey manages Alder & Finch and the studio "
+            "sells stoneware bowls and cups to cafes across "
+            "the city, and every piece is glazed by hand in "
+            "small batches before it leaves the workshop.\n")
         self.docs_glob = str(docs / "*.txt")
         self.state = self.tmp / "state"
         self.env = _stub_env(self.base)
